@@ -78,12 +78,25 @@ def as_actor(principal_id: str, session_id: str | None, *, synthetic: bool):
 
 
 class ProducerContract:
-    """The declared producers whose facts G04 may admit."""
+    """The declared producers whose facts G04 may admit, and how origin is *proven*.
+
+    GC-G06-S01 CP02. A configured label used to be sufficient, which meant a caller could assert
+    ``producer="g03-camera-lifecycle"`` and be believed. Now:
+
+    * a **verified producer** (``VERIFIED_PRODUCERS``) must bring evidence that G04 re-derives from
+      that producer's own durable record through the supplied ``verifier``; a label alone is
+      ``PRODUCER_UNVERIFIED``;
+    * an **unverifiable producer** (``UNVERIFIED_PRODUCERS``) is admitted as attention evidence only
+      and is reported as unverified, so it can never support a healthy claim;
+    * anything else is still ``PRODUCER_NOT_AUTHORIZED``.
+    """
 
     def __init__(self, producers=DEFAULT_PRODUCERS) -> None:
         self.producers = tuple(producers)
+        self.verified = tuple(p for p in C.VERIFIED_PRODUCERS if p in self.producers)
+        self.unverified = tuple(p for p in C.UNVERIFIED_PRODUCERS if p in self.producers)
 
-    def require(self, fact) -> str:
+    def require(self, fact, *, evidence=None, verifier=None, strict: bool = True) -> str:
         producer = ((fact.provenance or {}).get("producer") or "").strip()
         if not producer:
             raise G04Refused(C.PRODUCER_NOT_AUTHORIZED,
@@ -92,10 +105,31 @@ class ProducerContract:
             raise G04Refused(C.PRODUCER_NOT_AUTHORIZED,
                              f"{producer!r} is not a configured producer; G04 does not accept "
                              f"facts from unknown origins")
+        if producer in self.verified:
+            proof = evidence if evidence is not None else (fact.provenance or {}).get("evidence")
+            if strict:
+                if not proof:
+                    raise G04Refused(C.PRODUCER_UNVERIFIED,
+                                     f"{producer!r} is a verified producer: the label alone is not "
+                                     f"proof of origin, and this fact carries no durable evidence")
+                if verifier is None:
+                    raise G04Refused(C.PRODUCER_UNVERIFIED,
+                                     f"no verifier is wired for {producer!r}; refusing an unproven "
+                                     f"fact")
+            if proof and verifier is not None:
+                verifier(producer, fact, proof)
         return producer
 
+    def origin_state(self, producer: str, *, verified: bool) -> dict:
+        return {"producer": producer,
+                "origin": "durable-evidence" if verified else "unverified-label",
+                "verifiable": producer in self.verified,
+                "supports_healthy_claim": producer in self.verified}
+
     def describe(self) -> dict:
-        return {"mode": MODE_PRODUCER, "producers": list(self.producers)}
+        return {"mode": MODE_PRODUCER, "producers": list(self.producers),
+                "verified_producers": list(self.verified),
+                "unverified_producers": list(self.unverified)}
 
 
 __all__ = ["G04Authority", "ProducerContract", "as_actor", "DEFAULT_PRODUCERS", "MODE_OPERATOR",

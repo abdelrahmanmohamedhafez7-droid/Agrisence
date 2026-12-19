@@ -27,11 +27,19 @@ def test_all_twelve_requirements_are_owned():
 
 
 def test_the_direct_rule_call_bypass_is_reported_rather_than_hidden():
+    """GC-G06-S01 CP01 closed the rule-execution bypass; the auxiliaries stay explicit.
+
+    The inventory is computed from the API module's own import table, so it still *sees* the two
+    pinned reviewed helper modules that Rule 1's auxiliary analyses come from. What changed is that
+    Rule 1 itself is now dispatched through the accepted registry, and the workflow response carries
+    ``rule1_routing`` / ``rule1_auxiliary`` so the resolution is visible to the caller.
+    """
     data = cp00_inventory()
     bypass = data["rule_consumer_paths"]
-    assert bypass["bypass_present"] is True
-    assert bypass["rules_invoked_through_registry"] == ["rule4"]
-    assert bypass["rule_modules_imported_directly"]
+    assert "rule1" in bypass["rules_invoked_through_registry"]
+    assert "rules.rule1_soil_analysis" not in " ".join(bypass["rule_modules_imported_directly"])
+    assert all("nutrition_assessment" in name or "soil_texture" in name or "rules.common" in name
+               for name in bypass["rule_modules_imported_directly"])
 
 
 def test_flags_record_g05_as_unaccepted():

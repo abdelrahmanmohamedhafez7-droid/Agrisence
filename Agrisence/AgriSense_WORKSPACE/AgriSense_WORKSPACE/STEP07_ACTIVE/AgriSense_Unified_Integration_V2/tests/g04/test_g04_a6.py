@@ -92,7 +92,10 @@ def test_the_campaign_exercised_the_behaviour_it_reports(campaign):
 def test_the_population_is_pinned_so_a_control_flow_drift_fails():
     from services.g04 import a6
 
-    assert a6.G04_CAMPAIGN_OPENS == 53
+    # GC-G06-S01 CP02: 53 -> 56, because admission now re-derives each fact's origin (one extra
+    # G02 handoff read, one extra G03 durable capture read) instead of believing a producer label,
+    # and the absolute claim-expiry settlement opens the state database once per worker pass.
+    assert a6.G04_CAMPAIGN_OPENS == 56
 
 
 def test_a_wrong_declaration_fails_the_same_reconciler(tmp_path):

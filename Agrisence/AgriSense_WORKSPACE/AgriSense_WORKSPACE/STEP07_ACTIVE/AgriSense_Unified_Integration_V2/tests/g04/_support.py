@@ -45,7 +45,10 @@ class FixtureAuthority:
     synthetic = True
 
     def __init__(self, *, permissions=None, revoked=()) -> None:
-        self.permissions = set(permissions or ("inventory:read", "device:manage"))
+        # GC-G06-S01 CP02: the alert-specific permission family, not the borrowed
+        # inventory/device permissions this fixture used to grant.
+        self.permissions = set(permissions or (C.PERMISSION_READ, C.PERMISSION_ACT,
+                                               C.PERMISSION_NOTIFY))
         self.revoked = set(revoked)
 
     def require(self, actor, permission: str, *, farm=None, plot=None) -> None:
@@ -179,11 +182,18 @@ def allocation_scope(**overrides) -> AllocationScope:
 
 
 def lifecycle(store, *, clock, authority=None, g02_root=None, g03_root=None, opener=None,
-              allocation=None):
-    """Build a lifecycle the way a test should: with an explicit, declared authority."""
+              allocation=None, strict_provenance=False):
+    """Build a lifecycle the way a test should: with an explicit, declared authority.
+
+    GC-G06-S01 CP02: ``strict_provenance`` is on by default in the accepted lifecycle, because a
+    label is not proof of origin. This fixture harness builds label-only facts on purpose, so it
+    declares the relaxed mode here -- explicitly, in one place, in a synthetic fixture authority --
+    rather than the operational default being relaxed for everyone.
+    """
     from services.g04.lifecycle import AlertLifecycle
 
     return AlertLifecycle(
         store, allocation=allocation or allocation_scope(), clock=clock,
         authority=authority if authority is not None else fixture_authority(),
-        g02_root=g02_root, g03_root=g03_root, opener=opener)
+        g02_root=g02_root, g03_root=g03_root, opener=opener,
+        strict_provenance=strict_provenance)

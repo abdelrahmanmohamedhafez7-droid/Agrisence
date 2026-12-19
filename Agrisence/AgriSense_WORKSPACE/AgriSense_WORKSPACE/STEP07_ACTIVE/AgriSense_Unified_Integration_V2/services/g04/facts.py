@@ -188,7 +188,10 @@ def g02_facts(allocation_root: str, *, opener=None,
             availability=C.FACT_AVAILABLE,
             provenance={"producer": "g02-durable-scheduler",
                         "handoff_version": event.get("handoff_version"),
-                        "p7_target": (event.get("provenance") or {}).get("p7_target")}))
+                        "p7_target": (event.get("provenance") or {}).get("p7_target"),
+                        "evidence": {"event_id": event.get("event_id"),
+                                     "job_id": source.get("job_id"),
+                                     "handoff_version": event.get("handoff_version")}}))
     return facts
 
 
@@ -314,7 +317,8 @@ def durable_recovery_evidence(*, allocation_root: str, opener, source_job_id: st
 # --------------------------------------------------------------------------- #
 def health_evidence(facts: list[ProducerFact], *, allocation: AllocationScope | None,
                     farm_id: str | None, plot_id: str | None,
-                    now: datetime | None = None) -> dict:
+                    now: datetime | None = None,
+                    verified_producers_only: bool = False) -> dict:
     """Complete, fresh, authoritative, scope-corresponding health evidence -- or a refusal.
 
     R1.2. `green` is a claim about a node, so it needs every applicable condition to be present,
@@ -325,14 +329,20 @@ def health_evidence(facts: list[ProducerFact], *, allocation: AllocationScope | 
     required = list(C.REQUIRED_HEALTH_KINDS)
     present: dict[str, dict] = {}
     missing, stale, future, foreign, unavailable, unattributed = [], [], [], [], [], []
+    unverified: list[dict] = []
     for fact in facts or []:
         observed = parse_utc(fact.observed_at_utc)
         label = {"kind": fact.kind, "observed_at_utc": fact.observed_at_utc,
                  "producer": (fact.provenance or {}).get("producer")}
         if fact.kind not in required:
             continue
-        if not (fact.provenance or {}).get("producer"):
+        producer = (fact.provenance or {}).get("producer")
+        if not producer:
             unattributed.append(label)
+            continue
+        if verified_producers_only and producer not in C.VERIFIED_PRODUCERS:
+            # a label this candidate cannot re-derive from durable evidence is never health
+            unverified.append({**label, "reason": C.PRODUCER_UNVERIFIED})
             continue
         if farm_id is not None and (fact.farm != farm_id or
                                     (plot_id is not None and fact.plot != plot_id)):
@@ -357,10 +367,12 @@ def health_evidence(facts: list[ProducerFact], *, allocation: AllocationScope | 
         present[fact.kind] = label
     missing = [kind for kind in required if kind not in present]
     healthy = not (missing or stale or future or foreign or unavailable or unattributed
-                   or not facts)
+                   or unverified or not facts)
     return {"healthy": healthy, "required": required, "present": sorted(present),
             "missing": missing, "stale": stale, "future": future, "foreign": foreign,
             "unavailable": unavailable, "unattributed": unattributed,
+            "unverified": unverified,
+            "verified_producers_only": bool(verified_producers_only),
             "evidence_count": len(present), "evaluated_at_utc": iso(now),
             "standard": "complete+fresh+attributed+in-scope"}
 
@@ -472,7 +484,11 @@ def g03_facts(evidence: dict | None, *, allocation: AllocationScope,
         provenance={"producer": "g03-camera-lifecycle",
                     "evidence_version": evidence.get("evidence_version"),
                     "degraded_reason": g03_degraded_reason(evidence),
-                    "job_state": evidence.get("job_state")})]
+                    "job_state": evidence.get("job_state"),
+                    "evidence": {"capture_id": evidence.get("capture_id"),
+                                 "receipt_sha256": (evidence.get("receipt") or {}).get(
+                                     "bytes_sha256"),
+                                 "stage": stage, "scope": scope}})]
 
 
 def verified_receipt(projection: dict | None) -> dict:

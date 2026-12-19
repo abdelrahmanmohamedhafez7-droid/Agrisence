@@ -523,7 +523,12 @@ class G04Store:
             rows = connection.execute(
                 "SELECT notification_id FROM g04_outbox WHERE"
                 " state IN ('PENDING','RETRY_WAIT','UNAVAILABLE')"
-                " AND next_attempt_utc <= ? ORDER BY next_attempt_utc, notification_id LIMIT ?",
+                # CP02: critical (S1) claims are dispatched before routine ones at equal
+                # readiness; the ordering is a precedence, not a retry priority.
+                " AND next_attempt_utc <= ? ORDER BY"
+                " CASE (SELECT severity FROM g04_alert WHERE g04_alert.alert_id ="
+                " g04_outbox.alert_id) WHEN 'S1' THEN 0 WHEN 'S2' THEN 1 ELSE 2 END,"
+                " next_attempt_utc, notification_id LIMIT ?",
                 (stamp, limit)).fetchall()
             for row in rows:
                 token = f"lease-{uuid.uuid4().hex[:24]}"
@@ -618,6 +623,53 @@ class G04Store:
                                        "attempt_no": attempt_no, "outcome": outcome,
                                        "state": state, "terminal_reason": terminal})
         return self.notification(notification_id) or {}
+
+    def settle_stale_claims(self, *, moment: datetime, ttl_s: int) -> list[dict]:
+        """Terminally settle any claim older than an absolute bound, before anything is delivered.
+
+        CP02: an expired claim is not a lease-fencing question — no worker is completing it, and the
+        lease that once made it valid is long gone. It is a system settlement, so it is written here
+        rather than by pretending a worker completed a delivery it never attempted. A notification
+        that waited past the bound is settled with a terminal reason; it is never delivered late.
+        """
+        stamp = iso(moment)
+        settled: list[dict] = []
+        with self._write() as connection:
+            rows = connection.execute(
+                "SELECT * FROM g04_outbox WHERE state IN (?,?,?,?)",
+                (C.DELIVERY_PENDING, C.DELIVERY_RETRY_WAIT, C.DELIVERY_LEASED,
+                 C.DELIVERY_UNAVAILABLE)).fetchall()
+            for row in rows:
+                current = dict(row)
+                created = parse_utc(current.get("created_utc"))
+                if created is None:
+                    continue
+                age = (moment - created).total_seconds()
+                if age <= ttl_s:
+                    continue
+                attempt_no = int(current["attempt_count"] or 0) + 1
+                connection.execute(
+                    "INSERT INTO g04_delivery_attempt (attempt_id, notification_id, attempt_no,"
+                    " outcome, provider_ref, detail_json, at_utc) VALUES (?,?,?,?,?,?,?)",
+                    (f"{current['notification_id']}:settle:{attempt_no}", current["notification_id"],
+                     attempt_no, C.PROVIDER_ERROR, None,
+                     _canonical({"error": C.CLAIM_EXPIRED, "terminal": True,
+                                 "claim_expired": True, "age_s": age,
+                                 "settled_by": "g04-claim-expiry"}), stamp))
+                connection.execute(
+                    "UPDATE g04_outbox SET state=?, next_attempt_utc=NULL, lease_owner=NULL,"
+                    " lease_until_utc=NULL, lease_token=NULL, last_outcome=?, last_error=?,"
+                    " terminal_reason=?, updated_utc=? WHERE notification_id=?",
+                    (C.DELIVERY_TERMINAL_FAILED, C.PROVIDER_ERROR, C.CLAIM_EXPIRED,
+                     C.CLAIM_EXPIRED, stamp, current["notification_id"]))
+                self._append_audit(connection, at_utc=stamp, kind="outbox.claim_expired",
+                                   actor="g04-claim-expiry",
+                                   alert_id=current["alert_id"],
+                                   detail={"notification_id": current["notification_id"],
+                                           "age_s": age, "terminal_reason": C.CLAIM_EXPIRED})
+                settled.append({"notification_id": current["notification_id"],
+                                "reason": C.CLAIM_EXPIRED, "age_s": age})
+        return settled
 
     def expire_leases(self, *, moment: datetime) -> int:
         stamp = iso(moment)

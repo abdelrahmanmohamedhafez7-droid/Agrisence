@@ -77,7 +77,8 @@ class AlertLifecycle:
 
     def __init__(self, store, *, allocation: AllocationScope, authority=None, clock=None,
                  g02_root: str | None = None, g03_root: str | None = None,
-                 producers=None, opener=None) -> None:
+                 producers=None, opener=None, strict_provenance: bool = True,
+                 node_scopes: dict | None = None) -> None:
         self.store = store
         self.allocation = allocation
         self._clock = clock or store.clock
@@ -89,6 +90,12 @@ class AlertLifecycle:
         self.opener = opener if opener is not None else getattr(store, "opener", None)
         self.producers = producers if isinstance(producers, ProducerContract) else \
             ProducerContract(producers or C.DEFAULT_PRODUCERS)
+        # GC-G06-S01 CP02: origin is proven, not asserted. The default is strict; a fixture harness
+        # that wants label-only mechanics must say so explicitly and is then visibly non-operational.
+        self.strict_provenance = bool(strict_provenance)
+        #: Optional node -> (farm, plot) map. When configured, an indicator intent must correspond
+        #: exactly; an undeclared node is a refusal, never a default.
+        self.node_scopes = dict(node_scopes or {})
         if authority is None or isinstance(authority, G04Authority):
             self.authority = authority
         else:
@@ -118,7 +125,9 @@ class AlertLifecycle:
         if fact.kind not in C.FACT_SEVERITY:
             raise G04Refused(C.UNKNOWN_FACT_KIND,
                              f"{fact.kind!r} is not a fact G04 accepts as an alert cause")
-        producer = self.producers.require(fact)
+        producer = self.producers.require(
+            fact, evidence=(fact.provenance or {}).get("evidence"),
+            verifier=self._verify_producer_evidence, strict=self.strict_provenance)
         if fact.availability == C.FACT_UNAVAILABLE:
             raise G04Refused(C.FACT_UNAVAILABLE_REFUSED,
                              "an unavailable producer fact is not an event; it is not an alert")
@@ -262,6 +271,51 @@ class AlertLifecycle:
                 skipped.append({"capture_id": capture_id, "reason": exc.code})
         return {"admitted": admitted, "skipped": skipped}
 
+    def _verify_producer_evidence(self, producer: str, fact: ProducerFact, proof: dict) -> None:
+        """Re-derive the fact's origin from the producer's own durable record.
+
+        The proof travels with the derived fact (:func:`services.g04.facts.g03_facts` /
+        ``g02_facts`` attach it); this method does not trust it, it re-reads. A label plus a
+        plausible-looking dictionary is exactly the fabrication this control exists to refuse.
+        """
+        if producer == "g03-camera-lifecycle":
+            capture_id = str((proof or {}).get("capture_id") or "")
+            if not capture_id:
+                raise G04Refused(C.PRODUCER_UNVERIFIED,
+                                 "a G03 fact must carry the capture it was derived from")
+            evidence = self.capture_evidence(capture_id)
+            if not evidence:
+                raise G04Refused(C.PRODUCER_UNVERIFIED,
+                                 f"G03 has no durable capture {capture_id!r}")
+            receipt = verified_receipt(evidence)
+            if str((proof or {}).get("receipt_sha256") or "") != receipt["bytes_sha256"]:
+                raise G04Refused(C.PRODUCER_UNVERIFIED,
+                                 "the fact's receipt digest does not match G03's durable receipt")
+            scope = receipt.get("scope") or {}
+            if str(scope.get("farm") or "") != str(fact.farm) or \
+                    str(scope.get("plot") or "") != str(fact.plot):
+                raise G04Refused(C.PRODUCER_UNVERIFIED,
+                                 "the fact's scope does not correspond to the durable receipt's")
+            return
+        if producer == "g02-durable-scheduler":
+            event_id = str((proof or {}).get("event_id") or "")
+            if not event_id:
+                raise G04Refused(C.PRODUCER_UNVERIFIED,
+                                 "a G02 fact must carry the durable handoff event it came from")
+            if not self.g02_root:
+                raise G04Refused(C.EVIDENCE_NOT_DURABLE,
+                                 "no G02 allocation root is configured; a G02 fact cannot be "
+                                 "re-derived, so it is refused rather than believed")
+            from services.g04.facts import g02_handoff_events
+
+            events = (g02_handoff_events(self.g02_root, opener=self.opener) or {}).get("events") or []
+            if not any(str(event.get("event_id") or "") == event_id for event in events):
+                raise G04Refused(C.PRODUCER_UNVERIFIED,
+                                 f"G02 has no durable handoff event {event_id!r}")
+            return
+        raise G04Refused(C.PRODUCER_UNVERIFIED,
+                         f"no verifier exists for producer {producer!r}")
+
     def capture_evidence(self, capture_id: str, *, opener=None) -> dict | None:
         """Read G03's durable capture evidence through G03's own store, on ours/the caller's ledger."""
         if not self.g03_root:
@@ -347,7 +401,8 @@ class AlertLifecycle:
                            plot_id: str, actor, channel: str = "fcm",
                            principal_session: str | None = None) -> dict:
         scope = {"farm_id": farm_id, "plot_id": plot_id}
-        self._operational(actor, C.PERMISSION_ACT, scope)
+        # administrative act: registering who may be notified is OWNER-only, not an operational act
+        self._operational(actor, C.PERMISSION_NOTIFY, scope)
         synthetic = bool(self.authority and self.authority.synthetic)
         self.authority.require(as_actor(principal_id, principal_session, synthetic=synthetic),
                                C.PERMISSION_READ, farm=farm_id, plot=plot_id)
@@ -362,7 +417,7 @@ class AlertLifecycle:
         recipient = self.store.recipient(recipient_id)
         if recipient is None:
             raise G04Refused(C.RECIPIENT_NOT_REGISTERED, f"no recipient {recipient_id!r}")
-        self._operational(actor, C.PERMISSION_ACT, recipient)
+        self._operational(actor, C.PERMISSION_NOTIFY, recipient)
         return self.store.revoke_recipient(recipient_id=recipient_id, actor=actor_label(actor),
                                            at_utc=iso(self._clock()),
                                            authority_mode=self.authority_mode)
@@ -393,6 +448,9 @@ class AlertLifecycle:
         """Claim due notifications, revalidate each, and report honest per-item status."""
         moment = self._clock()
         recovered = self.store.expire_leases(moment=moment)
+        # CP02: an absolute bound on the claim. Settled before anything is claimed, so an expired
+        # notification can never be picked up and delivered late.
+        expired = self.store.settle_stale_claims(moment=moment, ttl_s=C.NOTIFICATION_CLAIM_TTL_S)
         claimed = self.store.claim_due(moment=moment, worker_id=worker_id,
                                        lease_s=C.DELIVERY_LEASE_S, limit=limit)
         results, refused = [], []
@@ -432,7 +490,8 @@ class AlertLifecycle:
                 provider_ref=outcome.get("provider_ref"),
                 detail=outcome.get("detail") or {}))
         return {"worker_id": worker_id, "recovered_leases": recovered,
-                "claimed": len(claimed), "results": results, "refused": refused}
+                "claimed": len(claimed), "results": results, "refused": refused,
+                "expired": expired}
 
     # -- indicator intent --------------------------------------------------- #
     def indicator_intent(self, *, node_id: str, facts: list[ProducerFact],
@@ -452,6 +511,34 @@ class AlertLifecycle:
             raise G04Refused(C.SCOPE_UNAVAILABLE,
                              "an indicator intent must name the node it is intended for")
         moment = moment or self._clock()
+        if self.node_scopes:
+            declared = self.node_scopes.get(node_id)
+            if declared is None:
+                raise G04Refused(C.NODE_SCOPE_UNDECLARED,
+                                 f"node {node_id!r} has no declared (farm, plot) correspondence")
+            declared_farm, declared_plot = declared
+            if farm_id is None and plot_id is None:
+                farm_id, plot_id = declared_farm, declared_plot
+            elif (farm_id, plot_id) != (declared_farm, declared_plot):
+                raise G04Refused(C.SCOPE_MISMATCH,
+                                 f"node {node_id!r} belongs to {declared_farm}/{declared_plot}, "
+                                 f"not {farm_id}/{plot_id}")
+        elif farm_id is None and plot_id is None:
+            # The evidence may declare the scope itself, but only unanimously: one farm/plot across
+            # every fact. A mixed or undeclared set has no correspondence G04 can attest to, and an
+            # indicator computed over it would be a claim about a scope nobody declared.
+            declared = {(fact.farm, fact.plot) for fact in facts
+                        if fact.availability != C.FACT_UNAVAILABLE}
+            if len(declared) > 1:
+                raise G04Refused(C.SCOPE_MISMATCH,
+                                 f"the evidence declares {sorted(declared)}; an indicator intent "
+                                 f"must correspond to exactly one (farm, plot)")
+            if declared:
+                farm_id, plot_id = next(iter(declared))
+            elif facts:
+                raise G04Refused(C.SCOPE_UNAVAILABLE,
+                                 "none of the evidence declares a (farm, plot); G04 does not "
+                                 "invent the scope an indicator reports on")
         open_alerts = [alert for alert in self.store.alerts(states=C.OPEN_STATES)
                        if alert["tenant_id"] == self.allocation.tenant_id
                        and (farm_id is None or alert["farm_id"] == farm_id)
@@ -459,7 +546,8 @@ class AlertLifecycle:
         critical = [alert for alert in open_alerts if alert["severity"] == C.SEVERITY_S1]
         unmuted_critical = [alert for alert in critical if not _muted(alert, moment)]
         health = health_evidence(facts, allocation=self.allocation, farm_id=farm_id,
-                                 plot_id=plot_id, now=moment)
+                                 plot_id=plot_id, now=moment,
+                                 verified_producers_only=self.strict_provenance)
 
         receipt, receipt_detail = self._verified_receipt(capture_id, farm_id=farm_id,
                                                          plot_id=plot_id, moment=moment)

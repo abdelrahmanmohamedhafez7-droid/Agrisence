@@ -66,10 +66,20 @@ def write_rule_candidate(allocation: Allocation, *, name: str = "rule1", key: st
             "artifact": f"{directory}/plugin.py", "reviewed": reviewed}
 
 
+def _offline(operation: str, target: str):
+    """The G05 campaign is an offline allocation harness; it declares that explicitly."""
+    from services.g01.operational_authority import offline_maintenance
+
+    return offline_maintenance(operation=operation, target=target,
+                               reason="G05 campaign offline allocation (reviewed rule candidate)")
+
+
 def register(allocation: Allocation, candidate: dict) -> dict:
     from services import core_component_registry as registry
 
-    return registry.register(candidate["name"], candidate["key"], candidate["spec_path"])
+    with _offline("rule.register", f'{candidate["name"]}/{candidate["key"]}') as grant:
+        return registry.register(candidate["name"], candidate["key"], candidate["spec_path"],
+                                 maintenance=grant)
 
 
 def preflight(allocation: Allocation, candidate: dict) -> dict:
@@ -81,19 +91,25 @@ def preflight(allocation: Allocation, candidate: dict) -> dict:
 def activate(allocation: Allocation, candidate: dict) -> dict:
     from services import core_component_registry as registry
 
-    return registry.activate(candidate["name"], candidate["key"])
+    with _offline("rule.activate", f'{candidate["name"]}/{candidate["key"]}') as grant:
+        return registry.activate(candidate["name"], candidate["key"], maintenance=grant)
 
 
 def rollback(allocation: Allocation, name: str = "rule1") -> dict:
     from services import core_component_registry as registry
 
-    return registry.rollback(name)
+    from services.core_component_registry import read_registry
+
+    target = f"{name}/{read_registry()['previous_active'].get(name) or ''}"
+    with _offline("rule.rollback", target) as grant:
+        return registry.rollback(name, maintenance=grant)
 
 
 def remove(allocation: Allocation, name: str, key: str) -> dict:
     from services import core_component_registry as registry
 
-    return registry.remove(name, key)
+    with _offline("rule.remove", f"{name}/{key}") as grant:
+        return registry.remove(name, key, maintenance=grant)
 
 
 def invoke(name: str, *args, **kwargs):

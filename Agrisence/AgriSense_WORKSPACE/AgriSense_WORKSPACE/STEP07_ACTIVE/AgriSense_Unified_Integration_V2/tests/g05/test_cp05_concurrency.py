@@ -35,12 +35,11 @@ def test_the_authorization_boundary_is_the_http_one_and_the_gap_is_reported(camp
     control = campaign["controls"]["authorization_boundary"]
     assert control["http_boundary_enforced"] is True
     assert control["http_boundary_evidence"]
-    assert sorted(control["in_process_mutations_without_permission_argument"]) == [
-        "core_component_registry.activate", "core_component_registry.register",
-        "model_lifecycle.activate", "model_lifecycle.register"]
+    # GC-G06-S01 CP01 closed this finding: the mutators now take an operational authority argument
+    # and refuse a caller that supplies neither an authorized actor nor an offline grant.
+    assert control["in_process_mutations_without_permission_argument"] == []
     finding = campaign["findings"]
-    assert finding["applied"] is False
-    assert finding["proposed_delta"]
+    assert finding["applied"] is False  # the historical record of the finding is preserved
 
 
 def test_an_unavailable_dependency_does_not_degrade_an_unrelated_consumer(campaign):

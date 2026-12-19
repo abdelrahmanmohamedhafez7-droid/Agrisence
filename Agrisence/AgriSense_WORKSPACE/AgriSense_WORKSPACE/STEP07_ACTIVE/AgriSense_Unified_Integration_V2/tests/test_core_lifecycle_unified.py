@@ -8,6 +8,47 @@ import pytest
 from tests.g01_test_support import authenticated_client as TestClient  # GC-S06: real session, private allocation
 from api.app import app
 from services import core_component_registry as core
+import os
+from contextlib import contextmanager
+
+from services.g01.operational_authority import offline_maintenance
+
+
+@contextmanager
+def _grant(operation, target):
+    """GC-G06-S01 CP01: the accepted lifecycle test declares the offline capability explicitly."""
+    previous = os.environ.get("AGRISENSE_OFFLINE_MAINTENANCE")
+    os.environ["AGRISENSE_OFFLINE_MAINTENANCE"] = "1"
+    try:
+        with offline_maintenance(operation=operation, target=target,
+                                 reason="accepted core-lifecycle test") as grant:
+            yield grant
+    finally:
+        if previous is None:
+            os.environ.pop("AGRISENSE_OFFLINE_MAINTENANCE", None)
+        else:
+            os.environ["AGRISENSE_OFFLINE_MAINTENANCE"] = previous
+
+
+def _register(name, key, src):
+    with _grant("rule.register", f"{name}/{key}") as grant:
+        return core.register(name, key, src, maintenance=grant)
+
+
+def _activate(name, key):
+    with _grant("rule.activate", f"{name}/{key}") as grant:
+        return core.activate(name, key, maintenance=grant)
+
+
+def _rollback(name):
+    target = f"{name}/{core.read_registry()['previous_active'].get(name) or ''}"
+    with _grant("rule.rollback", target) as grant:
+        return core.rollback(name, maintenance=grant)
+
+
+def _remove(name, key):
+    with _grant("rule.remove", f"{name}/{key}") as grant:
+        return core.remove(name, key, maintenance=grant)
 
 
 @pytest.fixture
@@ -68,16 +109,16 @@ def test_team_rules_four_pinned_preflight_green():
 def test_rule1_register_preflight_activation_rollback_without_editing_team_source(sandbox):
     src,plugin=_plugin(sandbox)
     original=core.digest(sandbox/'rules/rule1_soil_analysis.py')
-    assert core.register('rule1','test_v2',src)['status']=='registered_not_active'
+    assert _register('rule1','test_v2',src)['status']=='registered_not_active'
     assert core.selected('rule1')[0]=='team_v1_2_4'
     assert core.preflight('rule1','test_v2')['status']=='technical_preflight_passed'
-    assert core.activate('rule1','test_v2')['restart_required'] is True
+    assert _activate('rule1','test_v2')['restart_required'] is True
     result=core.invoke('rule1',{'measurements':{'ph':6.5}})
     assert result['plugin_executed'] is True
     assert core.selected('rule1')[0]=='test_v2'
     with pytest.raises(core.CoreComponentError,match='active/rollback'):
-        core.remove('rule1','test_v2')
-    assert core.rollback('rule1')['status']=='rolled_back_requires_restart'
+        _remove('rule1','test_v2')
+    assert _rollback('rule1')['status']=='rolled_back_requires_restart'
     assert core.selected('rule1')[0]=='team_v1_2_4'
     assert core.invoke('rule1',{'measurements':{'ph':6.5}}).get('plugin_executed') is None
     assert core.digest(sandbox/'rules/rule1_soil_analysis.py')==original
@@ -85,28 +126,28 @@ def test_rule1_register_preflight_activation_rollback_without_editing_team_sourc
 
 def test_bad_plugin_rejected_and_previous_kept(sandbox):
     src,_=_plugin(sandbox,evil=True)
-    core.register('rule1','test_v2',src)
+    _register('rule1','test_v2',src)
     with pytest.raises(core.CoreComponentError,match='execute devices'):
-        core.activate('rule1','test_v2')
+        _activate('rule1','test_v2')
     assert core.selected('rule1')[0]=='team_v1_2_4'
 
 
 def test_tampered_version_is_rejected(sandbox):
     src,p=_plugin(sandbox)
-    core.register('rule1','test_v2',src)
+    _register('rule1','test_v2',src)
     p.write_text(p.read_text()+'\n# changed after register\n')
     with pytest.raises(core.CoreComponentError,match='missing or changed'):
-        core.activate('rule1','test_v2')
+        _activate('rule1','test_v2')
     assert core.selected('rule1')[0]=='team_v1_2_4'
 
 
 def test_prevent_delete_active_or_previous_version(sandbox):
     # The active plugin cannot be deleted.
     with pytest.raises(core.CoreComponentError,match='active/rollback'):
-        core.remove('rule2', core.selected('rule2')[0])
+        _remove('rule2', core.selected('rule2')[0])
     # The previous (rollback) plugin cannot be deleted either.
     with pytest.raises(core.CoreComponentError,match='active/rollback'):
-        core.remove('rule2', core.status()['previous_active']['rule2'])
+        _remove('rule2', core.status()['previous_active']['rule2'])
     # The retained builtin stays registered in the live registry (rollback path).
     assert core.status()['components']['rule2'].get('team_v1_2_4') is not None
 

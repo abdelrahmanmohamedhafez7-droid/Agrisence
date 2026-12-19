@@ -105,11 +105,20 @@ def write_candidate(allocation: Allocation, *, key: str, version: str,
                           weights_path=weights_path)
 
 
+def _offline(operation: str, target: str):
+    """The G05 campaign is an offline allocation harness; it declares that explicitly."""
+    from services.g01.operational_authority import offline_maintenance
+
+    return offline_maintenance(operation=operation, target=target,
+                               reason="G05 campaign offline allocation (reviewed synthetic)")
+
+
 def register(candidate: ModelCandidate) -> dict:
     from agrisense import model_lifecycle
 
-    candidate.registered = model_lifecycle.register(candidate.crop, candidate.key,
-                                                    candidate.spec_path)
+    with _offline("model.register", f"{candidate.crop}/{candidate.key}") as grant:
+        candidate.registered = model_lifecycle.register(candidate.crop, candidate.key,
+                                                        candidate.spec_path, maintenance=grant)
     candidate.history.append({"operation": "register", "key": candidate.key,
                               "sha256": candidate.registered.get("weights_sha256")})
     return candidate.registered
@@ -124,7 +133,8 @@ def preflight(candidate: ModelCandidate) -> dict:
 def activate(candidate: ModelCandidate) -> dict:
     from agrisense import model_lifecycle
 
-    outcome = model_lifecycle.activate(candidate.crop, candidate.key)
+    with _offline("model.activate", f"{candidate.crop}/{candidate.key}") as grant:
+        outcome = model_lifecycle.activate(candidate.crop, candidate.key, maintenance=grant)
     candidate.history.append({"operation": "activate", "key": candidate.key,
                               "active_after": outcome.get("active_after")})
     return outcome
@@ -205,7 +215,8 @@ def attempt_registration_with_escaping_artifact(allocation: Allocation) -> dict:
     }
     path = allocation.write("specs/escape.json", json.dumps(spec, indent=2) + "\n")
     try:
-        model_lifecycle.register(CROP, "g05-escape", path)
+        with _offline("model.register", f"{CROP}/g05-escape") as grant:
+            model_lifecycle.register(CROP, "g05-escape", path, maintenance=grant)
     except Exception as exc:                              # noqa: BLE001
         return {"refused": True, "error_kind": type(exc).__name__, "detail": str(exc)[:200]}
     return {"refused": False, "error_kind": None, "detail": None}
@@ -236,7 +247,9 @@ def attempt_out_of_contract_class(candidate: ModelCandidate, allocation: Allocat
     try:
         from agrisense import model_lifecycle
 
-        model_lifecycle.register(mismatched.crop, mismatched.key, mismatched.spec_path)
+        with _offline("model.register", f"{mismatched.crop}/{mismatched.key}") as grant:
+            model_lifecycle.register(mismatched.crop, mismatched.key, mismatched.spec_path,
+                                     maintenance=grant)
         model_lifecycle.preflight(mismatched.crop, mismatched.key)
     except Exception as exc:                              # noqa: BLE001
         return {"refused": True, "error_kind": type(exc).__name__, "detail": str(exc)[:200],
@@ -271,7 +284,9 @@ def attempt_duplicate_registration(candidate: ModelCandidate) -> dict:
     from agrisense import model_lifecycle
 
     try:
-        model_lifecycle.register(candidate.crop, candidate.key, candidate.spec_path)
+        with _offline("model.register", f"{candidate.crop}/{candidate.key}") as grant:
+            model_lifecycle.register(candidate.crop, candidate.key, candidate.spec_path,
+                                     maintenance=grant)
     except Exception as exc:                              # noqa: BLE001
         return {"refused": True, "error_kind": type(exc).__name__, "detail": str(exc)[:200]}
     return {"refused": False, "error_kind": None, "detail": None}

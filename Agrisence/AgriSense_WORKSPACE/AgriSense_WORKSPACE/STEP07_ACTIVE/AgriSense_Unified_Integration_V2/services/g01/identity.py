@@ -183,6 +183,13 @@ PERMISSION_MATRIX: dict[str, frozenset] = {
     "crops:read": frozenset({ROLE_OWNER, ROLE_OPERATOR, ROLE_VIEWER}),
     "crops:write": frozenset({ROLE_OWNER, ROLE_OPERATOR}),
     "audit:read": frozenset({ROLE_OWNER}),
+    # GC-G06-S01 CP02, alert-specific contract (reviewed role decision, not borrowed):
+    #   alerts:read          -- any verified member of the scope may read its alerts
+    #   alerts:act           -- acknowledging/resolving/muting is an operational act
+    #   notifications:manage -- registering or revoking a recipient is administrative
+    "alerts:read": frozenset({ROLE_OWNER, ROLE_OPERATOR, ROLE_VIEWER}),
+    "alerts:act": frozenset({ROLE_OWNER, ROLE_OPERATOR}),
+    "notifications:manage": frozenset({ROLE_OWNER}),
 }
 
 SCRYPT_N = 2 ** 14

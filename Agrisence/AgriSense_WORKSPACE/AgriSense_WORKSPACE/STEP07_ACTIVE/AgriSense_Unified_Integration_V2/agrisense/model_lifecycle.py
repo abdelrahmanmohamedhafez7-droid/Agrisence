@@ -15,6 +15,11 @@ from pathlib import Path
 from . import registry
 from .adapters import normalize_rule_class
 
+#: GC-G06-S01 CP01: operational mutations are authorized through the accepted G01 authority, or
+#: through the explicitly isolated offline capability. There is no unguarded mutation path.
+from services.g01.operational_authority import (offline_maintenance, require_operational,
+                                                stamp)
+
 SUPPORTED_TYPES={
     'cucumber': {'cucumber_hybrid_v1', 'python_plugin_v1'},
     'tomato': {'tomato_efficientnet_b0', 'python_plugin_v1'},
@@ -91,11 +96,13 @@ def _validate_entry(crop:str, key:str, entry:dict, *, registration:bool=False) -
     return result
 
 
-def _atomic_registry_write(data:dict, *, operation:str, crop:str, key:str):
+def _atomic_registry_write(data:dict, *, operation:str, crop:str, key:str,
+                           authority:dict|None=None):
     path=registry.REGISTRY_PATH
     current=json.loads(path.read_text(encoding='utf-8'))
     expected_current=_sha(path)
-    if operation=='activate':
+    if operation in ('activate','rollback'):
+        data.setdefault('previous_active',{})[crop]=current['active'][crop]
         data['active'][crop]=key
     # Save last-known registry before replacing, supporting explicit manual recovery.
     if _sha(path)!=expected_current:
@@ -112,10 +119,15 @@ def _atomic_registry_write(data:dict, *, operation:str, crop:str, key:str):
     with (registry.ROOT/'MODEL_RELEASE_HISTORY.jsonl').open('a',encoding='utf-8') as f:
         f.write(json.dumps({'timestamp_utc':datetime.now(timezone.utc).isoformat(),
                             'operation':operation,'crop':crop,'version_key':key,
-                            'new_active':data['active'][crop], 'registry_sha256':_sha(path)})+'\n')
+                            'new_active':data['active'][crop], 'registry_sha256':_sha(path),
+                            **stamp(authority or {})})+'\n')
 
 
-def register(crop:str,key:str,spec_file:Path) -> dict:
+def register(crop:str,key:str,spec_file:Path, *, actor=None, maintenance=None) -> dict:
+    # Authorized before anything is read: an unauthenticated caller learns nothing about the
+    # registry, and cannot reach validation, preflight or the atomic write at all.
+    authority=require_operational(operation='model.register', target=f'{crop}/{key}',
+                                  actor=actor, maintenance=maintenance)
     data=registry.read_registry()
     if key in data['models'][crop]:
         raise ReleaseError(f'{crop}/{key} already registered; never overwrite versions in place')
@@ -123,7 +135,7 @@ def register(crop:str,key:str,spec_file:Path) -> dict:
     if any(item['version']==spec['version'] for item in data['models'][crop].values()):
         raise ReleaseError('Public model version name must be unique within each crop')
     data['models'][crop][key]=spec
-    _atomic_registry_write(data,operation='register',crop=crop,key=key)
+    _atomic_registry_write(data,operation='register',crop=crop,key=key,authority=authority)
     return spec
 
 
@@ -162,12 +174,38 @@ def preflight(crop:str,key:str,smoke_image:Path|None=None) -> dict:
             'scientific_accuracy_checked':False,'release_status':entry.get('release_status','development_only')}
 
 
-def activate(crop:str,key:str,smoke_image:Path|None=None) -> dict:
+def activate(crop:str,key:str,smoke_image:Path|None=None, *, actor=None, maintenance=None) -> dict:
+    authority=require_operational(operation='model.activate', target=f'{crop}/{key}',
+                                  actor=actor, maintenance=maintenance)
     outcome=preflight(crop,key,smoke_image)
     data=registry.read_registry()
-    _atomic_registry_write(data,operation='activate',crop=crop,key=key)
+    _atomic_registry_write(data,operation='activate',crop=crop,key=key,authority=authority)
     return {**outcome,'active_after':key,'restart_required':True,
+            'authority':stamp(authority),
             'note':'Development routing only. Stop and restart FastAPI; no scientific sign-off.'}
+
+
+def rollback(crop:str, *, actor=None, maintenance=None) -> dict:
+    """Restore the version that was active before the last activation.
+
+    Rollback is an activation of an immutable version, so it requires exactly the same operational
+    authority, and it writes the same history row (``operation='rollback'``). History is append-only:
+    the version being replaced stays registered.
+    """
+    data=registry.read_registry()
+    previous=(data.get('previous_active') or {}).get(crop)
+    authority=require_operational(operation='model.rollback', target=f'{crop}/{previous or ""}',
+                                  actor=actor, maintenance=maintenance)
+    if not previous:
+        raise ReleaseError(f'No previous model version recorded for {crop}; nothing to roll back to')
+    if previous not in data['models'][crop]:
+        raise ReleaseError(f'Previous model version {crop}/{previous} is no longer registered')
+    outcome=preflight(crop,previous)
+    current=registry.read_registry()
+    _atomic_registry_write(current,operation='rollback',crop=crop,key=previous,authority=authority)
+    return {**outcome,'active_after':previous,'restart_required':True,'authority':stamp(authority),
+            'note':'Rollback re-activates an immutable version; history and the replaced version '
+                   'are preserved.'}
 
 
 def status() -> dict:
@@ -191,12 +229,31 @@ def main(argv=None):
         sp.add_argument('--crop',choices=SUPPORTED_TYPES.keys(),required=True)
         sp.add_argument('--key',required=True)
         sp.add_argument('--smoke-image',type=Path,help='optional local leaf photo for technical smoke')
+    rb=sub.add_parser('rollback',help='re-activate the version recorded as previous_active')
+    rb.add_argument('--crop',choices=SUPPORTED_TYPES.keys(),required=True)
+    for cmd in ('register','activate','rollback'):
+        sp=sub._name_parser_map[cmd]
+        sp.add_argument('--reason',default=None,
+                        help='declared reason; the CLI is the offline maintenance capability')
     args=parser.parse_args(argv)
     try:
         if args.command=='status': result=status()
-        elif args.command=='register':result=register(args.crop,args.key,args.spec)
         elif args.command=='preflight':result=preflight(args.crop,args.key,args.smoke_image)
-        else:result=activate(args.crop,args.key,args.smoke_image)
+        elif args.command=='register':
+            with offline_maintenance(operation='model.register', target=f'{args.crop}/{args.key}',
+                                     reason=args.reason or '') as grant:
+                result=register(args.crop,args.key,args.spec,maintenance=grant)
+        elif args.command=='activate':
+            with offline_maintenance(operation='model.activate', target=f'{args.crop}/{args.key}',
+                                     reason=args.reason or '') as grant:
+                result=activate(args.crop,args.key,args.smoke_image,maintenance=grant)
+        else:
+            data=registry.read_registry()
+            previous=(data.get('previous_active') or {}).get(args.crop)
+            with offline_maintenance(operation='model.rollback',
+                                     target=f'{args.crop}/{previous or ""}',
+                                     reason=args.reason or '') as grant:
+                result=rollback(args.crop,maintenance=grant)
     except Exception as exc:
         parser.exit(2,'FAILED (no activation committed): '+str(exc)+'\n')
     print(json.dumps(result,indent=2,ensure_ascii=False))

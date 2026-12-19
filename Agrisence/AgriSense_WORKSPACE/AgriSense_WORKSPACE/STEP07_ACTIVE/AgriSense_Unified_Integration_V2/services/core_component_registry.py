@@ -17,6 +17,12 @@ from datetime import datetime, timezone
 from pathlib import Path
 from threading import RLock
 
+#: GC-G06-S01 CP01: every operational mutation of this registry is authorized. There is no
+#: unguarded path: a missing actor is a refusal, and the only other door is the explicitly isolated
+#: offline maintenance grant.
+from services.g01.operational_authority import (offline_maintenance, require_operational)
+from services.g01.operational_authority import stamp as authority_stamp
+
 ROOT = Path(__file__).resolve().parents[1]
 REGISTRY_PATH = ROOT / 'config' / 'core_component_registry.json'
 NAMES = ('rule1','rule2','rule3','rule4')
@@ -102,6 +108,26 @@ def _load_callable(name: str, key: str, entry: dict):
     return fn
 
 
+def active_module(name: str):
+    """The loaded module of the *active* version of ``name``.
+
+    Used by callers that need an auxiliary function of the same reviewed, active rule version rather
+    than a module-global import — the routing correction in ``api/unified_workflow.py``.
+    """
+    key,entry=selected(name)
+    p=verified(name,entry)
+    if entry['type']=='team_builtin_v1':
+        _,module,_fn=BUILTIN[name]
+        return key,importlib.import_module(module)
+    modname='agrisense_core_'+name+'_'+key+'_'+entry['artifact_sha256'][:12]
+    spec=importlib.util.spec_from_file_location(modname,p)
+    if spec is None or spec.loader is None:
+        raise CoreComponentError('Cannot load team rule candidate')
+    module=importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return key,module
+
+
 def _validate_result(name: str, output):
     from rules.common import Result
     if name in ('rule3','rule4'):
@@ -164,7 +190,7 @@ def preflight(name:str,key:str):
             'agronomically_approved':False}
 
 
-def _commit(reg:dict, operation:str,name:str,key:str):
+def _commit(reg:dict, operation:str,name:str,key:str, *, authority:dict|None=None):
     bdir=ROOT/'core_component_release_backups';bdir.mkdir(exist_ok=True)
     stamp=datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%S%fZ')+'-'+uuid.uuid4().hex[:7]
     backup=bdir/(stamp+'.json');backup.write_bytes(REGISTRY_PATH.read_bytes())
@@ -175,10 +201,13 @@ def _commit(reg:dict, operation:str,name:str,key:str):
     finally:tmp.unlink(missing_ok=True)
     with (ROOT/'CORE_COMPONENT_RELEASE_HISTORY.jsonl').open('a',encoding='utf-8') as f:
         f.write(json.dumps({'timestamp':stamp,'operation':operation,'component':name,
-                            'version':key,'backup':str(backup.relative_to(ROOT))})+'\n')
+                            'version':key,'backup':str(backup.relative_to(ROOT)),
+                            **authority_stamp(authority or {})})+'\n')
 
 
-def register(name:str,key:str,spec_path:Path):
+def register(name:str,key:str,spec_path:Path, *, actor=None, maintenance=None):
+    authority=require_operational(operation='rule.register', target=f'{name}/{key}',
+                                  actor=actor, maintenance=maintenance)
     if name not in NAMES or not re.fullmatch(r'[A-Za-z0-9_-]{1,48}',key):
         raise CoreComponentError('Invalid rule/key')
     spec=json.loads(spec_path.read_text(encoding='utf-8'))
@@ -196,11 +225,13 @@ def register(name:str,key:str,spec_path:Path):
         if key in reg['components'][name]:raise CoreComponentError('Version key is immutable and already registered')
         new=copy.deepcopy(reg)
         new['components'][name][key]=spec
-        _commit(new,'register',name,key)
+        _commit(new,'register',name,key,authority=authority)
     return {'status':'registered_not_active','component':name,'key':key}
 
 
-def activate(name:str,key:str):
+def activate(name:str,key:str, *, actor=None, maintenance=None):
+    authority=require_operational(operation='rule.activate', target=f'{name}/{key}',
+                                  actor=actor, maintenance=maintenance)
     status=preflight(name,key)
     with LOCK:
         old=read_registry()
@@ -210,14 +241,16 @@ def activate(name:str,key:str):
         new=copy.deepcopy(old)
         new['previous_active'][name]=old['active'][name]
         new['active'][name]=key
-        _commit(new,'activate',name,key)
+        _commit(new,'activate',name,key,authority=authority)
     return {**status,'status':'activated_requires_restart','restart_required':True}
 
 
-def rollback(name:str):
+def rollback(name:str, *, actor=None, maintenance=None):
     reg=read_registry()
     if name not in NAMES:raise CoreComponentError('Unknown rule')
     key=reg['previous_active'].get(name)
+    authority=require_operational(operation='rule.rollback', target=f'{name}/{key or ""}',
+                                  actor=actor, maintenance=maintenance)
     if not key:raise CoreComponentError('No previous core rule version')
     status=preflight(name,key)
     with LOCK:
@@ -226,11 +259,13 @@ def rollback(name:str):
         out=copy.deepcopy(newer)
         out['previous_active'][name]=newer['active'][name]
         out['active'][name]=key
-        _commit(out,'rollback',name,key)
+        _commit(out,'rollback',name,key,authority=authority)
     return {**status,'status':'rolled_back_requires_restart','restart_required':True}
 
 
-def remove(name:str,key:str):
+def remove(name:str,key:str, *, actor=None, maintenance=None):
+    authority=require_operational(operation='rule.remove', target=f'{name}/{key}',
+                                  actor=actor, maintenance=maintenance)
     # Never delete actual code or an active/previous version. This is a safe
     # deregistration only: dependencies and prior releases are preserved.
     if name not in NAMES:raise CoreComponentError('Unknown rule')
@@ -240,7 +275,7 @@ def remove(name:str,key:str):
             raise CoreComponentError('Cannot delete active/rollback dependency; activate a replacement first')
         if key not in reg['components'][name]:raise CoreComponentError('Unknown version')
         new=copy.deepcopy(reg);del new['components'][name][key]
-        _commit(new,'deregister',name,key)
+        _commit(new,'deregister',name,key,authority=authority)
     return {'status':'deregistered','files_deleted':False}
 
 
@@ -265,14 +300,25 @@ def main(argv=None):
     for name in ('rollback','remove'):
         a=sub.add_parser(name);a.add_argument('--component',choices=NAMES,required=True)
         if name=='remove':a.add_argument('--key',required=True)
+    for name in ('register','activate','rollback','remove'):
+        sub._name_parser_map[name].add_argument('--reason',default=None,
+            help='declared reason; the CLI is the offline maintenance capability')
     args=p.parse_args(argv)
+    def _target():
+        if args.action=='rollback':
+            return f"{args.component}/{read_registry()['previous_active'].get(args.component) or ''}"
+        return f"{args.component}/{getattr(args,'key','') or ''}"
+    offline = {'register':'register','activate':'activate','rollback':'rollback','remove':'remove'}
     try:
         if args.action=='status':res=status()
-        elif args.action=='register':res=register(args.component,args.key,args.spec)
         elif args.action=='preflight':res=preflight(args.component,args.key)
-        elif args.action=='activate':res=activate(args.component,args.key)
-        elif args.action=='rollback':res=rollback(args.component)
-        else:res=remove(args.component,args.key)
+        else:
+            with offline_maintenance(operation='rule.'+offline[args.action], target=_target(),
+                                     reason=args.reason or '') as grant:
+                if args.action=='register':res=register(args.component,args.key,args.spec,maintenance=grant)
+                elif args.action=='activate':res=activate(args.component,args.key,maintenance=grant)
+                elif args.action=='rollback':res=rollback(args.component,maintenance=grant)
+                else:res=remove(args.component,args.key,maintenance=grant)
         print(json.dumps(res,indent=2))
     except (CoreComponentError,ValueError) as exc:
         p.exit(2,'FAILED (no activation): '+str(exc)+'\n')

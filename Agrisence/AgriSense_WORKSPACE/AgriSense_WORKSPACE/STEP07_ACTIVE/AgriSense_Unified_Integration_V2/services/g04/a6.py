@@ -45,8 +45,12 @@ G04_CAMPAIGN = "g04-alerts-a6"
 #: was reconciled. (53 = 33 G04 state opens + 20 delegated: 14 G02 handoff reads, 6 G03 durable
 #: reads. S01 pinned 48; R1 raised it because resolution now re-reads G02's durable audit itself
 #: and the indicator re-reads G03's receipt rather than trusting a caller-supplied projection --
-#: the reconciliation reports the increase instead of hiding it.)
-G04_CAMPAIGN_OPENS = 53
+#: the reconciliation reports the increase instead of hiding it. GC-G06-S01 CP02 raised it again
+#: (53 -> 55) because admission now re-derives each fact's origin instead of believing its
+#: producer label: one extra G02 handoff read, one extra G03 durable capture read. It is 56, not
+#: 55, because the absolute claim-expiry settlement opens the state database once per worker pass
+#: before anything is claimed -- a late notification is settled, never delivered late.)
+G04_CAMPAIGN_OPENS = 56
 
 
 def g04_population_sources() -> dict:

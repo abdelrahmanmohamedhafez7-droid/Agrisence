@@ -144,11 +144,13 @@ BUZZER_CRITICAL = "CRITICAL"
 # --------------------------------------------------------------------------- #
 # Authority mapping (bounded)
 # --------------------------------------------------------------------------- #
-#: G01's permission matrix is accepted and may not be extended by this candidate. G04 therefore
-#: maps its two operations onto existing permissions and records the gap in the dependency
-#: register: a production `alerts:*` permission needs an owner-approved G01 extension.
-PERMISSION_READ = "inventory:read"
-PERMISSION_ACT = "device:manage"
+#: GC-G06-S01 CP02: the alert-specific contract is now a reviewed G01 permission family, added with
+#: an explicit role decision (OWNER/OPERATOR act, all members read, OWNER manages recipients). G04 no
+#: longer borrows `inventory:read`/`device:manage`, and a caller holding an unrelated permission is
+#: not admitted to an alert operation.
+PERMISSION_READ = "alerts:read"
+PERMISSION_ACT = "alerts:act"
+PERMISSION_NOTIFY = "notifications:manage"
 
 # --------------------------------------------------------------------------- #
 # Refusal codes -- one per failed correspondence, so a control can assert the reason
@@ -195,6 +197,22 @@ DEFAULT_PRODUCERS = ("f01-sensor-gateway", "f02c-liveness-monitor", "f02c-freshn
                      "g02-durable-scheduler", "g03-camera-lifecycle")
 
 AUTHORITY_UNAVAILABLE = "AUTHORITY_UNAVAILABLE"
+#: GC-G06-S01 CP02: a producer label is a claim, not proof of origin.
+PRODUCER_UNVERIFIED = "PRODUCER_UNVERIFIED"
+PRODUCER_UNSUPPORTED = "PRODUCER_UNSUPPORTED"
+NODE_SCOPE_UNDECLARED = "NODE_SCOPE_UNDECLARED"
+CLAIM_EXPIRED = "CLAIM_EXPIRED"
+CLAIM_SUPERSEDED = "CLAIM_SUPERSEDED"
+
+#: An absolute bound on how long a notification claim may live before dispatch. Not a retry policy:
+#: an expired claim is settled terminally rather than delivered late.
+NOTIFICATION_CLAIM_TTL_S = 3600
+
+#: Producer labels whose facts this candidate can *re-derive* from durable evidence.
+VERIFIED_PRODUCERS = ("g02-durable-scheduler", "g03-camera-lifecycle")
+#: Producer labels the accepted boundary does not expose a verifier for. Facts carrying them are
+#: admitted as attention evidence only and can never support a healthy claim.
+UNVERIFIED_PRODUCERS = ("f01-sensor-gateway", "f02c-liveness-monitor", "f02c-freshness-monitor")
 AUTHORITY_SYNTHETIC_NOT_OPERATIONAL = "AUTHORITY_SYNTHETIC_NOT_OPERATIONAL"
 PRODUCER_NOT_AUTHORIZED = "PRODUCER_NOT_AUTHORIZED"
 STATE_CONFLICT = "STATE_CONFLICT"

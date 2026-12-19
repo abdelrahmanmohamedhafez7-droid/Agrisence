@@ -18,13 +18,30 @@ from datetime import datetime, timezone
 from typing import Any as AnyT
 from services.weather_provider import resolve_weather, WeatherProviderError
 from rules.common import Reading
-from services.core_component_registry import invoke
+from services.core_component_registry import active_module, invoke, selected
 from preprocessing.feature_compatibility import (guard_consumer_evidence, EvidenceNotEligible, legacy_consumer_disposition,
                                                  separate_optional_rule1_nutrients, separate_optional_s1_evidence,
                                                  s1_unavailable_summary, annotate_s1_nutrition_unavailability)
-from rules.rule1_soil_analysis import analyze_soil
-from rules.nutrition_assessment import assess_nutrition
-from rules.soil_texture import analyze_texture
+# GC-G06-S01 CP01: Rule 1 is executed through the reviewed lifecycle, not by importing the module
+# here. The two auxiliary analyses below are resolved from the *active* rule1 version's module when
+# it provides them, and otherwise from the pinned reviewed helper module - with the resolution
+# recorded in the response so a caller can see which one ran.
+from rules.nutrition_assessment import assess_nutrition as _pinned_assess_nutrition
+from rules.soil_texture import analyze_texture as _pinned_analyze_texture
+
+
+def _active_rule1_auxiliary(attribute, fallback):
+    """Resolve an auxiliary analysis from the active rule1 version, else the pinned helper."""
+    try:
+        key, module = active_module("rule1")
+    except Exception as exc:                                   # noqa: BLE001 - recorded, not hidden
+        return fallback, {"resolution": "pinned-reviewed-helper", "component_key": None,
+                          "reason": f"active rule1 module unavailable: {type(exc).__name__}"}
+    candidate = getattr(module, attribute, None)
+    if callable(candidate):
+        return candidate, {"resolution": "active-version-module", "component_key": key}
+    return fallback, {"resolution": "pinned-reviewed-helper", "component_key": key,
+                      "reason": "the active rule1 version does not define this auxiliary analysis"}
 from services.preplanting_service import evaluate_preplanting
 from services.profile_service import ProfileService
 from services.workflow_graph import plan_for, WorkflowGraphError
@@ -1151,7 +1168,11 @@ def _result(item: WorkflowRequest) -> dict[str, Any]:
         if payload is not None:
             rule1_payload = {key: value for key, value in payload.items()
                              if key not in ("nutrients", "particle_size")}
-            result["soil_monitoring"] = analyze_soil(rule1_payload)
+            rule1_key, _rule1_entry = selected("rule1")
+            result["soil_monitoring"] = invoke("rule1", rule1_payload)
+            result["rule1_routing"] = {"component_key": rule1_key,
+                                       "route": "services.core_component_registry.invoke",
+                                       "direct_module_import": False}
             result["soil_monitoring"]["input_compatibility"] = {
                 **legacy_consumer_disposition(),
                 "excluded_optional_measurements": [
@@ -1172,7 +1193,10 @@ def _result(item: WorkflowRequest) -> dict[str, Any]:
         if payload is not None:
             nutrition_input = payload.get("nutrients")
             guard_consumer_evidence("nutrition", structured_nutrients=nutrition_input)
-            nutrition_result = assess_nutrition(
+            _nutrition_fn, _nutrition_route = _active_rule1_auxiliary(
+                "assess_nutrition", _pinned_assess_nutrition)
+            result["rule1_auxiliary"] = {"nutrition": _nutrition_route}
+            nutrition_result = _nutrition_fn(
                 result["soil_monitoring"],
                 structured_nutrients=nutrition_input,
                 environment=item.environment,
@@ -1186,9 +1210,13 @@ def _result(item: WorkflowRequest) -> dict[str, Any]:
                              "growing_medium": payload.get("growing_medium"),
                              "particle_size": payload.get("particle_size")}
             guard_consumer_evidence("texture", texture_input)
+            _texture_fn, _texture_route = _active_rule1_auxiliary(
+                "analyze_texture", _pinned_analyze_texture)
+            result["rule1_auxiliary"] = {**result.get("rule1_auxiliary", {}),
+                                         "texture": _texture_route}
             result["soil_texture"] = ({"status": "input_evidence_unavailable", "classification": None,
                                        "input_compatibility": s1_unavailable_summary(excluded_texture)}
-                                      if excluded_texture else analyze_texture(texture_input))
+                                      if excluded_texture else _texture_fn(texture_input))
     else:
         result["soil_monitoring"] = {"status":"awaiting_7in1_soil_sensor_data"}
         result["skipped_components"].append("rule1_missing_soil_data")
