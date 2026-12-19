@@ -67,6 +67,56 @@ export const DECLARED_SYNTHETIC_DEFAULTS = Object.freeze({
   Iglob: 350
 });
 
+/**
+ * Input sanity bounds for the operator's declared synthetic values.
+ *
+ * These are *type and plausibility* guards so a typo (a temperature of 2450, a negative
+ * humidity) is caught before it reaches the model. They are deliberately loose and are
+ * NOT agronomic limits, safety thresholds or model bounds — this build does not own any
+ * of those, and a value inside these ranges carries no approval of any kind.
+ */
+export const SYNTHETIC_INPUT_BOUNDS = Object.freeze({
+  Tair: { min: -20, max: 60, step: 0.1, unit: "°C", label: "Air temperature" },
+  Rhair: { min: 0, max: 100, step: 0.1, unit: "%", label: "Relative humidity" },
+  CO2air: { min: 0, max: 5000, step: 1, unit: "declared", label: "CO₂ (declared, unmeasured)" },
+  VentLee: { min: 0, max: 20, step: 0.1, unit: "m/s", label: "Vent leeward (declared)" },
+  Ventwind: { min: 0, max: 20, step: 0.1, unit: "m/s", label: "Vent windward (declared)" },
+  Tout: { min: -20, max: 60, step: 0.1, unit: "°C", label: "Outdoor temperature (declared)" },
+  Rhout: { min: 0, max: 100, step: 0.1, unit: "%", label: "Outdoor humidity (declared)" },
+  Windsp: { min: 0, max: 60, step: 0.1, unit: "m/s", label: "Outdoor wind speed (declared)" },
+  Rain: { min: 0, max: 500, step: 0.1, unit: "declared", label: "Rain (declared)" },
+  Iglob: { min: 0, max: 1500, step: 1, unit: "W/m²", label: "Global irradiance (declared, unmeasured)" }
+});
+
+/**
+ * Validates the operator's declared values. Returns the accepted numbers and a list of
+ * problems; a problem is shown to the operator and blocks the send, because a silently
+ * clamped value would be a value nobody declared.
+ */
+export function validateSyntheticInputs(values = {}) {
+  const accepted = {};
+  const problems = [];
+  for (const feature of MODEL_FEATURES) {
+    const spec = SYNTHETIC_INPUT_BOUNDS[feature];
+    const raw = values[feature];
+    if (raw === undefined || raw === null || raw === "") {
+      accepted[feature] = DECLARED_SYNTHETIC_DEFAULTS[feature];
+      continue;
+    }
+    const parsed = Number(raw);
+    if (!Number.isFinite(parsed)) {
+      problems.push({ feature, message: `${spec.label} must be a number, not "${raw}".` });
+      continue;
+    }
+    if (parsed < spec.min || parsed > spec.max) {
+      problems.push({ feature, message: `${spec.label} must be between ${spec.min} and ${spec.max} ${spec.unit}; ${parsed} is outside that input range.` });
+      continue;
+    }
+    accepted[feature] = parsed;
+  }
+  return Object.freeze({ values: Object.freeze(accepted), problems: Object.freeze(problems), ok: problems.length === 0 });
+}
+
 /** The six-reading window the model contract requires, as the model sees it. */
 export function syntheticWindow(base = {}) {
   const now = Date.now();
@@ -192,7 +242,7 @@ export class BackendSource {
     // authorized view, and substituting fixtures would be exactly the fallback this
     // build refuses. A 401 therefore fails the snapshot.
     const identity = (await this.request("/api/v1/g01/me")).body;
-    const [config, registry, crops, components, integration, sensors, iot, audit] = await Promise.all([
+    const [config, registry, crops, components, integration, sensors, iot, audit, plan, dependencies] = await Promise.all([
       this.request("/api/v1/config").then((r) => r.body),
       this.request("/api/v1/models/registry").then((r) => r.body),
       this.request("/api/v1/models/crops").then((r) => r.body),
@@ -200,6 +250,9 @@ export class BackendSource {
       this.request("/api/v1/integration/status").then((r) => r.body),
       this.request("/api/v1/sensors/registry").then((r) => r.body),
       this.request("/api/v1/iot/status").then((r) => r.body),
+      // The plan is the service's own account of which engines a journey runs.
+      this.request("/api/v1/workflow/plan").then((r) => r.body).catch(() => null),
+      this.request("/api/v1/workflow/dependencies").then((r) => r.body).catch(() => null),
       this.request("/api/v1/g01/audit").then((r) => r.body).catch(() => ({ entries: [] }))
     ]);
     const scoped = await this.scopedCollections(identity);
@@ -269,11 +322,42 @@ export class BackendSource {
         sensors,
         iot,
         audit,
+        plan,
+        dependencies,
+        scheduler: await this.schedulerProbe(),
         capabilities: CAPABILITIES,
         endpoints: this.endpointsUsed()
       })
     });
     return snapshot;
+  }
+
+  /**
+   * The durable scheduler is a separate service boundary. Its status endpoint answers
+   * 503 with its own reason when this allocation is not admitted to it; that answer is
+   * reported verbatim instead of being turned into "scheduling unavailable" boilerplate.
+   */
+  async schedulerProbe() {
+    try {
+      const { status, body } = await this.request("/api/v1/g02/scheduler/status", { allowStatus: [503] });
+      return Object.freeze({
+        reachable: status === 200,
+        status,
+        reason: status === 200 ? null : (body?.detail?.detail ?? body?.detail ?? `HTTP ${status}`),
+        code: body?.detail?.code ?? null,
+        body
+      });
+    } catch (error) {
+      return Object.freeze({ reachable: false, status: null, reason: error?.message ?? String(error), code: null, body: null });
+    }
+  }
+
+  async workflowPlan() {
+    return (await this.request("/api/v1/workflow/plan")).body;
+  }
+
+  async workflowDependencies() {
+    return (await this.request("/api/v1/workflow/dependencies")).body;
   }
 
   endpointsUsed() {
@@ -287,7 +371,10 @@ export class BackendSource {
       "GET /api/v1/components",
       "GET /api/v1/integration/status",
       "GET /api/v1/sensors/registry",
-      "GET /api/v1/iot/status"
+      "GET /api/v1/iot/status",
+      "GET /api/v1/workflow/plan",
+      "GET /api/v1/workflow/dependencies",
+      "GET /api/v1/g02/scheduler/status"
     ]);
   }
 
@@ -537,13 +624,30 @@ export class BackendSource {
     return Object.freeze({ status, result: body, cropType, setting });
   }
 
+  /**
+   * Simulation-only reset. `DELETE /api/v1/readings` drops the readings buffer for one
+   * scope. It does not touch the identity store, the durable scheduler, irrigation
+   * state, window overrides or any audit record, and this method says so in its result
+   * so the GUI can repeat it rather than imply a wider reset than it performed.
+   */
   async resetBuffer({ farm, plot } = {}) {
     const query = new URLSearchParams();
     if (farm) query.set("farm", farm);
     if (plot) query.set("plot", plot);
     const suffix = query.toString() ? `?${query}` : "";
     const { status, body } = await this.request(`/api/v1/readings${suffix}`, { method: "DELETE" });
-    return Object.freeze({ status, result: body });
+    return Object.freeze({
+      status,
+      result: body,
+      scope: Object.freeze({ farm: farm ?? null, plot: plot ?? null }),
+      doesNotTouch: Object.freeze([
+        "the G01 identity and authority store",
+        "the G02 durable scheduler",
+        "irrigation state and pump operations",
+        "ventilation state and overrides",
+        "any audit or evidence record"
+      ])
+    });
   }
 
   async schedulerStatus() {

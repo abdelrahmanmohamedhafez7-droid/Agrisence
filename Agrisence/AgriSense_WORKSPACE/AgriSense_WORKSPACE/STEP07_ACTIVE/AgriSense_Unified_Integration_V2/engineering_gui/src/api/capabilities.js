@@ -51,6 +51,22 @@ export const CAPABILITIES = Object.freeze([
     note: "Canonical core, disease source and component registry versions."
   },
   {
+    id: "workflow-plan",
+    page: "journeys",
+    label: "Journey plan and engine sequence",
+    status: STATUS.IMPLEMENTED,
+    route: F("/api/v1/workflow/plan"),
+    note: "The service's own account of which engines each journey runs; the studio displays it unchanged."
+  },
+  {
+    id: "workflow-dependencies",
+    page: "diagnostics",
+    label: "Dependency inventory",
+    status: STATUS.IMPLEMENTED,
+    route: F("/api/v1/workflow/dependencies"),
+    note: "Crop profiles, climate models and protected deletions, as the backend lists them."
+  },
+  {
     id: "mqtt-transport",
     page: "overview",
     label: "Live MQTT telemetry transport",
@@ -161,7 +177,7 @@ export const CAPABILITIES = Object.freeze([
     page: "diagnostics",
     label: "Durable worker / scheduler status",
     status: STATUS.EXTERNAL,
-    reason: "Reported 503 G02_NOT_CONFIGURED unless AGRISENSE_G02_ROOT names a durable scheduler allocation; the GUI shows the refusal verbatim.",
+    reason: "GET /api/v1/g02/scheduler/status answers 503 G02_BINDING_MISMATCH in this allocation (AGRISENCE_G01_DB is not inside the admitted allocation). The GUI shows that answer verbatim and starts no worker.",
     route: F("/api/v1/g02/scheduler/status")
   },
 
@@ -228,7 +244,7 @@ export const CAPABILITIES = Object.freeze([
     page: "camera",
     label: "Physical capture receipt",
     status: STATUS.EXTERNAL,
-    reason: "No camera is commissioned; the GUI reports the upload it actually sent and the model identity that answered, never a capture it did not make."
+    reason: "No camera is commissioned and no capture or heartbeat route is exposed. The GUI reports the upload it actually sent and the model identity that answered, and refuses to render a heartbeat as a capture."
   },
 
   /* ---------------- Alerts and timeline ---------------- */
@@ -245,14 +261,14 @@ export const CAPABILITIES = Object.freeze([
     page: "alerts",
     label: "Alert lifecycle (acknowledge / resolve)",
     status: STATUS.UNAVAILABLE,
-    reason: "This build exposes no alerts API: there is no alert store, so no acknowledgement or resolution can be recorded and none is offered."
+    reason: "The G04 alert lifecycle (acknowledge / resolve) exists in the backend services, but this application mounts no HTTP route for it. Nothing here can record an acknowledgement, so no button offers one."
   },
   {
     id: "notification-delivery",
     page: "alerts",
     label: "Push notification delivery",
     status: STATUS.EXTERNAL,
-    reason: "No APNs/FCM provider is configured; delivery is neither performed nor claimed."
+    reason: "Notification intents are created inside the same unmounted G04 boundary and no delivery status is exposed. Delivery is neither performed nor inferred from an alert's state."
   },
 
   /* ---------------- Diagnostics and settings ---------------- */

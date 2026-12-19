@@ -140,3 +140,94 @@ export function exportFile(payload, format) {
   if (format === "csv") return { filename: "agrisense-workspace-export.csv", mime: "text/csv; charset=utf-8", body: toCsv(payload) };
   throw new Error(`unsupported export format: ${String(format)}`);
 }
+
+/* ------------------------------------------------------------------ */
+/* Session evidence                                                    */
+/* ------------------------------------------------------------------ */
+
+export const EVIDENCE_SCHEMA = "agrisense.engineering-session-evidence/v1";
+
+/**
+ * Evidence a reviewer can check: which profile was active, what the proxy reported, which
+ * endpoints the studio actually called, what each action returned, and where the data in
+ * the view came from. It contains no token, no cookie, no password and no filesystem path.
+ */
+export function buildEvidencePayload({
+  profileId,
+  availability = null,
+  snapshot = null,
+  actionLog = [],
+  scheduler = null,
+  version = null,
+  locale = null,
+  theme = null,
+  capturedAt = new Date().toISOString(),
+  limits = []
+} = {}) {
+  return {
+    schema: EVIDENCE_SCHEMA,
+    captured_at: capturedAt,
+    studio: { version: version ?? null, locale: locale ?? null, theme: theme ?? null },
+    profile: {
+      id: profileId ?? null,
+      synthetic: true,
+      note: "Values in this session were declared synthetic inputs or backend-computed results. No measurement was taken and no physical command was issued."
+    },
+    proxy: availability
+      ? {
+        configured: Boolean(availability.configured),
+        authenticated: Boolean(availability.authenticated),
+        backend: availability.backend ?? null,
+        enrolled_hardware: Boolean(availability.enrolledHardware),
+        actions_enabled: Boolean(availability.actionsEnabled),
+        roles: availability.roles ?? [],
+        memberships: availability.memberships ?? []
+      }
+      : null,
+    backend: snapshot?.backend
+      ? {
+        endpoints_used: snapshot.backend.endpoints ?? [],
+        health: snapshot.backend.health ?? null,
+        session_roles: snapshot.backend.identity?.roles ?? [],
+        scheduler: scheduler ?? snapshot.backend.scheduler ?? null,
+        workflow_version: snapshot.backend.integration?.workflow_version ?? null,
+        canonical_core: snapshot.backend.integration?.canonical_core ?? null,
+        models_loaded: snapshot.backend.health?.models_loaded ?? null,
+        actuation_enabled: snapshot.backend.health?.actuation_enabled ?? null
+      }
+      : null,
+    provenance: {
+      bundle_id: snapshot?.bundleId ?? null,
+      as_of: snapshot?.asOf ?? null,
+      source: snapshot?.source ?? null,
+      network_calls: snapshot?.networkCalls ?? null
+    },
+    actions: actionLog.map((entry) => ({
+      label: entry.label ?? null,
+      endpoint: entry.endpoint ?? null,
+      ok: Boolean(entry.ok),
+      status: entry.status ?? null,
+      at: entry.at ?? entry.timestamp ?? null,
+      detail: entry.detail ?? entry.message ?? entry.reason ?? null
+    })),
+    limits: limits.length ? limits : [
+      "No physical hardware was contacted, commissioned or commanded.",
+      "No measurement was taken; synthetic inputs are declared as such.",
+      "Alert acknowledgement, resolution and notification delivery are not exposed by this application.",
+      "Camera capture is not available; only operator uploads reached inference."
+    ],
+    exclusions: ["credentials", "session tokens", "cookies", "filesystem paths", "owner personal data"]
+  };
+}
+
+/** SHA-256 over the canonical JSON of the payload, so a reviewer can detect an edit. */
+export async function digestPayload(payload) {
+  const bytes = new TextEncoder().encode(JSON.stringify(payload));
+  const digest = await globalThis.crypto.subtle.digest("SHA-256", bytes);
+  return [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, "0")).join("");
+}
+
+export function evidenceFileName(profileId, capturedAt) {
+  const stamp = String(capturedAt ?? new Date().toISOString()).replace(/[:.]/g, "-");
+  return `agrisense-session-evidence-${(profileId ?? "unknown").toLowerCase()}-${stamp}.json`;
+}

@@ -112,6 +112,37 @@ export function renderDiagnostics(container, ctx) {
     ["Model load", live ? "performed by the backend process, not by the browser" : "never issued"],
     ["Actuator command", "never issued by the studio"]
   ]));
+
+  // The service's own plan: which engines each journey runs, in its words.
+  const plan = ctx.backend?.plan?.plans ?? null;
+  const planSection = section("Journey plans reported by the service", "GET /api/v1/workflow/plan");
+  if (plan) {
+    planSection.appendChild(table(["Journey", "Engine sequence", "Execution policy"],
+      Object.entries(plan).map(([journeyId, entry]) => [
+        journeyId,
+        (entry.sequence ?? []).join(" → "),
+        entry.execution_policy ?? entry.note ?? "—"
+      ])));
+    planSection.appendChild(el("p", "small muted",
+      "This is the service's sequence, not an inference by the studio. No sequence is stored, reordered or short-circuited here."));
+  } else {
+    planSection.appendChild(callout("unavailable", "Plan not reported",
+      live ? "GET /api/v1/workflow/plan returned nothing usable; the studio will not reconstruct a plan from memory." : "MOCK does not fetch the plan."));
+  }
+  body.appendChild(planSection);
+
+  const deps = ctx.backend?.dependencies ?? null;
+  const scheduler = ctx.backend?.scheduler ?? null;
+  const depsSection = section("Dependency inventory and durable worker", "as the backend reports them");
+  depsSection.appendChild(table(["Item", "Report"], [
+    ["Crop profiles", deps?.crop_profiles ? `${deps.crop_profiles.length} reported (${deps.crop_profiles.filter((c) => c.enabled).length} enabled)` : "not reported"],
+    ["Climate models", deps?.climate_models ? `${deps.climate_models.length} reported` : "not reported"],
+    ["Protected model deletions", deps?.protected_model_deletions ? `${Object.keys(deps.protected_model_deletions).length} crops protected` : "not reported"],
+    ["Durable scheduler", scheduler
+      ? (scheduler.reachable ? "reachable — GET /api/v1/g02/scheduler/status returned 200" : `unavailable — HTTP ${scheduler.status ?? "?"} ${scheduler.code ?? ""}: ${scheduler.reason ?? "no reason reported"}`)
+      : "not probed"]
+  ]));
+  body.appendChild(depsSection);
   body.appendChild(dependency);
 
   /* ---------------- abstention ---------------- */

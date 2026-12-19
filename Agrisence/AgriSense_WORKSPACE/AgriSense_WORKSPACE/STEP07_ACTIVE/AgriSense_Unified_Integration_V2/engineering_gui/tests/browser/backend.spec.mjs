@@ -78,6 +78,8 @@ async function enterSimulation(page) {
   await page.selectOption("#profile-select", "SIMULATION");
   await expect(page.locator("#profile-banner")).toHaveText(/SIMULATION/);
   await page.waitForFunction(() => document.documentElement.dataset.profile === "SIMULATION");
+  // Wait for the source state machine to settle: acting during a load is a race, not a test.
+  await page.waitForFunction(() => document.documentElement.dataset.sourceState === "ready", null, { timeout: 30_000 });
   await expect(page.locator("#source-indicator")).toHaveText(/SIMULATION/);
 }
 
@@ -255,6 +257,126 @@ test.describe("Engineering Studio against the actual backend", () => {
     await expect(page.locator("#run-open-field-plant-selected-crop")).toHaveCount(0);
     const overview = await page.locator("#main-content").innerText();
     expect(overview).not.toMatch(/Actions performed/);
+  });
+
+  test("synthetic inputs are editable, validated and never silently clamped", async ({ page }) => {
+    await gotoStudio(page);
+    await enterSimulation(page);
+    await page.click('a[data-page-link="sensors"]');
+    await expect(page.locator("#send-synthetic-window")).toHaveCount(1);
+    // Ten declared features are editable: the model contract consumes ten.
+    for (const feature of ["Tair", "Rhair", "CO2air", "VentLee", "Ventwind", "Tout", "Rhout", "Windsp", "Rain", "Iglob"]) {
+      await expect(page.locator(`#synthetic-${feature}`)).toHaveCount(1);
+    }
+    await page.fill("#synthetic-Tair", "2450");
+    await expect(page.locator("#synthetic-validation")).toHaveAttribute("data-ok", "false");
+    const before = await page.locator("section.panel", { hasText: "Actions performed" }).count();
+    await page.click("#send-synthetic-window");
+    await page.waitForTimeout(400);
+    // The refusal is shown and nothing was sent: an out-of-range value is not clamped.
+    const panel = await page.locator("section.panel", { hasText: "Actions performed" }).first().innerText();
+    expect(panel).toMatch(/Refused before sending/);
+    expect(panel).toMatch(/must be between/);
+    await expect(page.locator("#synthetic-validation")).toHaveAttribute("data-ok", "false");
+
+    // A declared value inside the range is accepted by the backend.
+    await page.fill("#synthetic-Tair", "25.5");
+    await expect(page.locator("#synthetic-validation")).toHaveAttribute("data-ok", "true");
+    await page.click("#clear-buffer");
+    await page.waitForTimeout(700);
+    await page.click("#send-synthetic-window");
+    await expect(page.locator("section.panel", { hasText: "Actions performed" }))
+      .toContainText("HTTP 200", { timeout: 30_000 });
+    expect(before).toBeGreaterThanOrEqual(0);
+  });
+
+  test("R1-R5 provenance is read from the service, not remembered", async ({ page }) => {
+    await gotoStudio(page);
+    await enterSimulation(page);
+    await page.click('a[data-page-link="diagnostics"]');
+    await expect(page.locator('[data-capability-page="diagnostics"]')).toBeVisible({ timeout: 30_000 });
+    const text = await page.locator("#main-content").innerText();
+    expect(text).toMatch(/R1–R5 provenance/);
+    expect(text).toMatch(/rule2_comprehensive_v3/, "the active R2 identity must come from the backend");
+    expect(text).toMatch(/team-v1\.2\.4-patch01/);
+    expect(text).toMatch(/not specialist approved/);
+    expect(text).toMatch(/GET \/api\/v1\/workflow\/plan/);
+    expect(text).toMatch(/G02_BINDING_MISMATCH/);
+  });
+
+  test("alert acknowledgement and notification delivery are absent, not faked", async ({ page }) => {
+    await gotoStudio(page);
+    await enterSimulation(page);
+    await page.click('a[data-page-link="alerts"]');
+    for (const id of ["alert-acknowledge", "alert-resolve", "alert-notify"]) {
+      const control = page.locator(`#${id}`);
+      await expect(control).toBeDisabled();
+      await expect(control).toHaveAttribute("data-disabled-reason", /no alert lifecycle route|unmounted|no provider|G04/i);
+    }
+    const before = await page.locator("#main-content").innerText();
+    await page.locator("#alert-acknowledge").click({ force: true }).catch(() => {});
+    const after = await page.locator("#main-content").innerText();
+    // Clicking a disabled control changes nothing: no optimistic "acknowledged" state.
+    expect(after).toBe(before);
+    expect(after).toMatch(/G04/);
+    expect(after).toMatch(/notification delivery/i);
+  });
+
+  test("the camera lifecycle names every stage it cannot serve", async ({ page }) => {
+    await gotoStudio(page);
+    await enterSimulation(page);
+    await page.click('a[data-page-link="camera"]');
+    await expect(page.locator('[data-capability-page="camera"]')).toBeVisible();
+    const text = await page.locator("#main-content").innerText();
+    for (const stage of ["Commission", "Heartbeat", "Capture request", "Image receipt", "Inference", "Diagnosis"]) {
+      expect(text).toContain(stage);
+    }
+    expect(text).toMatch(/not commissioned/);
+    expect(text).toMatch(/operator upload only/);
+  });
+
+  test("session evidence downloads with a digest and no credential", async ({ page }) => {
+    await gotoStudio(page);
+    await enterSimulation(page);
+    await page.click('a[data-page-link="settings"]');
+    const [download] = await Promise.all([
+      page.waitForEvent("download"),
+      page.click("#export-session-evidence")
+    ]);
+    expect(download.suggestedFilename()).toMatch(/^agrisense-session-evidence-simulation-.*\.json$/);
+    const stream = await download.createReadStream();
+    const chunks = [];
+    for await (const chunk of stream) chunks.push(chunk);
+    const body = Buffer.concat(chunks).toString("utf8");
+    const parsed = JSON.parse(body);
+    expect(parsed.schema).toBe("agrisense.engineering-session-evidence/v1");
+    expect(parsed.profile.id).toBe("SIMULATION");
+    expect(parsed.evidence_sha256).toMatch(/^[0-9a-f]{64}$/);
+    expect(parsed.backend.endpoints_used.length).toBeGreaterThan(5);
+    expect(body).not.toMatch(/Bearer|ses-|session_token|password/i);
+  });
+
+  test("a transport failure surfaces an error and never falls back to fixtures", async ({ page }) => {
+    await gotoStudio(page);
+    await enterSimulation(page);
+    await expect(page.locator("#source-indicator")).toHaveText(/SIMULATION/);
+    // Cut the transport at the browser boundary: every API call now fails.
+    await page.route("**/api/v1/**", (route) => route.abort("failed"));
+    await page.click('a[data-page-link="settings"]');
+    await page.click("#refresh-source");
+    await page.waitForTimeout(1200);
+    const text = await page.locator("#main-content").innerText();
+    expect(text).toMatch(/unreachable|Last error|transport/i);
+    // The view does not become MOCK, and no fixture value appears in its place.
+    await expect(page.locator("#profile-select")).toHaveValue("SIMULATION");
+    await expect(page.locator("#source-indicator")).toHaveText(/SIMULATION/);
+    // Restore the transport: an explicit refresh recovers, with no silent auto-retry.
+    await page.unroute("**/api/v1/**");
+    await page.click("#refresh-source");
+    await page.waitForTimeout(1200);
+    await expect(page.locator("#source-indicator")).toHaveText(/SIMULATION/);
+    const recovered = await page.locator("#main-content").innerText();
+    expect(recovered).not.toMatch(/backend unreachable/i);
   });
 
   test("no credential reaches browser code or browser storage", async ({ page }) => {

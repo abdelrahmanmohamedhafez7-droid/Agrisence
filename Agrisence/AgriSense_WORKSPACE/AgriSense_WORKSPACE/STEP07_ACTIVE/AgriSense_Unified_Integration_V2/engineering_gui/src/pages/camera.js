@@ -1,5 +1,5 @@
 /** Camera: identity, heartbeat, capture, receipt, inference and diagnosis stay separate. */
-import { badge, callout, table } from "../components/status.js";
+import { badge, callout, table, el } from "../components/status.js";
 import { CAMERA_STAGES, CAMERA_STAGE_LABELS, CAMERA_BUFFER_KINDS } from "../domain/states.js";
 import { pageHeader, provenanceFooter, dataSourceLine, section, capabilityDisclosure } from "./common.js";
 
@@ -130,6 +130,29 @@ export function renderCamera(container, ctx) {
   ]));
   inference.appendChild(callout("warning", "No fabricated diagnosis", "A non-image buffer, an empty upload or a missing receipt cannot produce a diagnosis. The shell reports the absence instead of filling it."));
   body.appendChild(inference);
+
+  // The camera lifecycle, stated stage by stage in this profile. Every stage that the
+  // deployment cannot serve is named as unavailable with its reason; none is drawn as a
+  // greyed-out success.
+  const liveCamera = ctx.profileId === "SIMULATION" || ctx.profileId === "HARDWARE_MONITORING";
+  const lifecycle = section("Camera lifecycle in this profile", "commission → heartbeat → capture request → receipt → inference");
+  const capture = ctx.snapshot?.camera?.unavailable ?? null;
+  lifecycle.appendChild(table(["Stage", "State", "Basis"], [
+    ["Commission", liveCamera ? "not commissioned" : "fixture only",
+      liveCamera ? "The backend exposes no camera registry or commissioning route; no device identity is asserted." : "MOCK shows a fixture camera identity; no device exists."],
+    ["Heartbeat", "none received",
+      "No heartbeat route is exposed, so no liveness signal exists. A missing heartbeat is shown as absent, never as healthy or as stale-by-assumption."],
+    ["Capture request", "not available",
+      "There is no capture-request route: the studio cannot ask a camera for an image, and will not present a manual upload as one."],
+    ["Image receipt", "operator upload only",
+      "The only image that reaches inference is the file the operator selects. It is sent as multipart to POST /api/v1/disease/predict and the service's answer is shown verbatim."],
+    ["Inference", liveCamera ? "available on upload" : "not executable",
+      liveCamera ? "Approved inference runs on the uploaded frame; the model identity and any refusal come back from the service." : "MOCK executes nothing; the fixtures illustrate the shape of a result."],
+    ["Diagnosis", "not asserted",
+      "A prediction is not an authorization and not a specialist diagnosis. The studio repeats the service's own release status."]
+  ]));
+  if (capture?.reason) lifecycle.appendChild(el("p", "small muted", capture.reason));
+  body.appendChild(lifecycle);
 
   container.appendChild(body);
   container.appendChild(capabilityDisclosure("camera"));

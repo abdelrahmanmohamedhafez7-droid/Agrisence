@@ -24,7 +24,7 @@ import {
 } from "./live.js";
 import { SourceError } from "./api/errors.js";
 import { PAGE_ORDER, rendererFor } from "./pages/index.js";
-import { buildExportPayload, exportFile } from "./export.js";
+import { buildExportPayload, exportFile, buildEvidencePayload, digestPayload, evidenceFileName } from "./export.js";
 import { buildViewState } from "./viewState.js";
 import { readingsForScenario } from "./domain/sensorState.js";
 
@@ -154,6 +154,33 @@ function downloadExport(format) {
   link.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
   editorMessage = `${file.filename} exported from the current view.`;
+  render();
+}
+
+async function downloadEvidence() {
+  const payload = buildEvidencePayload({
+    profileId: state.profile,
+    availability,
+    snapshot,
+    actionLog,
+    scheduler: snapshot?.backend?.scheduler ?? null,
+    version: SHELL_VERSION,
+    locale: locale.locale,
+    theme: theme.theme
+  });
+  const digest = await digestPayload(payload);
+  const withDigest = { ...payload, evidence_sha256: digest };
+  const body = JSON.stringify(withDigest, null, 2);
+  const filename = evidenceFileName(state.profile, payload.captured_at);
+  const url = URL.createObjectURL(new Blob([body], { type: "application/json" }));
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  editorMessage = `${filename} exported · sha256 ${digest.slice(0, 16)}… · ${actionLog.length} action ${actionLog.length === 1 ? "record" : "records"}`;
   render();
 }
 
@@ -361,13 +388,31 @@ function renderSourceFailure(container, ctx) {
   container.appendChild(card);
   const noteNode = document.createElement("p");
   noteNode.className = "small muted";
-  noteNode.textContent = "No fallback to another source is performed. The MOCK profile remains available and unaffected.";
+  noteNode.textContent = "No automatic fallback was performed. Retry the same source, or switch to MOCK explicitly if you want fixtures instead.";
   container.appendChild(noteNode);
+
+  // Recovery is explicit in both directions: ask the same source again, or deliberately
+  // switch to fixtures. Nothing happens on a timer and nothing swaps behind the operator.
+  const retry = document.createElement("button");
+  retry.type = "button";
+  retry.className = "button";
+  retry.id = "refresh-source";
+  retry.textContent = "Retry this source now";
+  retry.addEventListener("click", async () => {
+    retry.disabled = true;
+    try {
+      await refresh({ announce: true });
+    } finally {
+      retry.disabled = false;
+    }
+  });
+  container.appendChild(retry);
 
   const recovery = document.createElement("button");
   recovery.type = "button";
-  recovery.className = "button";
-  recovery.textContent = "Return to MOCK fixtures";
+  recovery.className = "button button--quiet";
+  recovery.id = "return-to-mock";
+  recovery.textContent = "Switch to MOCK fixtures instead";
   recovery.addEventListener("click", () => resetToMock());
   container.appendChild(recovery);
 }
@@ -390,6 +435,9 @@ function render({ announce = false } = {}) {
     dom.banner.hidden = state.profile === "MOCK";
   }
   dom.documentElement.dataset.profile = state.profile;
+  // The state machine's own state, exposed so a stylesheet (or a test) can tell a settled
+  // page from one still loading instead of guessing from timing.
+  dom.documentElement.dataset.sourceState = state.state;
 
   const container = dom.pages.get(pageId);
   const focusToken = captureFocus();
@@ -437,6 +485,9 @@ function render({ announce = false } = {}) {
     onResetScenarios: resetScenarios,
     onCopyError: copyError,
     onExport: downloadExport,
+    onExportEvidence: downloadEvidence,
+    onRefresh: () => refresh({ announce: true }),
+    rerender: () => render(),
     journeyDraft,
     onJourneyDraft: setJourneyDraft,
     journeyCrops: journeyCrops(),

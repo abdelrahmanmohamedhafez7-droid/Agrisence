@@ -50,7 +50,49 @@ export function renderAlerts(container, ctx) {
   const body = document.createElement("div");
   body.className = "page__body";
   body.appendChild(dataSourceLine(ctx.snapshot?.source ?? ctx.profileId ?? "MOCK", ctx.profileId ?? "MOCK"));
-  body.appendChild(callout("synthetic", "Synthetic severity", "Severity values in this fixture are invented for interface testing. They are not device-reported faults and must never be mixed with a real reported fault in the same list without a visible separator."));
+  const liveAlerts = ctx.profileId === "SIMULATION" || ctx.profileId === "HARDWARE_MONITORING";
+  if (liveAlerts) {
+    const auditEntries = ctx.backend?.audit?.entries ?? [];
+    const backendAlerts = section("Backend alert boundary", "what this page can and cannot read");
+    backendAlerts.appendChild(table(["Ask", "Answer in this profile"], [
+      ["Authoritative audit sequence",
+        `live — GET /api/v1/g01/audit returned ${auditEntries.length} ${auditEntries.length === 1 ? "entry" : "entries"}; read-only, newest first, never edited here`],
+      ["Acknowledge an alert",
+        "unavailable — the G04 alert lifecycle exists in the backend services but no HTTP route is mounted, so an acknowledgement cannot be recorded"],
+      ["Resolve an alert",
+        "unavailable — same boundary; a resolution requires a durable record this application cannot create"],
+      ["Notification delivery status",
+        "unavailable — notification intents live behind the same unmounted boundary; delivery is neither performed nor inferred from an alert's state"],
+      ["Alert severity",
+        "not reported — the audit sequence records allow/deny outcomes, not device fault severities, so none is invented"]
+    ]));
+    const controls = document.createElement("div");
+    controls.className = "control-row";
+    for (const [id, label, reason] of [
+      ["alert-acknowledge", "Acknowledge selected alert",
+        "No alert lifecycle route is mounted: the G04 acknowledge boundary is unmounted, so an acknowledgement cannot be persisted. The control is disabled rather than silently fake."],
+      ["alert-resolve", "Resolve selected alert",
+        "The G04 resolve boundary is unmounted too; resolution needs a durable record this application cannot create, so no optimistic resolution is offered."],
+      ["alert-notify", "Send notification",
+        "Notification dispatch sits behind the unmounted G04 boundary and no provider is configured; delivery is neither performed nor claimed."]
+    ]) {
+      const button = el("button", "button");
+      button.type = "button";
+      button.id = id;
+      button.textContent = label;
+      button.disabled = true;
+      button.dataset.disabledReason = reason;
+      button.title = reason;
+      controls.appendChild(button);
+      const why = el("p", "small muted alert-disabled-reason", `${label}: ${reason}`);
+      why.dataset.for = id;
+      controls.appendChild(why);
+    }
+    backendAlerts.appendChild(controls);
+    body.appendChild(backendAlerts);
+  } else {
+    body.appendChild(callout("synthetic", "Synthetic severity", "Severity values in this fixture are invented for interface testing. They are not device-reported faults and must never be mixed with a real reported fault in the same list without a visible separator."));
+  }
 
   const scenarioBar = document.createElement("div");
   scenarioBar.className = "sensor-filters";
@@ -180,9 +222,9 @@ export function renderAlerts(container, ctx) {
 
   const boundary = section("Delivery boundary", "what the shell does not do");
   boundary.appendChild(table(["Boundary", "Behaviour"], [
-    ["notification delivery", "not attempted; no push, email or device notification exists in this shell"],
+    ["notification delivery", "not attempted: intents and dispatch belong to the G04 boundary, which this application does not mount"],
     ["severity provenance", "each alert records whether its severity is synthetic or reported"],
-    ["resolution", "only an explicit resolution record clears an alert; an acknowledgement does not"],
+    ["resolution", "only an explicit resolution record clears an alert; an acknowledgement does not, and neither can be written here"],
     ["unknown / offline", "shown as unknown_offline; never converted to zero or to resolved"]
   ]));
   body.appendChild(boundary);

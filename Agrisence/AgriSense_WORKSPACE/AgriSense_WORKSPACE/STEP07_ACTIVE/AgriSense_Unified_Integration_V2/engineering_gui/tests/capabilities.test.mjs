@@ -69,8 +69,16 @@ test("the Hardware V3.1 prohibitions are recorded as external, not simulated", (
 });
 
 test("the alerts store is declared unavailable rather than faked", () => {
-  assert.equal(capabilityById("alerts-store").status, STATUS.UNAVAILABLE);
-  assert.match(capabilityById("alerts-store").reason, /no alerts API/);
+  const alerts = capabilityById("alerts-store");
+  assert.equal(alerts.status, STATUS.UNAVAILABLE);
+  // The reason names the real boundary: the G04 lifecycle exists in the services, but no
+  // HTTP route is mounted, so nothing can record an acknowledgement.
+  assert.match(alerts.reason, /G04/);
+  assert.match(alerts.reason, /no HTTP route/);
+  assert.equal(alerts.route, undefined, "an unmounted boundary must not declare a route");
+  const notifications = capabilityById("notification-delivery");
+  assert.equal(notifications.status, STATUS.EXTERNAL);
+  assert.match(notifications.reason, /unmounted G04 boundary/);
 });
 
 test("no capability claims actuation or a physical command", async () => {

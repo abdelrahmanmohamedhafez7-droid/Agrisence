@@ -1,5 +1,5 @@
 /** Overview page: what the current profile can and cannot show. */
-import { badge, metric, callout, syntheticBanner, stateCard, kvList, timelineList, el } from "../components/status.js";
+import { badge, metric, callout, syntheticBanner, stateCard, kvList, timelineList, table, el } from "../components/status.js";
 import { pageHeader, provenanceFooter, dataSourceLine, section, capabilityDisclosure } from "./common.js";
 
 export function renderOverview(container, ctx) {
@@ -82,6 +82,27 @@ export function renderOverview(container, ctx) {
   body.appendChild(profileCard);
 
   container.appendChild(body);
+  // Resilience: what the studio shows when the backend is unreachable, and what it
+  // refuses to do about it. The values are the last measured ones, never re-estimated.
+  const health = ctx.backend?.health ?? null;
+  const iot = ctx.backend?.iot ?? null;
+  const resilience = section("Connection and resilience", "measured state, no auto-recovery claims");
+  resilience.appendChild(table(["Signal", "Reported value", "What the studio does"], [
+    ["Backend reachability", ctx.profileId === "MOCK" ? "not used in MOCK" : (health?.status ?? "unreachable"),
+      "A failed request surfaces the transport error and keeps the previous view; the studio never swaps in fixtures."],
+    ["Readings buffer", health ? `${health.buffered_readings ?? "?"} buffered · ${health.readings_required ?? "?"} required` : "not reported",
+      "The buffer state is the backend's; the studio shows it and can clear it explicitly."],
+    ["Models loaded", health ? String(health.models_loaded) : "not reported",
+      "Inference availability is read, not assumed."],
+    ["Actuation", health ? String(health.actuation_enabled) : "not reported",
+      "Even when the backend permits actuation, this build issues no physical command."],
+    ["Device transport", iot?.mode ?? "not reported",
+      "No MQTT session is enrolled here; the mode is displayed as reported."],
+    ["Recovery behaviour", ctx.error ? `last error: ${ctx.error.code ?? "error"}` : "no error this session",
+      "Recovery is an explicit refresh. There is no retry loop, no backoff fiction and no silent fallback."]
+  ]));
+  body.appendChild(resilience);
+
   container.appendChild(capabilityDisclosure("overview"));
 
   container.appendChild(provenanceFooter(snapshot));

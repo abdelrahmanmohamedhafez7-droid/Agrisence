@@ -192,6 +192,115 @@ export function renderSettings(container, ctx) {
   docs.appendChild(pathNote);
   body.appendChild(docs);
 
+  // Backend simulation reset: the one write this page performs, with its exact scope.
+  // Explicit recovery: one button, no timer, no retry loop.
+  const session = document.createElement("section");
+  session.className = "card";
+  session.appendChild(el("h2", "card__title", "Refresh the source"));
+  session.appendChild(el("p", "small",
+    "Refresh re-reads the active source once. There is no polling loop and no automatic retry: if the backend is unreachable the error stays visible until you ask again."));
+  const refreshButton = el("button", "button");
+  refreshButton.type = "button";
+  refreshButton.id = "refresh-source";
+  refreshButton.textContent = "Refresh source now";
+  refreshButton.addEventListener("click", async () => {
+    refreshButton.disabled = true;
+    try {
+      await ctx.onRefresh?.();
+    } finally {
+      refreshButton.disabled = false;
+    }
+  });
+  session.appendChild(refreshButton);
+  if (ctx.error) {
+    const line = el("p", "small");
+    line.id = "refresh-error-line";
+    line.textContent = `Last error: ${ctx.error.code ?? "error"} — ${ctx.error.message ?? ""}`;
+    session.appendChild(line);
+  }
+  body.appendChild(session);
+
+  const backendReset = document.createElement("section");
+  backendReset.className = "card";
+  backendReset.appendChild(el("h2", "card__title", "Reset simulation state (backend)"));
+  backendReset.appendChild(el("p", "small",
+    "DELETE /api/v1/readings drops the in-memory readings buffer for this scope. Nothing else is reset, and the button says so before it runs."));
+  backendReset.appendChild(table(["Touched", "Not touched"], [[
+    "the in-memory climate readings buffer for farm Riverside, plot p1",
+    "the G01 identity and authority store · the G02 durable scheduler · irrigation state · ventilation state and overrides · any audit or evidence record · anything physical"
+  ]]));
+  const resetBackend = el("button", "button");
+  resetBackend.type = "button";
+  resetBackend.id = "reset-backend-simulation";
+  const liveProfile = ctx.profileId === "SIMULATION";
+  resetBackend.disabled = !liveProfile;
+  resetBackend.textContent = "Clear the readings buffer";
+  if (!liveProfile) {
+    const reason = "Only SIMULATION can write to the backend. MOCK keeps fixtures and the read-only profile refuses every write.";
+    resetBackend.dataset.disabledReason = reason;
+    resetBackend.title = reason;
+    const why = el("p", "small muted");
+    why.id = "reset-backend-reason";
+    why.textContent = reason;
+    backendReset.appendChild(why);
+  }
+  resetBackend.addEventListener("click", async () => {
+    if (resetBackend.dataset.confirming === "true") return;
+    resetBackend.dataset.confirming = "true";
+    const row = document.createElement("div");
+    row.className = "reset-confirm";
+    row.setAttribute("role", "group");
+    row.setAttribute("aria-label", "Confirm simulation reset");
+    const question = el("p", "small");
+    question.textContent = "Clear the readings buffer for Riverside · p1? No durable record is deleted.";
+    const cancel = el("button", "button button--quiet");
+    cancel.type = "button";
+    cancel.textContent = "Cancel";
+    cancel.addEventListener("click", () => {
+      row.remove();
+      resetBackend.dataset.confirming = "false";
+      resetBackend.focus();
+    });
+    const confirm = el("button", "button");
+    confirm.type = "button";
+    confirm.id = "confirm-reset-backend-simulation";
+    confirm.textContent = "Confirm clear";
+    confirm.addEventListener("click", async () => {
+      row.remove();
+      resetBackend.dataset.confirming = "false";
+      resetBackend.disabled = true;
+      try {
+        await ctx.actions.reset();
+        await ctx.actions.refresh();
+      } finally {
+        resetBackend.disabled = ctx.profileId !== "SIMULATION";
+      }
+    });
+    row.append(question, cancel, confirm);
+    backendReset.appendChild(row);
+    cancel.focus();
+  });
+  backendReset.appendChild(resetBackend);
+  body.appendChild(backendReset);
+
+  // Session evidence: the artefact a reviewer checks instead of a screenshot.
+  const evidence = document.createElement("section");
+  evidence.className = "card";
+  evidence.appendChild(el("h2", "card__title", "Session evidence export"));
+  evidence.appendChild(el("p", "small",
+    "One JSON file recording the active profile, what the proxy reported, the endpoints this session called, every action with its HTTP status, and a SHA-256 over the payload. It contains no credential, token, cookie or filesystem path."));
+  evidence.appendChild(table(["Included", "Excluded"], [[
+    "profile · proxy availability · roles and memberships · endpoints used · health · scheduler status · model and actuation flags · action log · provenance · stated limits",
+    "session tokens · cookies · passwords · filesystem paths · owner personal data · anything the studio did not actually receive"
+  ]]));
+  const exportEvidence = el("button", "button");
+  exportEvidence.type = "button";
+  exportEvidence.id = "export-session-evidence";
+  exportEvidence.textContent = "Download session evidence (JSON)";
+  exportEvidence.addEventListener("click", () => ctx.onExportEvidence?.());
+  evidence.appendChild(exportEvidence);
+  body.appendChild(evidence);
+
   container.appendChild(body);
   container.appendChild(capabilityDisclosure("settings"));
 

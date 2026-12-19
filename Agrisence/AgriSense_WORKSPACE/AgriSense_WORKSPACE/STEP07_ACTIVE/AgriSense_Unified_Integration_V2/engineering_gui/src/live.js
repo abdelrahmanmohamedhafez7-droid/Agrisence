@@ -9,6 +9,7 @@
 import { SourceError } from "./api/errors.js";
 import { STATUS, capabilitiesFor } from "./api/capabilities.js";
 import { observationSupport } from "./domain/journeyPresets.js";
+import { SYNTHETIC_INPUT_BOUNDS, DECLARED_SYNTHETIC_DEFAULTS, validateSyntheticInputs } from "./api/backendAdapter.js";
 
 function el(tag, className = null, text = null) {
   const node = document.createElement(tag);
@@ -223,7 +224,8 @@ export function renderSyntheticInputs(container, ctx) {
   const section = el("section", "panel");
   section.appendChild(el("h2", null, "Synthetic input window"));
   section.appendChild(el("p", "small muted",
-    "Six readings at five-minute spacing, sent to POST /api/v1/readings/batch through the trusted-adapter boundary. Every value is synthetic and labelled as such."));
+    "Six readings at five-minute spacing, sent to POST /api/v1/readings/batch through the trusted-adapter boundary. Every value is declared by you and labelled synthetic; none of it is a measurement."));
+
   const supported = observationSupport();
   const unavailable = supported.filter((entry) => !entry.supported);
   if (unavailable.length) {
@@ -234,22 +236,56 @@ export function renderSyntheticInputs(container, ctx) {
     }
     section.appendChild(list);
   }
-  const row = el("div", "control-row");
-  const make = (id, label, value, unit) => {
+
+  // All ten trained features are editable: the model contract consumes ten, and a value
+  // the operator cannot see or change would be a value nobody declared.
+  const grid = el("div", "synthetic-grid");
+  const inputs = new Map();
+  for (const feature of Object.keys(SYNTHETIC_INPUT_BOUNDS)) {
+    const spec = SYNTHETIC_INPUT_BOUNDS[feature];
     const wrapper = el("label", "control");
-    wrapper.appendChild(el("span", null, `${label} (${unit})`));
+    wrapper.appendChild(el("span", null, `${spec.label} — ${feature} (${spec.unit})`));
     const input = el("input", "control__input");
-    input.id = id;
+    input.id = `synthetic-${feature}`;
     input.type = "number";
-    input.step = "any";
-    input.value = String(value);
+    input.step = String(spec.step);
+    input.min = String(spec.min);
+    input.max = String(spec.max);
+    input.value = String(stagedSynthetic[feature] ?? DECLARED_SYNTHETIC_DEFAULTS[feature]);
+    input.dataset.declared = "synthetic";
     wrapper.appendChild(input);
-    row.appendChild(wrapper);
-    return input;
+    grid.appendChild(wrapper);
+    inputs.set(feature, input);
+  }
+  section.appendChild(grid);
+
+  const validation = el("p", "small");
+  validation.id = "synthetic-validation";
+  validation.setAttribute("role", "status");
+  validation.setAttribute("aria-live", "polite");
+  section.appendChild(validation);
+
+  // Typing validates immediately; the send refuses rather than clamping silently.
+  const readInputs = () => {
+    const values = {};
+    for (const [feature, input] of inputs) values[feature] = input.value;
+    return values;
   };
-  const tair = make("synthetic-Tair", "Air temperature", 24.5, "°C");
-  const rhair = make("synthetic-Rhair", "Relative humidity", 65, "%");
-  section.appendChild(row);
+  const revalidate = () => {
+    const checked = validateSyntheticInputs(readInputs());
+    validation.textContent = checked.ok
+      ? "All ten declared values are inside the input range. They are synthetic inputs, not measurements, and the range is a typo guard — not an agronomic limit."
+      : checked.problems.map((problem) => problem.message).join(" ");
+    validation.dataset.ok = String(checked.ok);
+    return checked;
+  };
+  for (const [feature, input] of inputs) {
+    input.addEventListener("input", () => {
+      stagedSynthetic[feature] = input.value;
+      revalidate();
+    });
+  }
+  revalidate();
 
   const actions = el("div", "control-row");
   const send = el("button", "button");
@@ -258,10 +294,31 @@ export function renderSyntheticInputs(container, ctx) {
   send.textContent = "Send six synthetic readings";
   send.disabled = ctx.profileId !== "SIMULATION";
   send.addEventListener("click", async () => {
+    // Validate the live DOM values, not a closure copy: a refresh may have replaced them.
+    const live = {};
+    for (const feature of inputs.keys()) {
+      const node = document.getElementById(`synthetic-${feature}`);
+      live[feature] = node ? node.value : stagedSynthetic[feature];
+      stagedSynthetic[feature] = live[feature];
+    }
+    const checked = validateSyntheticInputs(live);
+    if (!checked.ok) {
+      ctx.actionLog.push({
+        ok: false,
+        label: "Ingest synthetic window",
+        endpoint: "POST /api/v1/readings/batch",
+        at: new Date().toISOString(),
+        status: null,
+        message: `Refused before sending: ${checked.problems.map((problem) => problem.message).join(" ")}`,
+        payload: null
+      });
+      ctx.rerender?.();
+      return;
+    }
     send.disabled = true;
     try {
       await runAction(ctx, "Ingest synthetic window", "POST /api/v1/readings/batch", () =>
-        ctx.actions.ingest({ Tair: tair.value, Rhair: rhair.value, farm: "Riverside", plot: "p1" }));
+        ctx.actions.ingest({ ...checked.values, farm: "Riverside", plot: "p1" }));
       await ctx.actions.refresh();
     } finally {
       send.disabled = ctx.profileId !== "SIMULATION";
@@ -269,11 +326,24 @@ export function renderSyntheticInputs(container, ctx) {
   });
   actions.appendChild(send);
 
+  const defaults = el("button", "button");
+  defaults.type = "button";
+  defaults.id = "reset-synthetic-inputs";
+  defaults.textContent = "Restore declared defaults";
+  defaults.disabled = ctx.profileId !== "SIMULATION";
+  defaults.addEventListener("click", () => {
+    stagedSynthetic = { ...DECLARED_SYNTHETIC_DEFAULTS };
+    for (const [feature, input] of inputs) input.value = String(DECLARED_SYNTHETIC_DEFAULTS[feature]);
+    revalidate();
+  });
+  actions.appendChild(defaults);
+
   const clear = el("button", "button");
   clear.type = "button";
   clear.id = "clear-buffer";
   clear.textContent = "Clear the in-memory buffer";
   clear.disabled = ctx.profileId !== "SIMULATION";
+  clear.title = "DELETE /api/v1/readings for one scope; no durable record is deleted.";
   clear.addEventListener("click", async () => {
     clear.disabled = true;
     try {
@@ -294,6 +364,10 @@ export function renderSyntheticInputs(container, ctx) {
 // repopulated. Keep the staged File itself so a profile switch or a refresh between
 // "choose file" and "run" cannot silently discard the operator's selection.
 let stagedImage = null;
+
+// Declared synthetic values survive a re-render. A refused send must not silently reset
+// the numbers the operator typed; only the explicit "restore defaults" button does that.
+let stagedSynthetic = { ...DECLARED_SYNTHETIC_DEFAULTS };
 
 export function renderCameraUpload(container, ctx) {
   const section = el("section", "panel");

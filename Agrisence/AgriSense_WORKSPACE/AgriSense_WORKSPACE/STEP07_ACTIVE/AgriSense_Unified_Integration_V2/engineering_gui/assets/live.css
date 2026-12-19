@@ -108,3 +108,27 @@
   vertical-align: top;
 }
 .table th { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted); }
+
+/* Editable synthetic inputs: ten declared features, each with its unit and range. */
+.synthetic-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: var(--space-3, 0.75rem);
+  margin: 0.75rem 0;
+}
+
+.synthetic-grid .control {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+#synthetic-validation[data-ok="false"] {
+  color: var(--color-fault, #b3261e);
+  font-weight: 600;
+}
+
+.alert-disabled-reason {
+  flex-basis: 100%;
+  margin: 0.15rem 0 0.5rem;
+}

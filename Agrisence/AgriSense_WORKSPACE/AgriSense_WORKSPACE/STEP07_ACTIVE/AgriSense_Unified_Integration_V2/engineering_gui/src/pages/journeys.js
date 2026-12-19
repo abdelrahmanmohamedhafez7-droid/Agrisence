@@ -174,6 +174,22 @@ export function renderJourneys(container, ctx) {
   body.appendChild(limitation);
 
   container.appendChild(body);
+  // The service's own sequence for the selected journey: displayed, never re-derived.
+  const planEntry = ctx.backend?.plan?.plans?.[selectedId] ?? null;
+  const planSection = section("Engine sequence for this journey", "GET /api/v1/workflow/plan");
+  if (planEntry) {
+    planSection.appendChild(el("p", "small",
+      `${selectedId}: ${(planEntry.sequence ?? []).join(" → ")}`));
+    planSection.appendChild(el("p", "small muted",
+      `${planEntry.execution_policy ?? ""}${planEntry.note ? ` · ${planEntry.note}` : ""}`));
+  } else {
+    planSection.appendChild(el("p", "small muted",
+      ctx.profileId === "MOCK"
+        ? "MOCK does not fetch the service plan; the sequence is shown only when a backend is connected."
+        : "The service did not report a plan for this journey, so none is shown."));
+  }
+  body.appendChild(planSection);
+
   container.appendChild(capabilityDisclosure("journeys"));
 
   container.appendChild(provenanceFooter(ctx.snapshot));
