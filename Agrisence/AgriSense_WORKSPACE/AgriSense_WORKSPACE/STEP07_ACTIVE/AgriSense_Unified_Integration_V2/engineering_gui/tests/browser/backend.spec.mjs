@@ -235,13 +235,28 @@ test.describe("Engineering Studio against the actual backend", () => {
     expect(JSON.stringify(body)).toMatch(/bearer session token/);
   });
 
-  test("an unknown simulated operation is a 404 and writes nothing", async ({ request }) => {
+  test("the proxy forwards no undeclared mutation, and the domain still answers 404", async ({ request }) => {
+    // GC-M4-B05-S01-R1 (R1.1): before the egress allowlist, this route was forwarded by the
+    // studio even though no page offers it. That is the defect the guard closes: the proxy is
+    // not a general-purpose tunnel for the operator's authority.
     const before = await (await request.get(`${STUDIO}/api/v1/pump-simulation/operations`)).json();
-    const response = await request.post(
+    const throughStudio = await request.post(
       `${STUDIO}/api/v1/pump-simulation/operations/op-does-not-exist/transitions`,
       { data: { event_id: "evt-neg", event_type: "acknowledge", expected_version: 1, simulation: true, simulation_confirmed: true } }
     );
-    expect([404, 422]).toContain(response.status());
+    expect(throughStudio.status()).toBe(403);
+    const refusal = await throughStudio.json();
+    expect(refusal.refused).toBe("PROXY_ROUTE_NOT_ALLOWED");
+    expect(refusal.forwarded).toBe(false);
+
+    // The backend's own contract is unchanged: an unknown operation is still a 404/422, and
+    // the population is not written. Asking it directly proves the domain, not the proxy.
+    const direct = await request.post(
+      `${BACKEND}/api/v1/pump-simulation/operations/op-does-not-exist/transitions`,
+      { data: { event_id: "evt-neg", event_type: "acknowledge", expected_version: 1, simulation: true, simulation_confirmed: true } }
+    );
+    expect([401, 404, 422]).toContain(direct.status());
+
     const after = await (await request.get(`${STUDIO}/api/v1/pump-simulation/operations`)).json();
     expect(after.count).toBe(before.count);
   });
@@ -301,25 +316,41 @@ test.describe("Engineering Studio against the actual backend", () => {
     expect(text).toMatch(/team-v1\.2\.4-patch01/);
     expect(text).toMatch(/not specialist approved/);
     expect(text).toMatch(/GET \/api\/v1\/workflow\/plan/);
-    expect(text).toMatch(/G02_BINDING_MISMATCH/);
+    // R1.2: the scheduler now binds, so the page reports durable state instead of the
+    // binding defect the previous run had to report.
+    expect(text).toMatch(/GET \/api\/v1\/g02\/scheduler\/status/);
+    expect(text).not.toMatch(/G02_BINDING_MISMATCH/);
   });
 
-  test("alert acknowledgement and notification delivery are absent, not faked", async ({ page }) => {
+  test("the alert lifecycle is exercised through G04, and an assertion is not a resolution", async ({ page }) => {
     await gotoStudio(page);
     await enterSimulation(page);
     await page.click('a[data-page-link="alerts"]');
+
+    // The old boundary controls remain statements, not actions: the live control is the
+    // panel, and no disabled button pretends to acknowledge anything.
     for (const id of ["alert-acknowledge", "alert-resolve", "alert-notify"]) {
       const control = page.locator(`#${id}`);
       await expect(control).toBeDisabled();
-      await expect(control).toHaveAttribute("data-disabled-reason", /no alert lifecycle route|unmounted|no provider|G04/i);
+      await expect(control).toHaveAttribute("data-disabled-reason", /G04|durable recovery|dispatcher/i);
     }
-    const before = await page.locator("#main-content").innerText();
-    await page.locator("#alert-acknowledge").click({ force: true }).catch(() => {});
-    const after = await page.locator("#main-content").innerText();
-    // Clicking a disabled control changes nothing: no optimistic "acknowledged" state.
-    expect(after).toBe(before);
-    expect(after).toMatch(/G04/);
-    expect(after).toMatch(/notification delivery/i);
+
+    // R1.3: the real route answers, and the answer is reported verbatim.
+    await expect(page.locator("#alert-lifecycle")).toBeVisible({ timeout: 30_000 });
+    await page.click("#alert-refresh");
+    await expect(page.locator("section.panel", { hasText: "Actions performed" }))
+      .toContainText("List alerts", { timeout: 30_000 });
+    const afterList = await page.locator("#main-content").innerText();
+    expect(afterList).toMatch(/GET \/api\/v1\/alerts/);
+    expect(afterList).toMatch(/no alerts in this scope|alert\(s\) in this scope/);
+
+    // Sync asks G04 to re-read its producers; it cannot mint an alert.
+    await page.click("#alert-sync");
+    await expect(page.locator("section.panel", { hasText: "Actions performed" }))
+      .toContainText("Sync alerts", { timeout: 60_000 });
+    const afterSync = await page.locator("#main-content").innerText();
+    expect(afterSync).toMatch(/POST \/api\/v1\/alerts\/sync/);
+    expect(afterSync).toMatch(/admitted/);
   });
 
   test("the camera lifecycle names every stage it cannot serve", async ({ page }) => {
@@ -332,7 +363,29 @@ test.describe("Engineering Studio against the actual backend", () => {
       expect(text).toContain(stage);
     }
     expect(text).toMatch(/not commissioned/);
-    expect(text).toMatch(/operator upload only/);
+    expect(text).toMatch(/operator upload against a request/);
+  });
+
+  test("the durable capture plane lists requests and never mints one", async ({ page }) => {
+    await gotoStudio(page);
+    await enterSimulation(page);
+    await page.click('a[data-page-link="camera"]');
+    await expect(page.locator("#durable-capture")).toBeVisible({ timeout: 30_000 });
+    const panel = await page.locator("#durable-capture").innerText();
+    expect(panel).toMatch(/services\.g02 --root/);
+    expect(panel).toMatch(/Physical capture stays disabled/);
+
+    await page.click("#capture-requests");
+    await expect(page.locator("section.panel", { hasText: "Actions performed" }))
+      .toContainText("List capture requests", { timeout: 30_000 });
+    const after = await page.locator("#durable-capture").innerText();
+    // Either a request exists (a worker ran) or the page says none does — both are truthful,
+    // and neither is fabricated by the studio.
+    expect(after).toMatch(/pending request|no pending request/);
+
+    // An upload without a selected request is refused in the panel, not sent anywhere.
+    await page.click("#capture-upload");
+    await expect(page.locator("#capture-request-status")).toContainText(/choose a frame|list the pending requests/);
   });
 
   test("session evidence downloads with a digest and no credential", async ({ page }) => {

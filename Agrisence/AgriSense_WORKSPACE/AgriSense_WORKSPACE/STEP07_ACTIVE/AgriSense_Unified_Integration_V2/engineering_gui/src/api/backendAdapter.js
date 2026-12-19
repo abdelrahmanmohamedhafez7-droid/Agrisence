@@ -612,6 +612,74 @@ export class BackendSource {
     });
   }
 
+  /**
+   * R1.3: the capture lifecycle. A request is created by the *durable worker* executing an
+   * armed schedule; the studio can only list it and, once a frame exists, upload against it.
+   * The upload carries the request id, never a binding: the server binds the frame to its
+   * own stored request.
+   */
+  async captureRequests({ farm = null, plot = null } = {}) {
+    const query = new URLSearchParams();
+    if (farm) query.set("farm", farm);
+    if (plot) query.set("plot", plot);
+    const suffix = query.toString() ? `?${query}` : "";
+    const { status, body } = await this.request(`/api/v1/captures/requests${suffix}`,
+      { allowStatus: [403] });
+    return Object.freeze({ status, requests: body?.requests ?? [], body });
+  }
+
+  async uploadCapture({ file, requestId, mediaType = "image/jpeg" } = {}) {
+    const form = new FormData();
+    form.append("file", file);
+    form.append("request_id", requestId);
+    form.append("media_type", mediaType);
+    const { status, body } = await this.request("/api/v1/captures",
+      { method: "POST", form, allowStatus: [404, 409, 413, 415, 422] });
+    return Object.freeze({ status, receipt: body });
+  }
+
+  async runCaptureInference(captureId) {
+    const { status, body } = await this.request(
+      `/api/v1/captures/${encodeURIComponent(captureId)}/inference`,
+      { method: "POST", allowStatus: [404, 409, 422] });
+    return Object.freeze({ status, result: body });
+  }
+
+  async captureStatus(captureId) {
+    const { status, body } = await this.request(
+      `/api/v1/captures/${encodeURIComponent(captureId)}`, { allowStatus: [404] });
+    return Object.freeze({ status, capture: body });
+  }
+
+  /** R1.3: the alert lifecycle. `sync` asks G04 to re-read its producers' durable records. */
+  async listAlerts({ farm = null, plot = null, state = null } = {}) {
+    const query = new URLSearchParams();
+    if (farm) query.set("farm", farm);
+    if (plot) query.set("plot", plot);
+    if (state) query.set("state", state);
+    const suffix = query.toString() ? `?${query}` : "";
+    const { status, body } = await this.request(`/api/v1/alerts${suffix}`, { allowStatus: [403] });
+    return Object.freeze({ status, alerts: body?.alerts ?? [], body });
+  }
+
+  async syncAlerts({ captureIds = [] } = {}) {
+    const { status, body } = await this.request("/api/v1/alerts/sync",
+      { method: "POST", body: { capture_ids: captureIds }, allowStatus: [403, 409, 422] });
+    return Object.freeze({ status, result: body });
+  }
+
+  async acknowledgeAlert(alertId) {
+    const { status, body } = await this.request(
+      `/api/v1/alerts/${encodeURIComponent(alertId)}/acknowledge`,
+      { method: "POST", body: {}, allowStatus: [404, 409, 422] });
+    return Object.freeze({ status, result: body });
+  }
+
+  async listNotifications() {
+    const { status, body } = await this.request("/api/v1/notifications", { allowStatus: [403] });
+    return Object.freeze({ status, notifications: body?.notifications ?? [], body });
+  }
+
   async predictImage(file, { cropType = "tomato", setting = "greenhouse", stage = null } = {}) {
     const form = new FormData();
     form.append("file", file);

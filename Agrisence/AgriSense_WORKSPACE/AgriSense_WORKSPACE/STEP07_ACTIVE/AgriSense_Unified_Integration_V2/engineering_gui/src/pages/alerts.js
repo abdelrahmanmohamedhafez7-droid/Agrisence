@@ -57,12 +57,14 @@ export function renderAlerts(container, ctx) {
     backendAlerts.appendChild(table(["Ask", "Answer in this profile"], [
       ["Authoritative audit sequence",
         `live — GET /api/v1/g01/audit returned ${auditEntries.length} ${auditEntries.length === 1 ? "entry" : "entries"}; read-only, newest first, never edited here`],
+      ["Alert rows",
+        "live — GET /api/v1/alerts returns G04's own rows in this scope, admitted from durable producer evidence; the panel below reads them"],
       ["Acknowledge an alert",
-        "unavailable — the G04 alert lifecycle exists in the backend services but no HTTP route is mounted, so an acknowledgement cannot be recorded"],
+        "live — POST /api/v1/alerts/{alert_id}/acknowledge records G04's fenced transition; a stale version is refused rather than merged"],
       ["Resolve an alert",
-        "unavailable — same boundary; a resolution requires a durable record this application cannot create"],
+        "refused without producer evidence — G04 resolves only on the producer's durable recovery record, so a click alone never closes an incident"],
       ["Notification delivery status",
-        "unavailable — notification intents live behind the same unmounted boundary; delivery is neither performed nor inferred from an alert's state"],
+        "intent only — GET /api/v1/notifications reads the outbox; no dispatcher is configured, so delivery is neither performed nor inferred"],
       ["Alert severity",
         "not reported — the audit sequence records allow/deny outcomes, not device fault severities, so none is invented"]
     ]));
@@ -70,11 +72,11 @@ export function renderAlerts(container, ctx) {
     controls.className = "control-row";
     for (const [id, label, reason] of [
       ["alert-acknowledge", "Acknowledge selected alert",
-        "No alert lifecycle route is mounted: the G04 acknowledge boundary is unmounted, so an acknowledgement cannot be persisted. The control is disabled rather than silently fake."],
+        "This control is the statement of the boundary, not the way to act: the live control is in the Alert lifecycle (G04) panel below, which acknowledges a real alert id through POST /api/v1/alerts/{alert_id}/acknowledge."],
       ["alert-resolve", "Resolve selected alert",
-        "The G04 resolve boundary is unmounted too; resolution needs a durable record this application cannot create, so no optimistic resolution is offered."],
+        "A resolution requires the producer's durable recovery record; G04 refuses without one, so this page offers no optimistic resolution and the panel reports the refusal verbatim."],
       ["alert-notify", "Send notification",
-        "Notification dispatch sits behind the unmounted G04 boundary and no provider is configured; delivery is neither performed nor claimed."]
+        "No dispatcher is configured on this host; notification intents are readable but delivery is neither performed nor claimed."]
     ]) {
       const button = el("button", "button");
       button.type = "button";

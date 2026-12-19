@@ -85,3 +85,28 @@ The last browser run was made against the **committed** tree served from the lan
 (not a temporary copy): 24/24 passing, studio `http://127.0.0.1:37025`, backend
 `http://127.0.0.1:43223`. The unit/DOM suite was re-run on the same commit: 193 JUnit
 cases, 0 failures, 0 skipped.
+
+## 7. Correction increment R1 (additive; this packet is unchanged)
+
+`GC-M4-B05-S01-R1` corrects four defects that this demonstration either worked around or could
+not see, without re-running the G01–G06 campaign:
+
+* **R1.1** the studio proxy is now an egress allowlist with canonicalisation, a loopback-only
+  upstream and same-origin enforcement; a refused request opens no socket;
+* **R1.2** the launcher uses one `0700` allocation for the authority, application and scheduler
+  stores, so `GET /api/v1/g02/scheduler/status` answers 200 with real durable state instead of
+  `503 G02_BINDING_MISMATCH`;
+* **R1.3** the G03/G04 lifecycles are reachable through eleven classified, scope-bound routes,
+  and the studio exercises them from its own panels;
+* **R1.4** `data/agrisense_state.sqlite3` is preserved byte-identically
+  (`sha256 3bd8b718…`, unchanged mtime) and the ingress invariant is reproduced in a clean
+  checkout.
+
+Two integration defects were found while doing this and are fixed: the scheduler worker's claim
+did not carry its lease expiry (so every operational capture request was un-ingestable), and the
+proxy forwarded simulation mutations no page offers.
+
+Read `M4_B05_S01_R1_RECORD.md` for the detail, `OWNER_LOCAL_VERIFICATION_R1.md` for the
+procedure, and `evidence/m4b05/r1/` for the transcripts. Flags remain
+`GATE_SW_ACCEPTED=FALSE`, `GATE_FULL_ACCEPTED=FALSE`, `TERM1_ACCEPTED=FALSE`,
+`PHYSICAL_ENABLEMENT=FALSE`.

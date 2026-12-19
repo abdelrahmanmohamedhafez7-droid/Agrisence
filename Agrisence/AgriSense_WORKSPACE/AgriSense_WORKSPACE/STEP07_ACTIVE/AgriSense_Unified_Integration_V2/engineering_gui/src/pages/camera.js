@@ -142,12 +142,12 @@ export function renderCamera(container, ctx) {
       liveCamera ? "The backend exposes no camera registry or commissioning route; no device identity is asserted." : "MOCK shows a fixture camera identity; no device exists."],
     ["Heartbeat", "none received",
       "No heartbeat route is exposed, so no liveness signal exists. A missing heartbeat is shown as absent, never as healthy or as stale-by-assumption."],
-    ["Capture request", "not available",
-      "There is no capture-request route: the studio cannot ask a camera for an image, and will not present a manual upload as one."],
-    ["Image receipt", "operator upload only",
-      "The only image that reaches inference is the file the operator selects. It is sent as multipart to POST /api/v1/disease/predict and the service's answer is shown verbatim."],
-    ["Inference", liveCamera ? "available on upload" : "not executable",
-      liveCamera ? "Approved inference runs on the uploaded frame; the model identity and any refusal come back from the service." : "MOCK executes nothing; the fixtures illustrate the shape of a result."],
+    ["Capture request", "durable, worker-executed",
+      "A request is created when the durable worker executes an armed camera schedule (POST /api/v1/g02/scheduler/schedules arms it; python -m services.g02 --once runs it). The studio lists requests and cannot mint one."],
+    ["Image receipt", "operator upload against a request",
+      "The frame is the file the operator selects, uploaded to POST /api/v1/captures against a real pending request. G03 returns a durable receipt; the studio never presents it as a camera capture. Approved inference is also available on the same frame through POST /api/v1/disease/predict."],
+    ["Inference", liveCamera ? "available on the registered job" : "not executable",
+      liveCamera ? "POST /api/v1/captures/{capture_id}/inference executes G03's registered job through the approved runtime; a runtime that cannot be imported is reported as MODEL_RUNTIME_UNAVAILABLE rather than replaced by a label." : "MOCK executes nothing; the fixtures illustrate the shape of a result."],
     ["Diagnosis", "not asserted",
       "A prediction is not an authorization and not a specialist diagnosis. The studio repeats the service's own release status."]
   ]));

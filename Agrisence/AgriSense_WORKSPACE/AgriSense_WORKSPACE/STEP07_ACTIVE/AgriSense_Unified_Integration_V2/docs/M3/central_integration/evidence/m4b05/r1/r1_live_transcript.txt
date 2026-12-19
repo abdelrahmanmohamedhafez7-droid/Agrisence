@@ -1,0 +1,120 @@
+# GC-M4-B05-S01-R1 live transcript — 2026-12-19T19:08:35Z
+# studio http://127.0.0.1:33491 (loopback, same-origin proxy, R1.1 egress allowlist) → backend http://127.0.0.1:33491/api/*
+# allocation /tmp/r1-state3/allocation (0700): authority + application + scheduler stores
+
+## 0. the durable scheduler binds (R1.2)
+{"contract": "g02-scheduler-http/1", "schedules": 1, "workers": 3, "camera_requests": 1}
+
+## 1. arm a camera schedule through the studio's own proxy
+{"contract":"g02-scheduler-http/1","schedule_id":"sch-r1-camera","revision":2,"grant_subject":"usr-85a0f71c9d4c06a0"}
+
+## 2. the durable worker runs outside the GUI (no HTTP, no api.app import)
+{"G02_CYCLE": {"blocked": 1, "claimed": 1, "clock_regressed": false, "completed": 0, "cycle_id": "cyc-02d74c09294b", "deferred": 0, "failed": 0, "handoffs_repaired": 0, "jobs": [{"code": "CAMERA_CONSUMER_UNAVAILABLE", "family": "camera.capture.request", "job_id": "job-df53eb220748187c27ee4bab", "result": "blocked"}], "materialized": 1, "occurrence_duplicates": 0, "recovered": 0, "stopped": false, "worker_id": "g02-e2b.local-229278"}}
+
+## 3. the studio reads the request the worker produced
+{
+    "contract": "g0-capture-http/1",
+    "scope_filter": {
+        "farm": null,
+        "plot": null
+    },
+    "requests": [
+        {
+            "request_id": "cam-0b9f00527059b5ee76a6",
+            "job_id": "job-4f16be7428a599eefd3a7729",
+            "capture_identity": "capture:job-4f16be7428a599eefd3a7729",
+            "state": "pending_consumer",
+            "consumer_state": "UNAVAILABLE",
+            "scope": {
+                "farm": "Riverside",
+                "plot": "p1"
+            },
+            "requested_at_utc": "2026-12-19T19:07:44.774436Z"
+        },
+        {
+            "request_id": "cam-94be31e96eee5078e428",
+            "job_id": "job-df53eb220748187c27ee4bab",
+request_id=cam-94be31e96eee5078e428
+
+## 4. an operator uploads a provenance-recorded frame against that request
+{
+    "capture_id": "capture:job-df53eb220748187c27ee4bab",
+    "request_id": "cam-94be31e96eee5078e428",
+    "receipt_id": "rcpt-7acf439932ac642cd440bb87",
+    "job_id": "infjob-d82104293832b835e6c29e4878b96920",
+    "inference_state": "PENDING",
+    "idempotent": false,
+    "image": {
+        "byte_length": 10605,
+        "bytes_sha256": "e3becb7e34039243d1476e0a983fbd08958d36f16343d20a46cb078d98990036",
+        "width": 320,
+        "height": 320,
+        "object_key": "objects/Riverside/p1/e3/e3becb7e34039243d1476e0a983fbd08958d36f16343d20a46cb078d98990036.jpg",
+        "stored_readback_bytes": 10605
+    },
+    "capture_identity": "capture:job-df53eb220748187c27ee4bab",
+    "inference_identity": "infjob-d82104293832b835e6c29e4878b96920",
+    "binding_digest": "0193634fe06409373e4f3b2f13cc325772a6218d5461fb6d0e1450d4bc119864",
+    "contract_version": "g03-camera-lifecycle/1.0",
+    "evidence_tier": "DURABLE_UPLOAD_RECEIPT",
+    "physical_capture_claimed": false,
+    "exclusion": {
+        "database_basename": "authority.sqlite3",
+        "caller": "g03-capture-receipt",
+        "timeout_s": 5.0,
+        "wait_seconds": 0.0004,
+        "acquired": true,
+        "released": true,
+        "revalidations": 2,
+        "effects_committed": 1,
+
+## 5. G03 executes the registered inference job through the approved runtime
+{
+ "capture_id": "capture:job-df53eb220748187c27ee4bab",
+ "state": "unavailable",
+ "reason": "MODEL_RUNTIME_UNAVAILABLE",
+ "label": null,
+ "physical_capture_claimed": false
+}
+
+## 6. G04 admits the alerts its producers actually recorded
+{
+ "admitted": [
+  {
+   "alert_id": "alr-4d88d73f0c2f4298becc",
+   "state": "ACTIVE",
+   "severity": "S2",
+   "duplicate": false,
+   "suppressed": false,
+   "notifications": [],
+   "occurrences": 1,
+   "incident_id": "inc-be510fbd6a8a44ebaafd"
+  }
+ ],
+ "skipped": [],
+ "captures_considered": 1,
+ "delivery": "disabled"
+}
+
+## 7. the alert is read, acknowledged (fenced), and a resolution is refused without producer evidence
+{
+ "alert_id": "alr-4d88d73f0c2f4298becc",
+ "state": "ACTIVE",
+ "severity": "S2",
+ "fact_kind": "inference_degraded",
+ "scope": {
+  "farm": "Riverside",
+  "plot": "p1"
+ },
+ "state_version": 0
+}
+acknowledged: {"state": "ACKNOWLEDGED", "acked_by": "usr-85a0f71c9d4c06a0", "state_version": 1}
+{"detail":{"code":"NO_RECOVERY_EVENT","detail":"NO_RECOVERY_EVENT: no durable recovery event for job 'capture:job-df53eb220748187c27ee4bab' satisfies the contract; rejected: []","boundary":"g04-resolve"}}
+
+## 8. notification state is intent only; nothing is delivered
+{
+    "contract": "g0-alert-http/1",
+    "notifications": [],
+    "delivery": "disabled",
+    "note": "no dispatcher is configured, so every intent stays an intent; this route neither delivers nor marks anything delivered"
+}

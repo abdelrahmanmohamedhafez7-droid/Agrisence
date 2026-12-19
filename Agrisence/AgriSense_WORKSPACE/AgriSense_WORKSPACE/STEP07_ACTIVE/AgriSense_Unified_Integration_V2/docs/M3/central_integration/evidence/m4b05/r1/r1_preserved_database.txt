@@ -1,0 +1,23 @@
+# R1.4 — the preserved untracked database and the ingress invariant
+# 2026-12-19T19:17:38Z
+
+## identity (this workspace)
+-rw-r--r-- 1 user user 253952 2026-12-19 13:54:06.386490275 +0000 data/agrisense_state.sqlite3
+3bd8b718be6b85579c1645f92023d1b9bddabf07282eb295b9dd8be390ed9d4d  data/agrisense_state.sqlite3
+
+## Git sees it as untracked, and R1 never staged, renamed or migrated it
+(no commits above means the file has never been tracked)
+
+## the invariant in a clean checkout of e36181b0 that does not contain the file
+clean tree files under data/: AGRIDATA.xlsx 
+.........................................                                [100%]
+41 passed in 8.48s
+
+## the same suite in this workspace, where the file is preserved
+=========================== short test summary info ============================
+FAILED tests/test_f02_b4_ingest.py::test_repository_database_is_never_created_by_ingress
+1 failed, 40 passed in 8.06s
+
+Conclusion: the single failure is an assertion that the file does not exist. In a tree
+without the file the same suite passes 41/41, and the preserved file's digest and mtime
+are unchanged by this increment: nothing here created it.

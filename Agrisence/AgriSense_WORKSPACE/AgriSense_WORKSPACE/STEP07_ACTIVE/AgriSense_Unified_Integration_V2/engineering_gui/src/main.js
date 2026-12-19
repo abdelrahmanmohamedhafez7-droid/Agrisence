@@ -19,7 +19,8 @@ import { createMockSource } from "./api/mockAdapter.js";
 import { createBackendSource, probeStudioSession } from "./api/backendAdapter.js";
 import { CAPABILITIES } from "./api/capabilities.js";
 import {
-  renderActionResult, renderCapabilityTable, renderCameraUpload,
+  renderActionResult, renderCapabilityTable, renderCameraUpload, renderDurableCapture,
+  renderAlertLifecycle,
   renderJourneyRunner, renderSyntheticInputs
 } from "./live.js";
 import { SourceError } from "./api/errors.js";
@@ -333,6 +334,14 @@ function liveActions() {
     predict: (file, options) => ensure().predictImage(file, options),
     reset: () => ensure().resetBuffer({ farm: "Riverside", plot: "p1" }),
     scheduler: () => ensure().schedulerStatus(),
+    captureRequests: (scope) => ensure().captureRequests(scope),
+    uploadCapture: (payload) => ensure().uploadCapture(payload),
+    captureStatus: (captureId) => ensure().captureStatus(captureId),
+    runCaptureInference: (captureId) => ensure().runCaptureInference(captureId),
+    listAlerts: (scope) => ensure().listAlerts(scope),
+    syncAlerts: (payload) => ensure().syncAlerts(payload),
+    acknowledgeAlert: (alertId) => ensure().acknowledgeAlert(alertId),
+    notifications: () => ensure().listNotifications(),
     refresh: () => refresh()
   });
 }
@@ -529,6 +538,8 @@ function render({ announce = false } = {}) {
     if (pageId === "journeys") renderJourneyRunner(container, ctx);
     if (pageId === "sensors") renderSyntheticInputs(container, ctx);
     if (pageId === "camera") renderCameraUpload(container, ctx);
+    if (pageId === "camera") renderDurableCapture(container, ctx);
+    if (pageId === "alerts") renderAlertLifecycle(container, ctx);
     renderCapabilityTable(container, ctx, pageId);
     renderActionResult(container, ctx);
   }

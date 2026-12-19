@@ -181,7 +181,14 @@ class EffectBoundary:
             self.claim = {"job_id": job_id, "lease_owner": job["lease_owner"],
                           "lease_token": self._lease_token(conn, job_id, job["fence"]),
                           "fence": job["fence"], "seal": recomputed,
-                          "attempt_no": job["attempt_count"]}
+                          "attempt_no": job["attempt_count"],
+                          # GC-M4-B05-S01-R1: the granted lease's own expiry travels with
+                          # the claim. `camera.request_capture` reads exactly this field to
+                          # build the P6 capture binding, and a binding with no absolute
+                          # expiry is refused downstream ("an absent expiry is not an
+                          # infinite one"). Without it the operational worker could create
+                          # capture requests that no consumer could ever bind an image to.
+                          "lease_expires_at_utc": job.get("lease_expires_at_utc")}
             # (b) G01 WRITER EXCLUSION, held through the domain commit.
             # The scheduler store's BEGIN IMMEDIATE protects scheduler mutations and
             # nothing else: the G01 authority store is a separate file, so a revocation

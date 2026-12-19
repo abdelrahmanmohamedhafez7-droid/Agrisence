@@ -176,8 +176,8 @@ export const CAPABILITIES = Object.freeze([
     id: "scheduler-status",
     page: "diagnostics",
     label: "Durable worker / scheduler status",
-    status: STATUS.EXTERNAL,
-    reason: "GET /api/v1/g02/scheduler/status answers 503 G02_BINDING_MISMATCH in this allocation (AGRISENCE_G01_DB is not inside the admitted allocation). The GUI shows that answer verbatim and starts no worker.",
+    status: STATUS.IMPLEMENTED,
+    note: "GET /api/v1/g02/scheduler/status reads the allocation's own durable state; the launcher puts the authority, application and scheduler stores in one 0700 allocation so the binding holds. The GUI reads it and starts no worker.",
     route: F("/api/v1/g02/scheduler/status")
   },
 
@@ -242,9 +242,18 @@ export const CAPABILITIES = Object.freeze([
   {
     id: "capture-receipt",
     page: "camera",
-    label: "Physical capture receipt",
-    status: STATUS.EXTERNAL,
-    reason: "No camera is commissioned and no capture or heartbeat route is exposed. The GUI reports the upload it actually sent and the model identity that answered, and refuses to render a heartbeat as a capture."
+    label: "Durable upload receipt (G03)",
+    status: STATUS.IMPLEMENTED,
+    route: F("/api/v1/captures", "POST"),
+    note: "A frame uploaded against a pending request produces G03's own durable receipt and a registered inference job; the receipt is what is durable, not a claim that a camera produced the frame."
+  },
+  {
+    id: "capture-request",
+    page: "camera",
+    label: "Capture request from the durable scheduler (G02 → G03)",
+    status: STATUS.IMPLEMENTED,
+    route: F("/api/v1/captures/requests"),
+    note: "Read-only here: the request is created when the durable worker executes an armed camera schedule. The studio cannot mint one, which keeps durable execution outside the GUI."
   },
 
   /* ---------------- Alerts and timeline ---------------- */
@@ -259,16 +268,17 @@ export const CAPABILITIES = Object.freeze([
   {
     id: "alerts-store",
     page: "alerts",
-    label: "Alert lifecycle (acknowledge / resolve)",
-    status: STATUS.UNAVAILABLE,
-    reason: "The G04 alert lifecycle (acknowledge / resolve) exists in the backend services, but this application mounts no HTTP route for it. Nothing here can record an acknowledgement, so no button offers one."
+    label: "Alert lifecycle (read / acknowledge / resolve)",
+    status: STATUS.IMPLEMENTED,
+    route: F("/api/v1/alerts"),
+    note: "G04's own rows, admitted from durable producer evidence. Acknowledgement is a fenced transition; a resolution requires the producer's durable recovery record and is refused without one."
   },
   {
     id: "notification-delivery",
     page: "alerts",
     label: "Push notification delivery",
     status: STATUS.EXTERNAL,
-    reason: "Notification intents are created inside the same unmounted G04 boundary and no delivery status is exposed. Delivery is neither performed nor inferred from an alert's state."
+    reason: "G04 records notification intents and their outbox state, and GET /api/v1/notifications reads them, but no dispatcher is configured on this host. Delivery is neither performed nor inferred from an alert's state."
   },
 
   /* ---------------- Diagnostics and settings ---------------- */

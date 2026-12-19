@@ -1,38 +1,78 @@
 # AgriSense Engineering Studio — P3 engineering GUI
 
-A standalone, fixture-driven review shell for the AgriSense AI V1 engineering
-GUI lane. It is deliberately small: semantic HTML, native ES modules, one
-stylesheet set, no framework and **zero runtime dependencies**.
+A standalone review shell for the AgriSense AI V1 engineering GUI lane. It is
+deliberately small: semantic HTML, native ES modules, one stylesheet set, no
+framework and **zero runtime dependencies**.
 
-> **Not production software.** The shell renders invented fixtures. It performs
-> no measurement, no inference and no actuation, and it never contacts a device
-> or a production endpoint.
+> **Not production software.** In MOCK it renders invented fixtures. In
+> SIMULATION it talks to a **local loopback backend** through its own proxy, and
+> every value on screen then comes from that backend or is marked unavailable.
+> It performs no measurement and no actuation, delivers no notification, and
+> never contacts a device, a broker or a public endpoint.
 
-## Quick start
+## Quick start — two different modes
 
-Requirements: Node.js 20 or newer. No package installation is required.
+Requirements: Node.js 20 or newer. The studio itself needs **no package
+installation**; the backend mode additionally needs Python 3.12 with the
+backend's dependencies (see `docs/M3/central_integration/m4b05/OWNER_LOCAL_VERIFICATION_R1.md`).
 The full user and integration guide is
 [`ENGINEERING_STUDIO_USER_AND_INTEGRATION_GUIDE.md`](ENGINEERING_STUDIO_USER_AND_INTEGRATION_GUIDE.md);
 the browser-qualification boundary is documented in
 [`tests/browser/README.md`](tests/browser/README.md).
 
+### MOCK only — fixtures, no backend, no network
+
 ```bash
 cd engineering_gui
-node serve.mjs
+node serve.mjs            # or: PORT=9000 node serve.mjs
 ```
 
-Then open <http://127.0.0.1:8080>. The server binds loopback only; there is no
-public-bind escape hatch, because an environment variable is not separate
-authorization. Override the port with `PORT=9000 node serve.mjs`; a non-loopback
-`HOST` always fails at startup.
+Open <http://127.0.0.1:8080>. Every page renders deterministic fixtures; the
+SIMULATION and HARDWARE_MONITORING profiles are shown as unavailable, with the
+reason, rather than approximated. `/api/**` answers `503` and substitutes
+nothing.
 
-To run the tests:
+### SIMULATION — the real backend and the real stores
+
+```bash
+cd engineering_gui
+AGRISENSE_PYTHON=/path/to/.venv/bin/python node scripts/launch_local.mjs
+```
+
+The launcher creates one private allocation (`$AGRISENSE_STUDIO_STATE`, default
+`~/.local/state/agrisense-studio`), provisions a local operator account
+(`0600`, never in Git), installs the durable scheduler schema, starts uvicorn on
+a free loopback port, then starts this studio and prints both URLs. Add
+`--scheduler-once` to run exactly one durable worker cycle before handing over.
+
+In this mode the studio:
+
+* forwards only the routes declared in `lib/proxy_policy.mjs` — an allowlist of
+  `METHOD /path` templates with declared query parameters — and refuses
+  everything else without opening a socket to the backend;
+* attaches the operator's session server-side, so no credential reaches browser
+  code or browser storage; the trusted-adapter secret is attached only on the
+  three routes G01 classifies `TRUSTED_INTERNAL_ENFORCED`;
+* serves the capture (G03) and alert (G04) lifecycles through the smallest
+  authorized adapters: pending capture requests, durable upload receipts,
+  registered inference execution, alert read/sync/acknowledge, outbox read;
+* starts no worker and mints no capture request. Durable execution belongs to
+  `python -m services.g02 --root <allocation> --environment broker --once`,
+  and the studio only reads what it produced.
+
+The server binds loopback only; there is no public-bind escape hatch, because an
+environment variable is not separate authorization. A non-loopback `HOST` fails
+at startup, and a non-loopback `AGRISENSE_API_ORIGIN` is refused rather than
+rewritten.
+
+To run the studio tests (no backend needed):
 
 ```bash
 npm test          # node --test tests/*.test.mjs
 ```
 
-`npm start` is an alias for `node serve.mjs`.
+`npm start` is an alias for `node serve.mjs`; `npm run qualify` is an alias for
+`node scripts/launch_local.mjs`.
 
 ## What is on screen
 
@@ -55,8 +95,9 @@ shown with a text label and an icon, never by colour alone.
 
 | Profile | State | Behaviour |
 |---|---|---|
-| `MOCK` | Default, enabled | Deterministic fixtures assembled in process; session-local view state; no network. |
-| `READ_ONLY_BACKEND` | Disabled | Would perform strict, allowlisted GET requests against a private loopback test backend. Disabled until isolation and request enforcement are proven. |
+| `MOCK` | Always available | Deterministic fixtures assembled in process; session-local view state; no network. |
+| `SIMULATION` | Available when the proxy holds a verified session to a loopback backend | Reads the backend's own data; every listed action is a real request the backend may refuse, with the status and the service's answer shown verbatim. |
+| `HARDWARE_MONITORING` | Unavailable | Requires enrolled hardware. Read-only by construction; no device exists, so the profile states its reason instead of pretending. |
 
 There is no automatic fallback between profiles. A failed read-only request is
 reported as an error; fixtures are never substituted for it.

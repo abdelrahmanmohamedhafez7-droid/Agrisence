@@ -7,16 +7,24 @@
  *
  * What it does, in order:
  *   1. resolves the Python interpreter (AGRISENSE_PYTHON, ../.venv, ./.venv, python3);
- *   2. creates a private state directory (0700) for the isolated allocation;
+ *   2. creates ONE private allocation directory (0700) inside the state directory; the
+ *      authority store, the application store and the scheduler store all live inside it,
+ *      because the backend's G02 binding requires exactly that (R1.2);
  *   3. provisions a local operator account if absent (scripts/dev_account.py) — the
  *      password lives only in that 0600 file, never in the repository or the logs;
  *   4. generates a per-run trusted-adapter token in memory (never printed);
- *   5. starts the backend (uvicorn, loopback only) with an isolated database and a
- *      trusted farm-timezone file;
+ *   5. installs the durable scheduler schema in that allocation (`python -m services.g02
+ *      --install`, idempotent) and starts the backend (uvicorn, loopback only) with the
+ *      isolated databases and a trusted farm-timezone file;
  *   6. starts the studio, which proxies /api to that backend and attaches the session
  *      server-side, so no credential is ever served to the browser.
  *
  * Loopback only. No deployment, no physical actuation, no production credential.
+ *
+ * Flags:
+ *   --mock-only        studio only; no backend, no allocation
+ *   --scheduler-once   after the backend is healthy, run one durable worker cycle
+ *                      (`python -m services.g02 --once`) and print its summary
  */
 import { spawn, spawnSync } from "node:child_process";
 import { createServer } from "node:net";
@@ -32,6 +40,7 @@ const STUDIO = path.resolve(HERE, "..");
 const LANE = path.resolve(STUDIO, "..");
 const args = new Set(process.argv.slice(2));
 const MOCK_ONLY = args.has("--mock-only");
+const SCHEDULER_ONCE = args.has("--scheduler-once");
 const HOST = "127.0.0.1";
 
 const log = (message) => console.log(`[studio] ${message}`);
@@ -113,7 +122,9 @@ async function main() {
       log("no Python interpreter with fastapi+uvicorn was found; starting MOCK-only.");
       log("install the backend requirements and re-run (see M4B05_LOCAL_VERIFICATION.md).");
     } else {
-      const provision = spawnSync(python, [path.join(HERE, "dev_account.py"), "--state-dir", state],
+      const allocation = path.join(state, "allocation");
+      const provision = spawnSync(python, [path.join(HERE, "dev_account.py"),
+        "--state-dir", state, "--allocation", allocation],
         { encoding: "utf8", cwd: LANE });
       if (provision.status !== 0) {
         console.error(provision.stderr || provision.stdout);
@@ -132,19 +143,33 @@ async function main() {
 
       const backendPort = await freePort();
       const adapterToken = randomBytes(24).toString("base64url"); // per run, in memory only
+      // R1.2: ONE allocation root. The backend refuses a G02 binding whose database files
+      // are not direct children of AGRISENSE_G02_ROOT, and a scheduler that cannot bind is
+      // a scheduler the studio can only report as unreachable. Both stores live inside it.
       const backendEnv = {
         ...env,
-        AGRISENCE_G01_DB: path.join(state, "g01", "authority.sqlite3"),
-        AGRISENSE_DB_PATH: path.join(state, "app.sqlite3"),
+        AGRISENCE_G01_DB: path.join(allocation, "authority.sqlite3"),
+        AGRISENSE_DB_PATH: path.join(allocation, "app.sqlite3"),
         AGRISENCE_FARM_LOCATIONS: locations,
         AGRISENCE_TRUSTED_ADAPTER_TOKEN: adapterToken,
-        AGRISENSE_G02_ROOT: path.join(state, "g02"),
+        AGRISENSE_G02_ROOT: allocation,
+        AGRISENSE_G02_ENV: "broker",
         YOLO_AUTOINSTALL: "False",
         CUDA_VISIBLE_DEVICES: "-1",
         OMP_NUM_THREADS: "1",
         PYTHONDONTWRITEBYTECODE: "1"
       };
-      await fsp.mkdir(path.join(state, "g02"), { recursive: true, mode: 0o700 });
+      const schedulerInstalled = spawnSync(python,
+        ["-m", "services.g02", "--root", allocation, "--environment", "broker", "--install"],
+        { encoding: "utf8", cwd: LANE });
+      if (schedulerInstalled.status === 0) {
+        log(`durable scheduler schema installed in ${allocation}`);
+      } else {
+        log("the durable scheduler schema was NOT installed; the studio will report the "
+          + "scheduler as unavailable rather than invent one:");
+        log((schedulerInstalled.stdout || schedulerInstalled.stderr || "").trim());
+      }
+      log(`allocation: ${allocation} (0700; authority, application and scheduler stores)`);
 
       log(`starting the backend on http://${HOST}:${backendPort} (isolated allocation ${state})`);
       const backend = spawn(python, ["-m", "uvicorn", "api.app:app",
@@ -154,6 +179,14 @@ async function main() {
       backend.stderr.on("data", (chunk) => process.stderr.write(`[backend] ${chunk}`));
       await waitFor(`http://${HOST}:${backendPort}/api/v1/health`);
       log("backend is healthy");
+
+      if (SCHEDULER_ONCE) {
+        const cycle = spawnSync(python,
+          ["-m", "services.g02", "--root", allocation, "--environment", "broker", "--once"],
+          { encoding: "utf8", cwd: LANE, env: backendEnv });
+        log("one durable worker cycle (no GUI involved):");
+        log((cycle.stdout || cycle.stderr || "").trim());
+      }
 
       env.AGRISENSE_API_ORIGIN = `http://${HOST}:${backendPort}`;
       env.AGRISENSE_SESSION_FILE = accountFile;
@@ -170,6 +203,8 @@ async function main() {
   log(`Engineering Studio:  http://${HOST}:${studioPort}`);
   if (!MOCK_ONLY && env.AGRISENSE_API_ORIGIN) {
     log(`Backend (proxied):   ${env.AGRISENSE_API_ORIGIN}`);
+    log(`Durable worker:      python -m services.g02 --root ${path.join(state, "allocation")} `
+      + "--environment broker --once");
     log("Profiles: MOCK (fixtures) · SIMULATION (this backend) · MONITORING (unavailable: no hardware)");
   } else {
     log("Profiles: MOCK only (no backend configured)");

@@ -35,6 +35,8 @@ import fsp from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { checkSameOrigin, classifyRequest, parseUpstreamOrigin } from "./lib/proxy_policy.mjs";
+
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = HERE;
 const DEFAULT_HOST = "127.0.0.1";
@@ -46,15 +48,13 @@ const API_ORIGIN = (process.env.AGRISENSE_API_ORIGIN ?? "").trim().replace(/\/$/
 const SESSION_FILE = (process.env.AGRISENSE_SESSION_FILE ?? "").trim();
 const SESSION_ENV = (process.env.AGRISENSE_SESSION_TOKEN ?? "").trim();
 const ADAPTER_TOKEN = (process.env.AGRISENCE_TRUSTED_ADAPTER_TOKEN ?? "").trim();
-const PROXY_METHODS = new Set(["GET", "HEAD", "POST", "PUT", "DELETE", "OPTIONS"]);
 const MAX_PROXY_BYTES = 8 * 1024 * 1024;
 
-/** Routes G01 classifies as TRUSTED_INTERNAL_ENFORCED (services/g01/route_policy.py). */
-const ADAPTER_ROUTES = new Set([
-  "POST /api/v1/readings",
-  "POST /api/v1/readings/batch",
-  "DELETE /api/v1/readings"
-]);
+/* GC-M4-B05-S01-R1 (R1.1): the egress decision lives in ./lib/proxy_policy.mjs and is
+ * evaluated *before* any socket is opened. The list of adapter routes, the method/path
+ * allowlist, the query allowlist and the loopback rules are all declared there, so the
+ * proxy has no second, softer opinion. */
+const UPSTREAM = parseUpstreamOrigin(API_ORIGIN);
 
 function readSessionToken() {
   try {
@@ -81,11 +81,18 @@ function jsonResponse(res, status, payload) {
 
 async function proxySession(res) {
   const token = readSessionToken();
-  if (!API_ORIGIN) {
+  if (!UPSTREAM.ok) {
+    // R1.1: an origin that is *configured but refused* (remote host, https, embedded
+    // credentials, a path) reports the refusal instead of pretending to be unconfigured.
+    const unset = UPSTREAM.code === "PROXY_UPSTREAM_UNCONFIGURED";
     jsonResponse(res, 200, {
-      configured: false, authenticated: false, backend: "unconfigured",
+      configured: false, authenticated: false,
+      backend: unset ? "unconfigured" : "refused",
       adapterConfigured: Boolean(ADAPTER_TOKEN), enrolledHardware: false, actionsEnabled: false,
-      reason: "AGRISENSE_API_ORIGIN is not set; start the studio with the local launcher or set the origin."
+      refusal: unset ? null : UPSTREAM.code,
+      reason: unset
+        ? "AGRISENSE_API_ORIGIN is not set; start the studio with the local launcher or set the origin."
+        : UPSTREAM.detail
     });
     return;
   }
@@ -100,9 +107,9 @@ async function proxySession(res) {
   let backend = "down";
   let identity = null;
   try {
-    const health = await fetch(`${API_ORIGIN}/api/v1/health`, { headers: { accept: "application/json" } });
+    const health = await fetch(`${UPSTREAM.origin}/api/v1/health`, { headers: { accept: "application/json" } });
     backend = health.ok ? "up" : "down";
-    const me = await fetch(`${API_ORIGIN}/api/v1/g01/me`, {
+    const me = await fetch(`${UPSTREAM.origin}/api/v1/g01/me`, {
       headers: { accept: "application/json", authorization: `Bearer ${token}` }
     });
     if (me.ok) identity = await me.json();
@@ -122,34 +129,55 @@ async function proxySession(res) {
   });
 }
 
+/**
+ * Answer a refusal without opening a socket. `forwarded: false` is not decoration: it is the
+ * statement the negative controls assert, and it is true by construction because this
+ * function is only ever reached before a `fetch` call.
+ */
+function refuseProxy(res, decision) {
+  jsonResponse(res, decision.status, {
+    detail: decision.detail,
+    refused: decision.code,
+    forwarded: false,
+    fallback: "none"
+  });
+}
+
 async function proxyApi(req, res, rawUrl) {
-  if (!PROXY_METHODS.has(req.method)) {
-    jsonResponse(res, 405, { detail: "method not allowed" });
+  // R1.1: one decision, taken before anything else. It covers the method, the browser
+  // origin, the upstream origin, the canonical form of the target, the route allowlist and
+  // the query allowlist. A refusal here cannot have contacted the backend.
+  const decision = classifyRequest({
+    method: req.method,
+    rawUrl,
+    hostHeader: req.headers.host,
+    originHeader: req.headers.origin,
+    secFetchSite: req.headers["sec-fetch-site"],
+    listenerPort: PORT,
+    upstreamOrigin: API_ORIGIN
+  });
+  if (!decision.ok) {
+    refuseProxy(res, decision);
     return;
   }
-  if (!API_ORIGIN) {
-    jsonResponse(res, 503, {
-      detail: "no backend is configured for this studio (AGRISENSE_API_ORIGIN is unset); no fixture is substituted"
-    });
-    return;
-  }
+
   const token = readSessionToken();
-  const target = new URL(rawUrl, API_ORIGIN);
   const headers = { accept: req.headers.accept ?? "application/json" };
   if (req.headers["content-type"]) headers["content-type"] = req.headers["content-type"];
   if (token) headers.authorization = `Bearer ${token}`;
-  const routeKey = `${req.method} ${target.pathname}`;
-  if (ADAPTER_ROUTES.has(routeKey)) {
+  if (decision.adapter) {
     if (!ADAPTER_TOKEN) {
       jsonResponse(res, 503, {
-        detail: "this studio has no trusted-adapter credential configured, so reading ingestion is refused here"
+        detail: "this studio has no trusted-adapter credential configured, so reading ingestion is refused here",
+        refused: "PROXY_ADAPTER_CREDENTIAL_ABSENT",
+        forwarded: false
       });
       return;
     }
     headers["x-agrisence-trusted-adapter-token"] = ADAPTER_TOKEN;
   }
-  const init = { method: req.method, headers, redirect: "manual" };
-  if (!["GET", "HEAD"].includes(req.method)) {
+  const init = { method: decision.method, headers, redirect: "manual" };
+  if (!["GET", "HEAD"].includes(decision.method)) {
     const chunks = [];
     let size = 0;
     for await (const chunk of req) {
@@ -163,7 +191,7 @@ async function proxyApi(req, res, rawUrl) {
     init.body = Buffer.concat(chunks);
   }
   try {
-    const upstream = await fetch(target, init);
+    const upstream = await fetch(decision.target, init);
     const buffer = Buffer.from(await upstream.arrayBuffer());
     res.writeHead(upstream.status, {
       "content-type": upstream.headers.get("content-type") ?? "application/json",
@@ -174,7 +202,7 @@ async function proxyApi(req, res, rawUrl) {
     res.end(buffer);
   } catch (error) {
     jsonResponse(res, 502, {
-      detail: `backend unreachable at ${API_ORIGIN}: ${error?.message ?? error}`,
+      detail: `backend unreachable at ${decision.origin}: ${error?.message ?? error}`,
       fallback: "none"
     });
   }
@@ -357,6 +385,18 @@ const server = http.createServer(async (req, res) => {
     const rawTarget = req.url ?? "";
     const [rawPath] = rawTarget.split("?");
     if (rawPath === "/api/v1/__gui/session") {
+      // R1.1: even the shell's own status route is same-origin only. It reports no token,
+      // but it does report whether the proxy holds one, which is not public information.
+      const sameOrigin = checkSameOrigin({
+        hostHeader: req.headers.host,
+        originHeader: req.headers.origin,
+        secFetchSite: req.headers["sec-fetch-site"],
+        listenerPort: PORT
+      });
+      if (!sameOrigin.ok) {
+        refuseProxy(res, sameOrigin);
+        return;
+      }
       await proxySession(res);
       return;
     }

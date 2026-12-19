@@ -2750,6 +2750,13 @@ def evaluate_disease_rule_only(payload: dict = Body(...)):
     except ValueError as exc:
         raise HTTPException(status_code=422,detail=str(exc)) from exc
 
+# GC-M4-B05-S01-R1 (R1.3): the capture and alert lifecycles, mounted as the smallest
+# authorized adapters over the accepted G03/G04 services. Every route is classified in
+# services/g01/route_policy.py; an unclassified one would be refused by the enforcer, not
+# exposed. Nothing here re-implements a lifecycle rule or widens a permission.
+from api.g0_lifecycle import router as g0_lifecycle_router  # noqa: E402
+app.include_router(g0_lifecycle_router)
+
 @app.get("/api/v1/integration/status", tags=["Unified Workflow"])
 def unified_integration_status():
     from agrisense.component_lifecycle import status as rule_status

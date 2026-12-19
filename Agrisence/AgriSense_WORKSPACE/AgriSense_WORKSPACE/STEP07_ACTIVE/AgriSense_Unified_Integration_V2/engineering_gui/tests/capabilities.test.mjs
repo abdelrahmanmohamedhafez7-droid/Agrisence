@@ -68,17 +68,30 @@ test("the Hardware V3.1 prohibitions are recorded as external, not simulated", (
   }
 });
 
-test("the alerts store is declared unavailable rather than faked", () => {
+test("the alert and capture boundaries state exactly what is mounted (R1.3)", () => {
+  // GC-M4-B05-S01-R1: both lifecycles are now reachable, so the catalogue must say so and
+  // must still refuse to claim what is not there -- no delivery, no minted capture request.
   const alerts = capabilityById("alerts-store");
-  assert.equal(alerts.status, STATUS.UNAVAILABLE);
-  // The reason names the real boundary: the G04 lifecycle exists in the services, but no
-  // HTTP route is mounted, so nothing can record an acknowledgement.
-  assert.match(alerts.reason, /G04/);
-  assert.match(alerts.reason, /no HTTP route/);
-  assert.equal(alerts.route, undefined, "an unmounted boundary must not declare a route");
+  assert.equal(alerts.status, STATUS.IMPLEMENTED);
+  assert.equal(alerts.route.path, "/api/v1/alerts");
+  assert.match(alerts.note, /G04/);
+  assert.match(alerts.note, /durable recovery record/);
+
+  const capture = capabilityById("capture-receipt");
+  assert.equal(capture.status, STATUS.IMPLEMENTED);
+  assert.equal(capture.route.path, "/api/v1/captures");
+  assert.equal(capture.route.method, "POST");
+
+  const request = capabilityById("capture-request");
+  assert.equal(request.status, STATUS.IMPLEMENTED);
+  assert.equal(request.route.path, "/api/v1/captures/requests");
+  assert.equal(request.route.method, "GET");
+  assert.match(request.note, /cannot mint one/);
+
   const notifications = capabilityById("notification-delivery");
   assert.equal(notifications.status, STATUS.EXTERNAL);
-  assert.match(notifications.reason, /unmounted G04 boundary/);
+  assert.match(notifications.reason, /no dispatcher/);
+  assert.match(notifications.reason, /neither performed nor inferred/);
 });
 
 test("no capability claims actuation or a physical command", async () => {

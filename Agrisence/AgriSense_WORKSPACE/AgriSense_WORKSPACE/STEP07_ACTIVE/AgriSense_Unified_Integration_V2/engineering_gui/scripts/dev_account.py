@@ -11,8 +11,15 @@ This script is the *only* place a credential is created, and it never commits on
 
 Refuses to run against a directory that is world- or group-readable.
 
+GC-M4-B05-S01-R1 (R1.2): the authority store is created **inside the allocation root**,
+which is also the G02 root. The backend's `_g02_binding()` requires
+``dirname(realpath(AGRISENCE_G01_DB)) == realpath(AGRISENSE_G02_ROOT)`` and the same for
+``AGRISENSE_DB_PATH``; two sibling directories could never satisfy that, which is exactly
+the defect R1.2 corrects. One allocation, one root, both databases inside it.
+
 Usage:
   python scripts/dev_account.py --state-dir ~/.local/state/agrisense-studio
+  python scripts/dev_account.py --state-dir DIR --allocation DIR/allocation
 
 Exit codes: 0 provisioned (or already present), 2 unsafe state directory,
 3 Python environment cannot import the application.
@@ -50,12 +57,16 @@ def main() -> int:
     parser.add_argument("--state-dir", required=True,
                         help="private directory for the isolated authority and the account file")
     parser.add_argument("--username", default="owner", help="operator username (default: owner)")
+    parser.add_argument("--allocation", default=None,
+                        help="allocation root that holds the authority store and the "
+                             "scheduler store (default: <state-dir>/allocation)")
     args = parser.parse_args()
 
     state = Path(args.state_dir).expanduser().resolve()
     ensure_private(state)
-    (state / "g01").mkdir(mode=0o700, exist_ok=True)
-    os.chmod(state / "g01", 0o700)
+    allocation = Path(args.allocation).expanduser().resolve() if args.allocation \
+        else state / "allocation"
+    ensure_private(allocation)
 
     sys.path.insert(0, str(LANE))
     try:
@@ -63,7 +74,7 @@ def main() -> int:
     except Exception as exc:  # pragma: no cover - environment problem
         fail(3, f"cannot import the application from {LANE}: {exc}")
 
-    database = state / "g01" / "authority.sqlite3"
+    database = allocation / "authority.sqlite3"
     account_path = state / "account.json"
     bootstrap_token = secrets.token_urlsafe(32)
     os.environ["AGRISENCE_G01_BOOTSTRAP_TOKEN"] = bootstrap_token
@@ -87,6 +98,7 @@ def main() -> int:
                 "password": record["password"],
                 "session_token": authority.authenticate(record["username"], record["password"]),
                 "authority_db": str(database),
+                "allocation": str(allocation),
                 "state_dir": str(state),
                 "created_now": False,
             }
@@ -96,6 +108,7 @@ def main() -> int:
                 "password": password,
                 "session_token": authority.authenticate(args.username, password),
                 "authority_db": str(database),
+                "allocation": str(allocation),
                 "state_dir": str(state),
                 "created_now": created,
             }

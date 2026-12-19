@@ -1,0 +1,51 @@
+# R1 results — 2026-12-19T19:13:51Z
+# lane HEAD before this increment: e36181b0 (GC-M4-B05 CP05: publication table and final verification of the committed tree)
+
+## node --test tests/*.test.mjs (engineering_gui)
+# tests 205
+# pass 205
+# fail 0
+# skipped 0
+# todo 0
+
+## pytest tests/r1 (capture + alert adapters)
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+27 passed, 1 warning in 1.89s
+
+## pytest tests/r1 tests/g01/test_route_coverage.py tests/g02/test_g02_s02_api.py tests/g04
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+157 passed, 1 warning in 9.26s
+
+## pytest tests/r1 tests/g02 (scheduler domain; 6 skips are pre-existing in tests/g02)
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+191 passed, 6 skipped, 1 warning in 50.25s
+
+## pytest tests/g04
+....................................                                     [100%]
+108 passed in 6.77s
+
+## pytest tests/g03 — compared with a clean worktree of e36181b0
+13 failed, 103 passed in 43.47s
+
+## tests/g03 failure set — this tree vs a clean worktree of e36181b0
+clean checkout e36181b0: 13 failures
+this tree:               13 failures
+IDENTICAL SET — all are the approved-runtime import failure (libGL.so.1), not regressions
+
+  FAILED tests/g03/test_g03_s01_system.py::test_the_runtime_identity_is_computed_and_reports_capability_honestly
+  FAILED tests/g03/test_g03_s02_authority_ordering.py::test_a_result_cannot_be_republished_after_a_revocation
+  FAILED tests/g03/test_g03_s02_durability.py::test_a_dead_attempt_cannot_publish_after_the_job_moved_on
+  FAILED tests/g03/test_g03_s02_durability.py::test_a_death_between_the_receipt_and_the_job_recovers_exactly_one_job
+  FAILED tests/g03/test_g03_s02_durability.py::test_a_death_during_inference_leaves_an_expired_claim_that_a_replacement_can_take
+  FAILED tests/g03/test_g03_s02_durability.py::test_publication_happens_exactly_once_across_death_recovery_and_replacement
+  FAILED tests/g03/test_g03_s02_durability.py::test_two_processes_uploading_identical_bytes_produce_one_receipt_and_one_job
+  FAILED tests/g03/test_g03_s02_model_runtime.py::test_an_operational_prediction_carries_the_exact_image_and_runtime_identity
+  FAILED tests/g03/test_g03_s02_model_runtime.py::test_scoring_different_bytes_yields_a_different_image_digest
+  FAILED tests/g03/test_g03_s02_projection.py::test_the_projection_distinguishes_every_state_of_one_capture
+  FAILED tests/g03/test_g03_s02r1_lifecycle.py::test_a_completion_delayed_past_its_lease_cannot_publish
+  FAILED tests/g03/test_g03_s02r1_lifecycle.py::test_a_worker_pass_also_returns_an_expired_claim_to_the_pool
+  FAILED tests/g03/test_g03_s02r1_lifecycle.py::test_the_worker_recovers_a_job_after_a_death_and_publishes_it_once
+
+## the runtime import the G03 failures come from
+    raise G03Unavailable(MODEL_RUNTIME_UNAVAILABLE,
+services.g03.errors.G03Unavailable: MODEL_RUNTIME_UNAVAILABLE: the approved inference implementation could not be imported: ImportError: libGL.so.1: cannot open shared object file: No such file or directory

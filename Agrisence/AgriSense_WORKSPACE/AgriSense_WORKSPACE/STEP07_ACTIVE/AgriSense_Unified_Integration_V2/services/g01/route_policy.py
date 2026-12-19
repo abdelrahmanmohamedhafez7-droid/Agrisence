@@ -196,6 +196,43 @@ _set("POST", "/api/v1/g02/scheduler/schedules/{schedule_id}/enabled", HUMAN_AUTH
      "in the handler")
 
 
+# GC-M4-B05-S01-R1 (R1.3): the capture (G03) and alert (G04) adapters.
+#
+# The domain services already decide everything that matters; these entries decide what a
+# *session* may reach. Reads require a verified session and are bound to the stored
+# record's own farm/plot in the handler (`resource_scope.admit_scope` /
+# `allowed_scopes`), because the scope of a capture or an alert is a property of the
+# record, not of the request. Writes are permission-enforced with `ANY_SCOPE` and bound in
+# the handler, the same shape as the workflow and vent routes: the middleware proves the
+# permission is held somewhere, and the handler proves it is held *here*.
+_set("GET", "/api/v1/captures/requests", HUMAN_AUTHENTICATED,
+     "pending capture requests, filtered to the caller's own scope")
+_set("GET", "/api/v1/captures/{capture_id}", HUMAN_AUTHENTICATED,
+     "durable capture receipt and inference status, bound to the receipt's own scope")
+for _template, _permission, _why in (
+        ("/api/v1/captures", "assets:write",
+         "an upload is the capture effect: it writes a durable receipt inside the allocation"),
+        ("/api/v1/captures/{capture_id}/inference", "assets:write",
+         "running the registered inference job spends an execution on a durable capture")):
+    _enforce("POST", _template, _permission, _why, farm=ANY_SCOPE)
+
+_set("GET", "/api/v1/alerts", HUMAN_AUTHENTICATED,
+     "G04 alerts, filtered to the caller's own scope from the authority")
+_set("GET", "/api/v1/alerts/summary", HUMAN_AUTHENTICATED,
+     "G04 counts and audit head, filtered to the caller's own scope")
+_set("GET", "/api/v1/alerts/{alert_id}", HUMAN_AUTHENTICATED,
+     "one alert; an id outside the caller's scope answers exactly like an unknown id")
+for _template, _why in (
+        ("/api/v1/alerts/sync",
+         "admitting producer facts writes durable alert and incident rows"),
+        ("/api/v1/alerts/{alert_id}/acknowledge", "acknowledgement is an operational act"),
+        ("/api/v1/alerts/{alert_id}/resolve", "resolution is an operational act with evidence")):
+    _enforce("POST", _template, "alerts:act", _why, farm=ANY_SCOPE)
+
+_enforce("GET", "/api/v1/notifications", "notifications:manage",
+         "the notification outbox is administrative state", farm=ANY_SCOPE)
+
+
 # GC-S05 §2A: authentication alone is not authorization to mutate global assets.
 for _method, _template in (
         ("POST", "/api/v1/models/reload"),
