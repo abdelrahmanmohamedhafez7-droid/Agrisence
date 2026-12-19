@@ -118,11 +118,18 @@ test("journey editing cannot fabricate a fixture result", () => {
 });
 
 test("diagnostics distinguish configured from loaded and executed", () => {
+  // GC-M4-B05 replaced the P3 wording: the page now reads the backend's registry live,
+  // so "not performed" would be false and "Loaded in this shell" was never the right
+  // question. The invariant the old test protected is kept and tightened: the page must
+  // separate configured identities from loaded state, name the boundary it reads, and
+  // still refuse to execute or simulate a rule.
   const source = read("src/pages/diagnostics.js");
-  assert.match(source, /Rule families R1–R5/);
-  assert.match(source, /not performed/);
+  assert.match(source, /R1–R5 provenance/);
   assert.match(source, /Configured versus loaded/);
-  assert.match(source, /Loaded in this shell/);
+  assert.match(source, /\/api\/v1\/integration\/status/);
+  assert.match(source, /models_loaded/);
+  assert.match(source, /holds no rule table, threshold, conversion or ranking function/);
+  assert.doesNotMatch(source, /executes R1|runs the rule engine|rule result computed/);
 });
 
 test("the overview reports the selected journey and its operation records", () => {
