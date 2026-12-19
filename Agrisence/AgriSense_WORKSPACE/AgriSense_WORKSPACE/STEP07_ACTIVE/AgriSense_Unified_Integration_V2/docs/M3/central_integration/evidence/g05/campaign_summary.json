@@ -1,0 +1,1383 @@
+{
+  "campaign": "GC-G05-S01",
+  "claims_not_made": {
+    "arbitrary_plugin_loader_introduced": false,
+    "database_engine_migration_claimed": false,
+    "fcm_or_push_delivery_claimed": false,
+    "field_calibration_claimed": false,
+    "new_registry_introduced": false,
+    "physical_actuation_claimed": false,
+    "production_gateway_replaced": false,
+    "real_inference_qualified": false,
+    "scientific_release_promoted": false
+  },
+  "closure_register": [
+    {
+      "id": "DEP-01",
+      "item": "canonical A06 qualification (no canonical payload in this environment)",
+      "owner": "G03",
+      "state": "carried"
+    },
+    {
+      "id": "DEP-02",
+      "item": "actual model-runtime regression (requires torch/ultralytics)",
+      "owner": "G03",
+      "state": "carried"
+    },
+    {
+      "id": "DEP-03",
+      "item": "approved alert-specific permission and scope authority contracts",
+      "owner": "G04",
+      "state": "carried"
+    },
+    {
+      "id": "DEP-04",
+      "item": "authoritative health-fact provenance, including rejection of fabricated producer labels",
+      "owner": "G04",
+      "state": "carried"
+    },
+    {
+      "id": "DEP-05",
+      "item": "mandatory node/scope correspondence, including refusal when scope is absent",
+      "owner": "G04",
+      "state": "carried"
+    },
+    {
+      "id": "DEP-06",
+      "item": "notification authorization and claim validity at the real dispatch boundary",
+      "owner": "G04",
+      "state": "carried"
+    },
+    {
+      "id": "DEP-07",
+      "item": "remaining producer/sensor/notification integration dependencies",
+      "owner": "G04",
+      "state": "carried"
+    },
+    {
+      "id": "DEP-08",
+      "item": "in-process registry mutations carry no principal; authorization rests on the HTTP boundary (proposed delta returned to Central, not applied)",
+      "owner": "G05",
+      "state": "open-finding"
+    },
+    {
+      "id": "DEP-09",
+      "item": "real inference over the shipped crop weights is not executable here (ultralytics/torch absent, artifacts absent)",
+      "owner": "G05",
+      "state": "environment-blocked"
+    },
+    {
+      "id": "DEP-10",
+      "item": "no physical transport exists; the disabled adapter remains the production default and no actuation is enabled",
+      "owner": "G05",
+      "state": "by-design"
+    }
+  ],
+  "counting_rules": {
+    "environment_blocked_counted_as_pass": false,
+    "reference_calculation_counted_as_sensor_replacement": false,
+    "registry_only_demo_counted_as_routing": false,
+    "synthetic_scope_counted_as_scientific_validation": false
+  },
+  "counts": {
+    "environment-blocked": 1,
+    "executed-failed": 0,
+    "executed-passed": 62,
+    "executed-synthetic-scope": 32,
+    "not-executed": 0
+  },
+  "entry_head": "13108085c9994c9c444c1faa1423177ae1b48f5e",
+  "flags": {
+    "G01_ACCEPTED": true,
+    "G02_ACCEPTED_BOUNDED": true,
+    "G03_ACCEPTED": "FALSE_PENDING_CANONICAL_QUALIFICATION",
+    "G04_ACCEPTED": "FALSE_PENDING_INTEGRATED_QUALIFICATION",
+    "G05_ACCEPTED": "FALSE_PENDING_CENTRAL_REVIEW",
+    "G06_STARTED": false,
+    "GATE_FULL_ACCEPTED": false,
+    "GATE_SW_ACCEPTED": false,
+    "PHYSICAL_ENABLEMENT": false,
+    "TERM1_ACCEPTED": false
+  },
+  "generated_utc": "2026-12-19T14:08:29+00:00",
+  "requirement_status": {
+    "MOD-01": "partial",
+    "MOD-02": "executed-synthetic-scope",
+    "MOD-03": "executed-passed",
+    "MOD-04": "executed-passed",
+    "MOD-05": "executed-passed",
+    "MOD-06": "executed-synthetic-scope",
+    "MOD-07": "executed-passed",
+    "MOD-08": "executed-passed",
+    "MOD-09": "executed-passed",
+    "MOD-10": "executed-passed",
+    "MOD-11": "executed-passed",
+    "MOD-12": "executed-passed"
+  },
+  "requirements": {
+    "MOD-01": {
+      "before_after": {
+        "after": {
+          "active": "g05-cand-1",
+          "models": [
+            "g05-cand-1",
+            "g05-cand-1-classmismatch",
+            "g05-cand-2",
+            "v1"
+          ],
+          "registry_sha256": "bf00bd2e8fadf3b5c81b933bbe0786fa0e52045828ae4c34f3d3222e767bcfe6"
+        },
+        "before": {
+          "active": "v1",
+          "models": [
+            "v1"
+          ],
+          "registry_sha256": "293a96280fc05aacbd3383640ad7ff40878654a10c75a8c222a1ef42f6b2bab8"
+        },
+        "registered_digests": {
+          "registration": {
+            "implementation_sha256": "1783edd33c26d153e36b0682fac28e6f71309dbdf7a0c162a52bb29a69d12189",
+            "weights_sha256": "d0346e69a93472cb112336b1462619b6590e5395df3ed265fd0f6b83a42a9b09"
+          }
+        }
+      },
+      "blocked": [
+        "shipped_runtime_unavailable"
+      ],
+      "controls": [
+        "activation",
+        "corrupted_artifact_refused",
+        "duplicate_registration_refused",
+        "out_of_contract_class_refused",
+        "preflight",
+        "registration",
+        "registration_rejects_escaping_artifact",
+        "removal_of_referenced_artifact",
+        "rollback",
+        "shape_contract_refused",
+        "shipped_runtime_unavailable"
+      ],
+      "counts": {
+        "environment-blocked": 1,
+        "executed-failed": 0,
+        "executed-passed": 0,
+        "executed-synthetic-scope": 10,
+        "not-executed": 0
+      },
+      "evidence_class": "executed-synthetic-scope",
+      "historical_preservation": {
+        "active_version_and_history_unchanged_on_refusal": true,
+        "registered_versions_after": [
+          "g05-cand-1",
+          "g05-cand-1-classmismatch",
+          "g05-cand-2",
+          "v1"
+        ]
+      },
+      "index": 1,
+      "negative_controls": {
+        "corrupted_artifact_refused": {
+          "boundary": null,
+          "detail": "Checksum mismatch for weights",
+          "error_kind": "ReleaseError"
+        },
+        "duplicate_registration_refused": {
+          "boundary": null,
+          "detail": "cucumber/g05-cand-1 already registered; never overwrite versions in place",
+          "error_kind": "ReleaseError"
+        },
+        "out_of_contract_class_refused": {
+          "boundary": null,
+          "detail": "Unexpected cucumber prediction class: 'diseased'",
+          "error_kind": "PredictionContractError"
+        },
+        "registration_rejects_escaping_artifact": {
+          "boundary": null,
+          "detail": "weights must be under models/cucumber/g05-escape/",
+          "error_kind": "ReleaseError"
+        },
+        "shape_contract_refused": {
+          "boundary": null,
+          "detail": "input image shape does not match the declared preprocessing",
+          "error_kind": "ValueError"
+        },
+        "shipped_runtime_unavailable": {
+          "boundary": null,
+          "detail": "No module named 'torch'",
+          "error_kind": "ModuleNotFoundError"
+        }
+      },
+      "not_executed": [
+        "real inference over the shipped crop weights (environment-blocked)"
+      ],
+      "phase": "CP01",
+      "provenance": {
+        "cp00_bypass_present": true,
+        "cp00_capability_count": 22,
+        "cp00_duplication_guard_clean": true
+      },
+      "real_vs_synthetic": "real accepted lifecycle/registry/adapter code; the candidate is a reviewed synthetic plugin, never a scientific release",
+      "title": "Register candidate; reject wrong digest / feature / class / shape / runtime while active version and history stay unchanged"
+    },
+    "MOD-02": {
+      "before_after": {
+        "activation": {
+          "active_after": "g05-cand-1",
+          "restart_required": true,
+          "result": "executed-synthetic-scope",
+          "routed_class": "healthy",
+          "routed_model_version": "g05-model-candidate-1.0.0",
+          "routed_registry_key": "g05-cand-1",
+          "status": "technical_smoke_passed"
+        },
+        "rollback": {
+          "active_after_rollback": "g05-cand-1",
+          "class_after_rollback": "healthy",
+          "envelope_keys_identical": true,
+          "history_operations": [
+            "register",
+            "register",
+            "activate",
+            "register",
+            "activate",
+            "activate"
+          ],
+          "recovery_snapshot_present": true,
+          "result": "executed-synthetic-scope",
+          "routed_after_rollback": "g05-cand-1",
+          "second_active_routed": "g05-cand-2",
+          "second_class": "diseased"
+        }
+      },
+      "consumer_path": "agrisense.adapters.predict -> agrisense.registry.select_model -> python_plugin_v1 adapter (the shipped routing path)",
+      "controls": [
+        "activation",
+        "rollback"
+      ],
+      "counts": {
+        "executed-synthetic-scope": 2
+      },
+      "evidence_class": "executed-synthetic-scope",
+      "historical_preservation": {
+        "client_envelope_keys": [
+          "confidence",
+          "crop_type",
+          "model_registry_key",
+          "model_release_status",
+          "model_version",
+          "predicted_class",
+          "raw_predicted_class",
+          "raw_status",
+          "rule_label",
+          "status"
+        ],
+        "envelope_stable_across_versions": true
+      },
+      "index": 2,
+      "negative_controls": {},
+      "not_executed": [
+        "inference with the shipped scientific weights on real imagery"
+      ],
+      "phase": "CP01",
+      "provenance": {
+        "cp00_bypass_present": true,
+        "cp00_capability_count": 22,
+        "cp00_duplication_guard_clean": true
+      },
+      "rollback": {
+        "active_after_rollback": "g05-cand-1",
+        "routed_after_rollback": "g05-cand-1"
+      },
+      "title": "Compatible candidate activation, real routing, rollback with the same stable client envelope and the actual version recorded"
+    },
+    "MOD-03": {
+      "before_after": {
+        "after": {
+          "registry_sha256": "2c0b1407d33744f1623ae400df04395e1b988e985cfce22f7e1a099797569750",
+          "rule1": {
+            "artifact": "rules/rule1_soil_analysis.py",
+            "artifact_sha256": "ca8d32c62640c2718c81535221eafd36b75ec7c797453b3d3293b7f0868ca089",
+            "key": "team_v1_2_4",
+            "type": "team_builtin_v1"
+          },
+          "rule4": {
+            "artifact": "rules/rule4_dynamic.py",
+            "artifact_sha256": "50a24cd1af93b495da066fcc133f31f8acd23ee328840ef794729a5f871802d2",
+            "key": "team_v1_2_4",
+            "type": "team_builtin_v1"
+          }
+        },
+        "before": {
+          "registry_sha256": "f3e2ebe7ea5e1e6d58ebfa6b4df7a07373480fc124594815f32f9635026c891b",
+          "rule1": {
+            "artifact": "rules/rule1_soil_analysis.py",
+            "artifact_sha256": "ca8d32c62640c2718c81535221eafd36b75ec7c797453b3d3293b7f0868ca089",
+            "key": "team_v1_2_4",
+            "type": "team_builtin_v1"
+          },
+          "rule4": {
+            "artifact": "rules/rule4_dynamic.py",
+            "artifact_sha256": "50a24cd1af93b495da066fcc133f31f8acd23ee328840ef794729a5f871802d2",
+            "key": "team_v1_2_4",
+            "type": "team_builtin_v1"
+          }
+        }
+      },
+      "bypass": {
+        "api_ignores_active_rule1_selection": true,
+        "explanation": "`api/unified_workflow.py` imports `rules.rule1_soil_analysis.analyze_soil` directly and calls it, so activating a reviewed Rule 1 version changes `core_component_registry.invoke` but not the API response. Rule 4 is invoked through the registry.",
+        "proposed_delta": {
+          "applied": false,
+          "change": "replace the direct `analyze_soil(...)` call sites with `invoke('rule1', ...)` and drop the direct import",
+          "consumer_impact": "pre-planting responses would then follow the active registry version; the response envelope is unchanged because `invoke` returns the same rule1 dict contract",
+          "file": "api/unified_workflow.py",
+          "reason_not_applied": "modifying an accepted component requires Central approval and a consumer-impact review; G05 records the finding instead"
+        }
+      },
+      "consumer_path": "agrisense.rules_bridge.invoke (R1-R5 registry dispatch)",
+      "controls": [
+        "activation_and_consumer_routing",
+        "actuating_rule_refused",
+        "baseline",
+        "duplicate_registration_refused",
+        "misplaced_artifact_refused",
+        "pinned_file_edit_detected",
+        "preflight",
+        "registration",
+        "removal_of_active_refused",
+        "removal_of_rollback_refused",
+        "rollback",
+        "safe_deregistration",
+        "unreviewed_registration_refused"
+      ],
+      "counts": {
+        "environment-blocked": 0,
+        "executed-failed": 0,
+        "executed-passed": 1,
+        "executed-synthetic-scope": 12,
+        "not-executed": 0
+      },
+      "evidence_class": "executed-synthetic-scope",
+      "historical_preservation": {
+        "pinned_artifact_unchanged": true
+      },
+      "index": 3,
+      "negative_controls": {
+        "actuating_rule_refused": {
+          "boundary": null,
+          "detail": "Rule must not execute devices",
+          "error_kind": "CoreComponentError"
+        },
+        "duplicate_registration_refused": {
+          "boundary": null,
+          "detail": "re-register refused",
+          "error_kind": "AlreadyRegistered"
+        },
+        "misplaced_artifact_refused": {
+          "boundary": null,
+          "detail": "Missing version or artifact path",
+          "error_kind": "CoreComponentError"
+        },
+        "pinned_file_edit_detected": {
+          "boundary": null,
+          "detail": "Core artifact is missing or changed: rule1",
+          "error_kind": null
+        },
+        "removal_of_active_refused": {
+          "boundary": null,
+          "detail": "active version protected",
+          "error_kind": null
+        },
+        "removal_of_rollback_refused": {
+          "boundary": null,
+          "detail": "rollback version protected",
+          "error_kind": null
+        },
+        "unreviewed_registration_refused": {
+          "boundary": null,
+          "detail": "Only human-reviewed local Python rule plugins are accepted",
+          "error_kind": "CoreComponentError"
+        }
+      },
+      "not_executed": [],
+      "phase": "CP02",
+      "provenance": {
+        "cp00_bypass_present": true,
+        "cp00_capability_count": 22,
+        "cp00_duplication_guard_clean": true
+      },
+      "rollback": {
+        "active_after": "team_v1_2_4",
+        "history_operations": [
+          "register",
+          "register",
+          "activate",
+          "rollback"
+        ],
+        "invoke_component_key": null,
+        "invoke_status": "partial_assessment",
+        "pinned_artifact_unchanged": true,
+        "result": "executed-synthetic-scope",
+        "rollback_status": "rolled_back_requires_restart"
+      },
+      "title": "R1-R5 compatible reviewed candidate plus actual consumer routing, explicit selection and rollback with the pinned original protected"
+    },
+    "MOD-04": {
+      "consumer_path": "services.workflow_graph.plan_for + api.unified_workflow",
+      "controls": [
+        "activation",
+        "baseline",
+        "compatible_addition_accepted",
+        "cycle_rejected",
+        "cycle_unsatisfiable",
+        "duplicate_node_rejected",
+        "incompatible_input_rejected",
+        "incomplete_plan_set_rejected",
+        "indirect_actuation_rejected",
+        "missing_prerequisite_rejected",
+        "rollback",
+        "safety_branch_removal_rejected",
+        "unsafe_ordering_rejected"
+      ],
+      "counts": {
+        "environment-blocked": 0,
+        "executed-failed": 0,
+        "executed-passed": 13,
+        "executed-synthetic-scope": 0,
+        "not-executed": 0
+      },
+      "evidence_class": "executed-passed",
+      "historical_preservation": {
+        "six_journeys_present": true
+      },
+      "index": 4,
+      "negative_controls": {
+        "cycle_rejected": {
+          "boundary": null,
+          "detail": "Dependency order violation in open_field:recommend_crop: rule1 -> rule2",
+          "error_kind": "WorkflowGraphError"
+        },
+        "duplicate_node_rejected": {
+          "boundary": null,
+          "detail": "Invalid node sequence in greenhouse:monitor_existing_crop",
+          "error_kind": "WorkflowGraphError"
+        },
+        "incompatible_input_rejected": {
+          "boundary": null,
+          "detail": "Invalid node sequence in open_field:recommend_crop",
+          "error_kind": "WorkflowGraphError"
+        },
+        "incomplete_plan_set_rejected": {
+          "boundary": null,
+          "detail": "Workflow plan set must exactly cover both environments and three scenarios",
+          "error_kind": "WorkflowGraphError"
+        },
+        "indirect_actuation_rejected": {
+          "boundary": null,
+          "detail": "Invalid node sequence in greenhouse:monitor_existing_crop",
+          "error_kind": "WorkflowGraphError"
+        },
+        "missing_prerequisite_rejected": {
+          "boundary": null,
+          "detail": "Preplanting requires Rule 1 followed by Rule 2",
+          "error_kind": "WorkflowGraphError"
+        },
+        "safety_branch_removal_rejected": {
+          "boundary": null,
+          "detail": "Monitoring requires optional disease branch: open_field:monitor_existing_crop",
+          "error_kind": "WorkflowGraphError"
+        },
+        "unsafe_ordering_rejected": {
+          "boundary": null,
+          "detail": "Open field cannot invoke greenhouse control",
+          "error_kind": "WorkflowGraphError"
+        }
+      },
+      "not_executed": [],
+      "phase": "CP02 (graph)",
+      "provenance": {
+        "cp00_bypass_present": true,
+        "cp00_capability_count": 22,
+        "cp00_duplication_guard_clean": true
+      },
+      "refused_as_expected": [
+        "cycle_rejected",
+        "missing_prerequisite_rejected",
+        "incompatible_input_rejected",
+        "unsafe_ordering_rejected",
+        "duplicate_node_rejected",
+        "incomplete_plan_set_rejected",
+        "safety_branch_removal_rejected",
+        "indirect_actuation_rejected"
+      ],
+      "rollback": {
+        "plans_identical": true,
+        "result": "executed-passed",
+        "sha256_restored": true,
+        "six_journeys_present": true
+      },
+      "title": "Add a test rule node/dependency; reject cycles, missing prerequisites, incompatible inputs and unsafe ordering; six journeys unaffected; no editable safety bypass",
+      "unexpectedly_allowed": [
+        "compatible_addition_accepted"
+      ]
+    },
+    "MOD-05": {
+      "before_after": {
+        "calibration": {
+          "first_output": 52.0,
+          "historical_output_stable": true,
+          "out_of_range_detail": "outside profile range",
+          "out_of_range_refused": true,
+          "outputs_differ": true,
+          "profile_identity_recorded": [
+            "g05-synthetic-soil-vwc",
+            "1",
+            "2"
+          ],
+          "result": "executed-synthetic-scope",
+          "scope_note": "reference-level coefficient application only; not a field calibration",
+          "second_output": 61.0
+        },
+        "packaged_documents": null,
+        "profile_versions": null
+      },
+      "controls": [
+        "packaged_profile_history",
+        "calibration_replacement"
+      ],
+      "counts": {
+        "executed-passed": 3,
+        "executed-synthetic-scope": 1
+      },
+      "evidence_class": "executed-synthetic-scope",
+      "historical_preservation": {
+        "historical_profile_digest_stable": true,
+        "historical_state": "retired"
+      },
+      "index": 5,
+      "negative_controls": {
+        "incompatible_quantity_refused": {
+          "boundary": "profile authority",
+          "detail": "channel authority unavailable",
+          "error_kind": "ProvisioningError"
+        },
+        "incomplete_chain_refused": {
+          "boundary": null,
+          "detail": "invalid authority history chain",
+          "error_kind": "MeasurementRejected"
+        },
+        "legacy_scalar_refused": {
+          "boundary": null,
+          "detail": null,
+          "error_kind": null
+        },
+        "missing_document_refused": {
+          "boundary": null,
+          "detail": "missing authority document",
+          "error_kind": "MeasurementRejected"
+        },
+        "old_session_rejected": {
+          "boundary": null,
+          "detail": "session unavailable",
+          "error_kind": "ProvisioningError"
+        },
+        "superseded_binding_rejected": {
+          "boundary": null,
+          "detail": "current binding unavailable",
+          "error_kind": "ProvisioningError"
+        },
+        "typed_evidence_not_authorised": {
+          "boundary": null,
+          "detail": null,
+          "error_kind": null
+        },
+        "wrong_pin_refused": {
+          "boundary": null,
+          "detail": "authority document digest mismatch",
+          "error_kind": "MeasurementRejected"
+        }
+      },
+      "not_executed": [
+        "physical commissioning",
+        "field calibration"
+      ],
+      "phase": "CP03",
+      "provenance": {
+        "cp00_bypass_present": true,
+        "cp00_capability_count": 22,
+        "cp00_duplication_guard_clean": true
+      },
+      "real_vs_synthetic": "real accepted profile authority over the packaged v1->v7 documents; coefficients are synthetic reference-level numbers",
+      "title": "Changed sensor calibration/binding/version through real ingestion and the consumer boundary, with historical evidence unchanged and the old session rejected"
+    },
+    "MOD-06": {
+      "before_after": {
+        "initial": {
+          "binding_revision": 1,
+          "profile_digest": "a99c3c2927b512f730e3c7cb70d387bd2fec1d2d089fdb6af20756f239f889ce",
+          "profile_version": "1",
+          "unit": "\u00b0C",
+          "value": 20.0
+        },
+        "replacement": {
+          "binding_revision": 2,
+          "profile_digest": "7082c45d44a0d204deefd3347810e4adca99b5fef910589850e177463ba10b1f",
+          "profile_version": "2",
+          "unit": "\u00b0C",
+          "value": 20.0
+        }
+      },
+      "consumer_path": "iot.f02_sessions + iot.f02_registry -> iot.sensor_profile_catalog.ProfileAuthority -> canonical value",
+      "controls": [
+        "initial_ingestion",
+        "binding_revision_change",
+        "replacement_ingestion",
+        "historical_result_unchanged",
+        "old_session_rejected",
+        "superseded_binding_rejected",
+        "incompatible_quantity_refused"
+      ],
+      "counts": {
+        "executed-synthetic-scope": 7
+      },
+      "evidence_class": "executed-synthetic-scope",
+      "historical_preservation": {
+        "binding_revision_recorded": [
+          1,
+          2
+        ],
+        "first_profile_version": "1",
+        "first_value": 20.0,
+        "historical_profile_digest_stable": true,
+        "historical_state": "retired",
+        "identical_conversion_but_new_identity": true,
+        "new_profile_version_recorded": "2",
+        "result": "executed-synthetic-scope"
+      },
+      "index": 6,
+      "negative_controls": {
+        "incompatible_quantity_refused": {
+          "boundary": "profile authority",
+          "detail": "channel authority unavailable",
+          "error_kind": "ProvisioningError"
+        },
+        "incomplete_chain_refused": {
+          "boundary": null,
+          "detail": "invalid authority history chain",
+          "error_kind": "MeasurementRejected"
+        },
+        "legacy_scalar_refused": {
+          "boundary": null,
+          "detail": null,
+          "error_kind": null
+        },
+        "missing_document_refused": {
+          "boundary": null,
+          "detail": "missing authority document",
+          "error_kind": "MeasurementRejected"
+        },
+        "old_session_rejected": {
+          "boundary": null,
+          "detail": "session unavailable",
+          "error_kind": "ProvisioningError"
+        },
+        "superseded_binding_rejected": {
+          "boundary": null,
+          "detail": "current binding unavailable",
+          "error_kind": "ProvisioningError"
+        },
+        "typed_evidence_not_authorised": {
+          "boundary": null,
+          "detail": null,
+          "error_kind": null
+        },
+        "wrong_pin_refused": {
+          "boundary": null,
+          "detail": "authority document digest mismatch",
+          "error_kind": "MeasurementRejected"
+        }
+      },
+      "not_executed": [
+        "ingestion from real hardware"
+      ],
+      "phase": "CP03",
+      "provenance": {
+        "cp00_bypass_present": true,
+        "cp00_capability_count": 22,
+        "cp00_duplication_guard_clean": true
+      },
+      "rollback": {
+        "not_applicable": "the accepted sensor plane exposes no rollback; a superseded profile version is retained as history and old sessions are refused instead"
+      },
+      "title": "Suspend an optional sensor, omit a required one: independent components continue, dependent ones are explicitly unavailable, no fake data"
+    },
+    "MOD-07": {
+      "consumer_path": "preprocessing.feature_compatibility.assess_candidate",
+      "controls": [
+        "optional_sensor_absent_isolated",
+        "required_sensor_missing",
+        "legacy_scalar_refused",
+        "typed_evidence_not_authorised"
+      ],
+      "counts": {
+        "executed-passed": 4
+      },
+      "evidence_class": "executed-passed",
+      "historical_preservation": {},
+      "index": 7,
+      "negative_controls": {
+        "incompatible_quantity_refused": {
+          "boundary": "profile authority",
+          "detail": "channel authority unavailable",
+          "error_kind": "ProvisioningError"
+        },
+        "incomplete_chain_refused": {
+          "boundary": null,
+          "detail": "invalid authority history chain",
+          "error_kind": "MeasurementRejected"
+        },
+        "legacy_scalar_refused": {
+          "boundary": null,
+          "detail": null,
+          "error_kind": null
+        },
+        "missing_document_refused": {
+          "boundary": null,
+          "detail": "missing authority document",
+          "error_kind": "MeasurementRejected"
+        },
+        "old_session_rejected": {
+          "boundary": null,
+          "detail": "session unavailable",
+          "error_kind": "ProvisioningError"
+        },
+        "superseded_binding_rejected": {
+          "boundary": null,
+          "detail": "current binding unavailable",
+          "error_kind": "ProvisioningError"
+        },
+        "typed_evidence_not_authorised": {
+          "boundary": null,
+          "detail": null,
+          "error_kind": null
+        },
+        "wrong_pin_refused": {
+          "boundary": null,
+          "detail": "authority document digest mismatch",
+          "error_kind": "MeasurementRejected"
+        }
+      },
+      "not_executed": [],
+      "phase": "CP03",
+      "provenance": {
+        "cp00_bypass_present": true,
+        "cp00_capability_count": 22,
+        "cp00_duplication_guard_clean": true
+      },
+      "title": "Attempt to remove an active, rollback or referenced artifact or an unsafe binding: refused, audit and history preserved, safe retirement tested"
+    },
+    "MOD-08": {
+      "before_after": {
+        "api_surfaces_before": {
+          "/api/v1/health": {
+            "keys": [
+              "actuation_enabled",
+              "buffered_readings",
+              "esp32_connected",
+              "loaded_crop_models",
+              "models_loaded",
+              "readings_required",
+              "service",
+              "status",
+              "version"
+            ],
+            "payload_sha256": "7a08dd7518d95930",
+            "status_code": 200,
+            "telemetry_schema_version": null
+          },
+          "/api/v1/iot/contracts": {
+            "keys": [
+              "example_only",
+              "note",
+              "telemetry_example",
+              "telemetry_schema_version"
+            ],
+            "payload_sha256": "410132e3d6a28982",
+            "status_code": 200,
+            "telemetry_schema_version": "1.0"
+          },
+          "/api/v1/models/registry": {
+            "keys": [
+              "configured_roles",
+              "crop_models",
+              "default_crop",
+              "input_contract",
+              "model_version",
+              "note",
+              "outputs",
+              "registered_adapter_types"
+            ],
+            "payload_sha256": "8f492615a2d5c6df",
+            "status_code": 200,
+            "telemetry_schema_version": null
+          },
+          "/api/v1/profiles/crops": {
+            "keys": [
+              "crops"
+            ],
+            "payload_sha256": "647c59e4cdec79a1",
+            "status_code": 200,
+            "telemetry_schema_version": null
+          }
+        },
+        "unchanged_after_swap": true
+      },
+      "consumer_path": "api.app external routes + iot.contracts.validate_telemetry",
+      "controls": [
+        "adapter_v1",
+        "adapter_v2",
+        "api_contract",
+        "api_contract_after_adapter_swap",
+        "authorization_anonymous_refused",
+        "authorization_asset_delete_by_operator_a",
+        "authorization_asset_delete_by_viewer_a",
+        "authorization_cross_scope_read_refused",
+        "authorization_history_preserved",
+        "authorization_missing_scope_refused",
+        "authorization_operator_session_admitted",
+        "authorization_own_scope_read_admitted",
+        "authorization_viewer_registry_read_classification",
+        "baseline",
+        "boolean_sequence",
+        "disabled_actuation_refused",
+        "disabled_ingest_refused",
+        "domain_result_identical",
+        "downgrade_attempt",
+        "future_frame",
+        "missing_device",
+        "missing_unit",
+        "no_rescaling",
+        "non_finite_value",
+        "simulation_mode",
+        "stale_frame",
+        "unknown_quality",
+        "unknown_schema_version",
+        "v1_rejects_unknown_version",
+        "v2_rejects_unknown_version"
+      ],
+      "counts": {
+        "environment-blocked": 0,
+        "executed-failed": 0,
+        "executed-passed": 30,
+        "executed-synthetic-scope": 0,
+        "not-executed": 0
+      },
+      "evidence_class": "executed-passed",
+      "historical_preservation": {
+        "authorization_decisions_unchanged": true
+      },
+      "index": 8,
+      "negative_controls": {
+        "authorization_anonymous_refused": {
+          "boundary": null,
+          "detail": "a bearer session token is required",
+          "error_kind": null
+        },
+        "authorization_asset_delete_by_operator_a": {
+          "boundary": null,
+          "detail": "actor has no membership covering farm='*' plot=None",
+          "error_kind": null
+        },
+        "authorization_asset_delete_by_viewer_a": {
+          "boundary": null,
+          "detail": "actor has no membership covering farm='*' plot=None",
+          "error_kind": null
+        },
+        "authorization_cross_scope_read_refused": {
+          "boundary": null,
+          "detail": "actor has no membership covering farm='greenhouse-a' plot='plot-1'",
+          "error_kind": null
+        },
+        "authorization_missing_scope_refused": {
+          "boundary": null,
+          "detail": "this route requires an explicit farm scope",
+          "error_kind": null
+        },
+        "boolean_sequence": {
+          "boundary": null,
+          "detail": "sequence must be a non-negative integer",
+          "error_kind": null
+        },
+        "disabled_actuation_refused": {
+          "boundary": null,
+          "detail": "ESP32 actuation is disabled",
+          "error_kind": null
+        },
+        "disabled_ingest_refused": {
+          "boundary": null,
+          "detail": "ESP32 telemetry transport is not configured",
+          "error_kind": null
+        },
+        "downgrade_attempt": {
+          "boundary": null,
+          "detail": "Unsupported telemetry schema_version",
+          "error_kind": null
+        },
+        "future_frame": {
+          "boundary": null,
+          "detail": "Telemetry timestamp outside allowed freshness window",
+          "error_kind": null
+        },
+        "missing_device": {
+          "boundary": null,
+          "detail": "device_id must be a non-empty identifier (up to 128 characters)",
+          "error_kind": null
+        },
+        "missing_unit": {
+          "boundary": null,
+          "detail": "Tair: unit must be explicitly declared",
+          "error_kind": null
+        },
+        "non_finite_value": {
+          "boundary": null,
+          "detail": "Tair: value must be a finite numeric measurement",
+          "error_kind": null
+        },
+        "stale_frame": {
+          "boundary": null,
+          "detail": "Telemetry timestamp outside allowed freshness window",
+          "error_kind": null
+        },
+        "unknown_quality": {
+          "boundary": null,
+          "detail": "Tair: unrecognized quality status",
+          "error_kind": null
+        },
+        "unknown_schema_version": {
+          "boundary": null,
+          "detail": "Unsupported telemetry schema_version",
+          "error_kind": null
+        },
+        "v1_rejects_unknown_version": {
+          "boundary": null,
+          "detail": "Unsupported telemetry schema_version",
+          "error_kind": null
+        },
+        "v2_rejects_unknown_version": {
+          "boundary": null,
+          "detail": "Unsupported telemetry schema_version",
+          "error_kind": null
+        }
+      },
+      "not_executed": [
+        "a physical transport (there is none in this build)"
+      ],
+      "phase": "CP04",
+      "provenance": {
+        "cp00_bypass_present": true,
+        "cp00_capability_count": 22,
+        "cp00_duplication_guard_clean": true
+      },
+      "real_vs_synthetic": "two real client adapters written into the allocation; the shipped validator, API app and DTOs are untouched",
+      "title": "Change a transport/client adapter against the same versioned fixtures: same domain results, unknown/incompatible versions rejected, no hidden downgrade"
+    },
+    "MOD-09": {
+      "before_after": {
+        "concurrent_activation": {
+          "activation_records": 2,
+          "active_after": "g05-cand-b",
+          "active_is_one_of_the_candidates": true,
+          "baseline_active": "v1",
+          "both_candidates_still_registered": true,
+          "byte_identical_outcome": false,
+          "history_preserved": true,
+          "note": "Concurrent activation of two distinct candidates: the recorded outcome is the shipped behaviour. A single winner and a parsable registry are the properties that matter; any lost update is reported rather than retried away.",
+          "outcomes": [
+            {
+              "active_after": "g05-cand-a",
+              "result": {
+                "active_after": "g05-cand-a",
+                "crop": "cucumber",
+                "model_version": "g05-cand-a",
+                "note": "Development routing only. Stop and restart FastAPI; no scientific sign-off.",
+                "release_status": "development_only_unvalidated",
+                "restart_required": true,
+                "sample_prediction_status": "classified",
+                "scientific_accuracy_checked": false,
+                "status": "technical_smoke_passed",
+                "version_key": "g05-cand-a"
+              },
+              "status": "returned"
+            },
+            {
+              "active_after": "g05-cand-b",
+              "result": {
+                "active_after": "g05-cand-b",
+                "crop": "cucumber",
+                "model_version": "g05-cand-b",
+                "note": "Development routing only. Stop and restart FastAPI; no scientific sign-off.",
+                "release_status": "development_only_unvalidated",
+                "restart_required": true,
+                "sample_prediction_status": "classified",
+                "scientific_accuracy_checked": false,
+                "status": "technical_smoke_passed",
+                "version_key": "g05-cand-b"
+              },
+              "status": "returned"
+            }
+          ],
+          "registered_keys": [
+            "g05-cand-a",
+            "g05-cand-b",
+            "v1"
+          ],
+          "registry_still_parsable": true,
+          "result": "executed-passed"
+        },
+        "rollback_and_restart": {
+          "activated": "g05-cand-restart",
+          "active_after_first_activation": "g05-cand-restart",
+          "active_after_restart": "g05-cand-restart",
+          "baseline": "v1",
+          "both_versions_registered": true,
+          "forward_active_after": "g05-cand-restart-next",
+          "history_entries": 5,
+          "registered_keys": [
+            "g05-cand-restart",
+            "g05-cand-restart-next",
+            "v1"
+          ],
+          "result": "executed-passed",
+          "rollback_outcome": "g05-cand-restart",
+          "rollback_visible_after_restart": true
+        }
+      },
+      "controls": [
+        "concurrent_activation",
+        "in_flight_selection",
+        "rollback_and_restart"
+      ],
+      "counts": {
+        "executed-passed": 3
+      },
+      "evidence_class": "executed-passed",
+      "historical_preservation": {
+        "history_entries": 5
+      },
+      "index": 9,
+      "negative_controls": {},
+      "not_executed": [
+        "multi-process contention (threads only in this campaign)"
+      ],
+      "phase": "CP05",
+      "provenance": {
+        "cp00_bypass_present": true,
+        "cp00_capability_count": 22,
+        "cp00_duplication_guard_clean": true
+      },
+      "rollback": {
+        "outcome": "g05-cand-restart",
+        "visible_after_restart": true
+      },
+      "title": "Concurrent activation, in-flight requests, rollback and restart: one consistent version per operation, no corrupted history, no authority promotion"
+    },
+    "MOD-10": {
+      "controls": [
+        "in_flight_selection",
+        "dependency_isolation"
+      ],
+      "counts": {
+        "executed-passed": 2
+      },
+      "evidence_class": "executed-passed",
+      "historical_preservation": {
+        "in_flight_version_pinned": true,
+        "pinned_entry_unchanged": true
+      },
+      "index": 10,
+      "isolation": {
+        "dependent_consumer": {
+          "explicitly_unavailable": true,
+          "outcome": "unavailable",
+          "reasons": [
+            "missing_input"
+          ]
+        },
+        "independent_consumer": {
+          "problems": [],
+          "valid": true
+        },
+        "isolation_holds": true,
+        "result": "executed-passed",
+        "uninstalled_store_reported": {
+          "installed": false,
+          "treated_as_empty_data": false
+        }
+      },
+      "negative_controls": {},
+      "not_executed": [],
+      "phase": "CP05",
+      "provenance": {
+        "cp00_bypass_present": true,
+        "cp00_capability_count": 22,
+        "cp00_duplication_guard_clean": true
+      },
+      "title": "Replacement with a missing dependency or incompatible quantity: fail closed only the dependent component, required safety inputs block operation"
+    },
+    "MOD-11": {
+      "authorization": {
+        "consumer_impact": "No signature break: the parameter would be keyword-only with a default. In-process callers (tests, CLI) would keep working; only callers that adopt the actor gain enforcement.",
+        "finding": "The accepted registries expose unauthenticated in-process mutators. Any code path holding a registry object can register or activate without a principal, so authorization rests entirely on the HTTP boundary.",
+        "http_boundary_enforced": true,
+        "http_boundary_evidence": "CP04: DELETE /api/v1/models/crops/{id} refused with 403 for both viewer-a and operator-a; POST /api/v1/models/reload requires assets:write",
+        "in_process_mutations_without_permission_argument": [
+          "model_lifecycle.register",
+          "model_lifecycle.activate",
+          "core_component_registry.register",
+          "core_component_registry.activate"
+        ],
+        "proposed_delta": "smallest change: accept an optional ``actor`` on model_lifecycle.register/activate and core_component_registry.register/activate and require ``assets:write`` from the accepted G01 authority when it is supplied; consumers without an actor keep today's behaviour until Central decides. Not applied by G05 - it modifies accepted components.",
+        "result": "executed-passed",
+        "signatures": {
+          "core_component_registry.activate": {
+            "parameters": [
+              "name",
+              "key"
+            ],
+            "takes_actor_or_permission": false
+          },
+          "core_component_registry.register": {
+            "parameters": [
+              "name",
+              "key",
+              "spec_path"
+            ],
+            "takes_actor_or_permission": false
+          },
+          "model_lifecycle.activate": {
+            "parameters": [
+              "crop",
+              "key",
+              "smoke_image"
+            ],
+            "takes_actor_or_permission": false
+          },
+          "model_lifecycle.register": {
+            "parameters": [
+              "crop",
+              "key",
+              "spec_file"
+            ],
+            "takes_actor_or_permission": false
+          }
+        }
+      },
+      "controls": [
+        "consumer_impact",
+        "finding",
+        "http_boundary_enforced",
+        "http_boundary_evidence",
+        "in_process_mutations_without_permission_argument",
+        "proposed_delta",
+        "result",
+        "signatures"
+      ],
+      "counts": {
+        "executed-passed": 1
+      },
+      "evidence_class": "executed-passed",
+      "finding": {
+        "applied": false,
+        "in_process_mutations_without_permission": [
+          "model_lifecycle.register",
+          "model_lifecycle.activate",
+          "core_component_registry.register",
+          "core_component_registry.activate"
+        ],
+        "proposed_delta": "smallest change: accept an optional ``actor`` on model_lifecycle.register/activate and core_component_registry.register/activate and require ``assets:write`` from the accepted G01 authority when it is supplied; consumers without an actor keep today's behaviour until Central decides. Not applied by G05 - it modifies accepted components."
+      },
+      "index": 11,
+      "negative_controls": {},
+      "not_executed": [],
+      "phase": "CP05 + CP04",
+      "provenance": {
+        "cp00_bypass_present": true,
+        "cp00_capability_count": 22,
+        "cp00_duplication_guard_clean": true
+      },
+      "title": "Permission, scope and simulation-versus-physical boundaries: untrusted users cannot register/activate/delete or cross scopes; no physical effects"
+    },
+    "MOD-12": {
+      "before_after": {
+        "adapter_versions": {
+          "v1": {
+            "device_id": "esp32-g05-1",
+            "readings": {
+              "Rhair": {
+                "quality": "ok",
+                "unit": "%RH",
+                "value": 65.0
+              },
+              "Tair": {
+                "quality": "ok",
+                "unit": "\u00b0C",
+                "value": 25.0
+              }
+            },
+            "result": "executed-passed",
+            "schema_version": "1.0",
+            "sequence": 7,
+            "timestamp": "2026-12-17T09:00:00+00:00"
+          },
+          "v2": {
+            "device_id": "esp32-g05-1",
+            "readings": {
+              "Rhair": {
+                "quality": "ok",
+                "unit": "%RH",
+                "value": 65.0
+              },
+              "Tair": {
+                "quality": "ok",
+                "unit": "\u00b0C",
+                "value": 25.0
+              }
+            },
+            "result": "executed-passed",
+            "schema_version": "1.0",
+            "sequence": 7,
+            "timestamp": "2026-12-17T09:00:00+00:00"
+          }
+        },
+        "identical_domain_result": {
+          "identical": true,
+          "result": "executed-passed"
+        },
+        "no_client_recalculation": {
+          "result": "executed-passed",
+          "temperature_unit": "\u00b0C",
+          "temperature_value": 25.0,
+          "unchanged": true
+        }
+      },
+      "controls": [
+        "domain_result_identical",
+        "no_rescaling",
+        "v1_rejects_unknown_version",
+        "v2_rejects_unknown_version",
+        "api_contract_after_adapter_swap"
+      ],
+      "counts": {
+        "executed-passed": 5
+      },
+      "evidence_class": "executed-passed",
+      "historical_preservation": {},
+      "index": 12,
+      "negative_controls": {
+        "authorization_anonymous_refused": {
+          "boundary": null,
+          "detail": "a bearer session token is required",
+          "error_kind": null
+        },
+        "authorization_asset_delete_by_operator_a": {
+          "boundary": null,
+          "detail": "actor has no membership covering farm='*' plot=None",
+          "error_kind": null
+        },
+        "authorization_asset_delete_by_viewer_a": {
+          "boundary": null,
+          "detail": "actor has no membership covering farm='*' plot=None",
+          "error_kind": null
+        },
+        "authorization_cross_scope_read_refused": {
+          "boundary": null,
+          "detail": "actor has no membership covering farm='greenhouse-a' plot='plot-1'",
+          "error_kind": null
+        },
+        "authorization_missing_scope_refused": {
+          "boundary": null,
+          "detail": "this route requires an explicit farm scope",
+          "error_kind": null
+        },
+        "boolean_sequence": {
+          "boundary": null,
+          "detail": "sequence must be a non-negative integer",
+          "error_kind": null
+        },
+        "disabled_actuation_refused": {
+          "boundary": null,
+          "detail": "ESP32 actuation is disabled",
+          "error_kind": null
+        },
+        "disabled_ingest_refused": {
+          "boundary": null,
+          "detail": "ESP32 telemetry transport is not configured",
+          "error_kind": null
+        },
+        "downgrade_attempt": {
+          "boundary": null,
+          "detail": "Unsupported telemetry schema_version",
+          "error_kind": null
+        },
+        "future_frame": {
+          "boundary": null,
+          "detail": "Telemetry timestamp outside allowed freshness window",
+          "error_kind": null
+        },
+        "missing_device": {
+          "boundary": null,
+          "detail": "device_id must be a non-empty identifier (up to 128 characters)",
+          "error_kind": null
+        },
+        "missing_unit": {
+          "boundary": null,
+          "detail": "Tair: unit must be explicitly declared",
+          "error_kind": null
+        },
+        "non_finite_value": {
+          "boundary": null,
+          "detail": "Tair: value must be a finite numeric measurement",
+          "error_kind": null
+        },
+        "stale_frame": {
+          "boundary": null,
+          "detail": "Telemetry timestamp outside allowed freshness window",
+          "error_kind": null
+        },
+        "unknown_quality": {
+          "boundary": null,
+          "detail": "Tair: unrecognized quality status",
+          "error_kind": null
+        },
+        "unknown_schema_version": {
+          "boundary": null,
+          "detail": "Unsupported telemetry schema_version",
+          "error_kind": null
+        },
+        "v1_rejects_unknown_version": {
+          "boundary": null,
+          "detail": "Unsupported telemetry schema_version",
+          "error_kind": null
+        },
+        "v2_rejects_unknown_version": {
+          "boundary": null,
+          "detail": "Unsupported telemetry schema_version",
+          "error_kind": null
+        }
+      },
+      "not_executed": [],
+      "phase": "CP04",
+      "provenance": {
+        "cp00_bypass_present": true,
+        "cp00_capability_count": 22,
+        "cp00_duplication_guard_clean": true
+      },
+      "title": "Stable integration snapshot before and after a compatible replacement: no required change to unrelated API, client, transport, workflow or persistence contract"
+    }
+  },
+  "requirements_executed_passed": 9,
+  "requirements_failed": 0,
+  "requirements_partial": 1,
+  "requirements_total": 12,
+  "twelve_of_twelve_claimed": false
+}
