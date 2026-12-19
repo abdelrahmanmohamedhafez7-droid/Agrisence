@@ -136,7 +136,11 @@ def test_corrupt_policy_values_never_resolve(field,value):
 def test_invalid_persisted_policy_sqlite_blocks_evaluation_and_create(tmp_path,monkeypatch,field,value):
     from datetime import datetime,timezone
     import api.app as app
-    from fastapi.testclient import TestClient
+        # GC-G06-S02 CP00: /api/v1/workflow/evaluate now requires a verified session,
+    # a held workflow:evaluate permission and an authorized farm/plot scope. These
+    # callers were anonymous only because the route was unclassified; the session is
+    # the boundary, not a test convenience.
+    from tests.g01_test_support import authenticated_client as TestClient
     from services.persistence import GreenhouseStore
     from services.pump_simulation import PumpSimulation, PumpSimulationError, resource_key, resolve_effective_policy
     from test_m3_d_safety_contracts import _mk_block,_tank

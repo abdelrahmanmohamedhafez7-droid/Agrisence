@@ -108,7 +108,11 @@ def test_inner_unexpected_errors_are_internal_sanitized_and_read_only(tmp_path,m
 @pytest.mark.parametrize('seam,simulation', [('projection',True),('policy',True),('production',False),('timezone',True)])
 def test_expected_service_unavailability_is_explicit_safe_and_sanitized(tmp_path,monkeypatch,seam,simulation):
     from datetime import datetime,timezone
-    from fastapi.testclient import TestClient
+        # GC-G06-S02 CP00: /api/v1/workflow/evaluate now requires a verified session,
+    # a held workflow:evaluate permission and an authorized farm/plot scope. These
+    # callers were anonymous only because the route was unclassified; the session is
+    # the boundary, not a test convenience.
+    from tests.g01_test_support import authenticated_client as TestClient
     import api.app as api_module
     import api.unified_workflow as workflow
     from services.pump_simulation import PumpSimulationError
@@ -132,7 +136,11 @@ def test_expected_service_unavailability_is_explicit_safe_and_sanitized(tmp_path
 
 def test_corrupt_production_state_is_unavailable_not_empty_and_is_read_only(tmp_path,monkeypatch):
     from datetime import datetime,timezone
-    from fastapi.testclient import TestClient
+        # GC-G06-S02 CP00: /api/v1/workflow/evaluate now requires a verified session,
+    # a held workflow:evaluate permission and an authorized farm/plot scope. These
+    # callers were anonymous only because the route was unclassified; the session is
+    # the boundary, not a test convenience.
+    from tests.g01_test_support import authenticated_client as TestClient
     import api.app as api_module
     from test_m3_d_safety_contracts import _mk_block,_legacy
     store=GreenhouseStore(tmp_path/'corrupt.sqlite');monkeypatch.setattr(api_module,'store',store)
@@ -149,7 +157,11 @@ def test_corrupt_production_state_is_unavailable_not_empty_and_is_read_only(tmp_
 
 def test_low_tank_claim_never_bypasses_lifecycle_policy_or_creates_operation(tmp_path,monkeypatch):
     from datetime import datetime,timezone
-    from fastapi.testclient import TestClient
+        # GC-G06-S02 CP00: /api/v1/workflow/evaluate now requires a verified session,
+    # a held workflow:evaluate permission and an authorized farm/plot scope. These
+    # callers were anonymous only because the route was unclassified; the session is
+    # the boundary, not a test convenience.
+    from tests.g01_test_support import authenticated_client as TestClient
     import api.app as api_module
     from services.pump_simulation import PumpSimulationError, DEFAULT_LOW_TANK_PCT
     from test_m3_d_safety_contracts import _mk_block,_legacy
@@ -226,7 +238,11 @@ from test_m3_e_climate_cycle_vent import cycle_env
 @pytest.mark.parametrize('level',[80.0,5.0])
 def test_open_field_monitoring_independent_irrigation_unsafe_water_and_no_mutation(tmp_path,monkeypatch,level):
     from datetime import datetime,timezone
-    from fastapi.testclient import TestClient
+        # GC-G06-S02 CP00: /api/v1/workflow/evaluate now requires a verified session,
+    # a held workflow:evaluate permission and an authorized farm/plot scope. These
+    # callers were anonymous only because the route was unclassified; the session is
+    # the boundary, not a test convenience.
+    from tests.g01_test_support import authenticated_client as TestClient
     import api.app as api_module
     from test_m3_d_safety_contracts import _mk_block,_tank
     store=GreenhouseStore(tmp_path/'journey.sqlite');monkeypatch.setattr(api_module,'store',store)
@@ -326,7 +342,11 @@ def test_metadata_omission_mutation_is_caught_at_real_consumer(monkeypatch):
 @pytest.mark.parametrize('exception',[RuntimeError,ValueError])
 def test_unexpected_nested_farm_location_failure_is_not_timezone_fallback(tmp_path,monkeypatch,exception):
     from datetime import datetime,timezone
-    from fastapi.testclient import TestClient
+        # GC-G06-S02 CP00: /api/v1/workflow/evaluate now requires a verified session,
+    # a held workflow:evaluate permission and an authorized farm/plot scope. These
+    # callers were anonymous only because the route was unclassified; the session is
+    # the boundary, not a test convenience.
+    from tests.g01_test_support import authenticated_client as TestClient
     import services.weather_provider as weather
     import api.app as api_module
     from test_m3_d_safety_contracts import _mk_block,_tank
@@ -367,7 +387,11 @@ def test_actual_water_source_boundaries_preserve_typed_identity(tmp_path,boundar
 
 @pytest.mark.parametrize('kind',[RuntimeError,ValueError])
 def test_unexpected_workflow_irrigation_defect_is_500_not_client_422(tmp_path,monkeypatch,kind):
-    from fastapi.testclient import TestClient
+        # GC-G06-S02 CP00: /api/v1/workflow/evaluate now requires a verified session,
+    # a held workflow:evaluate permission and an authorized farm/plot scope. These
+    # callers were anonymous only because the route was unclassified; the session is
+    # the boundary, not a test convenience.
+    from tests.g01_test_support import authenticated_client as TestClient
     import api.app as app
     import api.unified_workflow as workflow
     store=GreenhouseStore(tmp_path/'bug.sqlite');monkeypatch.setattr(app,'store',store)
@@ -382,7 +406,11 @@ def test_unexpected_workflow_irrigation_defect_is_500_not_client_422(tmp_path,mo
 
 def test_invalid_caller_timestamp_is_input_unavailable_not_internal_error(tmp_path,monkeypatch):
     from datetime import datetime,timezone
-    from fastapi.testclient import TestClient
+        # GC-G06-S02 CP00: /api/v1/workflow/evaluate now requires a verified session,
+    # a held workflow:evaluate permission and an authorized farm/plot scope. These
+    # callers were anonymous only because the route was unclassified; the session is
+    # the boundary, not a test convenience.
+    from tests.g01_test_support import authenticated_client as TestClient
     import api.app as app
     from test_m3_d_safety_contracts import _mk_block,_tank
     store=GreenhouseStore(tmp_path/'input.sqlite');monkeypatch.setattr(app,'store',store)
@@ -397,7 +425,11 @@ def test_invalid_caller_timestamp_is_input_unavailable_not_internal_error(tmp_pa
 @pytest.mark.parametrize('seam',['load','decision'])
 def test_simulation_configuration_failure_does_not_leak_private_detail(tmp_path,monkeypatch,seam):
     from datetime import datetime,timezone
-    from fastapi.testclient import TestClient
+        # GC-G06-S02 CP00: /api/v1/workflow/evaluate now requires a verified session,
+    # a held workflow:evaluate permission and an authorized farm/plot scope. These
+    # callers were anonymous only because the route was unclassified; the session is
+    # the boundary, not a test convenience.
+    from tests.g01_test_support import authenticated_client as TestClient
     import api.app as app
     import api.unified_workflow as workflow
     from test_m3_d_safety_contracts import _mk_block,_tank

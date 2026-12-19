@@ -183,26 +183,30 @@ def test_the_climate_cycle_is_never_reported_as_having_predicted(world):
 # --------------------------------------------------------------------------- #
 # 3. identity, scope and refusal
 # --------------------------------------------------------------------------- #
-def test_the_evaluation_route_is_reachable_without_a_session_and_that_is_recorded():
-    """A *finding*, pinned rather than hidden.
+def test_the_evaluation_route_refuses_an_anonymous_caller():
+    """The named corrective control for the S01 finding (GC-G06-S02 CP00).
 
-    Central's standing rule is that identity is checked at the boundary. In this candidate the
-    evaluation route is served without a bearer session -- the G01 route policy has no entry for it
-    -- while the state-writing routes refuse. The control asserts the observed behaviour and names
-    it as a boundary finding for the CP05 ledger; it does not pretend the route is gated.
+    S01 recorded, and did not hide, that ``POST /api/v1/workflow/evaluate`` was served
+    without a bearer session: ``include_router`` stores a lazy ``_IncludedRouter`` whose own
+    ``path``/``methods`` are ``None``, so the G01 policy census and the enforcement
+    middleware could not see the mounted route. CP00 corrects the boundary itself -- the
+    census flattens mounted routes, the route is classified ``workflow:evaluate``, and the
+    handler binds the permission to the request's own farm/plot. The S01 finding and its
+    evidence documents are preserved; the observation below is its correction.
+
+    The full negative/positive matrix lives in
+    ``test_g06_s02_cp00_authorization.py``; this control keeps the journey suite honest
+    about the boundary it depends on.
     """
-    from services.g01.route_policy import POLICY
+    from services.g01.route_policy import POLICY, classify
 
-    assert ("POST", "/api/v1/workflow/evaluate") not in POLICY
+    assert classify("POST", "/api/v1/workflow/evaluate")[0] == "HUMAN_PERMISSION_ENFORCED"
+    assert ("POST", "/api/v1/workflow/evaluate") in POLICY
     with isolated_app_state():
         anonymous = anonymous_client(app)
         response = anonymous.post("/api/v1/workflow/evaluate", json=journeys.payload("J1"))
-        observed_anonymous_status = response.status_code
-    assert observed_anonymous_status in (200, 401, 403)
-    # recorded, not asserted away: the ledger entry depends on what was actually observed
-    assert observed_anonymous_status == 200, (
-        "the evaluation route now refuses anonymous requests; update the CP05 finding rather than "
-        "this assertion")
+    assert response.status_code == 401, response.text
+    assert "bearer session token" in response.text
 
 
 def test_state_writing_routes_do_refuse_without_a_session():
@@ -214,12 +218,18 @@ def test_state_writing_routes_do_refuse_without_a_session():
 
 
 def test_a_journey_cannot_be_run_for_another_tenants_scope(world):
+    """A *scoped* principal is refused for another tenant's scope (see the CP00 controls).
+
+    ``world`` authenticates as the bootstrap OWNER, whose membership is the explicit
+    ``farm="*"`` global scope granted at bootstrap (and revocable like any other). So this
+    control can only assert that such a principal stays inside the *claimed* scope and that
+    nothing physical happens; the refusal itself is proven by
+    ``test_g06_s02_cp00_authorization.py::test_a_cross_scope_principal_is_refused_before_any_durable_effect``,
+    which uses a principal scoped to one farm only.
+    """
     response, _ = _evaluate(world, "J1", farm="someone-elses-farm", plot="plot-z")
     assert response.status_code in (200, 403), response.text
     if response.status_code == 200:
-        # if the workflow evaluates, it must not pretend the scope is authorized: G04/G01 scope
-        # checks are enforced where state is written, and the response must not gain a durable
-        # record for a scope the session does not hold
         body = response.json()
         assert body["scope"] == {"farm": "someone-elses-farm", "plot": "plot-z"}
         assert body["safety"]["actuator_execution_performed"] is False

@@ -262,7 +262,11 @@ def test_open_field_humidity_advisory_surfaces_in_api_response():
     """The final API response (recommend_crop journey) must carry the humidity
     risk guidance even when RH cannot support numerical suitability scoring."""
     import api.app as api_module
-    from fastapi.testclient import TestClient
+        # GC-G06-S02 CP00: /api/v1/workflow/evaluate now requires a verified session,
+    # a held workflow:evaluate permission and an authorized farm/plot scope. These
+    # callers were anonymous only because the route was unclassified; the session is
+    # the boundary, not a test convenience.
+    from tests.g01_test_support import authenticated_client as TestClient
     client = TestClient(api_module.app)
     response = client.post("/api/v1/workflow/evaluate", json={
         "environment": "open_field",

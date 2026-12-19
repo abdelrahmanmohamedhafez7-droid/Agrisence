@@ -251,6 +251,25 @@ for _method, _template, _permission in (
 # GC-S10 §7: the persisted crop-session resource. The middleware proves the
 # principal holds the permission somewhere; the handler binds it to the session's
 # own authoritative (farm, plot) scope, so a nested id is never a scope claim.
+# --------------------------------------------------------------------------- #
+# GC-G06-S02 CP00 (Central finding B6): the unified workflow evaluation boundary.
+#
+# These two routes are declared on an included router, so until CP00 they were invisible
+# to this census *and* to the enforcer: an anonymous caller could evaluate a workflow.
+# They write durable scope state (the irrigation evaluation and its persisted state), so
+# a read permission would be a widening. The reviewed role decision is the same shape as
+# the alert family: OWNER and OPERATOR may evaluate their own scope; a VIEWER may read
+# results through the read routes but may not produce a durable effect.
+#
+# The middleware proves the permission is held *somewhere* (the scope travels in the
+# body, which the middleware never trusts); the handler binds it to the request's own
+# authoritative farm/plot through ``api_scope.require_farm``.
+# --------------------------------------------------------------------------- #
+for _template in ("/api/v1/workflow/evaluate", "/api/v1/workflow/monitor"):
+    _enforce("POST", _template, "workflow:evaluate",
+             "workflow evaluation writes durable scope state", farm=ANY_SCOPE)
+
+
 for _method, _template, _permission in (
         ("POST", "/api/v1/g01/crops/sessions", "crops:write"),
         ("GET", "/api/v1/g01/crops/sessions", "crops:read"),
@@ -265,6 +284,35 @@ def classify(method: str, template: str) -> tuple[str, str] | None:
     return POLICY.get((method, template))
 
 
+def iter_effective_routes(container, prefix: str = ""):
+    """Every mounted route that a request can actually reach, with its template.
+
+    ``include_router`` does not append plain routes to the application: current FastAPI
+    stores a lazy ``_IncludedRouter`` wrapper whose own ``path`` and ``methods`` are
+    ``None`` and whose routes are resolved at request time. A policy census -- and a
+    middleware matcher -- that only reads top-level ``router.routes`` therefore cannot
+    see anything mounted this way, which is exactly how ``POST
+    /api/v1/workflow/evaluate`` escaped both the census and the enforcement (GC-G06-S02
+    CP00, Central finding B6).
+
+    Yields ``(route, template)`` pairs, recursing into included routers and mounts so the
+    census describes the routes that exist rather than the shape they were declared in.
+    """
+    for route in getattr(container, "routes", None) or ():
+        original = getattr(route, "original_router", None)
+        if original is not None:
+            yield from iter_effective_routes(original, prefix)
+            continue
+        path = getattr(route, "path", None)
+        methods = getattr(route, "methods", None)
+        if path and methods:
+            yield route, prefix + path
+            continue
+        children = getattr(route, "routes", None)
+        if children is not None:
+            yield from iter_effective_routes(route, prefix + (path or ""))
+
+
 class RouteEnforcer:
     """ASGI middleware: authenticate every route the policy protects.
 
@@ -277,12 +325,9 @@ class RouteEnforcer:
 
     @staticmethod
     def _match(app, scope):
-        for route in app.router.routes:
+        for route, template in iter_effective_routes(app.router):
             methods = getattr(route, "methods", None)
-            template = getattr(route, "path", None)
-            if not template or not methods:
-                continue
-            if scope["method"] not in methods:
+            if not methods or scope["method"] not in methods:
                 continue
             match, _child = route.matches(scope)
             if match.name == "FULL":
@@ -405,10 +450,9 @@ def coverage_report(app) -> dict:
     """Executable coverage check used by the qualification controls."""
     registered = []
     unclassified = []
-    for route in app.router.routes:
+    for route, template in iter_effective_routes(app.router):
         methods = getattr(route, "methods", None)
-        template = getattr(route, "path", None)
-        if not template or not methods:
+        if not methods:
             continue
         for method in sorted(methods - {"HEAD", "OPTIONS"}):
             entry = classify(method, template)

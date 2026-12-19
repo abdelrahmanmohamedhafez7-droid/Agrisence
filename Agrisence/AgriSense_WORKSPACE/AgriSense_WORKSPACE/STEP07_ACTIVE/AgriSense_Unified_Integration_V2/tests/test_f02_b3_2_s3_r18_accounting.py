@@ -263,7 +263,11 @@ def test_exact_integer_current_cycle_budget_is_preserved(tmp_path):
 
 def test_operation_cycle_payload_relational_binding_mismatch_fails_closed_and_omission_recreates(tmp_path,monkeypatch):
     import json
-    from fastapi.testclient import TestClient
+        # GC-G06-S02 CP00: /api/v1/workflow/evaluate now requires a verified session,
+    # a held workflow:evaluate permission and an authorized farm/plot scope. These
+    # callers were anonymous only because the route was unclassified; the session is
+    # the boundary, not a test convenience.
+    from tests.g01_test_support import authenticated_client as TestClient
     import api.app as app
     from api.unified_workflow import _independent_rule4
     from test_f02_b3_2_s3_r16_numerical import history,set_limit,request
@@ -350,7 +354,11 @@ def test_active_negative_zero_reservation_cannot_timeout_reconcile_to_zero(tmp_p
 
 
 def test_zero_confirmed_delivery_fails_closed_in_workflow_and_http(tmp_path,monkeypatch):
-    from fastapi.testclient import TestClient
+        # GC-G06-S02 CP00: /api/v1/workflow/evaluate now requires a verified session,
+    # a held workflow:evaluate permission and an authorized farm/plot scope. These
+    # callers were anonymous only because the route was unclassified; the session is
+    # the boundary, not a test convenience.
+    from tests.g01_test_support import authenticated_client as TestClient
     import api.app as app
     from api.unified_workflow import _independent_rule4
     from test_f02_b3_2_s3_r16_numerical import history,set_limit,request

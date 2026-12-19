@@ -11,7 +11,7 @@ import json
 import sqlite3
 from typing import Any, Literal
 
-from fastapi import APIRouter, File, Form, HTTPException, UploadFile
+from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from datetime import datetime, timezone
@@ -64,6 +64,7 @@ def _active_rule1_auxiliary(attribute, fallback):
         return candidate, {"resolution": "active-version-module", "component_key": key}
     return fallback, {"resolution": "pinned-reviewed-helper", "component_key": key,
                       "reason": "the active rule1 version does not define this auxiliary analysis"}
+from services.g01 import api_scope
 from services.preplanting_service import evaluate_preplanting
 from services.profile_service import ProfileService
 from services.workflow_graph import plan_for, WorkflowGraphError
@@ -996,6 +997,44 @@ def _validate_climate_identity(item: WorkflowRequest) -> None:
             raise ValueError(f"climate_context cannot override selected {field}")
 
 
+#: GC-G06-S02 CP00 (Central finding B6). The evaluation routes are classified with this
+#: permission in ``services.g01.route_policy``; the middleware proves it is held somewhere
+#: and this module binds it to the request's own authoritative scope.
+WORKFLOW_EVALUATE_PERMISSION = "workflow:evaluate"
+
+
+def _authorize_evaluation(actor, item: "WorkflowRequest") -> tuple:
+    """Bind one workflow evaluation to the caller's authoritative farm/plot scope.
+
+    The scope of a workflow travels in the *body*, so it is a claim, never a credential.
+    Two refusals happen here, before any evaluation or durable effect:
+
+    * no explicit scope -> 422 (an unscoped evaluation has no scope to be authorized in);
+    * a scope the principal does not hold the evaluation permission for -> 403.
+
+    The identity itself was already resolved from the session by the G01 route middleware
+    and by ``api_scope.current_actor``; nothing here accepts a user, farm or role from the
+    payload as identity.
+    """
+    from services.g01 import api_scope
+
+    farm, plot = _resolve_effective_scope(item)
+    if farm is None:
+        # Legacy unscoped evaluation: there is no tenant scope to bind to, so the only
+        # authorization available is the permission itself, held on at least one of the
+        # principal's own memberships. No scope is derived and none is claimed; the
+        # request is never admitted *as* another tenant.
+        from services.g01.identity import AuthorizationDenied
+
+        try:
+            api_scope.authority().require_any(actor, WORKFLOW_EVALUATE_PERMISSION)
+        except AuthorizationDenied as exc:
+            raise HTTPException(status_code=403, detail=str(exc)) from exc
+        return farm, plot
+    api_scope.require_farm(actor, WORKFLOW_EVALUATE_PERMISSION, farm, plot)
+    return farm, plot
+
+
 def _result(item: WorkflowRequest) -> dict[str, Any]:
     if item.crop is not None:
         _crop_is_supported(item.crop, item.environment)
@@ -1459,9 +1498,15 @@ def _result(item: WorkflowRequest) -> dict[str, Any]:
 
 
 @router.post("/evaluate")
-def evaluate_workflow(payload: WorkflowRequest):
-    """Six scenario groups; 10 concrete crop/environment acceptance cases."""
+def evaluate_workflow(payload: WorkflowRequest,
+                      actor=Depends(api_scope.current_actor)):
+    """Six scenario groups; 10 concrete crop/environment acceptance cases.
+
+    GC-G06-S02 CP00: this route requires a verified session, a held evaluation permission
+    and an authoritative farm/plot scope (see ``_authorize_evaluation``).
+    """
     try:
+        _authorize_evaluation(actor, payload)
         return _result(payload)
     except HTTPException:
         raise
@@ -1475,6 +1520,7 @@ def evaluate_workflow(payload: WorkflowRequest):
 async def monitor_with_optional_image(
     request_json: str = Form(...),
     file: UploadFile | None = File(None),
+    actor=Depends(api_scope.current_actor),
 ):
     """Single monitoring response with optional real disease-model inference.
 
@@ -1487,6 +1533,7 @@ async def monitor_with_optional_image(
         payload = WorkflowRequest.model_validate(data)
         if payload.scenario != "monitor_existing_crop":
             raise ValueError("Multipart monitor only accepts monitor_existing_crop")
+        _authorize_evaluation(actor, payload)
         response = _result(payload)
     except IrrigationInternalError as exc:
         raise HTTPException(status_code=500, detail="Internal irrigation service failure") from exc

@@ -29,7 +29,11 @@ def test_workflow_explicit_absent_component_cannot_override_top_scope(tmp_path,m
 @pytest.mark.parametrize('component',['farm','plot'])
 def test_accounting_invalid_scope_uses_existing_422_error_envelope(tmp_path,monkeypatch,component):
     import api.app as app
-    from fastapi.testclient import TestClient
+        # GC-G06-S02 CP00: /api/v1/workflow/evaluate now requires a verified session,
+    # a held workflow:evaluate permission and an authorized farm/plot scope. These
+    # callers were anonymous only because the route was unclassified; the session is
+    # the boundary, not a test convenience.
+    from tests.g01_test_support import authenticated_client as TestClient
     from services.persistence import GreenhouseStore
     from services.pump_simulation import PumpSimulation
     from test_f02_b3_2_s3_r2 import dump
@@ -44,7 +48,11 @@ def test_accounting_invalid_scope_uses_existing_422_error_envelope(tmp_path,monk
 @pytest.mark.parametrize('invalid',[7,True,[],{},'', '  '])
 def test_actual_workflow_rejects_malformed_scope_before_policy_lookup(tmp_path,monkeypatch,root,field,invalid):
     import api.app as app
-    from fastapi.testclient import TestClient
+        # GC-G06-S02 CP00: /api/v1/workflow/evaluate now requires a verified session,
+    # a held workflow:evaluate permission and an authorized farm/plot scope. These
+    # callers were anonymous only because the route was unclassified; the session is
+    # the boundary, not a test convenience.
+    from tests.g01_test_support import authenticated_client as TestClient
     from services.persistence import GreenhouseStore
     from test_f02_b3_2_s3_r2 import dump
     store=GreenhouseStore(tmp_path/'db');monkeypatch.setattr(app,'store',store);before=dump(store)
@@ -76,7 +84,11 @@ def test_absent_scope_remains_absent():
 @pytest.mark.parametrize('bad',[7,True,[],{},'', ' '])
 def test_pump_rest_rejects_malformed_scope_before_mutation(tmp_path,monkeypatch,route,field,bad):
     import api.app as app
-    from fastapi.testclient import TestClient
+        # GC-G06-S02 CP00: /api/v1/workflow/evaluate now requires a verified session,
+    # a held workflow:evaluate permission and an authorized farm/plot scope. These
+    # callers were anonymous only because the route was unclassified; the session is
+    # the boundary, not a test convenience.
+    from tests.g01_test_support import authenticated_client as TestClient
     from services.persistence import GreenhouseStore
     from services.pump_simulation import PumpSimulation
     from test_m3_d_api_integration import _create_body

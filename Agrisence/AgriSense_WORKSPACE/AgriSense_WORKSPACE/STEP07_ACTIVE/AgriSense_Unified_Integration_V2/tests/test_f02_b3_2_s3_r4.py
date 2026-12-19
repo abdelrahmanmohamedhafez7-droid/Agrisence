@@ -271,7 +271,11 @@ def test_preplant_journey_control_rejection_and_evaluation_are_durable_read_only
 
 @pytest.mark.parametrize('environment',['open_field','greenhouse'])
 def test_unqualified_monitoring_irrigation_unavailable_without_mutation(tmp_path,monkeypatch,environment):
-    from fastapi.testclient import TestClient
+        # GC-G06-S02 CP00: /api/v1/workflow/evaluate now requires a verified session,
+    # a held workflow:evaluate permission and an authorized farm/plot scope. These
+    # callers were anonymous only because the route was unclassified; the session is
+    # the boundary, not a test convenience.
+    from tests.g01_test_support import authenticated_client as TestClient
     import api.app as app
     from services.persistence import GreenhouseStore
     from test_f02_b3_2_s3_r2 import dump

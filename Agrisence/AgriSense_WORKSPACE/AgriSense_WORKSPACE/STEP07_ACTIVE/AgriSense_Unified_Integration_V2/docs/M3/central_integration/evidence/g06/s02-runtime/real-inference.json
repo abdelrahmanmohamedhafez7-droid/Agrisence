@@ -1,0 +1,51 @@
+{
+  "runtime_prefix": "/tmp/p1-runtime2.BQRYcsVB/venv",
+  "interpreter": "3.12.12",
+  "device": "cpu",
+  "cuda_visible": false,
+  "torch": "2.11.0+cu130",
+  "weights_verified_by_package": true,
+  "policy_certifications": {
+    "clinical_or_agronomic_diagnosis_certified": false,
+    "general_unknown_detection_certified": false,
+    "not_supported_for_unusable_input": true
+  },
+  "runs": [
+    {
+      "artifact": "/home/user/Agrisence/image-search/cucumber-leaf-closeup-plant-disease-symp-1.jpg",
+      "provenance": "image-search; source_url https://mtvernon.wsu.edu/path_team/photo-gallery-of-vegetable-problems/cucurbits/cucumber/",
+      "sha256": "cd7df4ce1a96a39f9b9ca70aa6112543cfb1e25b81b93c06abc234d3144aafef",
+      "output": {
+        "predicted_class": "Anthracnose",
+        "confidence": 97.92,
+        "status": "accepted",
+        "model_version": "cucumber-model-v1.0.0"
+      },
+      "elapsed_s": 0.17
+    },
+    {
+      "artifact": "/home/user/Agrisence/image-search/cucumber-leaf-closeup-plant-disease-symp-2.jpg",
+      "provenance": "image-search; source_url https://www.dreamstime.com/photos-images/diseased-cucumber-leaf.html",
+      "sha256": "e1338c02193e52f6f0b92aea71bc7407a34eed8d21635bb6e4a6e754c6ef1a23",
+      "output": {
+        "predicted_class": "Downy_Mildew",
+        "confidence": 88.37,
+        "status": "accepted",
+        "model_version": "cucumber-model-v1.0.0"
+      },
+      "elapsed_s": 0.11
+    },
+    {
+      "artifact": "/tmp/blank-probe.png",
+      "provenance": "synthetic uniform grey 640x480, generated for the unusable-input probe; NOT a capture",
+      "sha256": "d7a63f76547125dc28785a1f1247a6996cc06bc935739115f9e3150c29956858",
+      "output": {
+        "predicted_class": "Downy_Mildew",
+        "confidence": 32.78,
+        "status": "accepted",
+        "model_version": "cucumber-model-v1.0.0"
+      },
+      "elapsed_s": 0.11
+    }
+  ]
+}

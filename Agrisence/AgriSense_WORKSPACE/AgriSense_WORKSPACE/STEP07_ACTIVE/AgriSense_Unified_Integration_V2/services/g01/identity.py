@@ -190,6 +190,12 @@ PERMISSION_MATRIX: dict[str, frozenset] = {
     "alerts:read": frozenset({ROLE_OWNER, ROLE_OPERATOR, ROLE_VIEWER}),
     "alerts:act": frozenset({ROLE_OWNER, ROLE_OPERATOR}),
     "notifications:manage": frozenset({ROLE_OWNER}),
+    # GC-G06-S02 CP00, workflow evaluation (reviewed role decision, not borrowed):
+    #   workflow:evaluate -- evaluating a workflow for a farm/plot produces durable scope
+    #   state (irrigation evaluation and its persisted state), so it is an operational act
+    #   rather than a read. OWNER and OPERATOR hold it on their own scope; a VIEWER reads
+    #   results through the read routes and is refused here.
+    "workflow:evaluate": frozenset({ROLE_OWNER, ROLE_OPERATOR}),
 }
 
 SCRYPT_N = 2 ** 14

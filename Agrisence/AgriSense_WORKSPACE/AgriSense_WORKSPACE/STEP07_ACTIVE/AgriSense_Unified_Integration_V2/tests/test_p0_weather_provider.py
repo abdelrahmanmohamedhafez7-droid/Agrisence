@@ -207,7 +207,11 @@ def test_stale_weather_is_not_screened_and_does_not_reach_advisory_ordering():
 
 def test_unverified_timestamp_weather_is_not_screened():
     from datetime import datetime, timezone
-    from fastapi.testclient import TestClient
+        # GC-G06-S02 CP00: /api/v1/workflow/evaluate now requires a verified session,
+    # a held workflow:evaluate permission and an authorized farm/plot scope. These
+    # callers were anonymous only because the route was unclassified; the session is
+    # the boundary, not a test convenience.
+    from tests.g01_test_support import authenticated_client as TestClient
     from api.app import app
 
     c = TestClient(app)
@@ -225,7 +229,11 @@ def test_unverified_timestamp_weather_is_not_screened():
 
 def test_fresh_verified_weather_reaches_screen_and_advisory_ordering():
     from datetime import datetime, timezone
-    from fastapi.testclient import TestClient
+        # GC-G06-S02 CP00: /api/v1/workflow/evaluate now requires a verified session,
+    # a held workflow:evaluate permission and an authorized farm/plot scope. These
+    # callers were anonymous only because the route was unclassified; the session is
+    # the boundary, not a test convenience.
+    from tests.g01_test_support import authenticated_client as TestClient
     from api.app import app
 
     c = TestClient(app)
