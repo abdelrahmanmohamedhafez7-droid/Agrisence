@@ -31,13 +31,24 @@ def _sha256(path: str) -> str:
         return hashlib.sha256(handle.read()).hexdigest()
 
 
-def _git_blob(repo: str, relative: str) -> str | None:
-    completed = subprocess.run(["git", "-C", repo, "rev-parse", f"HEAD:{relative}"],
+def _git_toplevel(repo: str) -> str | None:
+    completed = subprocess.run(["git", "-C", repo, "rev-parse", "--show-toplevel"],
+                               capture_output=True, text=True)
+    return completed.stdout.strip() if completed.returncode == 0 else None
+
+
+def _git_blob(toplevel: str | None, absolute: str) -> str | None:
+    """The Git blob id of a tracked file, or None while it is still untracked."""
+    if not toplevel:
+        return None
+    relative = os.path.relpath(absolute, toplevel).replace(os.sep, "/")
+    completed = subprocess.run(["git", "-C", toplevel, "rev-parse", f"HEAD:{relative}"],
                                capture_output=True, text=True)
     return completed.stdout.strip() if completed.returncode == 0 else None
 
 
 def subject_manifest(repo: str) -> dict:
+    toplevel = _git_toplevel(repo)
     rows = []
     for directory in SUBJECT_DIRS:
         base = os.path.join(repo, directory)
@@ -50,7 +61,8 @@ def subject_manifest(repo: str) -> dict:
                 absolute = os.path.join(root, name)
                 relative = os.path.relpath(absolute, repo).replace(os.sep, "/")
                 rows.append({"path": relative, "bytes": os.path.getsize(absolute),
-                             "sha256": _sha256(absolute), "git_blob": _git_blob(repo, relative)})
+                             "sha256": _sha256(absolute),
+                             "git_blob": _git_blob(toplevel, absolute)})
     rows.sort(key=lambda row: row["path"])
     with open(os.path.join(repo, "requirements-contract-tests.txt"), "r",
               encoding="utf-8") as handle:
@@ -59,6 +71,7 @@ def subject_manifest(repo: str) -> dict:
         "protocol": "g03-subject-manifest/1.0",
         "file_count": len(rows),
         "total_bytes": sum(row["bytes"] for row in rows),
+        "git_toplevel_relative": True,
         "manifest_digest": hashlib.sha256(
             json.dumps([[row["path"], row["sha256"]] for row in rows],
                        sort_keys=True).encode()).hexdigest(),
