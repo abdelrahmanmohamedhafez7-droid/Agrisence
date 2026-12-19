@@ -287,6 +287,39 @@ def _stronger(left: str | None, right: str) -> str:
     return left if _RANK.get(left, 0) >= _RANK.get(right, 0) else right
 
 
+#: The one membership scope that is allocation-wide. It is a real membership row -- granted
+#: at bootstrap, revocable like any other -- not a role or a service identity.
+ALLOCATION_WIDE_SCOPE = "*"
+
+
+def allocation_wide_role(memberships) -> str | None:
+    """The strongest role this principal holds *at allocation scope*, or ``None``.
+
+    GC-G02-S03-R2. ``VerifiedActor.role_for(None)`` answers "is an Owner among the roles",
+    which a farm-only membership satisfies. Any allocation-wide act -- one whose effect
+    reaches every node in the environment, such as the F02-C projection -- needs the
+    principal to hold the permission *at allocation scope*, i.e. through the explicit ``*``
+    membership. Farm-only authority is never widened into allocation-wide authority.
+    """
+    best = None
+    for member_farm, member_plot, role in memberships or ():
+        if (member_farm or "").strip() != ALLOCATION_WIDE_SCOPE:
+            continue
+        if (member_plot or "").strip() not in ("", ALLOCATION_WIDE_SCOPE):
+            continue
+        best = _stronger(best, role)
+    return best
+
+
+def holds_allocation_wide(memberships, permission: str) -> bool:
+    """Does this principal hold ``permission`` at allocation scope?"""
+    allowed_roles = PERMISSION_MATRIX.get(permission)
+    if allowed_roles is None:
+        return False
+    role = allocation_wide_role(memberships)
+    return role is not None and role in allowed_roles
+
+
 # --------------------------------------------------------------------------- #
 # Authority
 # --------------------------------------------------------------------------- #

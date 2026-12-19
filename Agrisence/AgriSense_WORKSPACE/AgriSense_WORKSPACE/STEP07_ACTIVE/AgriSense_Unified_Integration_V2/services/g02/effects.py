@@ -46,6 +46,12 @@ class EffectOrderingRefused(SchedulerError):
     """The effect may not be written: the claim or the authority no longer holds."""
 
 
+#: The effect-scope declaration is shared with authority (``services.g02.authz``) so the
+#: decision and the boundary can never disagree about what class of effect a family is.
+EFFECT_SCOPE_CLASS = authz.EFFECT_SCOPE_CLASS
+DEFAULT_EFFECT_SCOPE_CLASS = authz.DEFAULT_EFFECT_SCOPE_CLASS
+
+
 def job_id_from_cycle_id(cycle_id: str) -> str | None:
     """``g02:<job_id>:<attempt>`` -> ``<job_id>``; anything else is not ours."""
     if not isinstance(cycle_id, str) or not cycle_id.startswith("g02:"):
@@ -79,7 +85,8 @@ class EffectBoundary:
 
     def __init__(self, store: SchedulerStore, *, cycle_id: str, environment: str,
                  authority=None, clock=None, pause=None, hold_authority_exclusion=True,
-                 exclusion_timeout_s: float = 5.0, require_exclusion: bool = False):
+                 exclusion_timeout_s: float = 5.0, require_exclusion: bool = False,
+                 expect_claim: dict | None = None):
         self._store = store
         self._cycle_id = cycle_id
         self._environment = environment
@@ -89,6 +96,11 @@ class EffectBoundary:
         self._hold_exclusion = hold_authority_exclusion
         self._require_exclusion = require_exclusion
         self._exclusion_timeout_s = exclusion_timeout_s
+        #: The ORIGINATING claim identity a queued request carried when it was enqueued
+        #: (the durable seal plus the attempt/owner/fence/occurrence/scope/payload
+        #: identity). It is compared to durable state after dequeue; a request whose
+        #: originating claim cannot be reproduced is refused rather than re-derived.
+        self._expect_claim = dict(expect_claim) if expect_claim else None
         self._conn = None
         self._context = None
         self._authority_guard = None
@@ -164,10 +176,12 @@ class EffectBoundary:
                     "CLAIM_SEAL_MISMATCH: the durable claim identity no longer matches the "
                     "identity sealed when the lease was granted; authority is not re-derived "
                     "for a claim that was re-labelled")
+            self._require_originating_claim(job, recomputed)
             self.job = job
             self.claim = {"job_id": job_id, "lease_owner": job["lease_owner"],
                           "lease_token": self._lease_token(conn, job_id, job["fence"]),
-                          "fence": job["fence"], "seal": recomputed}
+                          "fence": job["fence"], "seal": recomputed,
+                          "attempt_no": job["attempt_count"]}
             # (b) G01 WRITER EXCLUSION, held through the domain commit.
             # The scheduler store's BEGIN IMMEDIATE protects scheduler mutations and
             # nothing else: the G01 authority store is a separate file, so a revocation
@@ -257,6 +271,23 @@ class EffectBoundary:
         """The transaction this boundary holds, for the protected mutation itself."""
         return self._conn
 
+    def commit(self) -> None:
+        """Commit the protected mutation **inside** the window.
+
+        A handler whose durable mutation is the effect itself (the pending camera request)
+        writes on ``connection()`` and commits here, before ``close()`` releases the G01
+        exclusion. Completion does the same thing through
+        ``SchedulerStore.complete(..., connection=...)``; both therefore make the mutation
+        durable while the authority store is still unwritable, which is the only ordering
+        that closes the check-to-use interval.
+        """
+        if self._conn is None:
+            raise EffectOrderingRefused(
+                "PROTECTED_WINDOW_CLOSED: the boundary was not entered, or was released, so "
+                "there is no protected transaction to commit")
+        if self._conn.in_transaction:
+            self._conn.commit()
+
     def _excluded_connection(self):
         """The connection the authority exclusion is held over, if any."""
         getattr_handle = getattr(self, "_authority_guard_handle", None)
@@ -277,22 +308,99 @@ class EffectBoundary:
         scope = getattr(self.authorization, "scope", None)
         decided_farm = scope.get("farm") if isinstance(scope, dict) else None
         decided_plot = scope.get("plot") if isinstance(scope, dict) else None
-        if not farm:
-            if plot:
+        decided_class = scope.get("class") if isinstance(scope, dict) else None
+        required_class = EFFECT_SCOPE_CLASS.get(family, DEFAULT_EFFECT_SCOPE_CLASS)
+        if not farm and plot:
+            # coherence first: a plot without its farm is not a scope, whatever the family
+            raise EffectOrderingRefused(
+                "SCOPE_CLASS_MISMATCH: an allocation-wide occurrence names no plot")
+        if required_class == "allocation_wide":
+            # The effect itself reaches every node in the environment, so no narrower
+            # decision can authorize it -- not even when the occurrence names a farm.
+            if decided_class != "allocation_wide":
                 raise EffectOrderingRefused(
-                    "SCOPE_CLASS_MISMATCH: an allocation-wide occurrence names no plot")
-            if decided_farm:
-                raise EffectOrderingRefused(
-                    f"SCOPE_CLASS_MISMATCH: an allocation-wide occurrence of {family!r} was "
-                    f"decided for farm {decided_farm!r}")
+                    f"SCOPE_CLASS_MISMATCH: {family!r} projects every node in the "
+                    f"environment, so its effect is allocation-wide, but the decision was "
+                    f"taken at {decided_class or 'an unstated'} scope"
+                    + (f" (farm {decided_farm!r})" if decided_farm else ""))
             self.exclusion = {**(self.exclusion or {}),
-                              "scope_class": "allocation_wide"}
+                              "scope_class": "allocation_wide",
+                              "effect_scope_class": required_class}
+            return
+        if not farm:
+            if decided_class != "allocation_wide" or decided_farm:
+                raise EffectOrderingRefused(
+                    f"SCOPE_CLASS_MISMATCH: an allocation-wide occurrence of {family!r} needs "
+                    f"allocation-wide authority, but the decision was taken at "
+                    f"{decided_class or 'an unstated'} scope"
+                    + (f" (farm {decided_farm!r})" if decided_farm else ""))
+            self.exclusion = {**(self.exclusion or {}),
+                              "scope_class": "allocation_wide",
+                              "effect_scope_class": required_class}
             return
         if decided_farm not in (None, farm) or (plot and decided_plot not in (None, plot)):
             raise EffectOrderingRefused(
                 f"SCOPE_CLASS_MISMATCH: the decision covers {decided_farm!r}/"
                 f"{decided_plot!r} but the occurrence is {farm!r}/{plot!r}")
-        self.exclusion = {**(self.exclusion or {}), "scope_class": "farm_scoped"}
+        if decided_class == "allocation_wide":
+            # allocation-wide authority may act on a farm; the reverse is never true
+            self.exclusion = {**(self.exclusion or {}), "scope_class": "farm_scoped",
+                              "effect_scope_class": required_class,
+                              "decided_at": "allocation_wide"}
+            return
+        self.exclusion = {**(self.exclusion or {}), "scope_class": "farm_scoped",
+                          "effect_scope_class": required_class}
+
+    def _require_originating_claim(self, job: dict, recomputed_seal: str) -> None:
+        """Compare the queued request's ORIGINATING claim with durable state.
+
+        The request was built by the worker that held this claim; it carries the seal that
+        was minted when the lease was granted, plus the attempt/owner/fence/occurrence,
+        scope and payload identity. Everything here is compared, never re-derived: a
+        request that presents the current cycle identity but a different originating claim
+        is refused, because accepting it would let one claim's window write another
+        claim's effect. The lease token itself is never part of this comparison's report.
+        """
+        expected = self._expect_claim
+        if not expected:
+            return
+
+        def refuse(reason: str) -> None:
+            raise EffectOrderingRefused(f"ORIGINATING_CLAIM_MISMATCH: {reason}")
+
+        expected_job = expected.get("job_id")
+        if expected_job and expected_job != job["job_id"]:
+            refuse("the request names a different job")
+        expected_seal = expected.get("seal") or expected.get("claim_seal")
+        if not expected_seal:
+            refuse("the request carries no originating claim seal")
+        if expected_seal != recomputed_seal:
+            refuse("the originating claim seal is not the seal of the durable claim")
+        if "attempt_no" in expected and expected["attempt_no"] != job["attempt_count"]:
+            refuse(f"the request was enqueued for attempt {expected['attempt_no']}, "
+                   f"durable state holds attempt {job['attempt_count']}")
+        if "fence" in expected and expected["fence"] != job["fence"]:
+            refuse("the originating fence is not the durable fence")
+        if "lease_owner" in expected and expected["lease_owner"] != job["lease_owner"]:
+            refuse("the originating owner is not the durable lease owner")
+        expected_occurrence = expected.get("occurrence_key")
+        if expected_occurrence and expected_occurrence != self._cycle_id:
+            refuse("the originating occurrence is not this cycle")
+        scope = expected.get("scope")
+        if isinstance(scope, dict):
+            if scope.get("farm") != job.get("farm") or scope.get("plot") != job.get("plot"):
+                refuse("the originating scope is not the durable scope")
+            if "resource" in scope and scope["resource"] != job.get("resource"):
+                refuse("the originating resource is not the durable resource")
+        digest = expected.get("payload_digest")
+        if digest:
+            import hashlib
+            import json
+
+            material = json.dumps(job.get("payload") or {}, sort_keys=True,
+                                  separators=(",", ":"))
+            if hashlib.sha256(material.encode("utf-8")).hexdigest() != digest:
+                refuse("the originating payload identity is not the durable payload")
 
     @staticmethod
     def _lease_token(conn, job_id: str, fence: int) -> str:
@@ -347,23 +455,43 @@ class ProjectionGuard:
     """
 
     def __init__(self, store: SchedulerStore, *, environment: str, authority=None,
-                 clock=None, pause=None, exclusion_timeout_s: float = 5.0):
+                 clock=None, pause=None, exclusion_timeout_s: float = 5.0,
+                 require_claim: bool = False):
         self._store = store
         self._pause = pause
         self._exclusion_timeout_s = exclusion_timeout_s
+        #: GC-G02-S03-R2: an OPERATIONAL guard only ever opens over a request that carries
+        #: the originating claim. A request that arrives without one is refused, so the
+        #: correspondence cannot be skipped by simply not binding it.
+        self._require_claim = bool(require_claim)
         self._environment = environment
         self._authority = authority
         self._clock = clock
         self._lock = threading.Lock()
         self.last_boundary: dict | None = None
+        #: The seal of the claim the boundary actually validated (never the lease token).
+        self.last_claim_seal: str | None = None
 
     def open(self, request) -> EffectBoundary:
+        originating = getattr(request, "claim", None)
+        if originating is None and self._require_claim:
+            raise EffectOrderingRefused(
+                "ORIGINATING_CLAIM_ABSENT: this guard is composed operationally, so a "
+                "queued projection must carry the claim it was enqueued under")
+        if originating is not None:
+            named = job_id_from_cycle_id(request.cycle_id)
+            if originating.get("job_id") != named:
+                raise EffectOrderingRefused(
+                    "ORIGINATING_CLAIM_MISMATCH: the request names cycle "
+                    f"{request.cycle_id!r} but carries job {originating.get('job_id')!r}")
         boundary = EffectBoundary(self._store, cycle_id=request.cycle_id,
                                   environment=self._environment,
                                   authority=self._authority, clock=self._clock,
                                   pause=self._pause,
-                                  exclusion_timeout_s=self._exclusion_timeout_s)
+                                  exclusion_timeout_s=self._exclusion_timeout_s,
+                                  expect_claim=originating)
         boundary.__enter__()
         with self._lock:
             self.last_boundary = boundary.describe()
+            self.last_claim_seal = (boundary.claim or {}).get("seal")
         return boundary

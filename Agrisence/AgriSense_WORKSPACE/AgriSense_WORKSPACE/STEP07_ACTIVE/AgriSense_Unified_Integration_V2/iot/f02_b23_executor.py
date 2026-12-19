@@ -130,9 +130,15 @@ class _SealedProjectionRequest:
     the caller and no receipt-time argument. The owner thread decides when it runs.
     """
 
-    __slots__ = ('_environment', '_cycle_id', '_policy_id')
+    __slots__ = ('_environment', '_cycle_id', '_policy_id', '_claim', '_lease_token')
 
-    def __init__(self, *, environment, cycle_id, policy_id=None):
+    #: The immutable claim identity a queued projection must present. ``lease_token`` is
+    #: carried because the durable claim is sealed over it, and it is never rendered in
+    #: ``repr`` or any report: a lease credential does not travel into evidence.
+    _CLAIM_FIELDS = ('job_id', 'attempt_no', 'fence', 'lease_owner', 'seal',
+                     'occurrence_key', 'payload_digest', 'scope')
+
+    def __init__(self, *, environment, cycle_id, policy_id=None, claim=None):
         if type(environment) is not str or not 1 <= len(environment) <= 64:
             raise ProvisioningError('projection requires an environment string')
         if type(cycle_id) is not str or not 1 <= len(cycle_id) <= 128:
@@ -144,8 +150,27 @@ class _SealedProjectionRequest:
             raise ProvisioningError(
                 'projection does not accept a caller-supplied policy selector; approved '
                 'configuration selects it')
+        claim_copy = None
+        token = None
+        if claim is not None:
+            if not isinstance(claim, dict):
+                raise ProvisioningError('projection claim must be a mapping')
+            missing = [name for name in self._CLAIM_FIELDS if name not in claim]
+            if missing:
+                raise ProvisioningError(
+                    'projection claim is missing ' + ', '.join(sorted(missing)))
+            if not isinstance(claim.get('seal'), str) or not claim['seal']:
+                raise ProvisioningError('projection claim carries no originating seal')
+            scope = claim.get('scope')
+            if not isinstance(scope, dict):
+                raise ProvisioningError('projection claim carries no scope mapping')
+            token = claim.get('lease_token')
+            claim_copy = {name: claim[name] for name in self._CLAIM_FIELDS}
+            claim_copy['scope'] = {key: scope.get(key) for key in ('farm', 'plot', 'resource')}
         object.__setattr__(self, '_environment', environment)
         object.__setattr__(self, '_cycle_id', cycle_id)
+        object.__setattr__(self, '_claim', claim_copy)
+        object.__setattr__(self, '_lease_token', token)
         object.__setattr__(self, '_policy_id', policy_id)
 
     def __setattr__(self, name, value):
@@ -162,6 +187,15 @@ class _SealedProjectionRequest:
     @property
     def policy_id(self):
         return self._policy_id
+
+    @property
+    def claim(self):
+        """The originating claim identity, without the lease credential."""
+        return dict(self._claim) if self._claim is not None else None
+
+    def claim_digest(self):
+        """The claim's own seal, for logs and reports (never the token)."""
+        return None if self._claim is None else self._claim.get('seal')
 
     def __repr__(self):
         return (f'_SealedProjectionRequest(environment={self._environment!r}, '

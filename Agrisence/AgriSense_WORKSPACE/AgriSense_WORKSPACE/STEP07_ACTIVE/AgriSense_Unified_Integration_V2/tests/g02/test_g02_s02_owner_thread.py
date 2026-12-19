@@ -119,7 +119,7 @@ def test_a_scheduled_occurrence_completes_through_the_owner_thread(tmp_path):
     grant = auth["grant"]
 
     with SimulationExecutor(root, environment=S.ENVIRONMENT) as executor:
-        def submit(cycle_id):
+        def submit(cycle_id, claim=None):
             return executor.submit_projection(
                 _SealedProjectionRequest(environment=S.ENVIRONMENT,
                                          cycle_id=cycle_id)).result(timeout=120)
@@ -177,7 +177,7 @@ def test_owner_unavailability_is_reported_truthfully(tmp_path):
         assert running is owner
 
     # ...and the closed owner refuses too: the submitter is real, only the owner is gone.
-    def submit(cycle_id):
+    def submit(cycle_id, claim=None):
         return owner.submit_projection(
             _SealedProjectionRequest(environment=S.ENVIRONMENT,
                                      cycle_id=cycle_id)).result(timeout=120)

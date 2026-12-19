@@ -62,6 +62,21 @@ FAMILY_PERMISSION: dict[str, dict[str, str]] = {
 
 DEFAULT_MODE = "advisory"
 
+#: family -> the scope class of its durable EFFECT, not of the row that requested it.
+#:
+#: GC-G02-S03-R2. ``monitoring.projection`` evaluates every simulation node in the
+#: environment (``project_once_on_lease`` takes no scope), so its effect is allocation-wide
+#: even when the occurrence names a farm. The declaration lives here because *authority*
+#: has to know it: an allocation-wide effect needs authority held at allocation scope.
+#: ``services.g02.effects`` imports it from here, so there is exactly one declaration.
+EFFECT_SCOPE_CLASS = {"monitoring.projection": "allocation_wide"}
+DEFAULT_EFFECT_SCOPE_CLASS = "farm_scoped"
+
+
+def effect_scope_class(family: str | None) -> str:
+    """The scope class of this family's durable effect."""
+    return EFFECT_SCOPE_CLASS.get(family or "", DEFAULT_EFFECT_SCOPE_CLASS)
+
 #: Every dimension this boundary checks. A dimension that is not evaluated is a hole.
 DIMENSIONS = ("configuration", "grant", "session", "membership", "scope", "device")
 
@@ -77,6 +92,11 @@ class Authorization:
     mode: str | None = None
     dimensions: dict = field(default_factory=dict)
     identity: dict = field(default_factory=dict)
+    #: The scope the decision was actually taken for, as an authoritative fact rather than
+    #: an inference from the job row (GC-G02-S03-R2). ``class`` is ``allocation_wide`` when
+    #: the principal holds the permission through the explicit ``*`` membership, and
+    #: ``farm_scoped`` otherwise; ``farm``/``plot`` are the scope the authority was read at.
+    scope: dict = field(default_factory=dict)
 
 
 def permission_for(family: str, mode: str | None) -> str | None:
@@ -109,10 +129,11 @@ def job_identity(job: dict) -> dict:
 
 
 def _denial(code: str, detail: str, *, dimensions: dict, subject=None, session=None,
-            permission=None, mode=None, identity=None) -> Authorization:
+            permission=None, mode=None, identity=None,
+            scope=None) -> Authorization:
     return Authorization(False, code, detail, subject=subject, session=session,
                          permission=permission, mode=mode, dimensions=dimensions,
-                         identity=identity or {})
+                         identity=identity or {}, scope=scope or {})
 
 
 def authorize(job: dict, *, authority=None, binding_reader=None, scope_reader=None,
@@ -135,10 +156,11 @@ def authorize(job: dict, *, authority=None, binding_reader=None, scope_reader=No
     identity = job_identity(job)
     dimensions: dict[str, str] = {}
 
-    def verdict(code: str, detail: str) -> Authorization:
+    def verdict(code: str, detail: str, *, decision_scope=None) -> Authorization:
         dimensions.setdefault("configuration", "checked")
         return _denial(code, detail, dimensions=dimensions, subject=subject,
-                       session=session, permission=permission, mode=mode, identity=identity)
+                       session=session, permission=permission, mode=mode, identity=identity,
+                       scope=decision_scope)
 
     # 1. configuration — an unconfigured authority refuses protected work
     if authority is None:
@@ -196,6 +218,32 @@ def authorize(job: dict, *, authority=None, binding_reader=None, scope_reader=No
     dimensions["membership"] = "held"
     memberships = tuple(getattr(fresh, "memberships", ()) or ())
 
+    # 5b. allocation-scope correspondence (GC-G02-S03-R2). A job that names no farm is an
+    # allocation-wide occurrence, and an allocation-wide act needs the permission held AT
+    # allocation scope -- through the explicit ``*`` membership -- not merely held on some
+    # farm by a principal whose role happens to be Owner. Farm-only authority is never
+    # widened; that is the difference between "may act on farm-a" and "may act on the
+    # allocation".
+    needs_allocation = (effect_scope_class(family) == "allocation_wide"
+                        or not job.get("farm"))
+    decision_scope = {"class": "allocation_wide" if needs_allocation else "farm_scoped",
+                      "farm": job.get("farm"), "plot": job.get("plot")}
+    if needs_allocation:
+        try:
+            from services.g01.identity import holds_allocation_wide
+        except Exception as exc:                                  # noqa: BLE001 - fail closed
+            return verdict("AUTHORITY_UNAVAILABLE",
+                           f"the accepted G01 identity module is unavailable: {exc}")
+        if not holds_allocation_wide(memberships, permission):
+            dimensions["scope"] = "allocation_scope_not_held"
+            return verdict(
+                "ALLOCATION_SCOPE_NOT_HELD",
+                f"{permission} at allocation scope is not held by {subject!r}: the effect "
+                f"reaches every node in the environment, so farm-scoped authority cannot "
+                f"authorize it",
+                decision_scope=decision_scope)
+        dimensions["allocation_scope"] = "held"
+
     # 6. scope — the payload may not widen, narrow or redirect the job's scope
     declared_farm = payload.get("farm") if isinstance(payload, dict) else None
     declared_plot = payload.get("plot") if isinstance(payload, dict) else None
@@ -252,7 +300,7 @@ def authorize(job: dict, *, authority=None, binding_reader=None, scope_reader=No
 
     allowed = Authorization(True, "ALLOWED", "", subject=subject, session=session,
                             permission=permission, mode=mode, dimensions=dict(dimensions),
-                            identity=identity)
+                            identity=identity, scope=decision_scope)
     return allowed
 
 

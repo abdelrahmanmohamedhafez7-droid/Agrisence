@@ -78,6 +78,10 @@ class ExecutionContext:
     #: True when the operational composition built this worker: a monitoring occurrence
     #: must then commit through the guarded owner-thread submission, never unguarded.
     guard_required: bool = False
+    #: A factory for ONE protected-effect boundary over a claim. A handler whose durable
+    #: mutation *is* the protected effect (camera request creation) opens its own window
+    #: through this, so its commit is ordered against authority exactly like completion.
+    effect_boundary: object = None
 
 
 class Worker:
@@ -272,7 +276,8 @@ class Worker:
                                    vent_projection=lambda window: self.vent_projection(
                                        claim, window),
                                    projection_submitter=self._projection_submitter,
-                                   guard_required=self.guard_required)
+                                   guard_required=self.guard_required,
+                                   effect_boundary=self._effect_boundary)
         handler = handlers.handler_for(claim["job_family"])
         if handler is None:
             code = "HANDLER_NOT_INSTALLED"
@@ -326,19 +331,35 @@ class Worker:
         self._emit_handoff(claim["job_id"])
         return {"result": "failed", "code": outcome.code}
 
+    def _boundary(self, claim: dict):
+        """One validated boundary over this claim's occurrence identity."""
+        from services.g02.effects import EffectBoundary
+
+        return EffectBoundary(
+            self.store, cycle_id=f"g02:{claim['job_id']}:"
+                                 f"{claim.get('attempt_no') or claim.get('attempt_count') or 1}",
+            environment=self.config.environment, authority=self.authority,
+            clock=self._clock, require_exclusion=self.guard_required)
+
+    @contextlib.contextmanager
+    def _effect_boundary(self, claim: dict):
+        """The context manager a handler uses for its own durable mutation.
+
+        Entering costs one validated window: the claim seal, the scope class and the G01
+        writer exclusion are all established here, and the handler's insert lands on
+        ``boundary.connection()`` so it commits inside that window.
+        """
+        boundary = self._boundary(claim)
+        boundary.__enter__()
+        try:
+            yield boundary
+        finally:
+            boundary.close()
+
     @contextlib.contextmanager
     def _receipt_boundary(self, claim: dict):
         """The protected window around a receipt-only effect's durable mutation."""
-        from services.g02.effects import EffectBoundary
-
-        boundary = EffectBoundary(
-            self.store, cycle_id=f"g02:{claim['job_id']}:{claim.get('attempt_no') or 1}",
-            environment=self.config.environment, authority=self.authority,
-            clock=self._clock,
-            # An operational composition must hold the real G01 writer exclusion across the
-            # protected mutation. It is opt-in only for the least-privilege controls that
-            # compose no authority store at all.
-            require_exclusion=self.guard_required)
+        boundary = self._boundary(claim)
         boundary.__enter__()
         try:
             yield boundary

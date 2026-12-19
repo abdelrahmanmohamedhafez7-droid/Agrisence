@@ -108,7 +108,14 @@ def main(argv=None) -> int:
         # CP03: the standalone entry composes the allocation's accepted G01 authority.
         # It is not a special case with fewer checks; it is the same composition.
         authority = authz.OperationalAuthority.from_allocation(args.root)
-        worker = Worker(config, store=store, authority=authority)
+        # GC-G02-S03-R2: this process has no F02 owner thread, so it can never provide the
+        # guarded owner-thread projection. ``guard_required=True`` makes the worker say so:
+        # a monitoring occurrence is refused by name (PROJECTION_GUARD_ABSENT) instead of
+        # calling ``evaluate_once`` outside the operational boundary, while every other
+        # family still commits inside the validated protected-effect window. There is no
+        # flag that relaxes this -- a deployment that wants monitoring runs the supervised
+        # gateway.
+        worker = Worker(config, store=store, authority=authority, guard_required=True)
         if args.once:
             summary = worker.run_once()
             print(json.dumps({"G02_CYCLE": summary}, sort_keys=True, default=str), flush=True)

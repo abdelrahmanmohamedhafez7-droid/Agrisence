@@ -124,7 +124,7 @@ def test_the_frozen_campaign_runs_natively_and_holds_its_invariants(tmp_path, ca
     started = time.monotonic()
     try:
         with SimulationExecutor(root, environment=S.ENVIRONMENT) as executor:
-            def submit(cycle_id):
+            def submit(cycle_id, claim=None):
                 return executor.submit_projection(
                     _SealedProjectionRequest(environment=S.ENVIRONMENT,
                                              cycle_id=cycle_id)).result(timeout=120)

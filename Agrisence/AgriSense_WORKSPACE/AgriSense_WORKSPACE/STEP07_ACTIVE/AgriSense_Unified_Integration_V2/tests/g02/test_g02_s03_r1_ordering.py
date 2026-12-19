@@ -64,12 +64,14 @@ def world(tmp_path):
 
 
 def _enqueue(world, *, family="monitoring.projection", key="r1", farm="farm-a",
-             plot="plot-1", payload=None, mode="monitor"):
+             plot="plot-1", payload=None, mode="monitor", principal="owner"):
     store = world["store"]
-    # the job runs under the operator's grant, so revoking *that* session is a real
-    # revocation of the claim's authority and never a self-logout of the enqueuer
-    grant = {name: value for name, value in world["operator"]["grant"].items()
-             if name != "mode"}
+    # GC-G02-S03-R2: a monitoring occurrence's EFFECT is allocation-wide (the projection
+    # evaluates every node), so it may only run under allocation-wide authority -- the
+    # owner's ``*`` membership. Controls that need a farm-scoped principal ask for the
+    # operator explicitly, and those controls use a farm-scoped family.
+    source = world["operator"] if principal == "operator" else world["auth"]
+    grant = {name: value for name, value in source["grant"].items() if name != "mode"}
     created = store.enqueue(job_family=family, payload=payload or {}, idempotency_key=key,
                             **grant, farm=farm, plot=plot, mode=mode, now=_now())
     return store.job(created["job"]["job_id"])
@@ -112,8 +114,8 @@ REVOKE_CHILD = """
 
 
 def test_a_revocation_cannot_commit_while_the_boundary_holds_the_authority(world):
-    world["store"]
-    job = _enqueue(world, key="r1-lock")
+    job = _enqueue(world, family="soil.irrigation.advisory", key="r1-lock", mode="advisory",
+                   principal="operator")
     claim = world["store"].claim("r1-worker", lease_s=60.0, now=_now())
     assert claim["job_id"] == job["job_id"]
 
@@ -169,7 +171,8 @@ def test_a_revocation_cannot_commit_while_the_boundary_holds_the_authority(world
 
 
 def test_a_revocation_committed_before_the_boundary_refuses_the_effect(world):
-    job = _enqueue(world, key="r1-revoked")
+    job = _enqueue(world, family="soil.irrigation.advisory", key="r1-revoked",
+                   mode="advisory", principal="operator")
     claim = world["store"].claim("r1-worker", lease_s=60.0, now=_now())
     assert claim["job_id"] == job["job_id"]
     child = _run_child(REVOKE_CHILD, world["allocation"],
@@ -245,7 +248,8 @@ def test_an_allocation_wide_occurrence_is_not_authorized_by_a_farm_scoped_decisi
 
 def test_a_farm_scoped_occurrence_is_authorized_only_for_its_own_farm(world):
     store = world["store"]
-    _enqueue(world, key="r1-farm", farm="farm-a", plot="plot-1")
+    _enqueue(world, family="soil.irrigation.advisory", key="r1-farm", farm="farm-a",
+             plot="plot-1", mode="advisory", principal="operator")
     claim = store.claim("r1-worker", lease_s=60.0, now=_now())
     boundary = _boundary(world, claim)
     boundary.__enter__()

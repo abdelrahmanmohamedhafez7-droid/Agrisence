@@ -91,6 +91,27 @@ def validate_config(config: dict) -> dict:
             "startup_jobs": startup_jobs}
 
 
+def claim_bundle(claim: dict, cycle_id: str) -> dict:
+    """The originating claim, as a bounded immutable bundle for a queued request.
+
+    One implementation, so the composition and the controls cannot build different
+    identities. ``lease_token`` travels because the durable claim is sealed over it; it is
+    never rendered in a request report or an evidence artifact.
+    """
+    import hashlib
+    import json
+
+    payload = json.dumps(claim.get("payload") or {}, sort_keys=True,
+                         separators=(",", ":"))
+    return {"job_id": claim["job_id"], "attempt_no": claim["attempt_no"],
+            "fence": claim["fence"], "lease_owner": claim["lease_owner"],
+            "seal": claim["seal"], "occurrence_key": cycle_id,
+            "payload_digest": hashlib.sha256(payload.encode("utf-8")).hexdigest(),
+            "scope": {"farm": claim.get("farm"), "plot": claim.get("plot"),
+                      "resource": claim.get("resource")},
+            "lease_token": claim.get("lease_token")}
+
+
 class SchedulerComposition:
     """The scheduler loop, running beside the gateway in the gateway's own process."""
 
@@ -128,7 +149,10 @@ class SchedulerComposition:
         # authority store, one ordering boundary.
         from services.g02.effects import ProjectionGuard
         self.guard = ProjectionGuard(self.store, environment="broker",
-                                     authority=self.authority, clock=clock)
+                                     authority=self.authority, clock=clock,
+                                     # GC-G02-S03-R2: an operational guard only opens over
+                                     # a request carrying the originating claim.
+                                     require_claim=True)
         self.worker = Worker(
             WorkerConfig(root=self.config["allocation"], environment="broker",
                          worker_id=self.config["worker_id"],
@@ -140,17 +164,29 @@ class SchedulerComposition:
             projection_submitter=self.submit_projection, guard_required=True)
 
     # -- the typed owner-thread submission ---------------------------------- #
-    def submit_projection(self, cycle_id: str) -> dict:
+    def submit_projection(self, cycle_id: str, *, claim: dict | None = None) -> dict:
         """Submit ONE projection to the gateway's owner thread and wait for its result.
 
         This is the only channel between the scheduler and F02. There is no callable
         parameter, no SQL and no second lease: the executor decides that it runs.
+
+        GC-G02-S03-R2: the request carries the ORIGINATING claim (seal, attempt, owner,
+        fence, occurrence, scope, payload identity). The owner thread revalidates that
+        claim against durable scheduler state after dequeue, so a request with the current
+        cycle identity and a different originating claim is refused instead of running.
+        The lease token is sealed into the claim and never reported.
         """
         from iot.f02_b23_executor import _SealedProjectionRequest
 
+        if claim is None:
+            # no claim, no request: the guard would refuse it anyway, and refusing here
+            # names the cause at the submitter instead of on the owner thread
+            raise CompositionRefused(
+                "a scheduled projection must be submitted under the claim that enqueued it")
         handle = self._executor.submit_projection(
             _SealedProjectionRequest(environment=self.config["environment"],
-                                     cycle_id=cycle_id))
+                                     cycle_id=cycle_id,
+                                     claim=claim_bundle(claim, cycle_id)))
         return handle.result(timeout=self.SUBMIT_TIMEOUT_S)
 
     # -- lifecycle --------------------------------------------------------- #
@@ -216,5 +252,5 @@ def scheduler_runs(*, store: SchedulerStore) -> dict:
             "families": sorted({job["job_family"] for job in jobs})}
 
 
-__all__ = ["CompositionRefused", "SchedulerComposition", "validate_config", "scheduler_runs",
-           "SchedulerError", "g02store"]
+__all__ = ["CompositionRefused", "SchedulerComposition", "claim_bundle", "validate_config",
+           "scheduler_runs", "SchedulerError", "g02store"]

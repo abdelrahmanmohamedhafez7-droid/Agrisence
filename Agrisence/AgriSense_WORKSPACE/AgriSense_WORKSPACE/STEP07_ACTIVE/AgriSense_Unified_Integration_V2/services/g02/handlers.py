@@ -161,7 +161,10 @@ def monitoring_projection(job, context) -> HandlerOutcome:
             retryable=False)
     if submitter is not None:
         try:
-            summary = submitter(cycle_id)
+            # GC-G02-S03-R2: the queued request carries the ORIGINATING claim, so the
+            # owner thread can prove after dequeue that the window it opens belongs to the
+            # claim that enqueued it.
+            summary = submitter(cycle_id, claim=job)
         except Exception as exc:                              # noqa: BLE001
             return HandlerOutcome("deferred", "OWNER_UNAVAILABLE",
                                   f"{type(exc).__name__}: {exc}")
@@ -410,9 +413,30 @@ def camera_capture(job, context) -> HandlerOutcome:
     _effect_gate(context)()          # re-derived authority, immediately before the effect
     consumer_state = camera.consumer_state()
     report = camera.consumer_report()
-    record = camera.request_capture(
-        store=context.store, job=job, scope=scope, consumer_state=consumer_state,
-        claim=job, now=context.now)
+    # GC-G02-S03-R2: the pending request is a durable PROTECTED mutation even though it is
+    # not a successful capture. It is created inside the same validated window as any other
+    # protected effect -- G01 writer exclusion held, claim seal/attempt/fence revalidated --
+    # and the row commits on that window's transaction, so a revocation is ordered either
+    # before it (and refuses it) or after it (and is ordered after the request).
+    window = getattr(context, "effect_boundary", None)
+    if window is None and getattr(context, "guard_required", False):
+        return HandlerOutcome(
+            "blocked", "EFFECT_GATE_ABSENT",
+            "this worker is composed operationally, so a pending capture request needs the "
+            "validated protected-effect boundary; none was composed",
+            retryable=False)
+    if window is None:
+        record = camera.request_capture(
+            store=context.store, job=job, scope=scope, consumer_state=consumer_state,
+            claim=job, now=context.now)
+    else:
+        with window(job) as boundary:
+            record = camera.request_capture(
+                store=context.store, job=job, scope=scope, consumer_state=consumer_state,
+                claim=boundary.claim, now=context.now,
+                connection=boundary.connection())
+            # the request becomes durable INSIDE the window, then the window releases
+            boundary.commit()
     if consumer_state == camera.UNAVAILABLE:
         # Pending is not success: the request exists, the contract is versioned and pinned,
         # and nothing downstream (image, receipt, inference) exists or is claimed to.

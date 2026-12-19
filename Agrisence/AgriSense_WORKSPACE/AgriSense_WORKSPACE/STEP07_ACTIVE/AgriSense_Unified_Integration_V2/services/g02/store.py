@@ -1090,7 +1090,8 @@ class SchedulerStore:
                               consumer_state: str, farm=None, plot=None,
                               detail: dict | None = None, request_id: str | None = None,
                               claim: dict | None = None,
-                              now: datetime | None = None) -> dict:
+                              now: datetime | None = None,
+                              connection=None) -> dict:
         """Record a scoped capture request with distinct capture/inference identities.
 
         GC-G02 S03 / CP02: the request names the job it belongs to, so it is created
@@ -1104,40 +1105,67 @@ class SchedulerStore:
                 "a capture request must be created under the job's current claim")
         moment = now or utc_now()
         request_id = request_id or f"cam-{secrets.token_hex(10)}"
+        if connection is not None:
+            # GC-G02-S03-R2: the caller holds a validated protected-effect window (the G01
+            # writer exclusion plus the sealed claim) and the insert lands on THAT
+            # transaction, exactly like the receipt. Opening a second write connection here
+            # would either deadlock against the first or commit outside the boundary.
+            return self._record_camera_on(connection, job_id=job_id,
+                                          capture_identity=capture_identity,
+                                          inference_identity=inference_identity, state=state,
+                                          consumer_state=consumer_state, detail=detail,
+                                          request_id=request_id, claim=claim, moment=moment)
         with self._connection(OP_CAMERA) as conn:
             try:
                 self._begin(conn)
-                self._assert_fence(conn, claim, now=moment)
-                # The scope is the job's own authoritative scope, read inside the same
-                # transaction: a caller cannot widen or mislabel a request by passing a
-                # scope, and a job with no scope cannot acquire one here.
-                scoped = conn.execute(
-                    "SELECT scope_farm, scope_plot FROM g02_job WHERE job_id=?",
-                    (job_id,)).fetchone()
-                if scoped is None:
-                    raise SchedulerError(f"no durable job {job_id!r} for this request")
-                farm, plot = scoped[0], scoped[1]
-                conn.execute(
-                    "INSERT INTO g02_camera_request (request_id, job_id, capture_identity,"
-                    " inference_identity, scope_farm, scope_plot, state, consumer_state,"
-                    " requested_at_utc, detail_json) VALUES (?,?,?,?,?,?,?,?,?,?)"
-                    " ON CONFLICT(request_id) DO NOTHING",
-                    (request_id, job_id, capture_identity, inference_identity, farm, plot,
-                     state, consumer_state, iso(moment),
-                     json.dumps(detail or {}, sort_keys=True)))
-                # CP05: the request identity is stable, so a repeated occurrence reads the
-                # row that already exists. Returning the *read-back* row — not the arguments
-                # this call passed — is what makes creation one-time and inspectable.
-                row = conn.execute(
-                    "SELECT request_id, job_id, capture_identity, inference_identity,"
-                    " scope_farm, scope_plot, state, consumer_state, requested_at_utc,"
-                    " detail_json FROM g02_camera_request WHERE request_id=?",
-                    (request_id,)).fetchone()
+                record = self._record_camera_on(
+                    conn, job_id=job_id, capture_identity=capture_identity,
+                    inference_identity=inference_identity, state=state,
+                    consumer_state=consumer_state, detail=detail, request_id=request_id,
+                    claim=claim, moment=moment)
                 conn.commit()
             except BaseException:
                 if conn.in_transaction:
                     conn.execute("ROLLBACK")
                 raise
+        return record
+
+    def _record_camera_on(self, conn, *, job_id: str, capture_identity: str,
+                          inference_identity: str | None, state: str, consumer_state: str,
+                          detail: dict | None, request_id: str, claim: dict,
+                          moment: datetime) -> dict:
+        """The request insert, on a transaction the CALLER owns (and commits).
+
+        Shared by the standalone path and by the protected-effect window, so the two can
+        never diverge: the fence assertion, the server-derived scope read and the
+        read-back are the same three statements in both.
+        """
+        self._assert_fence(conn, claim, now=moment)
+        # The scope is the job's own authoritative scope, read inside the same transaction:
+        # a caller cannot widen or mislabel a request by passing a scope, and a job with no
+        # scope cannot acquire one here.
+        scoped = conn.execute(
+            "SELECT scope_farm, scope_plot FROM g02_job WHERE job_id=?",
+            (job_id,)).fetchone()
+        if scoped is None:
+            raise SchedulerError(f"no durable job {job_id!r} for this request")
+        farm, plot = scoped[0], scoped[1]
+        conn.execute(
+            "INSERT INTO g02_camera_request (request_id, job_id, capture_identity,"
+            " inference_identity, scope_farm, scope_plot, state, consumer_state,"
+            " requested_at_utc, detail_json) VALUES (?,?,?,?,?,?,?,?,?,?)"
+            " ON CONFLICT(request_id) DO NOTHING",
+            (request_id, job_id, capture_identity, inference_identity, farm, plot,
+             state, consumer_state, iso(moment),
+             json.dumps(detail or {}, sort_keys=True)))
+        # CP05: the request identity is stable, so a repeated occurrence reads the row that
+        # already exists. Returning the *read-back* row — not the arguments this call passed
+        # — is what makes creation one-time and inspectable.
+        row = conn.execute(
+            "SELECT request_id, job_id, capture_identity, inference_identity,"
+            " scope_farm, scope_plot, state, consumer_state, requested_at_utc,"
+            " detail_json FROM g02_camera_request WHERE request_id=?",
+            (request_id,)).fetchone()
         return {"request_id": row[0], "job_id": row[1], "capture_identity": row[2],
                 "inference_identity": row[3], "farm": row[4], "plot": row[5],
                 "state": row[6], "consumer_state": row[7], "requested_at_utc": row[8],

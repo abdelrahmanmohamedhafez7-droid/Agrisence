@@ -59,9 +59,19 @@ def operational_authority(allocation: str, **kwargs):
 def add_operator(grant: dict, *, farm: str, plot: str | None = None,
                  username: str = "operator") -> dict:  # noqa: D401
     """A second real principal with a narrower membership (cross-tenant controls)."""
+    return add_principal(grant, farm=farm, plot=plot, username=username, role="OPERATOR")
+
+
+def add_principal(grant: dict, *, farm: str, plot: str | None = None,
+                  username: str = "operator", role: str = "OPERATOR") -> dict:
+    """A real enrolled principal with exactly one membership.
+
+    ``farm="*"`` is the explicit allocation-wide membership the R2 correction distinguishes
+    from a farm-only one; nothing here synthesizes a role that G01 does not define.
+    """
     authority = grant["authority"]
     user_id = authority.enroll_user(grant["actor"], username=username, password=PASSWORD,
-                                    farm=farm, plot=plot, role="OPERATOR")
+                                    farm=farm, plot=plot, role=role)
     token = authority.authenticate(username, PASSWORD)
     actor = authority.resolve_session(token)
     return {"grant": {"subject": user_id, "authz_session": actor.session_id,

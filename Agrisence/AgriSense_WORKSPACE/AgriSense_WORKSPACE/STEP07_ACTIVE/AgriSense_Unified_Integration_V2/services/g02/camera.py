@@ -55,7 +55,7 @@ def request_identity(job: dict) -> str:
 
 
 def request_capture(*, store, job: dict, scope: dict, consumer_state: str, claim: dict,
-                    now) -> dict:
+                    now, connection=None) -> dict:
     """Create the request under the job's claim: scope comes from the job, never the premise.
 
     The stored detail carries the contract version, the verified pin (or the exact reason it
@@ -82,7 +82,7 @@ def request_capture(*, store, job: dict, scope: dict, consumer_state: str, claim
         inference_identity=inference_identity(job),
         state="pending_consumer" if consumer_state == UNAVAILABLE else "issued",
         consumer_state=consumer_state,
-        detail=detail, request_id=request_identity(job), now=now)
+        detail=detail, request_id=request_identity(job), now=now, connection=connection)
     return record
 
 
