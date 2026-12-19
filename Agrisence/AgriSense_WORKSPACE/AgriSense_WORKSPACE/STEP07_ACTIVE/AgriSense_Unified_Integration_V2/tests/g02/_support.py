@@ -19,16 +19,29 @@ def provision_authority(allocation: str) -> dict:
     # Explicit, not ``setdefault``: another control (or the operational gateway harness)
     # may legitimately have pointed the bootstrap token at its own value, and a test-support
     # helper that silently inherits it turns "bootstrap refused" into an unrelated failure.
+    #
+    # CP07: and *scoped*, because the token is read from the ambient environment by the
+    # bootstrap call and by nothing else. Setting it for the whole process leaked a G02
+    # token into any later suite that checks environment discipline (the G01 harness
+    # restores "what was there before *it* ran", so a value left behind by us is
+    # indistinguishable from a real misconfiguration). Explicit for the call, gone after it.
+    previous_token = os.environ.get("AGRISENCE_G01_BOOTSTRAP_TOKEN")
     os.environ["AGRISENCE_G01_BOOTSTRAP_TOKEN"] = BOOTSTRAP_TOKEN
     path = os.path.join(str(allocation), "authority.sqlite3")
     authority = G01Authority(path)
     from services.g01.identity import IdentityError
     try:
-        authority.bootstrap_owner(username="owner", password=PASSWORD,
-                                  authority_token=BOOTSTRAP_TOKEN)
-    except IdentityError as exc:
-        if "already exists" not in str(exc):
-            raise
+        try:
+            authority.bootstrap_owner(username="owner", password=PASSWORD,
+                                      authority_token=BOOTSTRAP_TOKEN)
+        except IdentityError as exc:
+            if "already exists" not in str(exc):
+                raise
+    finally:
+        if previous_token is None:
+            os.environ.pop("AGRISENCE_G01_BOOTSTRAP_TOKEN", None)
+        else:
+            os.environ["AGRISENCE_G01_BOOTSTRAP_TOKEN"] = previous_token
     session = authority.authenticate("owner", PASSWORD)
     actor = authority.resolve_session(session)
     # Only the durable grant travels with the job; the scope travels with the job row.
