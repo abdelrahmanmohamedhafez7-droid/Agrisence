@@ -1,0 +1,74 @@
+{
+  "acceptance_records_untouched": true,
+  "cp01_record": {
+    "path": "docs/M3/central_integration/evidence/g03/A06_NATIVE_QUALIFICATION.json",
+    "published_sha256": "cc52e28e5c2471f424ebeac9d02efaaf5f091f67aa571f819da4eb43c6302861",
+    "sha256": "cc52e28e5c2471f424ebeac9d02efaaf5f091f67aa571f819da4eb43c6302861",
+    "unchanged": true
+  },
+  "entry": {
+    "head": "63d9131c0da794cb198d5c8234ae0ff3254b66ee",
+    "tree": "4b1e1e8a21708709d3d7b39bc0e2bb2831a594a5"
+  },
+  "evidence": [
+    {
+      "file": "A06_NATIVE_QUALIFICATION.json",
+      "present_at_origin": true,
+      "sha256": "cc52e28e5c2471f424ebeac9d02efaaf5f091f67aa571f819da4eb43c6302861"
+    },
+    {
+      "file": "A06_NATIVE_QUALIFICATION_CP02.json",
+      "present_at_origin": true,
+      "sha256": "8e4565d32f464b8d71c53127db4460f27535dc660f9dd7e162ec215aaf69ff8b"
+    },
+    {
+      "file": "P6_AUDIT.json",
+      "present_at_origin": true,
+      "sha256": "327134052ec063c348516c2845174e4eac4248a57b7dc65d5a437f210e521e7e"
+    },
+    {
+      "file": "P6_AUDIT_CP02.json",
+      "present_at_origin": true,
+      "sha256": "890a2685dec5f57eb363947185384e5e2874dd17feb9a9386c87122b335fd6f4"
+    },
+    {
+      "file": "SUBJECT_MANIFEST.json",
+      "present_at_origin": true,
+      "sha256": "7950242bf6ce61e3a30fb4f6497b62ecb8532644e48817c488afa8c3fce2147e"
+    },
+    {
+      "file": "SUBJECT_MANIFEST_CP02.json",
+      "present_at_origin": true,
+      "sha256": "1e4b404edd5bee83315a2059d18eccb8f8c3b2874b8948e57ebb4206b7dd0380"
+    },
+    {
+      "file": "G03_S02_LEDGER.md",
+      "present_at_origin": true,
+      "sha256": "800f7e69d30141c11a7d2e042b2e333691fce4bce78cef951bb3984226e31131"
+    },
+    {
+      "file": "G03_S01_CHECKPOINT.md",
+      "present_at_origin": true,
+      "sha256": "2e8f708e5c39906b29eab0e82132548f83edbd2c426dfbe7f709548acf244fc8"
+    }
+  ],
+  "generated_utc": "2026-12-19T11:05:16Z",
+  "lane": "arena/92fe256e-agrisense",
+  "protected_refs": {
+    "main": "d80f903eb4d980c8e21d64447c31fc904f860a86",
+    "parallel/central-integration": "41db190a46bd7427c0077035df8d13c0ceb34a22",
+    "parallel/p1-runtime-recovery": "ad830a796473485dc0ca9c15db4dd8ba842e5fb4",
+    "refs/g03/p6-pin": "d14cd7a4b8fbd6537912ef7c57d79a3f92d53de1",
+    "refs/g03/p7-pin": "dbad70eb21ea8e12644b78b600b69e34ee35cf97"
+  },
+  "protocol": "g03-publication-receipt/1.0",
+  "publication": {
+    "content_head": "1b97c3679f9dedaf24aa02c32eab6c4f8df769c3",
+    "content_tree": "760f2f5602a17147ca8baf3e9d0fbb3ae2ab2121",
+    "force": false,
+    "method": "fast-forward only",
+    "readback_fetched": true,
+    "readback_tree_matches": true
+  },
+  "section": "GC-G03-S02"
+}
