@@ -158,7 +158,8 @@ def test_a_worker_killed_after_the_real_effect_is_reconciled_not_rerun(store):
     store.enqueue(job_family="camera.capture.request", payload={"scope": {}},
                   idempotency_key="kill-2", **store.grant, now=NOW)
     claim = store.claim("worker-effect", lease_s=10, now=NOW)
-    store.record_camera_request(job_id=claim["job_id"], capture_identity="capture:kill-2",
+    store.record_camera_request(job_id=claim["job_id"], claim=claim,
+                                capture_identity="capture:kill-2",
                                 inference_identity="inference:kill-2",
                                 state="pending_consumer", consumer_state="UNAVAILABLE",
                                 now=NOW)

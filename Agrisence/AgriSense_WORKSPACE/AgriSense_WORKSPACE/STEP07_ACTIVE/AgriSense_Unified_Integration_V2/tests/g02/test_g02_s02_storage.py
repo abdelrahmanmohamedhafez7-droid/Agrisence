@@ -116,7 +116,8 @@ def test_a_restored_store_keeps_its_pending_interface_requests(tmp_path):
                    idempotency_key="cam-restore", **origin.grant,
                    farm="farm-a", plot="plot-1", now=NOW)
     claim = origin.claim("worker-1", lease_s=60, now=NOW)
-    origin.record_camera_request(job_id=claim["job_id"], capture_identity="capture:restore",
+    origin.record_camera_request(job_id=claim["job_id"], claim=claim,
+                                capture_identity="capture:restore",
                                 inference_identity="inference:restore",
                                 state="pending_consumer", consumer_state="UNAVAILABLE",
                                 now=NOW)

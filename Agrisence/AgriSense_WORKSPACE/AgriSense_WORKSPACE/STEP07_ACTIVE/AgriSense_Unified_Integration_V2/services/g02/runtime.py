@@ -99,6 +99,8 @@ class Worker:
         self._projection_submitter = projection_submitter
         self._stop = threading.Event()
         self.summaries: list[dict] = []
+        #: What the last handler's renewal loop observed (renewals and refusals).
+        self.last_renewal: dict | None = None
 
     def effect_probes(self) -> dict:
         """The per-family probes reconciliation uses. Absent family => uncertain."""
@@ -257,6 +259,11 @@ class Worker:
                              detail=f"no real handler is installed for "
                                     f"{claim['job_family']!r}", now=self.now())
             return {"result": "blocked", "code": code}
+        # GC-G02 S03 / CP02: a handler that legitimately outlives one lease keeps it by
+        # renewing, fenced, while it runs. Renewal is not resurrection: the store refuses
+        # to extend a lease whose deadline has already passed, so a worker that stalled
+        # past its deadline still fails its own write instead of resurrecting authority.
+        renewal = self._start_renewal(claim)
         try:
             outcome = handler(claim, context)
         except authz.EffectRefused as exc:
@@ -269,6 +276,8 @@ class Worker:
             self.store.fail(claim, error_kind=code, detail=str(exc), retryable=True,
                             now=self.now())
             return {"result": "failed", "code": code}
+        finally:
+            self._stop_renewal(renewal)
         if outcome.kind == "effect":
             self.store.complete(claim, outcome_code=outcome.code,
                                 effect_kind=outcome.effect_kind or claim["job_family"],
@@ -285,6 +294,40 @@ class Worker:
         self.store.fail(claim, error_kind=outcome.code, detail=outcome.detail,
                         retryable=outcome.retryable, now=self.now())
         return {"result": "failed", "code": outcome.code}
+
+    # -- lease renewal ------------------------------------------------------ #
+    def _start_renewal(self, claim: dict):
+        """Renew a live lease while the handler runs, at a third of the lease."""
+        lease_s = float(self.config.lease_s)
+        interval = max(0.25, min(lease_s / 3.0, 30.0))
+        stop = threading.Event()
+        renewals: list[dict] = []
+        failures: list[str] = []
+
+        def loop():
+            while not stop.wait(interval):
+                try:
+                    expires = self.store.renew(claim, lease_s=lease_s, now=self.now())
+                except Exception as exc:                      # noqa: BLE001 - recorded
+                    # A refused renewal is information: the job is no longer ours. The
+                    # handler will fail its own fenced write, which is the truthful
+                    # outcome; retrying here would only hide it.
+                    failures.append(f"{type(exc).__name__}: {exc}")
+                    return
+                renewals.append({"at_utc": iso(self.now()), "expires_at_utc": expires})
+
+        thread = threading.Thread(target=loop, name=f"g02-renewal-{claim['job_id'][:12]}",
+                                  daemon=True)
+        thread.start()
+        return {"thread": thread, "stop": stop, "renewals": renewals, "failures": failures}
+
+    def _stop_renewal(self, renewal) -> None:
+        if not renewal:
+            return
+        renewal["stop"].set()
+        renewal["thread"].join(timeout=5)
+        self.last_renewal = {"renewals": list(renewal["renewals"]),
+                             "failures": list(renewal["failures"])}
 
     @staticmethod
     def _effect_detail(decision, outcome) -> dict:

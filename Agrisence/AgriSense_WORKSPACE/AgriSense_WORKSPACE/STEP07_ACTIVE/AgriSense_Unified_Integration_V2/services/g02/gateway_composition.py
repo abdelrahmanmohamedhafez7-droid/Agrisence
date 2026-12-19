@@ -97,9 +97,9 @@ class SchedulerComposition:
     #: A projection submission may legitimately take a few seconds (one durable cycle).
     SUBMIT_TIMEOUT_S = 120.0
 
-    def __init__(self, config: dict, *, executor, clock=None, report=None):
+    def __init__(self, config: dict, *, clock=None, report=None):
         self.config = validate_config(config)
-        self._executor = executor
+        self._executor = None
         self._clock = clock
         self._report = report or (lambda event: None)
         self._stop = threading.Event()
@@ -123,6 +123,12 @@ class SchedulerComposition:
                 "scheduler allocation has no installed store; installation is an explicit "
                 "operator action, never a side effect of starting a gateway")
         from services.g02.authz import OperationalAuthority
+        self.authority = OperationalAuthority.from_allocation(self.config["allocation"])
+        # The projection guard is the same object the executor holds: one store, one
+        # authority store, one ordering boundary.
+        from services.g02.effects import ProjectionGuard
+        self.guard = ProjectionGuard(self.store, environment="broker",
+                                     authority=self.authority, clock=clock)
         self.worker = Worker(
             WorkerConfig(root=self.config["allocation"], environment="broker",
                          worker_id=self.config["worker_id"],
@@ -130,8 +136,7 @@ class SchedulerComposition:
                          lease_s=self.config["lease_s"],
                          interval_s=self.config["interval_s"],
                          max_jobs_per_cycle=self.config["max_jobs_per_cycle"]),
-            store=self.store, clock=clock,
-            authority=OperationalAuthority.from_allocation(self.config["allocation"]),
+            store=self.store, clock=clock, authority=self.authority,
             projection_submitter=self.submit_projection)
 
     # -- the typed owner-thread submission ---------------------------------- #
@@ -166,7 +171,13 @@ class SchedulerComposition:
                     del self.summaries[:128]
             self._stop.wait(self.config["interval_s"])
 
-    def start(self) -> "SchedulerComposition":
+    def start(self, executor=None) -> "SchedulerComposition":
+        """Start the loop. ``executor`` is the gateway's own F02 owner, passed at start
+        because the guard must exist before the executor is constructed."""
+        if executor is not None:
+            self._executor = executor
+        if self._executor is None:
+            raise CompositionRefused("scheduler composition requires the F02 owner")
         if self._thread is not None:
             raise CompositionRefused("scheduler composition is already started")
         self._thread = threading.Thread(target=self.run_forever, name="g02-scheduler",

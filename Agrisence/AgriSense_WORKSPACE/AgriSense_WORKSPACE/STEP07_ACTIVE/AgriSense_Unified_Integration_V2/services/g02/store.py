@@ -42,10 +42,15 @@ OP_CAMERA = "g02-scheduler-camera"
 OP_READ = "g02-scheduler-read"
 OP_MATERIALIZE = "g02-scheduler-materialize"
 OP_PROBE = "g02-scheduler-effect-probe"
+#: GC-G02 S03 / CP02: the effect-ordering boundary. One short transaction that validates
+#: the claim (owner, token, fence, deadline, authority) and is held until the domain commit
+#: is durable, so a reclaim cannot be ordered between the last read and the effect.
+OP_EFFECT_GUARD = "g02-scheduler-effect-guard"
 
 #: Operations the scheduler may open. Every one of them is instrumented.
 OPERATIONS = (OP_INSTALL, OP_SCHEDULE, OP_ENQUEUE, OP_CLAIM, OP_COMPLETE,
-              OP_HEARTBEAT, OP_RECONCILE, OP_CAMERA, OP_READ, OP_MATERIALIZE, OP_PROBE)
+              OP_HEARTBEAT, OP_RECONCILE, OP_CAMERA, OP_READ, OP_MATERIALIZE, OP_PROBE,
+              OP_EFFECT_GUARD)
 
 #: Effect dispositions. "Unknown" is a state, not a synonym for "nothing happened".
 NO_EFFECT = "NO_EFFECT"
@@ -955,13 +960,25 @@ class SchedulerStore:
                               inference_identity: str | None, state: str,
                               consumer_state: str, farm=None, plot=None,
                               detail: dict | None = None, request_id: str | None = None,
+                              claim: dict | None = None,
                               now: datetime | None = None) -> dict:
-        """Record a scoped capture request with distinct capture/inference identities."""
+        """Record a scoped capture request with distinct capture/inference identities.
+
+        GC-G02 S03 / CP02: the request names the job it belongs to, so it is created
+        *under that job's claim*. A caller that did not hold the lease cannot create a
+        request for someone else's job, and a request created before a reclaim is refused
+        exactly like any other fenced write. ``claim`` is required: making it optional
+        would leave the unfenced path in the product.
+        """
+        if not isinstance(claim, dict) or claim.get("job_id") != job_id:
+            raise StaleWorkerRefused(
+                "a capture request must be created under the job's current claim")
         moment = now or utc_now()
         request_id = request_id or f"cam-{secrets.token_hex(10)}"
         with self._connection(OP_CAMERA) as conn:
             try:
                 self._begin(conn)
+                self._assert_fence(conn, claim, now=moment)
                 conn.execute(
                     "INSERT INTO g02_camera_request (request_id, job_id, capture_identity,"
                     " inference_identity, scope_farm, scope_plot, state, consumer_state,"

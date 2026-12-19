@@ -263,7 +263,8 @@ class ResultHandle:
 class SimulationExecutor:
     def __init__(self, directory, *, environment: str, capacity: int=64,
                  require_g01_authorization: bool=False, g01_binding_reader=None,
-                 g01_live_authority_reader=None, g01_ordering_guard=None):
+                 g01_live_authority_reader=None, g01_ordering_guard=None,
+                 projection_guard=None):
         if type(capacity) is not int or not 1<=capacity<=256:raise ValueError('capacity must be 1..256')
         # GC-S17 CP01/CP02. An executor opened for the OPERATIONAL ingress requires a sealed
         # G01 authorization on every ingest and a server-owned G01 binding reader, and it
@@ -290,11 +291,18 @@ class SimulationExecutor:
             raise ProvisioningError('g01_live_authority_reader must be callable')
         if g01_ordering_guard is not None and not callable(g01_ordering_guard):
             raise ProvisioningError('g01_ordering_guard must be callable')
+        # GC-G02 S03 / CP02: the effect-ordering guard is installed by the operational
+        # composition, never by a submitter. It is opened AFTER the request is dequeued --
+        # so authority, claim and deadline are revalidated at the boundary rather than at
+        # enqueue time -- and closed only after the projection has committed.
+        if projection_guard is not None and not hasattr(projection_guard, 'open'):
+            raise ProvisioningError('projection_guard must expose open(request)')
         self._directory=directory;self._environment=environment
         self._require_g01_authorization=require_g01_authorization
         self._g01_binding_reader=g01_binding_reader
         self._g01_live_reader=g01_live_authority_reader
         self._g01_ordering_guard=g01_ordering_guard
+        self._projection_guard=projection_guard
         self._queue=queue.Queue(maxsize=capacity)
         self._mutex=threading.Lock();self._started=threading.Event()
         self._thread=None;self._accepting=False;self._error=None
@@ -374,10 +382,23 @@ class SimulationExecutor:
                                      'executor_thread_owned': True}
                             started=f02c_worker._iso(f02c_worker._CLOCK())
                             now=f02c_worker.canonical_instant(started)
-                            f02c_worker.project_once_on_lease(
-                                lease, conn, environment=request.environment,
-                                policy=policy, cycle_id=request.cycle_id, now=now,
-                                started=started, summary=summary)
+                            # The queued request is revalidated HERE, after dequeue, and
+                            # the scheduler's writer exclusion is held across the domain
+                            # commit: a reclaim is ordered either before this window (and
+                            # refused on durable state) or after the effect is durable.
+                            boundary=(self._projection_guard.open(request)
+                                      if self._projection_guard is not None else None)
+                            try:
+                                f02c_worker.project_once_on_lease(
+                                    lease, conn, environment=request.environment,
+                                    policy=policy, cycle_id=request.cycle_id, now=now,
+                                    started=started, summary=summary)
+                            finally:
+                                if boundary is not None:
+                                    boundary.close()
+                            if boundary is not None:
+                                summary=dict(summary)
+                                summary['effect_boundary']=boundary.describe()
                             future._finish(value=summary)
                         else:
                             obj=registry if target=='registry' else sessions

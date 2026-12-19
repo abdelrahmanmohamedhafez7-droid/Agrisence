@@ -255,7 +255,7 @@ def camera_capture(job, context) -> HandlerOutcome:
     consumer_state = camera.consumer_state()
     record = camera.request_capture(
         store=context.store, job=job, scope=scope, consumer_state=consumer_state,
-        now=context.now)
+        claim=job, now=context.now)
     if consumer_state == camera.UNAVAILABLE:
         return HandlerOutcome(
             "blocked", "CAMERA_CONSUMER_UNAVAILABLE",

@@ -504,11 +504,14 @@ G02_PLAN: dict[str, tuple[str, str | None]] = {
     "g02-scheduler-read": (ROLE_PARENT, None),
     "g02-scheduler-materialize": (ROLE_PARENT, None),
     "g02-scheduler-effect-probe": (ROLE_PARENT, None),
+    # GC-G02 S03 / CP02: the effect-ordering boundary is an authoritative open of the
+    # scheduler store, so it joins the population rather than escaping it.
+    "g02-scheduler-effect-guard": (ROLE_PARENT, None),
 }
 
 #: The campaign script opens the store a fixed number of times. Declared before it runs,
 #: so the reconciled root count is a real expectation rather than a post-hoc count.
-G02_CAMPAIGN_OPENS = 13
+G02_CAMPAIGN_OPENS = 15
 
 G02_CAMPAIGN = "g02-scheduler-a6"
 
@@ -560,12 +563,26 @@ def run_g02_campaign(root: str | Path, *, campaign_id: str | None = None) -> dic
                   payload={"scope": {"farm": "f", "plot": "p"}},
                   idempotency_key="g02-campaign-key", farm="f", plot="p", now=later)
     stages.append("enqueue")
-    store.record_camera_request(job_id=final_claim["job_id"],
+    camera_claim = store.claim("g02-campaign-worker", lease_s=60, now=later)
+    stages.append("reclaim-camera")
+    store.record_camera_request(job_id=camera_claim["job_id"], claim=camera_claim,
                                 capture_identity="capture:campaign",
                                 inference_identity="inference:campaign",
                                 state="pending_consumer", consumer_state="UNAVAILABLE",
                                 now=later)
     stages.append("camera")
+    # The effect-ordering boundary is exercised as an explicit NEGATIVE control: this
+    # allocation has no accepted G01 authority, so the boundary must refuse before the
+    # domain effect -- and it must still be the declared open that refused it.
+    from services.g02.effects import EffectBoundary, EffectOrderingRefused
+    from services.g02.handlers import projection_cycle_id as _cycle_id
+    boundary_refused = None
+    try:
+        EffectBoundary(store, cycle_id=_cycle_id({**camera_claim, "attempt_no": 1}),
+                       environment="broker").__enter__()
+    except EffectOrderingRefused as exc:
+        boundary_refused = str(exc)
+    stages.append("effect-guard")
     final = store.job(final_claim["job_id"])
     stages.append("read")
     verdict = qualify_campaign(ledger, expected=expected)
@@ -576,6 +593,7 @@ def run_g02_campaign(root: str | Path, *, campaign_id: str | None = None) -> dic
         "verdict_facts": dict(verdict.facts),
         "stages": stages,
         "materialized_occurrences": len(materialized["materialized"]),
+        "effect_guard_refusal": boundary_refused,
         "job_state": final["state"] if final else None,
         "job_effect_state": final["effect_state"] if final else None,
         "observed": [

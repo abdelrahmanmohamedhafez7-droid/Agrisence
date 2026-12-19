@@ -133,13 +133,22 @@ def run(holder, config, report):
     # (no allocation, no authority, no installed store) refuses at startup.
     scheduler_config = config.get('scheduler')
     composition = None
+    prepared = None
+    projection_guard = None
+    if scheduler_config:
+        from services.g02.gateway_composition import SchedulerComposition as _Composition
+        prepared = _Composition(scheduler_config, clock=clock, report=report)
+        # The guard must be installed on the executor at construction: a boundary that can
+        # be attached later would be a boundary an operator could forget.
+        projection_guard = prepared.guard
 
     try:
         with SimulationExecutor(config['f02_root'], environment='broker', capacity=8,
                                 require_g01_authorization=True,
                                 g01_binding_reader=g01_binding_reader,
                                 g01_live_authority_reader=g01_live_authority_reader,
-                                g01_ordering_guard=g01_ordering_guard) as executor:
+                                g01_ordering_guard=g01_ordering_guard,
+                                projection_guard=projection_guard) as executor:
             gateway = Gateway(executor=executor, environment='broker', transport=transport,
                 clock=clock, ledger_conn=holder, node_topics=config['node_topics'],
                 backend_root=config['backend_root'], domain_domains=domains,
@@ -158,10 +167,8 @@ def run(holder, config, report):
             # Started only after the broker is ready and subscriptions are accepted, so the
             # supervisor's readiness contract is unchanged: every scheduled occurrence is
             # produced by a gateway that is provably connected.
-            if scheduler_config:
-                from services.g02.gateway_composition import SchedulerComposition
-                composition = SchedulerComposition(scheduler_config, executor=executor,
-                                                   clock=clock, report=report).start()
+            if prepared is not None:
+                composition = prepared.start(executor)
             runtime.run()
     finally:
         if composition is not None:
