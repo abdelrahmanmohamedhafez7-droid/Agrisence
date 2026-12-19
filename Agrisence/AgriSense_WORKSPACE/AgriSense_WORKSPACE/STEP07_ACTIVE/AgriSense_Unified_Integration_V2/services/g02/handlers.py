@@ -378,17 +378,22 @@ def camera_capture(job, context) -> HandlerOutcome:
                               retryable=False)
     _effect_gate(context)()          # re-derived authority, immediately before the effect
     consumer_state = camera.consumer_state()
+    report = camera.consumer_report()
     record = camera.request_capture(
         store=context.store, job=job, scope=scope, consumer_state=consumer_state,
         claim=job, now=context.now)
     if consumer_state == camera.UNAVAILABLE:
+        # Pending is not success: the request exists, the contract is versioned and pinned,
+        # and nothing downstream (image, receipt, inference) exists or is claimed to.
         return HandlerOutcome(
             "blocked", "CAMERA_CONSUMER_UNAVAILABLE",
             "the G03 capture consumer is not installed; the request is durable and "
-            "pending, no image or inference result was produced",
-            detail_json=record, retryable=False)
+            f"pending under {camera.CONTRACT_VERSION}, no image or inference result was "
+            "produced",
+            detail_json={"request": record, "consumer": report}, retryable=False)
     return HandlerOutcome("effect", "CAMERA_REQUEST_ISSUED", record["request_id"],
-                          effect_kind="camera_capture_request", detail_json=record)
+                          effect_kind="camera_capture_request",
+                          detail_json={"request": record, "consumer": report})
 
 
 # --------------------------------------------------------------------------- #

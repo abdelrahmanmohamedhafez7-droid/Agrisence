@@ -29,8 +29,8 @@ def test_the_g02_campaign_reconciles_declared_and_observed_opens(tmp_path):
     report = A6.run_g02_campaign(allocation, campaign_id="g02-a6:test")
     assert report["verdict_ok"] is True, report["verdict_errors"]
     facts = report["verdict_facts"]
-    assert facts["expected_operations"] == facts["observed_operations"] == 12
-    assert facts["observations"] == facts["roots"] == A6.G02_CAMPAIGN_OPENS == 15
+    assert facts["expected_operations"] == facts["observed_operations"] == 13
+    assert facts["observations"] == facts["roots"] == A6.G02_CAMPAIGN_OPENS == 17
     assert facts["children"] == 0
     assert facts["failures"] == 0 and report["refused_opens"] == []
     observed = [o["operation_id"] for o in report["observed"]]
@@ -42,7 +42,8 @@ def test_the_g02_campaign_reconciles_declared_and_observed_opens(tmp_path):
     assert report["materialized_occurrences"] == 1
     assert report["stages"] == ["install", "schedule", "materialize", "claim", "heartbeat",
                                 "reconcile", "reclaim", "complete", "enqueue",
-                                "reclaim-camera", "camera", "effect-guard", "read"]
+                                "reclaim-camera", "camera", "effect-guard", "handoff",
+                                "read"]
     # the effect-ordering boundary is exercised as a declared NEGATIVE control: this
     # allocation composes no authority, so the boundary must refuse before any effect
     assert report["effect_guard_refusal"].startswith("AUTHORITY_CONFIGURATION_MISSING")
@@ -127,7 +128,7 @@ def test_the_s02_seams_open_only_declared_operations(tmp_path):
     assert observed.count("g02-scheduler-reconcile") >= 2
 
     # S03 adds the effect-ordering boundary; the accepted plans above are untouched
-    assert len(A6.G02_PLAN) == 12 and A6.G02_CAMPAIGN_OPENS == 15
+    assert len(A6.G02_PLAN) == 13 and A6.G02_CAMPAIGN_OPENS == 17
     assert set(g02store.OPERATIONS) == set(A6.G02_PLAN)
 
 

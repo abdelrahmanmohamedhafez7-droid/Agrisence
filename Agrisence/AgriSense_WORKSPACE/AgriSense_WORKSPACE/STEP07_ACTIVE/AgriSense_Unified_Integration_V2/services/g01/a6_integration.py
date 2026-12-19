@@ -507,11 +507,13 @@ G02_PLAN: dict[str, tuple[str, str | None]] = {
     # GC-G02 S03 / CP02: the effect-ordering boundary is an authoritative open of the
     # scheduler store, so it joins the population rather than escaping it.
     "g02-scheduler-effect-guard": (ROLE_PARENT, None),
+    # GC-G02 S03 / CP05: the P7 producer handoff writes into the same durable audit state.
+    "g02-scheduler-handoff": (ROLE_PARENT, None),
 }
 
 #: The campaign script opens the store a fixed number of times. Declared before it runs,
 #: so the reconciled root count is a real expectation rather than a post-hoc count.
-G02_CAMPAIGN_OPENS = 15
+G02_CAMPAIGN_OPENS = 17
 
 G02_CAMPAIGN = "g02-scheduler-a6"
 
@@ -583,6 +585,12 @@ def run_g02_campaign(root: str | Path, *, campaign_id: str | None = None) -> dic
     except EffectOrderingRefused as exc:
         boundary_refused = str(exc)
     stages.append("effect-guard")
+    # The P7 producer handoff is exercised as a real emission: one blocked occurrence
+    # produces one durable, deduplicated event in this allocation's audit state.
+    from services.g02 import handoff as _handoff
+    _handoff.emit(store, store.job(camera_claim["job_id"]), kind=_handoff.KIND_BLOCKED_DEPENDENCY,
+                  now=later, worker_id="g02-campaign-worker")
+    stages.append("handoff")
     final = store.job(final_claim["job_id"])
     stages.append("read")
     verdict = qualify_campaign(ledger, expected=expected)

@@ -46,11 +46,14 @@ OP_PROBE = "g02-scheduler-effect-probe"
 #: the claim (owner, token, fence, deadline, authority) and is held until the domain commit
 #: is durable, so a reclaim cannot be ordered between the last read and the effect.
 OP_EFFECT_GUARD = "g02-scheduler-effect-guard"
+#: GC-G02 S03 / CP05: the P7 producer handoff writes into this allocation's durable audit
+#: state, so it is an authoritative open of this store and is declared like every other.
+OP_HANDOFF = "g02-scheduler-handoff"
 
 #: Operations the scheduler may open. Every one of them is instrumented.
 OPERATIONS = (OP_INSTALL, OP_SCHEDULE, OP_ENQUEUE, OP_CLAIM, OP_COMPLETE,
               OP_HEARTBEAT, OP_RECONCILE, OP_CAMERA, OP_READ, OP_MATERIALIZE, OP_PROBE,
-              OP_EFFECT_GUARD)
+              OP_EFFECT_GUARD, OP_HANDOFF)
 
 #: Effect dispositions. "Unknown" is a state, not a synonym for "nothing happened".
 NO_EFFECT = "NO_EFFECT"
@@ -1036,12 +1039,23 @@ class SchedulerStore:
                     (request_id, job_id, capture_identity, inference_identity, farm, plot,
                      state, consumer_state, iso(moment),
                      json.dumps(detail or {}, sort_keys=True)))
+                # CP05: the request identity is stable, so a repeated occurrence reads the
+                # row that already exists. Returning the *read-back* row — not the arguments
+                # this call passed — is what makes creation one-time and inspectable.
+                row = conn.execute(
+                    "SELECT request_id, job_id, capture_identity, inference_identity,"
+                    " scope_farm, scope_plot, state, consumer_state, requested_at_utc,"
+                    " detail_json FROM g02_camera_request WHERE request_id=?",
+                    (request_id,)).fetchone()
                 conn.commit()
             except BaseException:
                 if conn.in_transaction:
                     conn.execute("ROLLBACK")
                 raise
-        return {"request_id": request_id, "state": state, "consumer_state": consumer_state}
+        return {"request_id": row[0], "job_id": row[1], "capture_identity": row[2],
+                "inference_identity": row[3], "farm": row[4], "plot": row[5],
+                "state": row[6], "consumer_state": row[7], "requested_at_utc": row[8],
+                "detail": json.loads(row[9] or "{}")}
 
     def camera_requests(self) -> list[dict]:
         with self._connection(OP_READ) as conn:
@@ -1054,6 +1068,55 @@ class SchedulerStore:
                  "inference_identity": r[3], "farm": r[4], "plot": r[5], "state": r[6],
                  "consumer_state": r[7], "requested_at_utc": r[8],
                  "detail": json.loads(r[9] or "{}")} for r in rows]
+
+    # -- P7 producer handoff (durable, deduplicated, scoped) --------------- #
+    HANDOFF_ACTION = "handoff.event"
+
+    def record_handoff(self, event: dict, *, now: datetime | None = None) -> dict:
+        """Persist one handoff event in the allocation's own durable audit state.
+
+        The audit id is *derived from the event identity*, so emitting the same outcome
+        twice is a no-op rather than a duplicate: dedup is a primary key, not a promise.
+        """
+        moment = now or utc_now()
+        event = dict(event)
+        event["recorded_at_utc"] = iso(moment)
+        event_id = event.get("event_id")
+        if not event_id:
+            raise SchedulerError("a handoff event carries no identity")
+        with self._connection(OP_HANDOFF) as conn:
+            try:
+                self._begin(conn)
+                conn.execute(
+                    "INSERT INTO g02_audit (audit_id, at_utc, actor, action, subject,"
+                    " detail_json) VALUES (?,?,?,?,?,?)"
+                    " ON CONFLICT(audit_id) DO NOTHING",
+                    (f"handoff:{event_id}", iso(moment), "g02-scheduler",
+                     self.HANDOFF_ACTION, event.get("source", {}).get("job_id"),
+                     json.dumps(event, sort_keys=True)))
+                conn.commit()
+            except BaseException:
+                if conn.in_transaction:
+                    conn.execute("ROLLBACK")
+                raise
+        return event
+
+    def handoff_events(self, *, farm=None, plot=None, kind=None) -> list[dict]:
+        """Read the handoff stream, optionally constrained to one authorized scope."""
+        events = []
+        for row in self.audit():
+            if row["action"] != self.HANDOFF_ACTION:
+                continue
+            event = row["detail"] or {}
+            scope = event.get("authority_scope") or {}
+            if farm is not None and (scope.get("farm") or "") != farm:
+                continue
+            if plot is not None and (scope.get("plot") or "") != plot:
+                continue
+            if kind is not None and event.get("kind") != kind:
+                continue
+            events.append(event)
+        return events
 
     # -- inspection -------------------------------------------------------- #
     def job(self, job_id: str) -> dict | None:

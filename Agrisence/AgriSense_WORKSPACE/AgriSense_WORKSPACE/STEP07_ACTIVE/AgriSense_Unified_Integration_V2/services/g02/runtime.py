@@ -241,6 +241,7 @@ class Worker:
             code = getattr(decision, "code", "NOT_AUTHORIZED")
             self.store.block(claim, code=code,
                              detail=getattr(decision, "detail", ""), now=self.now())
+            self._emit_handoff(claim["job_id"])
             return {"result": "blocked", "code": code}
         gate = (self.authority.effect_gate(claim)
                 if hasattr(self.authority, "effect_gate") else None)
@@ -258,6 +259,7 @@ class Worker:
             self.store.block(claim, code=code,
                              detail=f"no real handler is installed for "
                                     f"{claim['job_family']!r}", now=self.now())
+            self._emit_handoff(claim["job_id"])
             return {"result": "blocked", "code": code}
         # GC-G02 S03 / CP02: a handler that legitimately outlives one lease keeps it by
         # renewing, fenced, while it runs. Renewal is not resurrection: the store refuses
@@ -270,11 +272,13 @@ class Worker:
             # The boundary refused *before* the effect: the job is blocked, not failed,
             # and nothing protected was produced.
             self.store.block(claim, code=exc.code, detail=exc.detail, now=self.now())
+            self._emit_handoff(claim["job_id"])
             return {"result": "blocked", "code": exc.code}
         except Exception as exc:                              # noqa: BLE001 - recorded
             code = f"HANDLER_ERROR:{type(exc).__name__}"
             self.store.fail(claim, error_kind=code, detail=str(exc), retryable=True,
                             now=self.now())
+            self._emit_handoff(claim["job_id"])
             return {"result": "failed", "code": code}
         finally:
             self._stop_renewal(renewal)
@@ -290,10 +294,31 @@ class Worker:
             return {"result": "deferred", "code": outcome.code}
         if outcome.kind == "blocked":
             self.store.block(claim, code=outcome.code, detail=outcome.detail, now=self.now())
+            self._emit_handoff(claim["job_id"])
             return {"result": "blocked", "code": outcome.code}
         self.store.fail(claim, error_kind=outcome.code, detail=outcome.detail,
                         retryable=outcome.retryable, now=self.now())
+        self._emit_handoff(claim["job_id"])
         return {"result": "failed", "code": outcome.code}
+
+    def _emit_handoff(self, job_id: str) -> None:
+        """Offer one terminal outcome to the P7 consumer boundary. Never fatal.
+
+        The handoff is producer-side: it writes this allocation's durable audit state and
+        delivers nothing. A failure to record it is recorded on the worker, not raised into
+        the cycle, because losing the handoff must not lose the outcome.
+        """
+        try:
+            from services.g02 import handoff
+
+            job = self.store.job(job_id)
+            if job is None:
+                return
+            handoff.from_job_state(self.store, job, now=self.now(),
+                                   worker_id=self.config.worker_id)
+        except Exception as exc:                              # noqa: BLE001 - recorded
+            self.handoff_errors = list(getattr(self, "handoff_errors", [])) + [
+                f"{type(exc).__name__}: {exc}"]
 
     # -- lease renewal ------------------------------------------------------ #
     def _start_renewal(self, claim: dict):

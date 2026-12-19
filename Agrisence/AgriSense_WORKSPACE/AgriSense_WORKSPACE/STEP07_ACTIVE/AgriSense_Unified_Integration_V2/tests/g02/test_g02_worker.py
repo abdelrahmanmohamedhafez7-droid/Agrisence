@@ -123,15 +123,29 @@ def test_the_camera_dependency_is_absent_and_does_not_block_irrigation(store):
     assert camera_job["outcome_code"] == "CAMERA_CONSUMER_UNAVAILABLE"
 
 
-def test_a_configured_camera_consumer_turns_the_request_into_an_effect(store, monkeypatch):
+def test_a_module_name_is_not_a_camera_consumer_and_cannot_mint_an_effect(store,
+                                                                        monkeypatch):
+    """S02 treated "this name imports" as "G03 is installed". ``json`` imports.
+
+    GC-G02 S03 / CP05 replaced that with the pinned-interface check: an arbitrary importable
+    module is refused by name, the request stays durably pending, and nothing downstream is
+    fabricated — no receipt, no image, no inference result.
+    """
     monkeypatch.setenv("AGRISENSE_G03_CAMERA_CONSUMER", "json")
     store.enqueue(job_family="camera.capture.request",
                   payload={"scope": {"farm": "f1", "plot": "p1"}},
                   idempotency_key="cam-2", **store.grant, farm="f1", plot="p1", now=NOW)
     summary = _worker(store).run_once()
-    assert summary["completed"] == 1
-    assert store.camera_requests()[0]["state"] == "issued"
-    assert store.receipt_for("cam-2")["effect_kind"] == "camera_capture_request"
+    assert summary["blocked"] == 1 and summary["completed"] == 0
+    job = store.jobs()[0]
+    assert job["state"] == "blocked"
+    assert job["outcome_code"] == "CAMERA_CONSUMER_UNAVAILABLE"
+    request = store.camera_requests()[0]
+    assert request["state"] == "pending_consumer"
+    assert request["consumer_state"] == "UNAVAILABLE"
+    assert request["detail"]["consumer_report"]["module_refused"] == \
+        "CONSUMER_MODULE_REFUSED"
+    assert store.receipt_for("cam-2") is None            # pending is not an effect
 
 
 def test_device_scoped_work_is_refused_when_its_binding_is_revoked(store):
