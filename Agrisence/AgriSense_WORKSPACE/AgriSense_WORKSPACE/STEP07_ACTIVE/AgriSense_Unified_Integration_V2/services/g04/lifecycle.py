@@ -153,10 +153,17 @@ class AlertLifecycle:
             candidate = p7_adoption.build_candidate(
                 scope, source_family=fact.source_family, record_id=fact.source_record_id,
                 event_id=fact.source_event_id, state=fact.source_state)
-        except Exception as exc:                       # noqa: BLE001 - P7's own vocabulary
-            raise G04Refused(                          # refusal, translated at the boundary
-                C.FACT_VOCABULARY_MISMATCH,
-                f"the pinned P7 adapter rejected this fact for {fact.source_family!r}: {exc}"
+        except G04Refused:
+            # CP01-B: a refusal raised *by* the reuse boundary (for instance
+            # P7_REUSE_UNAVAILABLE because the pinned commit is absent from the clone) is
+            # already the correct answer. Masking it as a vocabulary error told the operator
+            # their facts were wrong when their clone was incomplete.
+            raise
+        except Exception as exc:                       # noqa: BLE001 - classified below
+            code = _candidate_failure_code(exc)
+            raise G04Refused(
+                code, f"the pinned P7 adapter rejected this fact for "
+                      f"{fact.source_family!r}: {type(exc).__name__}: {exc}"
             ) from exc
         dedup_key = candidate.candidate_id
         severity = C.FACT_SEVERITY[fact.kind]
@@ -236,9 +243,9 @@ class AlertLifecycle:
 
     # -- producer integration ---------------------------------------------- #
     def admit_g02(self, allocation_root: str | None = None, *, opener=None,
-                  actor: str = "g02-scheduler"):
+                  actor: str = "g02-scheduler", scope=None):
         """Admit every alert-worthy G02 handoff that is not yet an alert. Recovery stays recovery."""
-        from services.g04.facts import g02_handoff_events, g02_facts
+        from services.g04.facts import g02_facts_and_skips, g02_handoff_events
 
         root = allocation_root or self.g02_root
         if not root:
@@ -248,8 +255,19 @@ class AlertLifecycle:
         if not read.get("available"):
             return {"available": False, "reason": read.get("reason"),
                     "availability": C.FACT_UNAVAILABLE, "admitted": [], "skipped": []}
-        admitted, skipped = [], []
-        for fact in g02_facts(root, opener=opener or self.opener, moment=self._clock()):
+        # CP01-B: an event this G04 cannot read is skipped *by name*, exactly as an unknown
+        # kind already was, instead of being pushed into the P7 envelope to fail there.
+        facts, version_skips = g02_facts_and_skips(root, opener=opener or self.opener,
+                                                   moment=self._clock())
+        admitted, skipped = [], list(version_skips)
+        for fact in facts:
+            if scope is not None and not _in_scope(fact, scope):
+                # CP01-A (F-05d): a caller that named a scope admits only that scope's
+                # facts. The producer's own evidence is untouched; it is simply not this
+                # caller's to promote, and it stays available to the scope that owns it.
+                skipped.append({"event_id": fact.source_event_id,
+                                "reason": C.OUT_OF_SELECTED_SCOPE})
+                continue
             if fact.is_recovery:
                 skipped.append({"event_id": fact.source_event_id, "reason": "recovery_evidence"})
                 continue
@@ -813,6 +831,38 @@ def _inside_window(receipt: dict, moment: datetime) -> bool:
     if at is None:
         return False
     return at <= moment <= at + timedelta(seconds=C.YELLOW_DURATION_SECONDS)
+
+
+def _candidate_failure_code(exc: Exception) -> str:
+    """Which failure is this, really? (CP01-B)
+
+    The pinned P7 envelope raises two `ValueError` subclasses that mean different things:
+    ``ScopeUnavailable`` (the allocation scope it was handed is blank) and ``EvidenceError``
+    (a blank source identity, or a state outside the family's bounded vocabulary). Anything
+    else is an adapter failure, not a producer-vocabulary failure. Classification is by the
+    pinned module's own class names, so no P7 bytes are copied or reinterpreted.
+    """
+    name = type(exc).__name__
+    if name == "ScopeUnavailable":
+        return C.SCOPE_UNAVAILABLE
+    if name == "EvidenceError":
+        text = str(exc)
+        if "must be nonempty text" in text:
+            return C.FACT_IDENTITY_INCOMPLETE
+        return C.FACT_VOCABULARY_MISMATCH
+    return C.FACT_ADAPTER_FAILED
+
+
+def _in_scope(fact, scope) -> bool:
+    """Does one producer fact fall inside the caller's explicit (farm, plot) selection?"""
+    farm, plot = scope
+    if farm in (None, "", "*"):
+        return True
+    if (fact.farm or "") != farm:
+        return False
+    if plot in (None, ""):
+        return True
+    return (fact.plot or "") == plot
 
 
 __all__ = ["AlertLifecycle", "Admission", "owner_scope_mismatch", "utc_now"]

@@ -24,6 +24,7 @@ from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
 
 from services.g04 import constants as C
+from services.g02.handoff import HANDOFF_VERSION as G02_HANDOFF_VERSION
 from services.g04.errors import G04Refused
 
 
@@ -165,13 +166,48 @@ def g02_handoff_events(allocation_root: str, *, opener=None) -> dict:
         version for version in versions if version)}
 
 
+def handoff_version_supported(event: dict) -> bool:
+    """Is this durable handoff written in a version G04 knows how to read? (CP01-B)
+
+    G02's own reader (`services/g02/handoff.py:readback`) refuses an unknown version by
+    name; G04 read the audit table directly and had no such guard, so a version it did not
+    understand reached the pinned P7 envelope and came back as a vocabulary error. The
+    producer is the authority on its own version, so the constant is imported, not copied.
+    """
+    return event.get("handoff_version") == G02_HANDOFF_VERSION
+
+
+def _version_skips(events) -> list[dict]:
+    """Events that are durable but not readable by this G04, reported by name."""
+    return [{"event_id": event.get("event_id"),
+             "reason": "HANDOFF_VERSION_UNSUPPORTED",
+             "handoff_version": event.get("handoff_version")}
+            for event in events or []
+            if not handoff_version_supported(event)]
+
+
 def g02_facts(allocation_root: str, *, opener=None,
               moment: datetime | None = None) -> list[ProducerFact]:
     """Normalise G02's events into facts. Unknown kinds are skipped *by name*, not guessed."""
+    facts, _skips = g02_facts_and_skips(allocation_root, opener=opener, moment=moment)
+    return facts
+
+
+def g02_facts_and_skips(allocation_root: str, *, opener=None,
+                        moment: datetime | None = None) -> tuple[list[ProducerFact], list[dict]]:
+    """One durable read of the producer: the facts it supports, and what it cannot read.
+
+    CP01-B reads the handoff table once and derives both answers from it. A second read
+    would double G04's opens of a producer store it only borrows, and the campaign's
+    population pin exists to notice exactly that kind of drift.
+    """
     moment = moment or utc_now()
     result = g02_handoff_events(allocation_root, opener=opener)
+    skips = _version_skips(result.get("events") if result.get("available") else [])
     facts: list[ProducerFact] = []
     for event in result.get("events") or []:
+        if not handoff_version_supported(event):
+            continue
         kind = _G02_KIND_MAP.get(str(event.get("kind")))
         if kind is None:
             continue
@@ -192,7 +228,7 @@ def g02_facts(allocation_root: str, *, opener=None,
                         "evidence": {"event_id": event.get("event_id"),
                                      "job_id": source.get("job_id"),
                                      "handoff_version": event.get("handoff_version")}}))
-    return facts
+    return facts, skips
 
 
 # --------------------------------------------------------------------------- #

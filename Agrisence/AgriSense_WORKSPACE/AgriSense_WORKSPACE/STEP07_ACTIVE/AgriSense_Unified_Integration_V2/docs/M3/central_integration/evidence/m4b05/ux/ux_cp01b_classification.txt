@@ -1,0 +1,157 @@
+UX-CP01-B — G04 refusal boundaries, classified
+================================================
+Workstream: UX-CP01, part B (narrow, authorized diagnostic).
+Finding:    F-03 — five distinct failures collapsed into FACT_VOCABULARY_MISMATCH.
+Status:     CORRECTED. Term-1, Gate SW, Gate FULL and physical enablement remain NOT accepted.
+
+1. Entry point for this change set
+----------------------------------
+  branch            arena/92fe256e-agrisence
+  entry HEAD        f38fb0073077aeb6e34377ccb6e2bbcc98e99459  (CP00 published)
+  entry tree        8b4f950f32b0ad0205a50a6515e63c300b24eed1
+  engineering_gui/  untouched by this workstream
+  user_web/         not created by this workstream (CP01-C)
+  data/agrisense_state.sqlite3
+                    sha256 3bd8b718be6b85579c1645f92023d1b9bddabf07282eb295b9dd8be390ed9d4d
+                    read-only throughout; no test in this change set opens it
+
+2. The defect, exactly
+----------------------
+  services/g04/lifecycle.py, one `except Exception` around the pinned P7 envelope, before
+  this change:
+
+      except Exception as exc:
+          raise G04Refused(C.FACT_VOCABULARY_MISMATCH, ...)
+
+  Everything that the envelope could raise became "the producer's vocabulary is wrong":
+
+    | failure                                   | was reported as           | is reported as            |
+    |-------------------------------------------|---------------------------|---------------------------|
+    | pinned P7 commit absent from the clone    | FACT_VOCABULARY_MISMATCH  | P7_REUSE_UNAVAILABLE      |
+    | blank source identity                     | FACT_VOCABULARY_MISMATCH  | FACT_IDENTITY_INCOMPLETE  |
+    | blank scope dimension                     | FACT_VOCABULARY_MISMATCH  | SCOPE_UNAVAILABLE         |
+    | state outside the family's vocabulary     | FACT_VOCABULARY_MISMATCH  | FACT_VOCABULARY_MISMATCH  |
+    | anything else the adapter raises          | FACT_VOCABULARY_MISMATCH  | FACT_ADAPTER_FAILED       |
+
+  The first row is the operational one: an owner with a shallow clone was told their
+  sensor gateway emits wrong words. The correct answer is that the clone cannot read the
+  pinned commit — and `tests/g04/test_g04_cp01_classification.py::test_a_missing_pinned_p7_commit_reports_its_own_code`
+  now proves that.
+
+3. What changed
+---------------
+  services/g04/constants.py
+      + FACT_IDENTITY_INCOMPLETE, FACT_ADAPTER_FAILED, HANDOFF_VERSION_UNSUPPORTED,
+        OUT_OF_SELECTED_SCOPE   (the last two are used by CP01-A/C too; named here because
+        they are new vocabulary, not because this workstream emits them)
+  services/g04/lifecycle.py
+      + `_candidate_failure_code(exc)` — classifies by the pinned module's own class names
+        (ScopeUnavailable / EvidenceError / anything else). No P7 bytes are copied, pasted
+        or reinterpreted; the pinned module is still the only authority on its exceptions.
+      + `except G04Refused: raise` before the classifier, so a refusal raised by the reuse
+        boundary (P7_REUSE_UNAVAILABLE) is never reclassified into a producer error.
+      + `admit_g02(..., scope=None)` — an explicit scope selects what may be admitted
+        (CP01-A F-05d at the service boundary; see ux_cp01a_scope_correction.txt).
+      + admission reports unreadable-version events by name instead of pushing them at the
+        envelope.
+  services/g04/facts.py
+      + `handoff_version_supported(event)` — compares against G02's own
+        `handoff.HANDOFF_VERSION`, imported rather than copied, so the producer stays the
+        authority on its own version (this is the guard `services/g02/handoff.py` already
+        had and G04 did not, because G04 reads the audit table directly).
+      + `g02_facts_and_skips(...)` — ONE durable read yields both the supported facts and
+        the version skips. A second read would have doubled G04's opens of a producer store
+        it borrows, and the campaign's population pin exists to notice exactly that: the
+        first draft did double it and `tests/g04/test_g04_a6.py::test_the_campaign_reconciles_the_declared_population`
+        failed with expected_roots 59 / actual_roots 60. The pin was NOT raised; the code
+        was made to read once. G04_CAMPAIGN_OPENS remains 59.
+      + `g02_facts(...)` is now a thin wrapper over that single read (signature unchanged).
+  scripts/g04/pinned_reference_preflight.py
+      + owner-local, read-only, offline preflight (see §5).
+
+4. Preserved exactly (nothing here was relaxed)
+-----------------------------------------------
+  - the pinned adapter bytes and their SHA-256 digests: read through `p7_adoption` itself,
+    see §5 output (adapter.py 3eb90d1f…, cp02_lifecycle.py 8a215cdb…, cp03_outbox.py
+    c8081908…, cp04_indicators.py 010316de…);
+  - producer verification (`_verify_producer_evidence`) runs before the envelope and was
+    not moved, loosened or bypassed;
+  - A6 ownership: `services/g04/a6.py` untouched; G04_CAMPAIGN_OPENS untouched at 59;
+  - recovery gating: resolution still requires the producer's own recovery event, and a
+    recovery for a different job still refuses (RECOVERY_UNRELATED_SOURCE);
+  - dedupe: a second sync of the same handoffs joins (duplicate=True) and does not double
+    alerts or notifications;
+  - no alert is invented on any refusal path: every control below asserts `alerts() == []`
+    or an unchanged count.
+
+5. Owner preflight — real output on this host
+---------------------------------------------
+  $ python -m scripts.g04.pinned_reference_preflight
+  status            : OK
+  pinned p7 ref     : dbad70eb21ea8e12644b78b600b69e34ee35cf97
+  lane root         : scripts/parallel/p7_alerts_notifications
+  network / writes  : none / none
+    adapter.py             verified   3eb90d1ff577ab876171b43838984d0b505b07a2078b93c8b22220aa3ce561bc
+    cp02_lifecycle.py      verified   8a215cdbb954a890e4dbd20a5866260157ec7bd37c6cca9f79b727d87c36e589
+    cp03_outbox.py         verified   c808190891ce564f3e73e3275e1daa19d1cf1e05422cfe1fdf41742de32118a1
+    cp04_indicators.py     verified   010316de81d16bd92c9afef32751fc88508bdcfdd96f0b2bf0b24ab299a36c38
+
+  and with the pinned ref made unreadable (the shallow-clone case, `P7_REF` replaced by
+  40 zeros in-process — a control, not a configuration change):
+  status            : P7_REUSE_UNAVAILABLE
+  detail            : could not read the pinned P7 reference: fatal: not a tree object
+  remediation 1     : git cat-file -t 0000000000000000000000000000000000000000
+  remediation 2     : git fetch origin parallel/p7-g04-alerts-notifications
+  remediation 3     : python -m scripts.g04.pinned_reference_preflight
+  remediation 4     : python -m services.g04      (only after step 3 reports OK)
+
+  The preflight never fetches, rebuilds or reinstalls; it prints what the owner may choose
+  to run. That is the accepted constraint on the owner's runtime, honoured here.
+
+6. Causal controls — tests/g04/test_g04_cp01_classification.py (10)
+--------------------------------------------------------------------
+  test_a_missing_pinned_p7_commit_reports_its_own_code
+      the case that was wrong: two fault events report P7_REUSE_UNAVAILABLE, none report
+      FACT_VOCABULARY_MISMATCH, nothing is admitted, no alert exists.
+  test_a_missing_pinned_p7_commit_is_not_a_vocabulary_error
+      the single-fact path, with the same assertion.
+  test_the_pinned_p7_commit_still_admits_when_present
+      the positive control: same fact, same store, pin present -> alr-… admitted.
+  test_the_classifier_separates_the_four_failure_classes
+      EvidenceError(blank identity) -> FACT_IDENTITY_INCOMPLETE;
+      EvidenceError(vocabulary)     -> FACT_VOCABULARY_MISMATCH;
+      ScopeUnavailable(blank scope) -> SCOPE_UNAVAILABLE;
+      RuntimeError                  -> FACT_ADAPTER_FAILED.
+  test_a_refusal_from_the_reuse_boundary_is_not_reclassified
+      a G04Refused raised by the boundary passes through untouched.
+  test_a_blank_source_identity_through_the_lifecycle_is_incomplete
+      the provenance gate refuses it first, with its own code — not a vocabulary error.
+  test_an_unsupported_handoff_version_is_skipped_by_name_and_never_admitted
+      a "g02-p7-handoff/0" audit row is skipped as HANDOFF_VERSION_UNSUPPORTED, reaches no
+      envelope, creates no alert, and does not disturb the two supported events.
+  test_a_supported_version_admits_and_a_duplicate_joins
+      positive + dedupe: 2 admitted, then 2 duplicates, 2 alerts, no growth.
+  test_recovery_evidence_still_gates_resolution
+      the recovery that exists belongs to another job and cannot close this alert.
+  test_admission_inside_a_selected_scope_only
+      scope=("farm-b","plot-9") admits nothing and says OUT_OF_SELECTED_SCOPE; the owning
+      scope then admits the same evidence.
+
+7. Test results on this change set
+----------------------------------
+  pytest tests/g04                                             118 passed
+  pytest tests/r1 tests/g01/test_route_coverage.py \
+         tests/g02/test_g02_s02_api.py tests/g04                176 passed
+  pytest tests/r1 tests/g02                                    200 passed, 6 skipped
+  (before this workstream: 108 / 157 / 191+6 — the difference is the new controls)
+
+8. Still open in this area (reported, not silently changed)
+-----------------------------------------------------------
+  - `services/g02/handoff.py` refuses an unknown handoff version on the write side; G04 now
+    skips it on the read side. A version *downgrade* (a store written by a newer producer)
+    is still only detectable by reading, not by the store's own schema banner.
+  - the preflight is not wired into service startup: G04 still refuses at admission time
+    rather than refusing to start. Startup refusal would need agreement with the G04
+    supervisor contract and is not in CP01's scope.
+  - F-02 (cucumber default crop, services/g03/lifecycle.py:503,512) remains OUT of CP01,
+    untouched by this change set.
