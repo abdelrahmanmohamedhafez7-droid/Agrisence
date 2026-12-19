@@ -81,24 +81,63 @@ def test_the_job_identity_is_deterministic_across_processes():
     assert completed.stdout.strip() == local
 
 
-def test_the_approved_model_is_pinned_but_its_runtime_is_absent(world, tmp_path):
+def test_the_approved_model_pin_reports_its_runtime_capability_honestly(world, tmp_path):
+    """GC-G03-S02: the pin must describe THIS runtime, not the runtime CP01 happened to have.
+
+    The CP01 form of this control asserted the absence of torch/ultralytics, which was true
+    then. Asserting a missing capability is a claim about the environment, not about the code,
+    so it is now stated as a correspondence: whatever is importable is what the pin reports.
+    A pin that claims capability it does not have -- or denies capability it does -- fails.
+    """
+    import importlib.util
+
     pin = load_approved_pin(REPO_ROOT)
     assert pin.crop == "cucumber" and pin.version
     assert pin.weights_sha256 and len(pin.weights_sha256) == 64
     assert pin.release_status  # recorded, whatever it says
-    assert pin.runtime_available is False
-    assert set(pin.missing_modules) == {"torch", "ultralytics"}
+    present = {name for name in ("torch", "ultralytics")
+               if importlib.util.find_spec(name) is not None}
+    assert set(pin.missing_modules) == {"torch", "ultralytics"} - present
+    assert pin.runtime_available is (present == {"torch", "ultralytics"})
 
 
-def test_no_prediction_is_fabricated_when_the_model_runtime_is_absent(world, tmp_path):
-    lifecycle = S.lifecycle(world, tmp_path)          # operational: no predictor composed
+def test_the_operational_path_never_fabricates_a_prediction(world, tmp_path):
+    """GC-G03-S02 correspondence form of the CP01 "runtime absent" control.
+
+    The CP01 control asserted the degraded outcome, which was the honest outcome while the
+    approved runtime was missing. Asserting it unconditionally would now be a *lie about the
+    environment* rather than a property of the code. The property is: whatever the runtime's
+    capability is, the operational path either publishes a result attributed to the approved
+    model and to this execution, or degrades with a reason -- never a bare label.
+
+    Where the approved runtime exists, CP02.3's controls prove the execution itself.
+    """
+    from services.g03.model import EXECUTION_ACTUAL, load_approved_pin
+
+    pin = load_approved_pin(REPO_ROOT)
+    lifecycle = S.lifecycle(world, tmp_path)          # operational: no control predictor
     result = lifecycle.ingest(binding=world["binding"], raw_bytes=S.jpeg_bytes())
     outcomes = lifecycle.drain(worker_id="g03-worker")
-    assert outcomes and outcomes[0]["state"] == STATE_UNAVAILABLE
-    assert lifecycle.store.result(result["job_id"]) is None
     status = lifecycle.status(result["capture_id"])
-    assert status["state"] == "unavailable" and status["label"] is None
-    assert status["confidence"] is None
+    stored = lifecycle.store.result(result["job_id"])
+    if not pin.runtime_available:
+        assert outcomes and outcomes[0]["state"] == STATE_UNAVAILABLE
+        assert stored is None
+        assert status["state"] == "unavailable" and status["label"] is None
+        assert status["confidence"] is None
+        return
+    assert outcomes and outcomes[0]["state"] in (STATE_SUCCEEDED, STATE_INCONCLUSIVE,
+                                                 STATE_UNAVAILABLE), outcomes
+    if stored is None:
+        # an honest refusal, with a reason, and no label anywhere
+        assert status["state"] == "unavailable"
+        assert status["label"] is None and status["confidence"] is None
+        return
+    payload = stored["payload"]
+    assert payload["execution_class"] == EXECUTION_ACTUAL
+    assert payload["prediction_provenance"]["model_version"] == pin.version
+    assert payload["prediction"]["image_sha256"]
+    assert status["diagnosis_confirmed"] is False
 
 
 def test_a_synthetic_predictor_cannot_publish_an_operational_result(world, tmp_path):

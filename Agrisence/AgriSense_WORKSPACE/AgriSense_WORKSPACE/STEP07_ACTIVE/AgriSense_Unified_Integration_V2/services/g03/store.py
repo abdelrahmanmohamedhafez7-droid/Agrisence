@@ -13,6 +13,7 @@ The three guarantees this store owns are:
 """
 from __future__ import annotations
 
+import contextlib
 import hashlib
 import json
 import os
@@ -21,6 +22,9 @@ from datetime import datetime, timedelta, timezone
 
 from services.g03.constants import (
     ALREADY_PUBLISHED,
+    CLAIM_NO_LONGER_CURRENT,
+    DECLARED_OPERATIONS,
+    UNDECLARED_OPERATION,
     ALREADY_TERMINAL,
     ATTEMPTS_EXHAUSTED,
     CAPTURE_CONFLICT,
@@ -148,41 +152,77 @@ def result_digest(payload: dict) -> str:
 class G03Store:
     """The durable side of G03. One connection per operation, never shared across threads."""
 
-    def __init__(self, root: str, *, environment: str = "broker", observer=None):
+    def __init__(self, root: str, *, environment: str = "broker", observer=None,
+                 opener=None, campaign_id: str | None = None):
         self.root = os.path.abspath(str(root))
         self.environment = environment
         self.db_path = os.path.join(self.root, DB_NAME)
         self._observer = observer
+        #: GC-G03-S02: the accepted ``ManagedSqliteOpener``. G03 does not open its own
+        #: database behind the A6 instrumentation's back; an uninstrumented open here would
+        #: be an operation the reconciled population could never see.
+        self._opener = opener
+        self._campaign_id = campaign_id or f"g03-camera-lifecycle:{os.getpid()}"
 
     # -- lifecycle --------------------------------------------------------- #
     def install(self) -> str:
         os.makedirs(self.root, mode=0o700, exist_ok=True)
-        with self._write() as connection:
+        # journal mode is a database property, not a transaction: set it on an autocommit
+        # connection before any transaction exists, then create the schema.
+        stack, connection = self._open(OP_G03_STATE_WRITE, query_only=False)
+        try:
+            connection.execute("PRAGMA journal_mode=WAL")
             for statement in SCHEMA:
                 connection.execute(statement)
+        finally:
+            stack.close()
         return self.db_path
 
     def installed(self) -> bool:
         return os.path.isfile(self.db_path)
 
     # -- connections ------------------------------------------------------- #
-    def _connect(self, operation: str) -> sqlite3.Connection:
+    def _ledger(self):
+        """The one opener this store uses: supplied (A6 campaign) or its own instrumented one."""
+        if self._opener is not None:
+            return self._opener
+        from services.g01.sqlite_open_reconciliation import ManagedSqliteOpener
+
+        return ManagedSqliteOpener(campaign_id=self._campaign_id)
+
+    def _open(self, operation: str, *, query_only: bool):
+        """Open through the accepted ``ManagedSqliteOpener``; never a bare ``sqlite3.connect``."""
+        if operation not in DECLARED_OPERATIONS:
+            raise G03Refused(UNDECLARED_OPERATION,
+                             f"{operation!r} is not a declared G03 store operation")
         if self._observer is not None:
             self._observer(operation, self.db_path)
-        connection = sqlite3.connect(self.db_path, timeout=30.0, isolation_level=None)
+        stack = contextlib.ExitStack()
+        try:
+            connection = stack.enter_context(
+                self._ledger().managed_connection(self.db_path, operation_id=operation,
+                                                  isolation_level=None,
+                                                  commit_on_success=False))
+        except BaseException:
+            stack.close()
+            raise
         connection.row_factory = sqlite3.Row
-        connection.execute("PRAGMA journal_mode=WAL")
         connection.execute("PRAGMA synchronous=FULL")
         connection.execute("PRAGMA foreign_keys=ON")
-        return connection
+        if query_only:
+            # a read operation may not become a write because a statement was mis-specified
+            connection.execute("PRAGMA query_only=ON")
+        return stack, connection
 
     class _Write:
         def __init__(self, store):
             self.store = store
+            self.stack = None
             self.connection = None
 
         def __enter__(self) -> sqlite3.Connection:
-            self.connection = self.store._connect(OP_G03_STATE_WRITE)
+            self.stack, self.connection = self.store._open(OP_G03_STATE_WRITE, query_only=False)
+            self.connection.execute("PRAGMA busy_timeout = 5000")
             self.connection.execute("BEGIN IMMEDIATE")
             return self.connection
 
@@ -194,14 +234,45 @@ class G03Store:
                 else:
                     connection.execute("ROLLBACK")
             finally:
-                connection.close()
+                self.stack.close()
             return False
+
+    class _Read:
+        """A read connection that closes through the managed opener's own context."""
+
+        def __init__(self, store):
+            self.store = store
+            self.stack = None
+            self.connection = None
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, typ, value, tb):
+            self.close()
+            return False
+
+        def _ensure(self):
+            if self.connection is None:
+                self.stack, self.connection = self.store._open(OP_G03_STATE_READ, query_only=True)
+            return self.connection
+
+        def execute(self, *args, **kwargs):
+            return self._ensure().execute(*args, **kwargs)
+
+        def close(self) -> None:
+            if self.stack is not None:
+                try:
+                    self.stack.close()
+                finally:
+                    self.stack = None
+                    self.connection = None
 
     def _write(self) -> "G03Store._Write":
         return G03Store._Write(self)
 
-    def _read(self) -> sqlite3.Connection:
-        return self._connect(OP_G03_STATE_READ)
+    def _read(self) -> "G03Store._Read":
+        return G03Store._Read(self)
 
     # -- capture admission record ------------------------------------------ #
     def record_capture(self, admission, *, moment: datetime) -> None:
@@ -423,8 +494,15 @@ class G03Store:
                 else:
                     raise G03Refused(JOB_NOT_CLAIMABLE, f"job is {row['state']}")
             if int(row["attempt"]) >= int(max_attempts):
+                # GC-G03-S02: exhaustion is a DISPOSITION, not a silently stuck job. The
+                # refusal alone would leave a job that can never be claimed and never
+                # reports why, so the terminal state and its reason are written here,
+                # in this transaction, before the refusal is raised.
+                self._exhaust(connection, job_id=job_id, row=row, moment=moment,
+                              max_attempts=int(max_attempts))
                 raise G03Refused(ATTEMPTS_EXHAUSTED,
-                                 f"{row['attempt']} attempts reached max {max_attempts}")
+                                 f"{row['attempt']} attempts reached max {max_attempts}; the "
+                                 f"job is now TERMINAL_FAILURE with reason {ATTEMPTS_EXHAUSTED}")
             attempt = int(row["attempt"]) + 1
             token = int(row["fencing_token"]) + 1
             expires_at = moment + timedelta(seconds=float(lease_s))
@@ -441,6 +519,45 @@ class G03Store:
                 "worker_id": worker_id, "lease_id": lease_id,
                 "lease_expires_at_utc": _iso(expires_at)}
 
+    def _assert_current(self, connection, job_id: str, attempt: dict, moment: datetime,
+                        *, allow_retryable: bool = False) -> dict:
+        """The whole claim, transactionally: state, attempt, fence, worker, lease, deadline.
+
+        GC-G03-S02. A completion was previously validated by its fencing token and its
+        deadline alone. That is enough to stop a *stale token*, not enough to stop a stale
+        *claim*: two attempts can share a fence if a recovery re-issues one, and a worker that
+        lost its lease can still hold a token nobody re-issued. So every identity the claim
+        consists of is compared here -- the row, its attempt number, its fence, its worker,
+        its lease id and its own completion deadline -- inside the same transaction that
+        publishes or settles. A mismatch is a refusal, never an overwrite.
+        """
+        row = connection.execute("SELECT * FROM g03_inference_job WHERE job_id=?",
+                                 (job_id,)).fetchone()
+        if row is None:
+            raise G03Refused(JOB_NOT_CLAIMABLE, f"no inference job {job_id!r}")
+        if row["state"] in TERMINAL_STATES:
+            raise G03Refused(ALREADY_PUBLISHED, f"job is already {row['state']}")
+        if not allow_retryable and row["state"] != STATE_CLAIMED:
+            raise G03Refused(CLAIM_NO_LONGER_CURRENT,
+                             f"job is {row['state']!r}, not a live claim")
+        # the fence is the most specific cause: reporting it as anything else would hide a
+        # superseded attempt behind a generic "claim is stale"
+        if str(row["fencing_token"]) != str(attempt.get("fencing_token")):
+            raise G03Refused(FENCED_OUT,
+                             f"attempt holds fence {attempt.get('fencing_token')}, job is at "
+                             f"{row['fencing_token']}")
+        differences = [name for name in ("attempt", "worker_id", "lease_id")
+                       if str(row[name]) != str(attempt.get(name))]
+        if differences:
+            raise G03Refused(CLAIM_NO_LONGER_CURRENT,
+                             f"the claim no longer matches the job: {differences} disagree")
+        deadline = row["lease_expires_at_utc"]
+        if deadline is None or _parse(deadline) < moment:
+            raise G03Refused(LEASE_EXPIRED_FENCED_OUT,
+                             f"the completion deadline {deadline} has passed at "
+                             f"{_iso(moment)}")
+        return _row(row)
+
     def complete(self, job_id: str, *, attempt: dict, state: str, payload: dict | None,
                  moment: datetime) -> dict:
         """Publish the job's single terminal result, or record an honest unavailability."""
@@ -450,18 +567,7 @@ class G03Store:
             raise G03Refused(JOB_NOT_CLAIMABLE,
                              f"{state!r} is not a terminal or retryable outcome")
         with self._write() as connection:
-            row = connection.execute("SELECT * FROM g03_inference_job WHERE job_id=?",
-                                     (job_id,)).fetchone()
-            if row is None:
-                raise G03Refused(JOB_NOT_CLAIMABLE, f"no inference job {job_id!r}")
-            if int(row["fencing_token"]) != int(attempt["fencing_token"]):
-                raise G03Refused(FENCED_OUT,
-                                 f"attempt holds fence {attempt['fencing_token']}, job is at "
-                                 f"{row['fencing_token']}")
-            if row["lease_expires_at_utc"] and _parse(row["lease_expires_at_utc"]) < moment:
-                raise G03Refused(LEASE_EXPIRED_FENCED_OUT, "the lease expired before completion")
-            if row["state"] in TERMINAL_STATES:
-                raise G03Refused(ALREADY_PUBLISHED, f"job is already {row['state']}")
+            row = self._assert_current(connection, job_id, attempt, moment)
             published = connection.execute(
                 "SELECT job_id FROM g03_inference_result WHERE job_id=?", (job_id,)).fetchone()
             if published is not None:
@@ -484,15 +590,35 @@ class G03Store:
         return {"job_id": job_id, "state": state, "result_digest": digest,
                 "execution_class": body.get("execution_class")}
 
+    def _exhaust(self, connection, *, job_id: str, row, moment: datetime,
+                 max_attempts: int) -> None:
+        payload = {"failure_code": ATTEMPTS_EXHAUSTED,
+                   "failure_detail": f"{row['attempt']} attempts reached max {max_attempts}",
+                   "attempts_used": int(row["attempt"]), "max_attempts": max_attempts,
+                   "last_worker_id": row["worker_id"],
+                   "last_lease_id": row["lease_id"],
+                   "execution_class": "NOT_EXECUTED"}
+        digest = result_digest(payload)
+        connection.execute(
+            "UPDATE g03_inference_job SET state=?, worker_id=NULL, lease_id=NULL,"
+            " lease_expires_at_utc=NULL, updated_at_utc=? WHERE job_id=?",
+            (STATE_TERMINAL_FAILURE, _iso(moment), job_id))
+        connection.execute(
+            "INSERT OR REPLACE INTO g03_inference_result (job_id, capture_id, receipt_id,"
+            " state, payload_json, result_digest, published_at_utc)"
+            " VALUES (?,?,?,?,?,?,?)",
+            (job_id, row["capture_id"], row["receipt_id"], STATE_TERMINAL_FAILURE,
+             json.dumps(payload, sort_keys=True), digest, _iso(moment)))
+        connection.execute(
+            "UPDATE g03_inference_attempt SET finished_at_utc=?, outcome=?"
+            " WHERE job_id=? AND attempt=?",
+            (_iso(moment), ATTEMPTS_EXHAUSTED, job_id, int(row["attempt"])))
+
     def _settle_retryable(self, job_id: str, *, attempt: dict, state: str,
                           moment: datetime) -> dict:
         with self._write() as connection:
-            row = connection.execute("SELECT * FROM g03_inference_job WHERE job_id=?",
-                                     (job_id,)).fetchone()
-            if row is None:
-                raise G03Refused(JOB_NOT_CLAIMABLE, f"no inference job {job_id!r}")
-            if int(row["fencing_token"]) != int(attempt["fencing_token"]):
-                raise G03Refused(FENCED_OUT, "this attempt no longer holds the fence")
+            row = self._assert_current(connection, job_id, attempt, moment,
+                                       allow_retryable=True)
             if row["state"] in TERMINAL_STATES:
                 raise G03Refused(ALREADY_TERMINAL, f"job is already {row['state']}")
             connection.execute(

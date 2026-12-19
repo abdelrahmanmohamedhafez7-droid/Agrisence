@@ -128,8 +128,8 @@ def _permission_for_camera(mode: str | None) -> str:
 
 
 def admit(source, *, request_id: str | None = None, capture_id: str | None = None,
-          binding: dict, clock: TrustedClock, authority, permission: str | None = None
-          ) -> CaptureAdmission:
+          binding: dict, clock: TrustedClock, authority, permission: str | None = None,
+          connection=None) -> CaptureAdmission:
     """Verify one capture against durable scheduler state and live G01 authority."""
     if not isinstance(binding, dict):
         raise G03Refused(BINDING_FIELDS_INCOMPLETE, "the caller supplied no binding at all")
@@ -185,7 +185,15 @@ def admit(source, *, request_id: str | None = None, capture_id: str | None = Non
                           domain="human")
     needed = permission or _permission_for_camera(job["mode"])
     try:
-        authority.require(actor, needed, farm=job["farm"], plot=job["plot"])
+        if connection is not None:
+            # GC-G03-S02: the caller holds the accepted G01 writer exclusion, so it cannot
+            # open a second writing connection -- its audit insert would wait for a lock it
+            # itself holds. ``revalidate`` is the accepted entry point for exactly this
+            # position: an authoritative read, performed on the excluded connection.
+            authority.revalidate(actor, needed, connection=connection, farm=job["farm"],
+                                 plot=job["plot"])
+        else:
+            authority.require(actor, needed, farm=job["farm"], plot=job["plot"])
     except AuthorizationDenied as exc:
         message = str(exc)
         code = AUTHORITY_REVOKED if "revok" in message else AUTHORITY_NOT_HELD

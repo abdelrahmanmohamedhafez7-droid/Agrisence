@@ -157,30 +157,55 @@ def test_every_g03_store_operation_is_declared_and_censused(world, tmp_path):
         any(name.startswith("g03") for name in qualification["paths"])
 
 
-def test_the_g03_package_declares_no_undeclared_sqlite_open():
-    """A static census: every SQLite open in ``services/g03`` names a declared operation."""
-    openers = {}
+def test_the_g03_package_never_opens_sqlite_outside_the_managed_opener():
+    """GC-G03-S02: every G03 open goes through the accepted ``ManagedSqliteOpener``.
+
+    The CP01 form of this control allowed two files to call ``sqlite3.connect`` and checked
+    that they named a declared operation. That permitted exactly the gap Central found: an
+    *unauthorized direct authoritative open* that no reconciled population could observe. The
+    property is now stronger -- G03 may not open SQLite directly at all -- and the operation
+    ids it delegates to the opener must be declared ones.
+    """
+    import re
+
+    from services.g03.constants import DECLARED_OPERATIONS
+
+    direct, managed = {}, {}
     for name in sorted(os.listdir(OPERATION_ROOT)):
         if not name.endswith(".py"):
             continue
         with open(os.path.join(OPERATION_ROOT, name), "r", encoding="utf-8") as handle:
             text = handle.read()
-        if "sqlite3.connect" in text:
-            openers[name] = text
-    assert set(openers) == {"store.py", "g02_source.py"}, sorted(openers)
-    assert "OP_G03_STATE_" in openers["store.py"]
-    assert "OP_G02_REQUEST_READ" in openers["g02_source.py"]
-    # the scheduler store is only ever opened read-only
-    assert "mode=ro" in openers["g02_source.py"]
+        if re.search(r"sqlite3\.connect\s*\(", text):
+            direct[name] = text
+        if "managed_connection(" in text:
+            managed[name] = text
+    assert direct == {}, sorted(direct)
+    assert {"store.py", "g02_source.py"} <= set(managed), sorted(managed)
+    # every operation id these two components hand the opener is a declared operation
+    for name in ("store.py", "g02_source.py"):
+        for token in re.findall(r"OP_[A-Z0-9_]+", managed[name]):
+            assert token in ("OP_G03_STATE_READ", "OP_G03_STATE_WRITE", "OP_G02_REQUEST_READ"), \
+                (name, token)
+    assert set(DECLARED_OPERATIONS) == {"g03-g02-camera-request-read", "g03-state-read",
+                                        "g03-state-write", "g03-protected-object-write",
+                                        "g03-protected-object-read", "g03-protected-object-scan"}
 
 
-def test_the_runtime_identity_is_computed_and_reports_absence_honestly():
+def test_the_runtime_identity_is_computed_and_reports_capability_honestly():
+    """The identity must correspond to the runtime that produced it, in either direction."""
+    import importlib.util
+
     identity = runtime_identity(repo_root=REPO_ROOT)
     assert identity["python"] and identity["implementation"]
     assert identity["dependency_rfc8785"] is True
     assert identity["decoder"] is not None
-    assert identity["approved_model_executable"] is False
-    assert identity["model_runtime"]["torch"] is None
+    present = {name for name in ("torch", "ultralytics")
+               if importlib.util.find_spec(name) is not None}
+    assert identity["approved_model_executable"] is (present == {"torch", "ultralytics"})
+    for name in ("torch", "ultralytics"):
+        recorded = identity["model_runtime"][name]
+        assert (recorded is not None) is (name in present), (name, recorded)
     from services.g03.census import _registry_digest
 
     assert identity["registry_sha256"] == _registry_digest(REPO_ROOT)
@@ -215,7 +240,11 @@ def test_g03_never_writes_the_scheduler_store_and_g02_keeps_its_own_accounting(w
     assert camera.consumer_state() == "UNAVAILABLE"
     # and G03's own accounting holds the downstream facts
     assert lifecycle.store.receipt(result["capture_id"]) is not None
-    assert lifecycle.status(result["capture_id"])["state"] in ("pending", "unavailable")
+    status = lifecycle.status(result["capture_id"])
+    assert status["state"] in ("pending", "unavailable", "available", "inconclusive", "failed")
+    if status["state"] == "available":
+        # if a result was published, it says which class executed it
+        assert status["execution_class"] == "ACTUAL_APPROVED_MODEL_EXECUTION"
 
 
 def test_the_g02_request_row_still_carries_the_pinned_binding(world):

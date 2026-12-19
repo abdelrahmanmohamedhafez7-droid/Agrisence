@@ -29,6 +29,7 @@ import rfc8785
 from services.g03 import admission as admission_module
 from services.g03.bytes_store import ProtectedByteStore
 from services.g03.constants import (
+    STATE_CLAIMED,
     CONTRACT_VERSION,
     EXECUTION_ACTUAL,
     EXECUTION_SYNTHETIC,
@@ -43,6 +44,7 @@ from services.g03.constants import (
     STATUS_PENDING,
     STORED_BYTES_MISSING,
 )
+from services.g03.exclusion import authority_exclusion
 from services.g03.errors import G03Refused, G03Unavailable
 from services.g03.jpeg import inspect_jpeg
 from services.g03.model import ApprovedModelRuntime, RegistryPin, SyntheticFixturePredictor
@@ -97,7 +99,8 @@ class CameraLifecycle:
 
     def __init__(self, *, allocation: str, g03_root: str, authority, clock=None,
                  predictor=None, environment: str = "broker", repo_root: str | None = None,
-                 observer=None, require_actual_prediction: bool = DEFAULT_REQUIRE_ACTUAL):
+                 observer=None, require_actual_prediction: bool = DEFAULT_REQUIRE_ACTUAL,
+                 exclusion_timeout_s: float = 5.0):
         from services.g03.g02_source import G02RequestSource
 
         self.allocation = os.path.abspath(str(allocation))
@@ -120,6 +123,13 @@ class CameraLifecycle:
         self.predictor = predictor
         self.require_actual_prediction = bool(require_actual_prediction)
         self.pin: RegistryPin | None = None
+        #: GC-G03-S02: how long a protected effect may wait for the G01 store's writer
+        #: exclusion before the effect is refused. A refusal is the correct outcome here: a
+        #: protected effect may not be committed on a read whose exclusion was not held.
+        self.exclusion_timeout_s = float(exclusion_timeout_s)
+        self._approved_runtime = None
+        self.last_exclusion: dict | None = None
+        self.exclusion_records: list = []
 
     # -- construction ------------------------------------------------------ #
     @classmethod
@@ -147,15 +157,51 @@ class CameraLifecycle:
         evidence = inspect_jpeg(raw_bytes, media_type=media_type)
         object_key = self.bytes.put(admission.scope, bytes(raw_bytes), evidence.bytes_sha256)
 
-        def precommit(connection) -> None:
-            # the final revalidation, INSIDE the receipt transaction
+        # GC-G03-S02: the protected interval. From the FINAL authorization read until the
+        # receipt (and the inference job that carries it) commits, G03 holds the G01
+        # authority store's own writer exclusion. A revocation therefore either committed
+        # before this interval -- and the read inside it observes it -- or cannot commit
+        # inside it. A G03 transaction alone could never have closed this: it locks
+        # g03.sqlite3, not authority.sqlite3.
+        with authority_exclusion(db_path=self._authority_path(),
+                                 timeout_s=self.exclusion_timeout_s,
+                                 caller="g03-capture-receipt") as (exclusion, _excluded):
+            # the interval is recorded whether it commits or refuses: a refusal that could
+            # not be attributed to a held exclusion would be indistinguishable from one that
+            # never had the lock at all
+            try:
+                return self._commit_inside(exclusion, _excluded, admission=admission,
+                                           binding=binding, evidence=evidence,
+                                           object_key=object_key, moment=moment)
+            finally:
+                self.last_exclusion = exclusion.describe()
+                self.exclusion_records.append(self.last_exclusion)
+
+    def _commit_inside(self, exclusion, _excluded, *, admission, binding, evidence,
+                   object_key, moment):
+        """The guarded half of ingest: reread, revalidate, commit -- all inside the interval."""
+        admission = admission_module.admit(self.source, request_id=admission.request_id,
+                                           binding=binding, clock=self.clock,
+                                           authority=self.authority,
+                                           connection=_excluded)
+        exclusion.revalidations += 1
+        exclusion.note("final-authorization-read")
+
+        def precommit(_g03_connection) -> None:
+            # the final revalidation, INSIDE the receipt transaction and INSIDE the
+            # exclusion: the same read, on the same authority state, that the commit
+            # depends on. The read runs on the EXCLUDED authority connection -- the
+            # transaction connection belongs to g03.sqlite3, a different database.
             admission_module.admit(self.source, request_id=admission.request_id,
                                    binding=binding, clock=self.clock,
-                                   authority=self.authority)
+                                   authority=self.authority, connection=_excluded)
+            exclusion.revalidations += 1
 
         receipt = self.store.commit_receipt(admission=admission, evidence=evidence,
                                             object_key=object_key, moment=moment,
                                             precommit=precommit)
+        exclusion.effects_committed += 1
+        exclusion.note("receipt-committed")
         recorded = self.store.receipt(admission.capture_id)
         identity = recorded["identity"] if recorded else receipt["identity"]
         require_identity_fields(identity)
@@ -163,29 +209,105 @@ class CameraLifecycle:
 
         pin, predictor = self._model_context()
         job_id = inference_job_id(receipt_id=receipt["receipt_id"],
-                                  capture_id=admission.capture_id, scope=admission.scope,
-                                  identity=identity,
-                                  model_version=pin.version if pin else "unavailable")
+                              capture_id=admission.capture_id, scope=admission.scope,
+                              identity=identity,
+                              model_version=pin.version if pin else "unavailable")
         job = self.store.enqueue_inference(capture_id=admission.capture_id,
-                                           receipt_id=receipt["receipt_id"], job_id=job_id,
-                                           moment=moment)
+                                       receipt_id=receipt["receipt_id"], job_id=job_id,
+                                       moment=moment)
         return {"capture_id": admission.capture_id, "request_id": admission.request_id,
-                "receipt_id": receipt["receipt_id"], "receipt": receipt,
-                "job_id": job["job_id"], "inference_state": job["state"],
-                "idempotent": receipt["idempotent"],
-                "image": {"byte_length": evidence.byte_length,
-                          "bytes_sha256": evidence.bytes_sha256,
-                          "width": evidence.width, "height": evidence.height,
-                          "object_key": object_key,
-                          "stored_readback_bytes": len(stored)},
-                "capture_identity": admission.capture_id,
-                "inference_identity": job["job_id"],
-                "binding_digest": admission.binding_digest,
-                "contract_version": CONTRACT_VERSION,
-                "evidence_tier": "DURABLE_UPLOAD_RECEIPT",
-                "physical_capture_claimed": False}
+            "receipt_id": receipt["receipt_id"], "receipt": receipt,
+            "job_id": job["job_id"], "inference_state": job["state"],
+            "idempotent": receipt["idempotent"],
+            "image": {"byte_length": evidence.byte_length,
+                      "bytes_sha256": evidence.bytes_sha256,
+                      "width": evidence.width, "height": evidence.height,
+                      "object_key": object_key,
+                      "stored_readback_bytes": len(stored)},
+            "capture_identity": admission.capture_id,
+            "inference_identity": job["job_id"],
+            "binding_digest": admission.binding_digest,
+            "contract_version": CONTRACT_VERSION,
+            "evidence_tier": "DURABLE_UPLOAD_RECEIPT",
+            "physical_capture_claimed": False,
+            "exclusion": self.last_exclusion}
+
+    # -- exclusion --------------------------------------------------------- #
+    def _authority_path(self) -> str | None:
+        """The authority store this lifecycle must exclude: the one its authority reads."""
+        return getattr(self.authority, "db_path", None)
+
+    def _revalidate_execution(self, job: dict, attempt: dict, exclusion,
+                              connection=None) -> dict:
+        """The execution-time authorization, re-derived and tied to the live claim.
+
+        GC-G03-S02. Inference is a protected effect too: a model result published for a
+        capture whose authority was revoked is exactly as fabricated as a receipt committed
+        after revocation. So the same admission the receipt used is re-derived here, on the
+        same durable request, inside the same exclusion, and the claim it is about to publish
+        against must still be the current one.
+        """
+        capture = self.store.capture(job["capture_id"])
+        binding = (capture or {}).get("binding")
+        if not binding:
+            # no admitted capture row: the durable request is the only binding there is, and
+            # admit() compares every field of it against that same durable row
+            binding = self.source.request(capture_id=job["capture_id"])["binding"]
+        admission = admission_module.admit(
+            self.source, request_id=(capture or {}).get("request_id"),
+            capture_id=job["capture_id"], binding=binding, clock=self.clock,
+            authority=self.authority, connection=connection)
+        exclusion.revalidations += 1
+        current = self.store.job(job["job_id"])
+        if current is None or current["state"] != STATE_CLAIMED:
+            raise G03Refused(CLAIM_NO_LONGER_CURRENT,
+                             f"job {job['job_id']} is no longer claimed")
+        for name in ("attempt", "fencing_token", "worker_id", "lease_id"):
+            if str(current[name]) != str(attempt.get(name)):
+                raise G03Refused(CLAIM_NO_LONGER_CURRENT,
+                                 f"the live claim's {name} no longer matches this attempt")
+        return admission
+
+    def _request_id_for(self, job: dict) -> str | None:
+        capture = self.store.capture(job["capture_id"])
+        return capture["request_id"] if capture else None
 
     # -- 6: inference ------------------------------------------------------ #
+    def _publish(self, *, job: dict, attempt: dict, state: str, payload: dict,
+                 caller: str, require_authority: bool = True) -> dict:
+        """Publish (or settle) one outcome, inside the protected interval.
+
+        GC-G03-S02. A model result is a protected effect: it names a capture, an approved
+        model and a claim, and it is exactly as fabricated if the authority behind the capture
+        was revoked as a receipt would be. So the publication is ordered the same way the
+        receipt is -- exclusion held, authority re-derived from durable state, claim still
+        current -- and the commit happens inside that interval.
+
+        An integrity refusal (missing/corrupt stored bytes) does not require authority: it
+        asserts nothing about the world but the fact that G03 could not read its own bytes.
+        """
+        moment = self.clock.utc()
+        if not require_authority:
+            return self.store.complete(job["job_id"], attempt=attempt, state=state,
+                                       payload=payload, moment=moment)
+        with authority_exclusion(db_path=self._authority_path(),
+                                 timeout_s=self.exclusion_timeout_s,
+                                 caller=caller) as (exclusion, _excluded):
+            try:
+                self._revalidate_execution(self.store.job(job["job_id"]), attempt, exclusion,
+                                           connection=_excluded)
+                exclusion.note("final-authorization-read")
+                result = self.store.complete(
+                    job["job_id"], attempt=attempt, state=state, payload=payload,
+                    moment=self.clock.utc())
+                exclusion.effects_committed += 1
+                exclusion.note(f"result-published:{state}")
+            finally:
+                self.last_exclusion = exclusion.describe()
+                self.exclusion_records.append(self.last_exclusion)
+        result["exclusion"] = self.last_exclusion
+        return result
+
     def run_inference(self, job_id: str, *, worker_id: str, lease_s: float = 60.0,
                       max_attempts: int = 3) -> dict:
         """Claim one job and settle it: a terminal result, an abstention, or unavailability."""
@@ -195,49 +317,67 @@ class CameraLifecycle:
         job = self.store.job(job_id)
         receipt = self.store.receipt(job["capture_id"])
         if receipt is None:
-            return self.store.complete(
-                job_id, attempt=attempt, state=STATE_TERMINAL_FAILURE, moment=moment,
+            return self._publish(
+                job=job, attempt=attempt, state=STATE_TERMINAL_FAILURE,
                 payload={"failure_code": STORED_BYTES_MISSING,
                          "failure_detail": "the job references a receipt that does not exist",
                          "execution_class": EXECUTION_SYNTHETIC if self.predictor else
-                         "UNSPECIFIED"})
+                         "UNSPECIFIED"},
+                caller="g03-inference-integrity", require_authority=False)
         try:
             image_bytes = verify_stored(receipt, byte_store=self.bytes)
         except G03Refused as exc:
-            return self.store.complete(job_id, attempt=attempt, state=STATE_TERMINAL_FAILURE,
-                                       moment=moment,
-                                       payload={"failure_code": exc.code,
-                                                "failure_detail": exc.detail})
+            return self._publish(
+                job=job, attempt=attempt, state=STATE_TERMINAL_FAILURE,
+                payload={"failure_code": exc.code, "failure_detail": exc.detail},
+                caller="g03-inference-integrity", require_authority=False)
+
         pin, predictor = self._model_context()
         if predictor is None or pin is None:
-            return self.store.complete(
-                job_id, attempt=attempt, state=STATE_UNAVAILABLE, moment=moment,
+            return self._publish(
+                job=job, attempt=attempt, state=STATE_UNAVAILABLE,
                 payload={"unavailable_reason": MODEL_RUNTIME_UNAVAILABLE,
                          "missing_modules": list(pin.missing_modules) if pin else [],
                          "registry_pin": pin.describe() if pin else None,
-                         "execution_class": "NOT_EXECUTED"})
+                         "execution_class": "NOT_EXECUTED"},
+                caller="g03-inference-unavailable")
+
+        # The execution-time authorization runs BEFORE the model spends an execution: a
+        # revoked capture may not even be predicted on.
+        with authority_exclusion(db_path=self._authority_path(),
+                                 timeout_s=self.exclusion_timeout_s,
+                                 caller="g03-inference-pre-execution") as (exclusion, _excluded):
+            try:
+                self._revalidate_execution(job, attempt, exclusion, connection=_excluded)
+                exclusion.note("pre-execution-authorization")
+            finally:
+                self.last_exclusion = exclusion.describe()
+                self.exclusion_records.append(self.last_exclusion)
+
         try:
             prediction = predictor.predict(image_bytes=image_bytes, pin=pin)
         except G03Unavailable as exc:
-            return self.store.complete(
-                job_id, attempt=attempt, state=STATE_UNAVAILABLE, moment=moment,
+            return self._publish(
+                job=job, attempt=attempt, state=STATE_UNAVAILABLE,
                 payload={"unavailable_reason": exc.code, "unavailable_detail": exc.detail,
                          "registry_pin": pin.describe() if pin else None,
-                         "execution_class": "NOT_EXECUTED"})
+                         "execution_class": "NOT_EXECUTED"},
+                caller="g03-inference-unavailable")
         execution_class = getattr(predictor, "execution_class", "UNSPECIFIED")
         if self.require_actual_prediction and execution_class != EXECUTION_ACTUAL:
             # a control's predictor may not publish an operational result
-            return self.store.complete(
-                job_id, attempt=attempt, state=STATE_UNAVAILABLE, moment=moment,
+            return self._publish(
+                job=job, attempt=attempt, state=STATE_UNAVAILABLE,
                 payload={"unavailable_reason": "SYNTHETIC_RESULT_NOT_PUBLISHABLE",
                          "execution_class": "NOT_EXECUTED",
-                         "registry_pin": pin.describe() if pin else None})
+                         "registry_pin": pin.describe() if pin else None},
+                caller="g03-inference-unavailable")
         payload = self._result_payload(job=job, receipt=receipt, pin=pin,
-                                      prediction=prediction, image_bytes=image_bytes,
-                                      attempt=attempt, execution_class=execution_class)
+                                       prediction=prediction, image_bytes=image_bytes,
+                                       attempt=attempt, execution_class=execution_class)
         state = STATE_INCONCLUSIVE if prediction.get("inconclusive") else STATE_SUCCEEDED
-        return self.store.complete(job_id, attempt=attempt, state=state, payload=payload,
-                                   moment=moment)
+        return self._publish(job=job, attempt=attempt, state=state, payload=payload,
+                             caller="g03-inference-publication")
 
     def drain(self, *, worker_id: str, limit: int = 8, lease_s: float = 60.0) -> list[dict]:
         """Run every claimable job once. Ordering is durable order, not arrival order."""
@@ -271,7 +411,22 @@ class CameraLifecycle:
             "execution_class": execution_class,
             "prediction": {"label": prediction.get("label"),
                            "confidence": prediction.get("confidence"),
-                           "inconclusive": bool(prediction.get("inconclusive"))},
+                           "inconclusive": bool(prediction.get("inconclusive")),
+                           "confidence_unit": prediction.get("confidence_unit"),
+                           "image_sha256": prediction.get("image_sha256")},
+            # everything the model boundary returned about HOW the prediction was produced:
+            # runtime identity, package/policy/class-map digests, the model's own release
+            # classification and the explicit refusal to call it a qualification
+            "prediction_provenance": {
+                key: value for key, value in prediction.items()
+                if key not in ("label", "confidence", "inconclusive", "confidence_unit",
+                               "image_sha256")},
+            "attribution": {"capture_id": job["capture_id"], "receipt_id": job["receipt_id"],
+                            "inference_job_id": job["job_id"],
+                            "attempt": attempt["attempt"],
+                            "fencing_token": attempt["fencing_token"],
+                            "worker_id": attempt["worker_id"],
+                            "lease_id": attempt["lease_id"]},
             "diagnosis_confirmed": False, "automatic_treatment": False,
             "attempt": {"number": attempt["attempt"],
                         "fencing_token": attempt["fencing_token"],
@@ -284,7 +439,14 @@ class CameraLifecycle:
 
     # -- model context ----------------------------------------------------- #
     def _model_context(self):
-        """(pin, predictor): the composed predictor, or the honest absence of one."""
+        """(pin, predictor): the approved runtime, a composed control predictor, or nothing.
+
+        GC-G03-S02: the operational predictor is now the approved package executed by its own
+        implementation (``ApprovedModelRuntime.open``), not a stub that always refuses. The
+        unavailability path is preserved exactly: if the artifacts, the runtime or the
+        correspondence checks fail, the outcome is a degraded state with the reason, never a
+        label from somewhere else.
+        """
         if self.pin is None:
             try:
                 from services.g03.model import load_approved_pin
@@ -294,9 +456,16 @@ class CameraLifecycle:
                 self.pin = None
         if self.predictor is not None:
             return self.pin, self.predictor
-        if self.pin is not None and self.pin.runtime_available:
-            return self.pin, ApprovedModelRuntime(self.pin)
-        return self.pin, None
+        if self.pin is None or not self.pin.runtime_available:
+            return self.pin, None
+        if self._approved_runtime is None:
+            try:
+                self._approved_runtime = ApprovedModelRuntime.open(self.repo_root)
+            except G03Unavailable:
+                self._approved_runtime = None
+            except G03Refused:
+                self._approved_runtime = None
+        return self.pin, self._approved_runtime
 
     # -- reporting --------------------------------------------------------- #
     def status(self, capture_id: str) -> dict:
