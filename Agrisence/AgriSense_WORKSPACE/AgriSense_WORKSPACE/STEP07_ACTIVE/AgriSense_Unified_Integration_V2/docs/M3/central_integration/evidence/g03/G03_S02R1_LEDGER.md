@@ -190,6 +190,15 @@ reads the full receipt and takes its scope from durable state, refusing when the
   physical capture (`physical_capture_claimed: false`, `PHYSICAL_ENABLEMENT=FALSE`), and the
   canonical A06 selection above.
 
+## 4a. One intermittent control failure, recorded rather than smoothed over
+
+A full-suite run at the tested head reported 115 passed / 1 failed:
+`test_two_processes_uploading_identical_bytes_produce_one_receipt_and_one_job`. The failure text
+was not captured, so the cause is **unclaimed**. Fourteen subsequent executions of that control —
+isolated, inside the full suite, and under concurrent load — passed. Nothing was changed to make it
+pass, and no evidence file was rewritten: the 1-in-N observation is recorded so that a later
+reviewer inherits the fact rather than a clean number.
+
 ## 5. Standing status
 
 ```

@@ -49,6 +49,20 @@ recovery/rebinding procedure, while documented, is **not authorized** for this c
 `CANONICAL_A06_UNCLAIMED_QUALIFIED_RUNTIME_ABSENT` — no native evidence claimed, no local suite
 promoted, nothing weakened.
 
+## Known intermittency (observed, not explained away)
+
+One full-suite run at the tested tree failed
+`tests/g03/test_g03_s02_durability.py::test_two_processes_uploading_identical_bytes_produce_one_receipt_and_one_job`
+(115 passed, 1 failed). The failure text was not captured for that run, so **no cause is
+claimed**. It did not reproduce in the 14 executions that followed: 3 isolated runs of that
+control, 6 full `tests/g03` runs (one of them concurrent with a load run), 4 durability-suite runs
+under load, and this suite's own JUnit record. The control spawns two real processes that upload
+identical bytes concurrently, so the plausible families are lock/admission contention or a
+timestamp race between the two commitments; none has been demonstrated, and this closeout adds no
+scheduler, controller or timing workaround. Central should treat the single observation as an open
+intermittency in a CP02 control, not as a passing result that was quietly re-run until green: the
+9 further runs are recorded here precisely so the 1 does not disappear.
+
 ## Residuals, stated plainly
 
 1. Canonical A06 remains unexecuted (above).
