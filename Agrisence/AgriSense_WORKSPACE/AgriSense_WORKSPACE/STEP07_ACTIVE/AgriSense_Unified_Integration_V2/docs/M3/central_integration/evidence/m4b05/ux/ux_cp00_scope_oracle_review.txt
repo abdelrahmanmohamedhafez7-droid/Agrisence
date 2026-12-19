@@ -42,3 +42,52 @@ A's pending request: cam-8fde075de3108a0dfcd1  scope farm-a/plot-1
     membership in a capture-bearing scope — the user app must render that as 'your
     account has no farm yet', not as an empty list or an error page
   - a cross-scope mutation is refused before it reaches the producer stores
+
+# --------------------------------------------------------------------------- #
+# APPENDED CORRECTION — UX-CP01-A, F-05. Section 6 above is wrong for captures.
+# Nothing above this line has been edited; this block is the correction and the
+# original bytes remain exactly as the CP00 review published them.
+# --------------------------------------------------------------------------- #
+  What section 6 claimed:
+    "there is no identifier oracle: an out-of-scope id and an absent id are byte-identical"
+
+  What section 3 of this same transcript had already printed:
+    "identical (status and body)? False"
+
+  Both statements were in the published file, and section 3 was the accurate one.
+  Correction, scoped to what was measured:
+
+    ALERTS       the section 6 claim was TRUE.  CP00's `_alert_or_404` already answered
+                 an out-of-scope alert id and an absent one identically (section 4: True).
+    CAPTURES     the section 6 claim was FALSE. A capture or capture-request id that
+                 belonged to another farm answered 403 while an unknown id answered 404:
+                 the id space was an existence oracle over other tenants' captures, and
+                 the 403 also confirmed which farm held the id. That is CWE-639.
+
+  Cause: the capture routes derived their scope check from the *record* they had already
+  loaded, and reported the role-denial refusal (403) for it. The alert routes derived it
+  from the record and then masked. Two derivations, one of them masked.
+
+  Correction shipped in UX-CP01-A (F-05), api/g0_lifecycle.py:
+    upload_capture        -> admit_record(..., not_found=CAPTURE_REQUEST_UNKNOWN)
+    capture_status        -> admit_record(..., not_found=CAPTURE_UNKNOWN)
+    run_capture_inference -> admit_record(..., not_found=CAPTURE_UNKNOWN)
+
+  Measured after the correction (tests/r1, real authority, two isolated real actors):
+    read    A's capture as B : 404 {"detail":{"code":"CAPTURE_UNKNOWN"}}
+    read    absent capture   : 404 {"detail":{"code":"CAPTURE_UNKNOWN"}}
+    identical                : True
+    infer   A's capture as B : 404 {"detail":{"code":"CAPTURE_UNKNOWN"}}
+    infer   absent capture   : 404 {"detail":{"code":"CAPTURE_UNKNOWN"}}
+    identical                : True
+    upload  A's request as B : 404 {"detail":{"code":"CAPTURE_REQUEST_UNKNOWN"}}
+    upload  unknown request  : 404 {"detail":{"code":"CAPTURE_REQUEST_UNKNOWN"}}
+    identical                : True
+
+  What the correction did NOT change, and must not be read as changed:
+    - an explicit caller-supplied unauthorized scope filter still fails closed with 403
+      (an actor naming a farm it is not in learns nothing about records, only about its
+      own membership), and that refusal is exercised by
+      tests/r1::test_an_explicit_foreign_list_filter_still_fails_closed;
+    - a role denial on a record the caller *can* see is still a real 403;
+    - validation, storage and internal errors are not masked or reclassified.

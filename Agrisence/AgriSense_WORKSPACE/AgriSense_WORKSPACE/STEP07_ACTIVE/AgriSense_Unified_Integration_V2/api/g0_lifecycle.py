@@ -216,6 +216,26 @@ def _visible(is_global: bool, scopes, farm: str | None, plot: str | None) -> boo
     return False
 
 
+def _selected(is_global: bool, scopes, farm: str | None, plot: str | None,
+              row_farm: str | None, row_plot: str | None) -> bool:
+    """A row is listed only if it is visible **and** inside the caller's explicit filter.
+
+    CP01-A (F-05c): the three read handlers authorized with the filter but selected with the
+    caller's whole membership set, so an actor holding two farms asking for one farm received
+    the other's rows while the response's own `scope_filter` claimed otherwise. Authorization
+    is not selection, and echoing a filter that was not applied is a lie about the answer.
+    """
+    if not _visible(is_global, scopes, row_farm, row_plot):
+        return False
+    if farm in (None, "", "*"):
+        return True
+    if (row_farm or "") != farm:
+        return False
+    if plot in (None, ""):
+        return True
+    return (row_plot or "") == plot
+
+
 def _alert_scope(alert: dict) -> tuple[str | None, str | None]:
     return alert.get("farm_id"), alert.get("plot_id")
 
@@ -280,7 +300,8 @@ def list_capture_requests(farm: str | None = None, plot: str | None = None,
     is_global, scopes = _scope_of(actor)
     rows = []
     for record in store.camera_requests():
-        if not _visible(is_global, scopes, record.get("farm"), record.get("plot")):
+        if not _selected(is_global, scopes, farm, plot,
+                         record.get("farm"), record.get("plot")):
             continue
         rows.append({
             "request_id": record.get("request_id"),
@@ -311,9 +332,13 @@ async def upload_capture(file: UploadFile = File(...), request_id: str = Form(..
                     if row.get("request_id") == request_id), None)
     if pending is None:
         raise HTTPException(status_code=404, detail={"code": "CAPTURE_REQUEST_UNKNOWN"})
-    # the scope is the *stored* request's, never a body field
-    _rs.admit_scope(PERMISSION_CAPTURE_WRITE, pending.get("farm"), pending.get("plot"),
-                    actor=actor)
+    # CP01-A (F-05): the scope is the *stored* request's, never a body field, so a caller
+    # who is not a member of that scope must not be able to tell this request from one that
+    # does not exist. `admit_record` derives the scope from the record and answers the same
+    # 404 body as the branch above; a caller who *is* a member but lacks the role still gets
+    # a real 403, and no other exception is masked.
+    _rs.admit_record(PERMISSION_CAPTURE_WRITE, pending,
+                     actor=actor, not_found={"code": "CAPTURE_REQUEST_UNKNOWN"})
     if pending.get("state") not in ("pending_consumer", "requested", "open"):
         raise HTTPException(status_code=409,
                             detail={"code": "CAPTURE_REQUEST_NOT_PENDING",
@@ -354,7 +379,12 @@ def capture_status(capture_id: str, actor=Depends(g01_scope.current_actor)):
     if receipt is None:
         raise HTTPException(status_code=404, detail={"code": "CAPTURE_UNKNOWN"})
     scope = (receipt.get("identity") or {}).get("scope") or {}
-    _rs.admit_scope(PERMISSION_CAPTURE_READ, scope.get("farm"), scope.get("plot"), actor=actor)
+    # CP01-A (F-05): a capture outside the caller's scope answers exactly like one that
+    # never existed -- same status, same body. An explicit scope the caller supplied is
+    # *not* this path; it is refused with 403 by admit_scope on the list boundary.
+    _rs.admit_record(PERMISSION_CAPTURE_READ, {"farm": scope.get("farm"),
+                                               "plot": scope.get("plot")},
+                     actor=actor, not_found={"code": "CAPTURE_UNKNOWN"})
     status = lifecycle.status(capture_id)
     return {
         "contract": CAPTURE_CONTRACT,
@@ -377,7 +407,11 @@ async def run_capture_inference(capture_id: str, actor=Depends(g01_scope.current
     if receipt is None:
         raise HTTPException(status_code=404, detail={"code": "CAPTURE_UNKNOWN"})
     scope = (receipt.get("identity") or {}).get("scope") or {}
-    _rs.admit_scope(PERMISSION_CAPTURE_WRITE, scope.get("farm"), scope.get("plot"), actor=actor)
+    # CP01-A (F-05): same masking as the read above -- and because the admission happens
+    # before any execution, a refused caller causes no durable mutation at all.
+    _rs.admit_record(PERMISSION_CAPTURE_WRITE, {"farm": scope.get("farm"),
+                                                "plot": scope.get("plot")},
+                     actor=actor, not_found={"code": "CAPTURE_UNKNOWN"})
     status = lifecycle.status(capture_id)
     job_id = status.get("job_id")
     if not job_id:
@@ -460,7 +494,8 @@ def list_alerts(farm: str | None = None, plot: str | None = None, state: str | N
     for alert in store.alerts():
         if alert.get("tenant_id") != _tenant():
             continue
-        if not _visible(is_global, scopes, alert.get("farm_id"), alert.get("plot_id")):
+        if not _selected(is_global, scopes, farm, plot,
+                         alert.get("farm_id"), alert.get("plot_id")):
             continue
         if wanted and str(alert.get("state") or "").upper() not in wanted:
             continue
@@ -485,7 +520,8 @@ def alerts_summary(farm: str | None = None, plot: str | None = None,
     for alert in store.alerts():
         if alert.get("tenant_id") != _tenant():
             continue
-        if not _visible(is_global, scopes, alert.get("farm_id"), alert.get("plot_id")):
+        if not _selected(is_global, scopes, farm, plot,
+                         alert.get("farm_id"), alert.get("plot_id")):
             continue
         key = str(alert.get("state") or "UNKNOWN").upper()
         counts[key] = counts.get(key, 0) + 1
@@ -534,7 +570,10 @@ async def sync_alerts(item: AlertSyncIn, actor=Depends(g01_scope.current_actor))
 
     g02_result = {"admitted": [], "skipped": []}
     try:
-        g02_result = lifecycle.admit_g02()
+        # CP01-A (F-05d): the explicit scope authorizes the call *and* selects what may be
+        # admitted. Without this, a caller in one farm could make G04 create alerts from
+        # another farm's producer facts -- a durable write outside the scope it named.
+        g02_result = lifecycle.admit_g02(scope=(item.farm, item.plot))
     except Exception as exc:                           # noqa: BLE001 - reported, not hidden
         g02_result = {"admitted": [], "skipped": [{"reason": getattr(exc, "code", None)
                                                    or type(exc).__name__}]}
