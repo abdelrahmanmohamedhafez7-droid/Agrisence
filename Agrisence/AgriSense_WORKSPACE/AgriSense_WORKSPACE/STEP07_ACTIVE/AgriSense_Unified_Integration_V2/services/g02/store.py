@@ -63,6 +63,23 @@ OP_BINDING_READ = "g02-authority-binding-read"
 #: Owner-store (delegated) operations, with the lane that owns the store they open.
 DELEGATED_OPERATIONS = {OP_VENT_READ: "F02", OP_BINDING_READ: "G01"}
 
+#: GC-G02-S03-R1: the sealed claim identity. It is a digest of everything that decides
+#: *whose* claim this is, sealed when the lease is taken and recomputed by the effect
+#: boundary from the durable row. A claim whose identity was re-labelled afterwards --
+#: different subject, session, scope, family, mode, owner, token or fence -- is refused
+#: rather than re-authorized on the strength of its new credentials.
+_SEAL_FIELDS = ("job_id", "attempt_no", "fence", "lease_owner", "lease_token", "subject",
+                "authz_session", "job_family", "mode", "farm", "plot", "resource")
+
+
+def sealed_claim_digest(values: dict) -> str:
+    import hashlib
+
+    material = "|".join("" if values.get(name) is None else str(values.get(name))
+                        for name in _SEAL_FIELDS)
+    return hashlib.sha256(material.encode("utf-8")).hexdigest()
+
+
 #: Operations the scheduler may open. Every one of them is instrumented.
 OPERATIONS = (OP_INSTALL, OP_SCHEDULE, OP_ENQUEUE, OP_CLAIM, OP_COMPLETE,
               OP_HEARTBEAT, OP_RECONCILE, OP_CAMERA, OP_READ, OP_MATERIALIZE, OP_PROBE,
@@ -576,6 +593,15 @@ class SchedulerStore:
                     fence = int(conn.execute(
                         "SELECT fence FROM g02_job WHERE job_id=?", (row[0],)).fetchone()[0])
                     attempt_no = int(row[8]) + 1
+                    # seal the claim identity in the SAME transaction that grants it
+                    sealed = {"job_id": row[0], "attempt_no": attempt_no, "fence": fence,
+                              "lease_owner": worker_id, "lease_token": token,
+                              "subject": row[5], "authz_session": row[11],
+                              "job_family": row[1], "mode": row[12], "farm": row[2],
+                              "plot": row[3], "resource": row[4]}
+                    seal = sealed_claim_digest(sealed)
+                    conn.execute("UPDATE g02_job SET claim_seal=? WHERE job_id=?",
+                                 (seal, row[0]))
                     conn.execute(
                         "INSERT INTO g02_attempt (attempt_id, job_id, attempt_no, worker_id,"
                         " fence, started_at_utc, outcome) VALUES (?,?,?,?,?,?,'executing')",
@@ -591,7 +617,7 @@ class SchedulerStore:
                         "max_attempts": row[9], "fence": fence,
                         "lease_owner": worker_id, "lease_token": token,
                         "lease_expires_at_utc": expires,
-                        "authz_session": row[11], "mode": row[12],
+                        "authz_session": row[11], "mode": row[12], "seal": seal,
                     }
                     break
                 conn.commit()
@@ -638,7 +664,8 @@ class SchedulerStore:
     # -- completion -------------------------------------------------------- #
     def complete(self, claim: dict, *, outcome_code: str, effect_kind: str,
                  detail: dict | None = None, now: datetime | None = None,
-                 effect_state: str = EFFECT_COMMITTED) -> dict:
+                 effect_state: str = EFFECT_COMMITTED,
+                 connection: sqlite3.Connection | None = None) -> dict:
         """Record the effect receipt and the terminal state in ONE transaction.
 
         Either both are durable or neither is. That is what makes "terminated after the
@@ -646,6 +673,17 @@ class SchedulerStore:
         receipt is the evidence, and reconciliation completes the job from it.
         """
         moment = now or utc_now()
+        if connection is not None:
+            # GC-G02-S03-R1: the caller already holds this store's write transaction and
+            # the G01 exclusion (the effect boundary). The receipt is the protected
+            # mutation, so it is written on THAT transaction rather than on a second
+            # connection that would have to wait for the caller's own lock.
+            self._complete_on(connection, claim, outcome_code=outcome_code,
+                              effect_kind=effect_kind, detail=detail, moment=moment,
+                              effect_state=effect_state)
+            connection.commit()
+            return {"job_id": claim["job_id"], "state": "completed",
+                    "outcome_code": outcome_code}
         with self._connection(OP_COMPLETE) as conn:
             try:
                 self._begin(conn)
@@ -678,6 +716,32 @@ class SchedulerStore:
                     conn.execute("ROLLBACK")
                 raise
         return {"job_id": claim["job_id"], "state": "completed", "outcome_code": outcome_code}
+
+    def _complete_on(self, conn, claim: dict, *, outcome_code: str, effect_kind: str,
+                     detail: dict | None, moment, effect_state: str) -> None:
+        """The receipt mutation itself, on whatever transaction the caller protects."""
+        self._assert_fence(conn, claim, now=moment)
+        conn.execute(
+            "INSERT INTO g02_effect_receipt (idempotency_key, job_id, job_family,"
+            " effect_kind, recorded_at_utc, detail_json) VALUES (?,?,?,?,?,?)"
+            " ON CONFLICT(idempotency_key) DO NOTHING",
+            (claim["idempotency_key"], claim["job_id"], claim["job_family"],
+             effect_kind, iso(moment), json.dumps(detail or {}, sort_keys=True)))
+        conn.execute(
+            "UPDATE g02_job SET state='completed', outcome_code=?, outcome_detail=?,"
+            " effect_state=?, completed_at_utc=?, lease_owner=NULL,"
+            " lease_token=NULL, lease_expires_at_utc=NULL, updated_at_utc=?"
+            " WHERE job_id=? AND state='leased' AND fence=?",
+            (outcome_code, json.dumps(detail or {}, sort_keys=True), effect_state,
+             iso(moment), iso(moment), claim["job_id"], claim["fence"]))
+        conn.execute(
+            "UPDATE g02_attempt SET finished_at_utc=?, outcome='completed', detail=?"
+            " WHERE job_id=? AND attempt_no=?",
+            (iso(moment), json.dumps(detail or {}, sort_keys=True),
+             claim["job_id"], claim["attempt_no"]))
+        self._audit(conn, actor=claim["lease_owner"], action="complete",
+                    subject=claim["job_id"],
+                    detail={"outcome": outcome_code, "effect": effect_kind}, now=moment)
 
     def fail(self, claim: dict, *, error_kind: str, detail: str, retryable: bool = True,
              now: datetime | None = None) -> dict:
@@ -748,6 +812,11 @@ class SchedulerStore:
                     "UPDATE g02_attempt SET finished_at_utc=?, outcome='blocked',"
                     " error_kind=?, detail=? WHERE job_id=? AND attempt_no=?",
                     (iso(moment), code, detail, claim["job_id"], claim["attempt_no"]))
+                # GC-G02-S03-R1: the terminal disposition and its P7 handoff are ONE
+                # durable fact. A process that dies between them cannot leave a blocked
+                # job without the event that fact requires.
+                self._handoff_in_transaction(conn, claim["job_id"], now=moment,
+                                             actor=claim.get("lease_owner"))
                 conn.commit()
             except BaseException:
                 if conn.in_transaction:
@@ -886,6 +955,10 @@ class SchedulerStore:
                                 detail={"family": item["family"], "owner": item["owner"],
                                         "fence": fence, "disposition": disposition},
                                 now=moment)
+                    # GC-G02-S03-R1: a recovered or uncertain disposition is a fact a
+                    # consumer must be able to rely on, so it is written in the same
+                    # transaction as the reconciliation that decided it.
+                    self._handoff_in_transaction(conn, job_id, now=moment, actor="reconciler")
                     recovered.append({"job_id": job_id, "state": state, "code": code,
                                       "effect_state": disposition})
                 conn.commit()
@@ -1113,6 +1186,94 @@ class SchedulerStore:
                     conn.execute("ROLLBACK")
                 raise
         return event
+
+    @staticmethod
+    def _handoff_event_row(conn, job_id: str, *, now, actor=None) -> dict | None:
+        """Build the handoff an outcome requires, from the durable row itself."""
+        from services.g02 import handoff
+
+        row = conn.execute(
+            "SELECT job_id, job_family, schedule_id, state, attempt_count, fence,"
+            " outcome_code, outcome_detail, effect_state, scope_farm, scope_plot,"
+            " scope_resource, subject, mode, updated_at_utc, occurrence_key"
+            " FROM g02_job WHERE job_id=?",
+            (job_id,)).fetchone()
+        if row is None:
+            return None
+        job = {"job_id": row[0], "job_family": row[1], "schedule_id": row[2], "state": row[3],
+               "attempt_count": row[4], "fence": row[5], "outcome_code": row[6],
+               "outcome_detail": row[7], "effect_state": row[8], "farm": row[9],
+               "plot": row[10], "resource": row[11], "subject": row[12], "mode": row[13],
+               "updated_at_utc": row[14], "occurrence_key": row[15]}
+        kind = handoff.kind_for(job)
+        if kind is None:
+            return None
+        return handoff.build(job, kind=kind, now=now, worker_id=actor, environment="broker")
+
+    def _handoff_in_transaction(self, conn, job_id: str, *, now, actor=None) -> dict | None:
+        """Insert the required handoff event inside the caller's transaction."""
+        event = self._handoff_event_row(conn, job_id, now=now, actor=actor)
+        if event is None:
+            return None
+        return self._handoff_insert(conn, event, now=now)
+
+    @staticmethod
+    def _handoff_insert(conn, event: dict, *, now) -> dict:
+        event = dict(event)
+        event["recorded_at_utc"] = iso(now)
+        conn.execute(
+            "INSERT INTO g02_audit (audit_id, at_utc, actor, action, subject, detail_json)"
+            " VALUES (?,?,?,?,?,?) ON CONFLICT(audit_id) DO NOTHING",
+            (f"handoff:{event['event_id']}", iso(now), "g02-scheduler",
+             SchedulerStore.HANDOFF_ACTION, event["source"]["job_id"],
+             json.dumps(event, sort_keys=True)))
+        return event
+
+    def reconcile_handoffs(self, *, now: datetime | None = None) -> dict:
+        """Emit every required handoff that durable state says is missing.
+
+        The terminal write and its handoff are atomic, so in a healthy store this is a
+        no-op. It exists because "atomic" is a claim about one build, while recovery must
+        hold for stores written by an older one -- and because an uncertain or recovered
+        disposition is emitted outside that transaction by design. Identity is
+        deterministic, so running this any number of times, in any process, cannot produce
+        a duplicate.
+        """
+        from services.g02 import handoff
+
+        moment = now or utc_now()
+        emitted = []
+        existing = {row["detail"].get("event_id") for row in self.audit()
+                    if row["action"] == self.HANDOFF_ACTION}
+        for job in self.jobs():
+            required = handoff.kind_for(job)
+            if required is None:
+                continue
+            identity = handoff.event_id(job, required)
+            if identity in existing:
+                continue
+            emitted.append(self.emit_handoff(job, kind=required, now=moment))
+            existing.add(identity)
+        return {"emitted": len(emitted), "events": emitted}
+
+    def emit_handoff(self, job: dict, *, kind: str, now: datetime | None = None,
+                     worker_id: str | None = None) -> dict:
+        """Emit one handoff for a job inside its own transaction (idempotent)."""
+        from services.g02 import handoff
+
+        moment = now or utc_now()
+        event = handoff.build(job, kind=kind, now=moment, worker_id=worker_id,
+                              environment=self.environment)
+        with self._connection(OP_HANDOFF) as conn:
+            try:
+                self._begin(conn)
+                written = self._handoff_insert(conn, event, now=moment)
+                conn.commit()
+            except BaseException:
+                if conn.in_transaction:
+                    conn.execute("ROLLBACK")
+                raise
+        return written
 
     def handoff_events(self, *, farm=None, plot=None, kind=None) -> list[dict]:
         """Read the handoff stream, optionally constrained to one authorized scope."""

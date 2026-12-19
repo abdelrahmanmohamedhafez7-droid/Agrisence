@@ -54,6 +54,25 @@ class HandoffRefused(RuntimeError):
     """The event is not admissible. Never written partially."""
 
 
+def kind_for(job: dict) -> str | None:
+    """The one required handoff kind for a durable job, or ``None`` when none is due.
+
+    This is the crosswalk, and it is the single implementation of it: the store uses it to
+    write the event atomically with the terminal disposition, and reconciliation uses it to
+    decide what a restart owes. Silence is still a decision, and it is made here.
+    """
+    if job.get("effect_state") == "EFFECT_OUTCOME_UNCERTAIN":
+        return KIND_OUTCOME_UNCERTAIN
+    # A job a reconciler finished after proving the effect is a *recovery* whoever proved
+    # it: the durable receipt (``EFFECT_RECONCILED``) and the domain probe
+    # (``EFFECT_COMMITTED``) are two readings of the same fact, not two kinds of outcome.
+    if job.get("effect_state") in ("EFFECT_RECONCILED", "EFFECT_COMMITTED"):
+        return KIND_RECOVERY
+    if job.get("outcome_code") == "RECONCILED_AFTER_EFFECT":
+        return KIND_RECOVERY
+    return _STATE_CROSSWALK.get(job.get("state"))
+
+
 def event_id(job: dict, kind: str) -> str:
     """A stable identity over the fields that define the event. Not a random token."""
     material = "|".join(str(part) for part in (
@@ -115,9 +134,7 @@ def emit(store, job: dict, *, kind: str, now, worker_id: str | None = None,
 def from_job_state(store, job: dict, *, now, worker_id: str | None = None,
                    policy: dict | None = None) -> dict | None:
     """Emit only when the durable state says an event is warranted, else nothing."""
-    kind = _STATE_CROSSWALK.get(job.get("state"))
-    if job.get("effect_state") == "EFFECT_OUTCOME_UNCERTAIN":
-        kind = KIND_OUTCOME_UNCERTAIN
+    kind = kind_for(job)
     if kind is None:
         return None
     return emit(store, job, kind=kind, now=now, worker_id=worker_id, policy=policy)
@@ -168,6 +185,6 @@ def status() -> dict:
 
 
 __all__ = ["P7_PIN", "P7_REF", "HANDOFF_VERSION", "KINDS", "KIND_TERMINAL_FAILURE",
-           "KIND_BLOCKED_DEPENDENCY", "KIND_OUTCOME_UNCERTAIN", "KIND_RECOVERY",
+           "KIND_BLOCKED_DEPENDENCY", "KIND_OUTCOME_UNCERTAIN", "KIND_RECOVERY", "kind_for",
            "HandoffRefused", "event_id", "build", "emit", "from_job_state", "export",
            "readback", "status"]

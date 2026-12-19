@@ -309,6 +309,33 @@ def verify_policy_identity_durable(conn, policy) -> str:
     return digest
 
 
+#: The approved policy selectors a *trusted deployment configuration* may name.
+#
+# GC-G02-S03-R1: the owner-thread projection used to run with ``policy=None``, so every
+# channel it projected was ``UNKNOWN``/``THRESHOLD_POLICY_UNAPPROVED`` and no scheduled
+# occurrence could ever read a *fresh* authoritative value through the operational path.
+# Policy selection stays out of the caller's hands (a request that carries one is refused);
+# it is configuration, and this is the only place a selector resolves.
+APPROVED_POLICY_SELECTORS = {}
+
+
+def select_approved_policy(selector):
+    """Resolve a trusted-configuration selector to its approved policy.
+
+    An unknown selector is refused rather than defaulted: silently running with "no
+    policy" would make every projected channel UNKNOWN while the deployment believed it
+    had selected thresholds.
+    """
+    if selector is None or selector == "":
+        return None
+    policy = APPROVED_POLICY_SELECTORS.get(selector)
+    if policy is None:
+        raise PolicyError(f"unknown or unapproved projection policy selector {selector!r}")
+    if not policy.approved:
+        raise PolicyError(f"projection policy {selector!r} is not approved")
+    return policy
+
+
 SYNTHETIC_TEST_POLICY = FreshnessPolicy(
     policy_id='f02c-synthetic-simulation',
     version=1,
@@ -321,6 +348,8 @@ SYNTHETIC_TEST_POLICY = FreshnessPolicy(
     source_age_limit_seconds=3600,
     evaluation_interval_seconds=30,
 )
+
+APPROVED_POLICY_SELECTORS['synthetic_test_policy'] = SYNTHETIC_TEST_POLICY
 
 
 # --------------------------------------------------------------------------- #

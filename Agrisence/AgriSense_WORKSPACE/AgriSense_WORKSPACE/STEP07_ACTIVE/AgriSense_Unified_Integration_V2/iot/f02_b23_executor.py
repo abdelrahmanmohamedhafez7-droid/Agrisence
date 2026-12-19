@@ -264,7 +264,7 @@ class SimulationExecutor:
     def __init__(self, directory, *, environment: str, capacity: int=64,
                  require_g01_authorization: bool=False, g01_binding_reader=None,
                  g01_live_authority_reader=None, g01_ordering_guard=None,
-                 projection_guard=None):
+                 projection_guard=None, projection_policy=None):
         if type(capacity) is not int or not 1<=capacity<=256:raise ValueError('capacity must be 1..256')
         # GC-S17 CP01/CP02. An executor opened for the OPERATIONAL ingress requires a sealed
         # G01 authorization on every ingest and a server-owned G01 binding reader, and it
@@ -297,12 +297,24 @@ class SimulationExecutor:
         # enqueue time -- and closed only after the projection has committed.
         if projection_guard is not None and not hasattr(projection_guard, 'open'):
             raise ProvisioningError('projection_guard must expose open(request)')
+        # GC-G02-S03-R1: the freshness policy is TRUSTED CONFIGURATION, resolved by the
+        # deployment before the executor is opened. It is deliberately not a request field
+        # (a caller-supplied selector is still refused), and an unapproved policy is
+        # refused here rather than projected as "no policy" -- which would silently make
+        # every channel UNKNOWN.
+        if projection_policy is not None:
+            if not getattr(projection_policy, 'approved', False):
+                raise ProvisioningError('projection policy is not approved')
+            if not getattr(projection_policy, 'policy_id', None) or not isinstance(
+                    getattr(projection_policy, 'version', None), int):
+                raise ProvisioningError('projection policy is not identifiable')
         self._directory=directory;self._environment=environment
         self._require_g01_authorization=require_g01_authorization
         self._g01_binding_reader=g01_binding_reader
         self._g01_live_reader=g01_live_authority_reader
         self._g01_ordering_guard=g01_ordering_guard
         self._projection_guard=projection_guard
+        self._projection_policy=projection_policy
         self._queue=queue.Queue(maxsize=capacity)
         self._mutex=threading.Lock();self._started=threading.Event()
         self._thread=None;self._accepting=False;self._error=None
@@ -372,7 +384,7 @@ class SimulationExecutor:
                                 raise ProvisioningError(
                                     'projection does not accept a caller-supplied policy '
                                     'selector; approved configuration selects it')
-                            policy=None
+                            policy=self._projection_policy
                             summary={'cycle_id': request.cycle_id,
                                      'environment': request.environment,
                                      'outcome': 'completed', 'nodes': 0, 'channels': 0,

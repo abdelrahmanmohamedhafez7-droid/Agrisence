@@ -142,13 +142,23 @@ def run(holder, config, report):
         # be attached later would be a boundary an operator could forget.
         projection_guard = prepared.guard
 
+    # GC-G02-S03-R1: the approved freshness policy is selected by trusted deployment
+    # configuration (never by a scheduler request), so the owner thread projects real
+    # channel freshness instead of running with no policy at all.
+    projection_policy = None
+    selector = config.get('projection_policy')
+    if selector is not None:
+        from iot.f02c_contracts import select_approved_policy
+        projection_policy = select_approved_policy(selector)
+
     try:
         with SimulationExecutor(config['f02_root'], environment='broker', capacity=8,
                                 require_g01_authorization=True,
                                 g01_binding_reader=g01_binding_reader,
                                 g01_live_authority_reader=g01_live_authority_reader,
                                 g01_ordering_guard=g01_ordering_guard,
-                                projection_guard=projection_guard) as executor:
+                                projection_guard=projection_guard,
+                                projection_policy=projection_policy) as executor:
             gateway = Gateway(executor=executor, environment='broker', transport=transport,
                 clock=clock, ledger_conn=holder, node_topics=config['node_topics'],
                 backend_root=config['backend_root'], domain_domains=domains,

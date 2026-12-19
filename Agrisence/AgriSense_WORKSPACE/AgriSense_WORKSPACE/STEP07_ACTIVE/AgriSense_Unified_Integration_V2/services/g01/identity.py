@@ -841,6 +841,22 @@ class G01Authority:
         except sqlite3.Error:
             pass
 
+    def revalidate(self, actor: VerifiedActor, permission: str, *, connection,
+                   farm: str | None = None, plot: str | None = None) -> VerifiedActor:
+        """Re-derive the actor and its permission ON A CONNECTION THE CALLER HOLDS.
+
+        GC-G02-S03-R1. A caller that already holds this store's writer exclusion (the
+        accepted ``binding_ordering_guard``) cannot open a second writing connection: its
+        audit insert would have to wait for a lock it itself holds. This entry point is
+        therefore a READ -- authoritative actor, then the permission matrix -- performed
+        inside the exclusion, on the excluded connection. The allow-audit for the decision
+        belongs to the caller's own durable record (the scheduler's effect receipt and
+        audit), which is where the effect is committed.
+        """
+        fresh = self._authoritative_actor(connection, actor)
+        self._check_permission(fresh, permission, farm, plot)
+        return fresh
+
     def require(self, actor: VerifiedActor, permission: str, *,
                 farm: str | None = None, plot: str | None = None) -> VerifiedActor:
         """Deny-by-default check against *authoritative* state, not the snapshot."""

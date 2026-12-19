@@ -33,11 +33,13 @@ only thing the executor can do with it is run one projection under it.
 """
 from __future__ import annotations
 
+import os
 import threading
 
 from services.g02 import authz
 from services.g02.store import (EFFECT_OUTCOME_UNCERTAIN, OP_EFFECT_GUARD, SchedulerError,
-                                SchedulerStore, StaleWorkerRefused, iso, parse, utc_now)
+                                SchedulerStore, StaleWorkerRefused, iso, parse,
+                                sealed_claim_digest, utc_now)
 
 
 class EffectOrderingRefused(SchedulerError):
@@ -76,17 +78,25 @@ class EffectBoundary:
     """
 
     def __init__(self, store: SchedulerStore, *, cycle_id: str, environment: str,
-                 authority=None, clock=None):
+                 authority=None, clock=None, pause=None, hold_authority_exclusion=True,
+                 exclusion_timeout_s: float = 5.0, require_exclusion: bool = False):
         self._store = store
         self._cycle_id = cycle_id
         self._environment = environment
         self._authority = authority
         self._clock = clock or utc_now
+        self._pause = pause
+        self._hold_exclusion = hold_authority_exclusion
+        self._require_exclusion = require_exclusion
+        self._exclusion_timeout_s = exclusion_timeout_s
         self._conn = None
         self._context = None
+        self._authority_guard = None
+        self._authority_guard_context = None
         self.job: dict | None = None
         self.claim: dict | None = None
         self.authorization = None
+        self.exclusion: dict | None = None
 
     # -- acquisition ------------------------------------------------------ #
     def __enter__(self) -> "EffectBoundary":
@@ -134,26 +144,155 @@ class EffectBoundary:
                 raise StaleWorkerRefused(
                     f"the lease on {job_id} expired at {deadline}; an expired deadline is "
                     f"not permission to write the domain effect")
+            # (a) the SEALED claim identity, not a reconstruction. The digest was sealed
+            # when the lease was granted; recomputing it from the durable row proves the
+            # claim still describes the same identity (subject, session, scope, family,
+            # mode, owner, token, fence, attempt). A row whose identity was re-labelled --
+            # or re-derived from credentials that changed since -- does not match.
+            seal_row = conn.execute(
+                "SELECT claim_seal FROM g02_job WHERE job_id=?", (job_id,)).fetchone()
+            stored_seal = seal_row[0] if seal_row else None
+            recomputed = sealed_claim_digest({
+                "job_id": job_id, "attempt_no": job["attempt_count"],
+                "fence": job["fence"], "lease_owner": job["lease_owner"],
+                "lease_token": self._lease_token(conn, job_id, job["fence"]),
+                "subject": job["subject"], "authz_session": job["authz_session"],
+                "job_family": job["job_family"], "mode": job["mode"],
+                "farm": job["farm"], "plot": job["plot"], "resource": job["resource"]})
+            if not stored_seal or stored_seal != recomputed:
+                raise EffectOrderingRefused(
+                    "CLAIM_SEAL_MISMATCH: the durable claim identity no longer matches the "
+                    "identity sealed when the lease was granted; authority is not re-derived "
+                    "for a claim that was re-labelled")
             self.job = job
             self.claim = {"job_id": job_id, "lease_owner": job["lease_owner"],
                           "lease_token": self._lease_token(conn, job_id, job["fence"]),
-                          "fence": job["fence"]}
+                          "fence": job["fence"], "seal": recomputed}
+            # (b) G01 WRITER EXCLUSION, held through the domain commit.
+            # The scheduler store's BEGIN IMMEDIATE protects scheduler mutations and
+            # nothing else: the G01 authority store is a separate file, so a revocation
+            # could commit between the last authority read and the domain commit and be
+            # silently ignored. The accepted G01 mechanism closes exactly that interval
+            # (allocation admission + BEGIN IMMEDIATE on the authority store, through the
+            # managed opener), so it is acquired BEFORE the final read and released only
+            # after the caller's domain commit. Lock order, always:
+            #     scheduler store -> G01 authority -> F02
+            # which is the order the accepted ingress path already uses (G01 -> F02), so
+            # no cycle can be formed.
+            if self._hold_exclusion:
+                self._acquire_authority_exclusion()
             # authority is re-derived *here*, after dequeue, inside the guard's window.
             # The composition hands in the operational authority object, so the same
             # six-dimension decision the worker uses is the one taken at the boundary.
+            held = self._excluded_connection()
             if self._authority is None:
-                self.authorization = authz.authorize(job)
+                self.authorization = authz.authorize(job, connection=held)
             elif hasattr(self._authority, "authorize"):
-                self.authorization = self._authority.authorize(job)
+                self.authorization = (self._authority.authorize(job, connection=held)
+                                      if held is not None else self._authority.authorize(job))
             else:
-                self.authorization = authz.authorize(job, authority=self._authority)
+                self.authorization = authz.authorize(job, authority=self._authority,
+                                                     connection=held)
             if not self.authorization.allowed:
                 raise EffectOrderingRefused(
                     f"{self.authorization.code}: {self.authorization.detail}")
+            # (c) scope correspondence: allocation-wide monitoring is not farm-scoped work,
+            # and farm-scoped work is not allocation-wide. The decision's scope must be the
+            # job's scope, in the class the family declares.
+            self._require_scope_correspondence(job)
+            if callable(self._pause):
+                # a named statement for causal controls: the final authority read has
+                # happened and the exclusion is held; another process may now try to
+                # revoke, and the ordering is exactly what the control measures.
+                self._pause(self)
             return self
         except BaseException:
             self.close()
             raise
+
+    # -- exclusion and correspondence ------------------------------------- #
+    def _authority_db(self) -> str | None:
+        """The allocation's accepted G01 authority store, from the composition."""
+        import os
+
+        authority = getattr(self._authority, "authority", None)
+        path = getattr(authority, "db_path", None)
+        if path:
+            return path
+        allocation = getattr(self._authority, "allocation", None)
+        if allocation:
+            candidate = os.path.join(str(allocation), authz.AUTHORITY_DB)
+            return candidate if os.path.isfile(candidate) else None
+        return None
+
+    def _acquire_authority_exclusion(self) -> None:
+        from services.g01.device_authority import DeviceAuthorityRefused, binding_ordering_guard
+
+        path = self._authority_db()
+        if path is None:
+            if not self._require_exclusion:
+                # a control may compose a non-G01 authority object; there is then no
+                # authority store to exclude, and no claim of exclusion is made
+                self.exclusion = {"held": False, "reason": "no authority store composed"}
+                return
+            raise EffectOrderingRefused(
+                "AUTHORITY_EXCLUSION_UNAVAILABLE: no accepted G01 authority store is "
+                "composed, so no writer exclusion can be held across the effect")
+        guard = binding_ordering_guard(timeout_s=self._exclusion_timeout_s, db_path=path)
+        try:
+            handle = guard.__enter__()
+            import sqlite3
+
+            handle.row_factory = sqlite3.Row    # the authority readers index by column
+            self._authority_guard_handle = handle
+        except DeviceAuthorityRefused as exc:
+            raise EffectOrderingRefused(
+                f"AUTHORITY_EXCLUSION_REFUSED: {exc}") from exc
+        self._authority_guard_context = guard
+        self._authority_guard = True
+        self.exclusion = {"operation": "g01-admission-ordering", "db": path,
+                          "held": True}
+
+    def connection(self):
+        """The transaction this boundary holds, for the protected mutation itself."""
+        return self._conn
+
+    def _excluded_connection(self):
+        """The connection the authority exclusion is held over, if any."""
+        getattr_handle = getattr(self, "_authority_guard_handle", None)
+        return getattr_handle
+
+    def _require_scope_correspondence(self, job: dict) -> None:
+        """Allocation-wide monitoring versus farm-scoped scheduled work.
+
+        The correspondence that matters is between the occurrence's own scope and the
+        scope the decision was taken for: an allocation-wide occurrence (no farm) may not
+        be authorized by a farm-scoped decision, and a farm-scoped occurrence may not be
+        authorized by a decision that does not cover its farm. Monitoring is the family
+        for which allocation-wide is the *expected* class, so a monitoring occurrence that
+        names a plot without a farm is refused as incoherent rather than silently widened.
+        """
+        family = job.get("job_family")
+        farm, plot = job.get("farm"), job.get("plot")
+        scope = getattr(self.authorization, "scope", None)
+        decided_farm = scope.get("farm") if isinstance(scope, dict) else None
+        decided_plot = scope.get("plot") if isinstance(scope, dict) else None
+        if not farm:
+            if plot:
+                raise EffectOrderingRefused(
+                    "SCOPE_CLASS_MISMATCH: an allocation-wide occurrence names no plot")
+            if decided_farm:
+                raise EffectOrderingRefused(
+                    f"SCOPE_CLASS_MISMATCH: an allocation-wide occurrence of {family!r} was "
+                    f"decided for farm {decided_farm!r}")
+            self.exclusion = {**(self.exclusion or {}),
+                              "scope_class": "allocation_wide"}
+            return
+        if decided_farm not in (None, farm) or (plot and decided_plot not in (None, plot)):
+            raise EffectOrderingRefused(
+                f"SCOPE_CLASS_MISMATCH: the decision covers {decided_farm!r}/"
+                f"{decided_plot!r} but the occurrence is {farm!r}/{plot!r}")
+        self.exclusion = {**(self.exclusion or {}), "scope_class": "farm_scoped"}
 
     @staticmethod
     def _lease_token(conn, job_id: str, fence: int) -> str:
@@ -166,6 +305,15 @@ class EffectBoundary:
 
     # -- release ---------------------------------------------------------- #
     def close(self) -> None:
+        # the exclusion is released LAST: the domain commit must already be durable when
+        # the G01 store becomes writable again, or the interval would reopen.
+        guard = self._authority_guard_context
+        self._authority_guard_context = None
+        if guard is not None:
+            try:
+                guard.__exit__(None, None, None)
+            except BaseException:                              # noqa: BLE001 - releasing
+                pass
         if self._context is not None:
             try:
                 self._context.__exit__(None, None, None)
@@ -183,6 +331,8 @@ class EffectBoundary:
         return {"cycle_id": self._cycle_id, "job_id": (self.job or {}).get("job_id"),
                 "fence": (self.claim or {}).get("fence"),
                 "lease_owner": (self.claim or {}).get("lease_owner"),
+                "seal": (self.claim or {}).get("seal"),
+                "exclusion": self.exclusion,
                 "authorization": (getattr(self.authorization, "code", None)
                                   if self.authorization is not None else
                                   EFFECT_OUTCOME_UNCERTAIN)}
@@ -197,8 +347,10 @@ class ProjectionGuard:
     """
 
     def __init__(self, store: SchedulerStore, *, environment: str, authority=None,
-                 clock=None):
+                 clock=None, pause=None, exclusion_timeout_s: float = 5.0):
         self._store = store
+        self._pause = pause
+        self._exclusion_timeout_s = exclusion_timeout_s
         self._environment = environment
         self._authority = authority
         self._clock = clock
@@ -208,7 +360,9 @@ class ProjectionGuard:
     def open(self, request) -> EffectBoundary:
         boundary = EffectBoundary(self._store, cycle_id=request.cycle_id,
                                   environment=self._environment,
-                                  authority=self._authority, clock=self._clock)
+                                  authority=self._authority, clock=self._clock,
+                                  pause=self._pause,
+                                  exclusion_timeout_s=self._exclusion_timeout_s)
         boundary.__enter__()
         with self._lock:
             self.last_boundary = boundary.describe()

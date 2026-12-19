@@ -15,6 +15,7 @@ What this module adds:
 """
 from __future__ import annotations
 
+import contextlib
 import os
 import signal
 import threading
@@ -74,13 +75,17 @@ class ExecutionContext:
     vent_projection: object = None
     #: Typed projection submission to a running F02 owner thread, when one exists.
     projection_submitter: object = None
+    #: True when the operational composition built this worker: a monitoring occurrence
+    #: must then commit through the guarded owner-thread submission, never unguarded.
+    guard_required: bool = False
 
 
 class Worker:
     def __init__(self, config: WorkerConfig, *, store: SchedulerStore | None = None,
                  clock=None, binding_reader=None, scope_reader=None, dispatcher=None,
                  authorize=None, authority=None, sensor_reader=None,
-                 vent_projection=None, projection_submitter=None):
+                 vent_projection=None, projection_submitter=None,
+                 guard_required=False):
         config.validate()
         self.config = config
         self.store = store or SchedulerStore(config.root, environment=config.environment)
@@ -95,6 +100,9 @@ class Worker:
             config.root, binding_reader=binding_reader, scope_reader=scope_reader)
         self._authorize = authorize or self._default_authorize
         self._sensor_reader = sensor_reader
+        #: True when this worker is composed by the operational gateway: a monitoring
+        #: occurrence must then commit through the guarded owner-thread submission.
+        self.guard_required = bool(guard_required)
         self._vent_projection = vent_projection
         self._projection_submitter = projection_submitter
         self._stop = threading.Event()
@@ -133,6 +141,16 @@ class Worker:
         if self.config.reconcile:
             recovered = self.store.reconcile_expired(now=moment,
                                                      probes=self.effect_probes())
+        # GC-G02-S03-R1: the terminal write and its handoff are atomic, so this is normally
+        # a no-op. It runs every cycle anyway: a store written before that guarantee, or a
+        # disposition whose event was emitted outside that transaction, is repaired here
+        # deterministically (identity is derived, so repetition cannot duplicate).
+        handoffs_repaired = 0
+        try:
+            handoffs_repaired = self.store.reconcile_handoffs(now=moment)["emitted"]
+        except Exception as exc:                              # noqa: BLE001 - recorded
+            self.handoff_errors = list(getattr(self, "handoff_errors", [])) + [
+                f"reconcile:{type(exc).__name__}: {exc}"]
         # GC-G02 S02: a schedule that is never materialized is a definition, not work.
         # Every cycle first turns due definitions into durable jobs (transactionally,
         # once per occurrence), then claims them.
@@ -140,7 +158,8 @@ class Worker:
         if self.config.materialize:
             materialized = self.store.materialize_due(now=moment)
         outcome = {"cycle_id": cycle_id, "worker_id": self.config.worker_id,
-                   "recovered": recovered["count"], "claimed": 0, "completed": 0,
+                   "recovered": recovered["count"], "handoffs_repaired": handoffs_repaired,
+                   "claimed": 0, "completed": 0,
                    "deferred": 0, "blocked": 0, "failed": 0,
                    "materialized": len(materialized["materialized"]),
                    "occurrence_duplicates": len(materialized["duplicates"]),
@@ -252,7 +271,8 @@ class Worker:
                                    sensor_reader=self._sensor_reader,
                                    vent_projection=lambda window: self.vent_projection(
                                        claim, window),
-                                   projection_submitter=self._projection_submitter)
+                                   projection_submitter=self._projection_submitter,
+                                   guard_required=self.guard_required)
         handler = handlers.handler_for(claim["job_family"])
         if handler is None:
             code = "HANDLER_NOT_INSTALLED"
@@ -283,10 +303,15 @@ class Worker:
         finally:
             self._stop_renewal(renewal)
         if outcome.kind == "effect":
-            self.store.complete(claim, outcome_code=outcome.code,
-                                effect_kind=outcome.effect_kind or claim["job_family"],
-                                detail=self._effect_detail(decision, outcome),
-                                now=self.now())
+            # GC-G02-S03-R1: for a receipt-only effect the protected mutation IS the
+            # durable receipt, so the receipt is written under the same boundary the
+            # domain commit uses (authority revalidated under held exclusion, claim sealed).
+            with self._receipt_boundary(claim) as boundary:
+                self.store.complete(claim, outcome_code=outcome.code,
+                                    effect_kind=outcome.effect_kind or claim["job_family"],
+                                    detail=self._effect_detail(decision, outcome),
+                                    now=self.now(),
+                                    connection=boundary.connection())
             return {"result": "completed", "code": outcome.code}
         if outcome.kind == "deferred":
             self.store.fail(claim, error_kind=outcome.code, detail=outcome.detail,
@@ -300,6 +325,25 @@ class Worker:
                         retryable=outcome.retryable, now=self.now())
         self._emit_handoff(claim["job_id"])
         return {"result": "failed", "code": outcome.code}
+
+    @contextlib.contextmanager
+    def _receipt_boundary(self, claim: dict):
+        """The protected window around a receipt-only effect's durable mutation."""
+        from services.g02.effects import EffectBoundary
+
+        boundary = EffectBoundary(
+            self.store, cycle_id=f"g02:{claim['job_id']}:{claim.get('attempt_no') or 1}",
+            environment=self.config.environment, authority=self.authority,
+            clock=self._clock,
+            # An operational composition must hold the real G01 writer exclusion across the
+            # protected mutation. It is opt-in only for the least-privilege controls that
+            # compose no authority store at all.
+            require_exclusion=self.guard_required)
+        boundary.__enter__()
+        try:
+            yield boundary
+        finally:
+            boundary.close()
 
     def _emit_handoff(self, job_id: str) -> None:
         """Offer one terminal outcome to the P7 consumer boundary. Never fatal.

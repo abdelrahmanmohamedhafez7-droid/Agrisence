@@ -33,7 +33,7 @@ from __future__ import annotations
 
 import sqlite3
 
-SCHEMA_VERSION = 2
+SCHEMA_VERSION = 3
 COMPONENT = "g02_durable_scheduler"
 
 #: The store file, inside the allocation root.
@@ -192,6 +192,15 @@ _V2_COLUMNS = (
     ("g02_schedule", "authz_session", "TEXT"),
 )
 
+#: Additive v2 -> v3 migration (GC-G02-S03-R1). ``claim_seal`` is the digest of the claim
+#: identity sealed when the lease was taken: job, attempt, fence, owner, token, subject,
+#: session, family, mode and scope. The effect boundary recomputes it from the durable row
+#: and refuses on any difference, so a claim cannot be re-labelled with a different
+#: identity (or different credentials) after it was granted.
+_V3_COLUMNS = (
+    ("g02_job", "claim_seal", "TEXT"),
+)
+
 _INDEXES = (
     "CREATE INDEX IF NOT EXISTS g02_job_claimable ON g02_job (state, available_at_utc)",
     "CREATE INDEX IF NOT EXISTS g02_job_scope ON g02_job (scope_farm, scope_plot, job_family)",
@@ -223,7 +232,7 @@ def install(conn: sqlite3.Connection, *, environment: str, installed_at_utc: str
         if row is None:
             raise SchemaError("g02_meta exists without this component's version row")
         version = int(row[0])
-        if version not in (1, SCHEMA_VERSION):
+        if version not in (1, 2, SCHEMA_VERSION):
             raise SchemaError(
                 f"durable scheduler store is version {version}, this build requires "
                 f"{SCHEMA_VERSION}")
@@ -245,8 +254,8 @@ def install(conn: sqlite3.Connection, *, environment: str, installed_at_utc: str
 
 
 def _migrate(conn: sqlite3.Connection) -> None:
-    """Add the v2 columns to a v1 store in place (additive, idempotent)."""
-    for table, column, definition in _V2_COLUMNS:
+    """Add the v2 and v3 columns in place (additive, idempotent)."""
+    for table, column, definition in (*_V2_COLUMNS, *_V3_COLUMNS):
         columns = {row[1] for row in conn.execute(f"PRAGMA table_info({table})")}
         if not columns:
             continue                      # table not created yet; CREATE covers it

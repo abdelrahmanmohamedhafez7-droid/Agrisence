@@ -45,7 +45,12 @@ def test_the_cli_installs_and_runs_a_cycle_in_an_isolated_allocation(tmp_path):
     allocation.mkdir(mode=0o700)
     installed = _run(["--root", str(allocation), "--environment", "broker", "--install"])
     assert installed.returncode == 0, installed.stderr
-    assert json.loads(installed.stdout)["G02_INSTALL"]["schema_version"] == 2
+    # the durable schema is versioned and additive; the CLI reports the build's own
+    # version rather than a number frozen in a control (v3 adds the sealed claim identity)
+    from services.g02 import schema
+
+    assert json.loads(installed.stdout)["G02_INSTALL"]["schema_version"] == \
+        schema.SCHEMA_VERSION
     once = _run(["--root", str(allocation), "--environment", "broker", "--once",
                  "--worker-id", "cli-worker"])
     assert once.returncode == 0, once.stderr

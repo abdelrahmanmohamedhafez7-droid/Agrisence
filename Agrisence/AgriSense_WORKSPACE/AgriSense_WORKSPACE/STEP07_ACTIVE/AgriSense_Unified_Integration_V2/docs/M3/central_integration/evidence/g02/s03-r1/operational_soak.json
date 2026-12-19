@@ -1,0 +1,35 @@
+{
+  "accepted_ingest": 160,
+  "actuation": "NONE",
+  "blocked": 110,
+  "blocked_codes": {
+    "camera.capture.request": [
+      "CAMERA_CONSUMER_UNAVAILABLE"
+    ],
+    "climate.ventilation.advisory": [
+      "SENSOR_NOT_AUTHORIZED",
+      "SENSOR_UNAVAILABLE"
+    ],
+    "soil.irrigation.advisory": [
+      "SENSOR_NOT_AUTHORIZED",
+      "SENSOR_UNAVAILABLE"
+    ]
+  },
+  "elapsed_s": 323.5,
+  "handoff_events": 444,
+  "http_requests": 0,
+  "jobs": 445,
+  "projection_cycles": 324,
+  "published": 160,
+  "receipts": {
+    "camera.capture.request": 0,
+    "climate.ventilation.advisory": 0,
+    "monitoring.projection": 324,
+    "soil.irrigation.advisory": 0,
+    "soil.nutrition.assessment": 11
+  },
+  "windows": [
+    "window:a",
+    "window:b"
+  ]
+}

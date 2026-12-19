@@ -116,8 +116,8 @@ def _denial(code: str, detail: str, *, dimensions: dict, subject=None, session=N
 
 
 def authorize(job: dict, *, authority=None, binding_reader=None, scope_reader=None,
-              reader_unavailable_code: str = "AUTHORITY_CONFIGURATION_MISSING"
-              ) -> Authorization:
+              reader_unavailable_code: str = "AUTHORITY_CONFIGURATION_MISSING",
+              connection=None) -> Authorization:
     """Re-derive execution authority for one job, across every dimension.
 
     Nothing here is a snapshot: ``authority.require`` re-reads the session, the account
@@ -170,8 +170,14 @@ def authorize(job: dict, *, authority=None, binding_reader=None, scope_reader=No
                        f"the accepted G01 identity module is unavailable: {exc}")
     actor = actor_cls(user_id=subject, session_id=session, domain="human")
     try:
-        fresh = authority.require(actor, permission, farm=job.get("farm"),
-                                  plot=job.get("plot"))
+        if connection is not None and hasattr(authority, "revalidate"):
+            # the caller holds the authority store's writer exclusion; the revalidation is
+            # a read on that excluded connection (see G01Authority.revalidate)
+            fresh = authority.revalidate(actor, permission, connection=connection,
+                                         farm=job.get("farm"), plot=job.get("plot"))
+        else:
+            fresh = authority.require(actor, permission, farm=job.get("farm"),
+                                      plot=job.get("plot"))
     except Exception as exc:                                  # noqa: BLE001 - fail closed
         name = type(exc).__name__
         message = str(exc)
@@ -259,9 +265,13 @@ class OperationalAuthority:
     """
 
     def __init__(self, *, authority=None, binding_reader=None, scope_reader=None,
-                 allocation: str | None = None, reason: str = ""):
+                 allocation: str | None = None, reason: str = "", opener=None):
         self.authority = authority
         self.allocation = allocation
+        #: The owner-population ledger the *default* binding reader opens on. Production
+        #: leaves it ``None`` and the reader makes its own declared campaign; A06 passes the
+        #: joint population so the delegated open is reconciled where it is observed.
+        self._opener = opener
         self._binding_reader = binding_reader or self._default_binding_reader()
         self._scope_reader = scope_reader
         self.reason = reason or ("" if authority is not None else
@@ -278,7 +288,8 @@ class OperationalAuthority:
             from services.g01 import device_authority
             from services.g01.sqlite_open_reconciliation import ManagedSqliteOpener
             from services.g02.store import OP_BINDING_READ
-            opener = ManagedSqliteOpener(campaign_id="g02-authority-binding")
+            opener = self._opener or ManagedSqliteOpener(
+                campaign_id="g02-authority-binding")
             with opener.managed_connection(authority.db_path,
                                            operation_id=OP_BINDING_READ,
                                            isolation_level=None,
@@ -289,7 +300,7 @@ class OperationalAuthority:
 
     @classmethod
     def from_allocation(cls, root: str, *, binding_reader=None,
-                        scope_reader=None) -> "OperationalAuthority":
+                        scope_reader=None, opener=None) -> "OperationalAuthority":
         """Compose from the allocation's accepted authority store.
 
         Absence is not an error to be swallowed: it is a configuration state that
@@ -298,11 +309,11 @@ class OperationalAuthority:
         path = os.path.join(str(root), AUTHORITY_DB)
         if not os.path.isfile(path):
             return cls(authority=None, allocation=str(root), binding_reader=binding_reader,
-                       scope_reader=scope_reader,
+                       scope_reader=scope_reader, opener=opener,
                        reason=f"no accepted G01 authority store at {path}")
         from services.g01.identity import G01Authority
         return cls(authority=G01Authority(path), allocation=str(root),
-                   binding_reader=binding_reader, scope_reader=scope_reader)
+                   binding_reader=binding_reader, scope_reader=scope_reader, opener=opener)
 
     # -- decisions --------------------------------------------------------- #
     def describe(self) -> dict:
@@ -313,10 +324,10 @@ class OperationalAuthority:
             "reason": self.reason,
         }
 
-    def authorize(self, job: dict) -> Authorization:
+    def authorize(self, job: dict, *, connection=None) -> Authorization:
         return authorize(job, authority=self.authority,
                          binding_reader=self._binding_reader,
-                         scope_reader=self._scope_reader)
+                         scope_reader=self._scope_reader, connection=connection)
 
     def effect_gate(self, job: dict):
         """The protected-effect boundary: re-derive authority, or refuse.

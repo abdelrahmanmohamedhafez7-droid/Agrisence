@@ -137,7 +137,7 @@ class SchedulerComposition:
                          interval_s=self.config["interval_s"],
                          max_jobs_per_cycle=self.config["max_jobs_per_cycle"]),
             store=self.store, clock=clock, authority=self.authority,
-            projection_submitter=self.submit_projection)
+            projection_submitter=self.submit_projection, guard_required=True)
 
     # -- the typed owner-thread submission ---------------------------------- #
     def submit_projection(self, cycle_id: str) -> dict:

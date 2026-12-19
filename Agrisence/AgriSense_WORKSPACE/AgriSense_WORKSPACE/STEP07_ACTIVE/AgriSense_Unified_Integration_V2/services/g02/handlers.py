@@ -85,16 +85,31 @@ def _jsonable(value):
 
 
 def _effect_gate(context):
-    """The protected-effect boundary, as a callable.
+    """The protected-effect boundary, as a callable — never optional when required.
 
     Handlers call it *immediately before* the durable effect, never once at the top:
     the whole point is that authority is re-derived at the boundary, not carried from
     the start of the cycle.
+
+    GC-G02-S03-R1: a missing gate used to be a silent no-op, which is a bypass — an
+    occurrence composed by the operational gateway could reach its durable effect with no
+    boundary at all. When the composition declares a boundary is required, an absent gate
+    now refuses the effect by name instead of permitting it.
     """
     gate = getattr(context, "effect_gate", None)
-    if gate is None:
-        return lambda: None
-    return gate
+    if gate is not None:
+        return gate
+    if getattr(context, "guard_required", False):
+        from services.g02 import authz as _authz
+
+        def absent():
+            raise _authz.EffectRefused(
+                "EFFECT_GATE_ABSENT",
+                "this worker is composed operationally, so every protected effect needs a "
+                "re-derived authority boundary; none was composed")
+
+        return absent
+    return lambda: None
 
 
 def _policy_from_selector(selector):
@@ -134,6 +149,16 @@ def monitoring_projection(job, context) -> HandlerOutcome:
     # that owner thread through the typed submission (no second owner, no generic callable).
     # Otherwise this process takes the lease the accepted way and runs the same operation.
     submitter = getattr(context, "projection_submitter", None)
+    if submitter is None and getattr(context, "guard_required", False):
+        # GC-G02-S03-R1: in the operational composition the projection commits on the
+        # gateway's owner thread under the effect boundary. A scheduled occurrence that
+        # reached this point *without* that channel would commit the domain effect
+        # unguarded, which is the bypass Central named. It is refused, not degraded.
+        return HandlerOutcome(
+            "blocked", "PROJECTION_GUARD_ABSENT",
+            "this scheduler is composed operationally and a monitoring occurrence may not "
+            "commit its domain effect without the guarded owner-thread submission",
+            retryable=False)
     if submitter is not None:
         try:
             summary = submitter(cycle_id)
@@ -256,9 +281,15 @@ def _authoritative_reader(context, job, payload, measurement_types):
     reader_ref = [getattr(context, "sensor_reader", None)]
     _default_reader = None
     if reader_ref[0] is None:
+        # GC-G02-S03-R1: the readings live in the *domain* sandbox, which in the operational
+        # composition is a different directory from the scheduler allocation. Reading the
+        # allocation root here would answer SENSOR_STORE_ABSENT in exactly the composition
+        # that is supposed to resolve real channels.
+        effect_root = getattr(context.store, "effect_root", context.root) or context.root
+
         def _default_reader(measurement_type):
             return sensors.reading_for(
-                sensors.node_view(context.root, context.environment,
+                sensors.node_view(effect_root, context.environment,
                                   tenant_id=payload.get("tenant_id"),
                                   farm=job.get("farm"), plot=job.get("plot"),
                                   node_id=node_id),
