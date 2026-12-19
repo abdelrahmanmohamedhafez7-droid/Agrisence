@@ -1,0 +1,90 @@
+{
+  "directive": "GC-G06-S01",
+  "checkpoint": "CP01+CP02",
+  "document_class": "additive candidate checkpoint evidence",
+  "branch": "arena/92fe256e-agrisence",
+  "content_commit": "e06b7094c3a51ac85bbf78e8e0f9820afe2c30e6",
+  "content_tree": "1db14e40402d0992c17d2a05cb7b445afc3a3f63",
+  "parent_commit": "6ea326ed",
+  "remote_ref": "refs/heads/arena/92fe256e-agrisence",
+  "remote_readback": {
+    "command": "git ls-remote origin refs/heads/arena/92fe256e-agrisence",
+    "remote_sha": "e06b7094c3a51ac85bbf78e8e0f9820afe2c30e6",
+    "equals_local_head": true,
+    "unauthenticated_read_denied_as_expected": true
+  },
+  "change_volume": {"files_changed": 27, "insertions": 1962, "deletions": 85},
+  "corrections": {
+    "cp01_a_operational_authority": {
+      "finding": "accepted registries exposed in-process mutators with no principal; authorization rested on the HTTP boundary",
+      "closed_in_candidate": true,
+      "mechanism": "services.g01.operational_authority.require_operational (verified G01 actor for assets:write, or a single-use operation+target-bound offline maintenance grant, or a refusal)",
+      "fail_open_optional_actor_used": false,
+      "second_authorization_system_introduced": false,
+      "mutators_gated": ["model_lifecycle.register", "model_lifecycle.activate", "model_lifecycle.rollback",
+                          "core_component_registry.register", "core_component_registry.activate",
+                          "core_component_registry.rollback", "core_component_registry.remove"],
+      "history_columns_added": ["authority_mode", "authority_grant", "authority_principal"]
+    },
+    "cp01_b_rule_routing": {
+      "finding": "api/unified_workflow.py imported Rule 1 directly, so the activated version was not necessarily the executing version",
+      "closed_in_candidate": true,
+      "mechanism": "invoke('rule1', payload) through the reviewed lifecycle; rule1_routing recorded; auxiliaries resolved from the active module with recorded provenance",
+      "pinned_r1_to_r5_artifacts_altered": false,
+      "scientific_rules_rewritten": false
+    },
+    "cp02_g04_boundaries": {
+      "alert_specific_permission_contract": "alerts:read / alerts:act / notifications:manage (explicit role decision; no borrowing)",
+      "authoritative_provenance": "producer evidence re-derived from the producer's durable record; label alone refused; unverifiable producers excluded from health",
+      "scope_correspondence": "node -> (farm, plot) declared; undeclared node refused; mixed or undeclared evidence cannot be reported on",
+      "claim_and_recipient_authority": "absolute NOTIFICATION_CLAIM_TTL_S settlement before claim; recipient revalidated at dispatch",
+      "critical_precedence": "claim_due orders S1 before S2 before the rest, then by readiness",
+      "a6_population_pin": {"before": 53, "after": 56, "reason": "provenance re-derivation (2 durable reads) + claim-expiry settlement (1 state open)"}
+    }
+  },
+  "controls": {
+    "location": "tests/g06/",
+    "cp01_authority": {"file": "tests/g06/test_g06_cp01_authority.py", "passed": 14, "failed": 0},
+    "cp01_routing": {"file": "tests/g06/test_g06_cp01_routing.py", "passed": 7, "failed": 0},
+    "cp02_boundaries": {"file": "tests/g06/test_g06_cp02_alerts.py", "passed": 20, "failed": 0},
+    "total_passed": 41,
+    "separate_process_restart_control": "tests/g06/test_g06_cp01_routing.py::test_a_genuinely_separate_process_reads_the_activated_version_from_disk (three distinct pids)",
+    "cache_clearing_used_as_restart": false
+  },
+  "regression": {
+    "command": "pytest tests/g01 tests/g02 tests/g04 tests/g05 tests/g06 tests/test_core_lifecycle_unified.py tests/test_unified_workflow_phase3.py tests/test_m3_c_workflow.py tests/test_api_smoke.py -q",
+    "result": "768 passed, 26 skipped, 0 failed",
+    "g04_only": "108 passed",
+    "g03_state": {
+      "result": "14 failed, 102 passed",
+      "identical_at_base_commit_38dc338d_in_a_detached_worktree": true,
+      "cause": "the model runtime is absent on this host (no torch, no ultralytics)",
+      "classification": "environment-blocked; not a regression and not a pass"
+    }
+  },
+  "evidence_class_split": {
+    "executed_and_passed": 41,
+    "executed_with_synthetic_scope": 41,
+    "genuinely_executed_against_real_model_inference": 0,
+    "real_notification_delivery": 0,
+    "environment_blocked": ["real model inference", "canonical A06 native qualification", "model-plane rollback through the API"],
+    "not_executed_claimed_as_passed": 0
+  },
+  "flags_carried_unchanged": {
+    "G03_CANONICAL_A06": "OPEN_ENVIRONMENT_BLOCKED",
+    "GATE_SW_ACCEPTED": false,
+    "GATE_FULL_ACCEPTED": false,
+    "TERM1_ACCEPTED": false,
+    "PHYSICAL_ENABLEMENT": false,
+    "G04_ACCEPTED": false,
+    "G05_ACCEPTED": false,
+    "G06_ACCEPTED": false
+  },
+  "claims_explicitly_not_made": [
+    "no real model inference was executed",
+    "no notification was delivered to any recipient",
+    "no production principal was created",
+    "model-plane rollback is single-level (previous_active), not a multi-level history",
+    "G04, G05 and G06 acceptance is not inferable from this bounded engineering evidence"
+  ]
+}
