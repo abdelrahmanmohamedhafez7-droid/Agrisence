@@ -1,0 +1,99 @@
+{
+  "branch": "arena/92fe256e-agrisense",
+  "campaign": "GC-G05-S01",
+  "campaign_counts": {
+    "environment-blocked": 1,
+    "executed-failed": 0,
+    "executed-passed": 62,
+    "executed-synthetic-scope": 32,
+    "not-executed": 0
+  },
+  "content_commit": "fa3ac2a63a3d82ab265102e190a6d7019d2a462f",
+  "content_tree": "0b3ba3bb2a6a1918671156740a035222b7bf3096",
+  "entry_head": "13108085c9994c9c444c1faa1423177ae1b48f5e",
+  "files": {
+    "count": 31,
+    "outside_authorised_paths": [],
+    "paths": [
+      "services/g05/**",
+      "tests/g05/**",
+      "docs/M3/central_integration/evidence/g05/**"
+    ],
+    "sha256": {
+      "docs/M3/central_integration/evidence/g05/G05_CLOSURE_REGISTER.md": "0c5aa1fe8f6cb685d0626ac5648e6ad90b994e5f3eedfda825793d4f08e4c18d",
+      "docs/M3/central_integration/evidence/g05/G05_CP00_INVENTORY.md": "e7c39222abd82c5683a01f545c6d43ffb3242859fd119cdbdc5c99c52f3b3384",
+      "docs/M3/central_integration/evidence/g05/G05_CP01_MODEL_REPLACEMENT.md": "eb9c018a45daf2622beed7285065d394a3591e7c0df3eb8a8c3a0242e58ea755",
+      "docs/M3/central_integration/evidence/g05/G05_CP02_RULE_AND_GRAPH.md": "ce85c76610d5ac515b8070853fbad2ec6df027e1f97173170d93a7f24aae8bc0",
+      "docs/M3/central_integration/evidence/g05/G05_CP03_SENSOR_PROFILE.md": "3e0626adeb6f283559c430770728a30e5bb634ab8bcb1d16e2ef510aae73ee5b",
+      "docs/M3/central_integration/evidence/g05/G05_CP04_TRANSPORT_CONTRACTS.md": "4713d43cafe2935870b5661ddaa9c541ae9e477e69aee22271088186976588a5",
+      "docs/M3/central_integration/evidence/g05/G05_CP05_CONCURRENCY_A6.md": "8187475c601b356925f07bc3d544776305031a5830654138625d6d9d9d6ea83a",
+      "docs/M3/central_integration/evidence/g05/G05_CP06_REQUIREMENT_RECORD.md": "cea649b1299161a4bf7f6150d39d3426fc67307f9c4eccd9dd9fd22e661627e6",
+      "docs/M3/central_integration/evidence/g05/G05_README.md": "46ffa02947511383770d24c1e2aaf86c64211ba1a77aea15fbe7e4e9148f187a",
+      "docs/M3/central_integration/evidence/g05/campaign_summary.json": "dd0678e8ab694bcf454d85af30c05ec009ee29dfef094be763d9d7f3068be1b2",
+      "services/g05/__init__.py": "a3aaec0039408e25a5eb8db69fb8a482b578003ee858368eefab6dbb976e4994",
+      "services/g05/a6.py": "aa94b6d8b685d4bf846b0866901bdd7d4340afc9917e6cde0bd62fd455fa0ac0",
+      "services/g05/allocation.py": "94559382773119cc5485ac2834c78ba76e72c6fe70d793b635c3bbc0ea5e5500",
+      "services/g05/authority_scope.py": "6cb7b6f18ec58983bb229e922065f965b35ae1caf1aeddc6269492d44d77d2a4",
+      "services/g05/concurrency.py": "00dc3ebf03ed6b9ae8997fd6e36f46030a61790a7dfdd8fdc8ddd0331d27451b",
+      "services/g05/constants.py": "997b92ea588c6a82dbd60f8f0d92879995c599722976c6409a898a74e96d695d",
+      "services/g05/graph.py": "b1487f7bad2a53af8dc65501e99bb407bac2cf42c7d001270adebc6b81fab2c2",
+      "services/g05/inventory.py": "21f7e7171bec12e906f7bea112417dbb724373986b1631e2045efe536e855efa",
+      "services/g05/models.py": "ed0245b39da582a54e6cc26a859c6d89577ceec9847a77c56ad66587bfa166e2",
+      "services/g05/report.py": "9201f93fc738945c02528452e80d2a5245ab844a41929163f9ee0d9cbc125f0e",
+      "services/g05/rules.py": "7948df7fb7c6336d7fddf67e42045faf6b0c1ac048232eade19ff56d8f565111",
+      "services/g05/sensors.py": "5d68e6629a629f171de5f03d51d532d4644d31bd48dfc56391cb520df4e9179c",
+      "services/g05/transport.py": "0610d53fd9b949560c42ae00c351e65f34e215e20d4ef0a80329236651530635",
+      "tests/g05/conftest.py": "d44e3875697f90281694c08a9e91a3c4013d879ecad68fabed2bc2133057ec9e",
+      "tests/g05/test_cp00_inventory.py": "b1dd9c9a4a3f919186c2b65668735ea6b5189539d086cdd69bfe4ee296ebda1f",
+      "tests/g05/test_cp01_model_lifecycle.py": "2a2bd423f0a27376b2098759acdd0ab859777390ecb0f5192f3eef295213d3e6",
+      "tests/g05/test_cp02_rules_graph.py": "3d927959ef16c091b4c8df60900405f7c01600ce6a72974068dcda52672ed384",
+      "tests/g05/test_cp03_sensor_authority.py": "9462f5a8219ca8477fce1bd7f3ba10b81b2e875543ef47f80247355b0c0ee168",
+      "tests/g05/test_cp04_contracts.py": "e8b1479d516b2c3217c872af1dd401b256697f14adb4e292b754c73ceb235a95",
+      "tests/g05/test_cp05_concurrency.py": "99d5bf68a33d32cc32b665d38f291a96c40d5614ba8ac436782fc7c4058ffc14",
+      "tests/g05/test_cp06_report.py": "09243ba4f04482ff231670f87ff99261cf0dd5d752a24c14386d7a4aa88797d9"
+    }
+  },
+  "flags": {
+    "G01_ACCEPTED": true,
+    "G02_ACCEPTED_BOUNDED": true,
+    "G03_ACCEPTED": "FALSE_PENDING_CANONICAL_QUALIFICATION",
+    "G04_ACCEPTED": "FALSE_PENDING_INTEGRATED_QUALIFICATION",
+    "G05_ACCEPTED": "FALSE_PENDING_CENTRAL_REVIEW",
+    "G06_STARTED": false,
+    "GATE_FULL_ACCEPTED": false,
+    "GATE_SW_ACCEPTED": false,
+    "PHYSICAL_ENABLEMENT": false,
+    "TERM1_ACCEPTED": false
+  },
+  "not_claimed": [
+    "scientific release promotion",
+    "real-inference qualification",
+    "field calibration",
+    "physical actuation",
+    "FCM/push delivery",
+    "database-engine migration",
+    "new registry",
+    "arbitrary-code plugin loader",
+    "production gateway replacement"
+  ],
+  "parent_commit": "13108085c9994c9c444c1faa1423177ae1b48f5e",
+  "push": {
+    "force_push": false,
+    "merge_performed": false,
+    "refspec": "HEAD:refs/heads/arena/92fe256e-agrisense",
+    "result": "13108085..fa3ac2a6 fast-forward"
+  },
+  "readback": {
+    "command": "git ls-remote origin refs/heads/arena/92fe256e-agrisense",
+    "remote_line": "fa3ac2a63a3d82ab265102e190a6d7019d2a462f\trefs/heads/arena/92fe256e-agrisense",
+    "remote_matches_local": true
+  },
+  "receipt_version": "g05-publication-receipt/1",
+  "requirements": {
+    "executed_passed": 9,
+    "executed_synthetic_scope": 2,
+    "partial": 1,
+    "total": 12,
+    "twelve_of_twelve_claimed": false
+  }
+}
