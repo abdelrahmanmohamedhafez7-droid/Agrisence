@@ -1,0 +1,104 @@
+UX-CP01-D — the same-origin BFF session boundary
+=================================================
+Workstream: UX-CP01, part D. Status: IMPLEMENTED, TESTED, RUNNING.
+Term-1, Gate SW, Gate FULL and physical enablement remain NOT accepted.
+
+1. The boundary
+---------------
+  user_web/server/bff.mjs    the whole door. Dependency-free Node (http + fetch), so it can
+                             be read end to end by whoever has to trust it.
+  user_web/server/main.mjs   the host process; refuses a non-loopback NOTEBOOK_UPSTREAM.
+
+  The browser holds exactly one secret: a 32-byte random opaque id in
+  `fn_session`, `HttpOnly`, `SameSite=Strict`, host-only (`Path=/`, no `Domain`),
+  `Secure` when the deployment is https. It cannot read it and cannot forge one. The farm's
+  bearer token never leaves the process: it is not in the cookie, not in a response body,
+  not in localStorage, not in a header the browser can see.
+
+2. Real G01 auth (no parallel identity)
+---------------------------------------
+  POST   /api/v1/g01/sessions            username + password → bearer (G01's own route)
+  GET    /api/v1/g01/me                  actor, roles, memberships
+  DELETE /api/v1/g01/sessions/current    revocation (called *before* the local session drops)
+
+3. Refusal table (each row is a control in server/__tests__/bff.test.mjs)
+-------------------------------------------------------------------------
+  foreign Host header                              → 421, upstream not contacted
+  state-changing request from another Origin       → 403, upstream not contacted
+  state-changing request with Sec-Fetch-Site:cross → 403, upstream not contacted
+  state-changing request without `x-notebook-request: 1` → 403, upstream not contacted
+  any /api/** path outside the typed table         → 404 (never 403: a 403 would confirm
+                                                     that something is there)
+  a method the path does not declare                → 405
+  a query parameter the path does not declare       → 400
+  a body over the path's limit (8 MB upload, 64 kB journey) → 413
+  no cookie / forged cookie / expired cookie        → 401
+  upstream 401 (the farm revoked it)                → 401 *and* the local session is dropped
+  no CORS header, ever                             → asserted on the answer itself
+
+4. Backend still authoritative
+------------------------------
+  The BFF forwards the bearer token and the declared scope, then passes the farm's own
+  status through (403 denied, 404 unknown, 422 refused, 409 conflict). It never widens a
+  scope, never caches an authorization decision, and holds no allowlist of who may do what.
+
+5. What the browser is never given
+----------------------------------
+  * no backend address (no `AGRISENSE_API_ORIGIN`-style value reaches the client bundle);
+  * no adapter token: `AGRISENCE_TRUSTED_ADAPTER_TOKEN` is read by the backend only and is
+    not referenced anywhere in user_web/;
+  * no `/api/**` passthrough: `/api/v1/captures/requests` from a browser is a 404 here;
+  * no raw upstream JSON: every response is projected into `src/api/contract.ts` shapes
+    (e.g. a capture request exposes requestId/jobId/state/requestedAtUtc/scope and nothing
+    else).
+
+6. Tests — server/__tests__/bff.test.mjs, 28 passed
+---------------------------------------------------
+  cookie:          HttpOnly + SameSite=Strict + host-only; opaque (no bearer, no counter);
+                   different on every sign-in; wrong password → one message, no cookie.
+  session:         actor + memberships in the contract shape; no cookie → 401; forged
+                   cookie → 401.
+  revocation:      DELETE calls the farm's logout and drops the local session; an upstream
+                   401 drops it too; TTL expiry enforced on the server's own clock.
+  cross-origin:    4 refusal controls, each asserting the upstream was NOT contacted; Host
+                   refusal via a raw HTTP request; no CORS header on any answer.
+  proxy refusal:   /api/v1/** → 404 with zero upstream calls; 405; 400; 413.
+  proxy success:   bearer forwarded upstream and absent from the browser's response;
+                   scope forwarded in the query; projections carry no internal fields;
+                   alert acknowledge; multipart upload byte-preserving;
+                   workflow refusal (422) passed through as a refusal; real answer passed
+                   through with its provenance.
+  the application: shell served for a real path (refresh works); CSP present with
+                   `default-src 'self'`, `frame-ancestors 'none'`, no unsafe-inline/eval.
+
+  $ node --test server/__tests__/bff.test.mjs
+  # tests 28   # pass 28   # fail 0
+
+7. Live verification on this host (real backend, real G01, real browser)
+-----------------------------------------------------------------------
+  curl through the BFF after a real login:
+    Set-Cookie: fn_session=…; Path=/; HttpOnly; SameSite=Strict; Max-Age=28800
+    GET /api/bff/session        → {"actor":{"id":"usr-eab66dd3f30a92ef","role":"OWNER"},
+                                   "scope":{"farm":"*","plot":null,"global":true}, …}
+    GET /api/v1/captures/requests → 404
+    POST with foreign Origin      → 403
+  and 40 real-Chromium screenshots, produced by signing in through the actual form in a
+  real browser context (see ux_cp01c_field_notebook.txt §5).
+
+8. Findings reported, not silently fixed
+----------------------------------------
+  * engineering_gui/tests/browser pins `@playwright/test@1.49.1`, which is inside
+    GHSA-7mvr-c777-76hp (<1.55.1, "downloads browsers without verifying the SSL
+    certificate"). It is a dev-only tool and not this workstream's file, so it is reported
+    rather than changed: the studio's suite should be moved to ≥1.55.1 when its browser
+    build is next refreshed. user_web/ pins 1.55.1 for its own screenshots.
+  * the BFF trusts `NOTEBOOK_ALLOWED_HOSTS` as configuration. A deployment behind a proxy
+    must name the proxy's Host there; the default is loopback only, so a misconfigured
+    deployment fails closed (421) rather than serving.
+  * session state is in-process. A restart signs everyone out — which is the safe direction,
+    and is the reason there is no session table to poison.
+
+9. Simulation Lab
+-----------------
+  Still disabled in the shell and unreachable through the BFF: there is no ingestion route
+  in the table, so the browser has no path to it at all.
