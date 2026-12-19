@@ -29,7 +29,7 @@ CP01's evidence files are byte-identical: `A06_NATIVE_QUALIFICATION.json` still 
 | Fast-forward-only recovery, stop on divergence | local base `63d9131c` is an ancestor of the work; every push in this section is a fast-forward. No force push, no divergence to stop on | satisfied |
 | Protected refs unmodified | `main d80f903eb4d9…`, `parallel/central-integration 41db190a…`, `parallel/p1-runtime-recovery ad830a79…`; local pins `refs/g03/p6-pin d14cd7a4…`, `refs/g03/p7-pin dbad70eb…` | unchanged |
 | G01/G02 acceptance records preserved | `git diff 63d9131c..HEAD -- evidence/g01 evidence/g02 evidence/cp0*` is empty. `g01/central_acceptance/frozen_to_published_delta.json` `582a4f4f…`, `g02/central_acceptance/G02_FINAL_ACCEPTANCE.md` `1d12f178…`, `g01/PUBLICATION_RECEIPT.md` `9d8fece7…` | preserved |
-| Runtime inventory, qualified runtime recovered only through the authorized P1 recovery mechanism | The CP01 runtime was gone. A fresh runtime was built at `/home/user/g03-runtime/venv` (CPython 3.11.2, torch 2.11.0+cu130 cuda=False, torchvision 0.26.0, ultralytics 8.4.192, cv2 5.1.0, numpy 2.1.3, Pillow 13.0.0, pytest 9.2.0). No accepted runtime file was modified | satisfied, recorded |
+| Runtime inventory; no accepted runtime modified; recovery mechanism used as authorized | The CP01 runtime was **gone and was not recovered**. A fresh runtime was built at `/home/user/g03-runtime/venv` from the frozen `requirements-contract-tests.txt` pins plus the heavy-layer install procedure (CPython 3.11.2, torch 2.11.0+cu130 cuda=False, torchvision 0.26.0, ultralytics 8.4.192, cv2 5.1.0, numpy 2.1.3, Pillow 13.0.0, pytest 9.2.0, SQLite 3.40.1). The authorized P1 recovery ref (`parallel/p1-runtime-recovery @ ad830a79`) was consulted for its recovered host prerequisites, not substituted for a runtime. No accepted runtime file was modified, and this record does **not** claim to be that runtime — which is why `qualified_by_pin=false` is carried | recorded honestly |
 
 ## CP02.1 — the authority boundary: exclude the writer, not just the database
 
@@ -149,7 +149,11 @@ per audited artifact.
 
 ## Fingerprints
 
-* tested HEAD `ad9ba231d74d766a716c8d586f804e334be318ad`, tree `3a73f60693e693ccd31b77f28508f2c7cb7c80be`
+* tested code HEAD `ad9ba231d74d766a716c8d586f804e334be318ad`, tree `3a73f60693e693ccd31b77f28508f2c7cb7c80be`
+  (commits after it touch only evidence and this ledger)
+* published content head `1b97c3679f9dedaf24aa02c32eab6c4f8df769c3`, tree `760f2f5602a17147ca8baf3e9d0fbb3ae2ab2121`,
+  fast-forward from `63d9131c`; receipt commit published as `fba59165`, tree `5eea637f`, read back
+  from origin and identical
 * runtime: CPython 3.11.2, Linux x86_64; torch 2.11.0+cu130 (cuda False), torchvision 0.26.0,
   ultralytics 8.4.192, cv2 5.1.0, numpy 2.1.3, Pillow 13.0.0, pytest 9.2.0, SQLite 3.40.1
 * model pin: `cucumber-model-v1.0.0`, weights `22b80a15…`, detector `15d4399e…`,
@@ -165,7 +169,8 @@ per audited artifact.
    values; they have **not** been checked against an independent external publication of those
    weights. The adapter proves internal correspondence, not upstream provenance.
 2. The qualification ran on CPython 3.11.2 while the package declares 3.13.15
-   (`qualified_by_pin=false`). A run in the declared environment is not available here.
+   (`qualified_by_pin=false`). A run in the declared environment is not available here, and this
+   runtime is a rebuild, not the archived CP01 runtime.
 3. Acceptance: `G03_ACCEPTED=FALSE_PENDING_CENTRAL_REVIEW`. This section claims no acceptance.
 4. Event emission, notification delivery and retention are not implemented; the projection states
    that it does not emit them.
