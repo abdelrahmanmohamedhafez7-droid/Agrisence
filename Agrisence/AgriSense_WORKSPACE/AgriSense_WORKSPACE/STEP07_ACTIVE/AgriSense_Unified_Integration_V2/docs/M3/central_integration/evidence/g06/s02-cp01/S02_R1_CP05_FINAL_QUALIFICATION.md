@@ -35,7 +35,7 @@ Full record: `S02_CP01_A06_REBINDING.md`. Summary:
   F03 entry module;
 - identity data only was amended (`tests/f04_a06_binding.py`, blob `ab70c472…` → `fedef4af…`); every verifier
   function, assertion and refusal control is unchanged;
-- the two canonical selectors: **10 passed, 0 failed, 0 errors, 0 skipped** (47.70 s) —
+- the two canonical selectors: **10 passed, 0 failed, 0 errors, 0 skipped** (60.39 s) —
   `junit/junit-s02-cp01-a06-rebind.xml`.
 
 ## 3. CP02 — the environment-premise controls, corrected
@@ -109,8 +109,8 @@ runtime prefix and contract as in §2, workspace `0700`, evidence `0700`.
 ```
 mandatory set: tests/g01 g02 g03 g04 g05 g06 + core_lifecycle + workflow_phase3 + m3_c_workflow
                + api_smoke + m3_b_real_models + m3_b_rule3_end_to_end + m3_d_e2e
-   → 1028 passed, 4 skipped, 0 failed          (438 s)   junit-cp05-mandatory.xml
-canonical A06 selectors → 10 passed, 0 failed, 0 errors, 0 skipped     junit-s02-cp01-a06-rebind.xml
+   → 1028 passed, 4 skipped, 0 failed     (445.53 s)   junit-cp05-mandatory.xml
+canonical A06 selectors → 10 passed, 0 failed, 0 errors, 0 skipped  (60.39 s)  junit-s02-cp01-a06-rebind.xml
 reconciliation set (the ten suites that held the 43) → 395 passed, 5 failed (both residuals below)
 adapter credential controls → 5 passed
 boundary-safety controls   → 7 passed
@@ -205,3 +205,13 @@ A06 selectors (10/10), the adapter credential (5/5), boundary safety (7/7) and t
 (38). Two legacy residual classes (5 tests) are named in §6.2 and are not product-boundary defects.
 Nothing is claimed about physical capture, actuation, Flutter or push delivery. All acceptance flags remain
 **FALSE** pending Central's evidence review.
+
+---
+
+## 9. Publication
+
+Candidate commit `1f8ef9b6f6b26c27b0f6efa4d6dd1be8aad5de9e`, tree
+`f387c28c879128978cb44c97ce87b52b9a8202b2`; the receipt commit that carries this record is the branch tip
+(`G06_S02_R1_PUBLICATION_RECEIPT.json` names it). Pushed to `refs/heads/arena/92fe256e-agrisence` and
+`refs/heads/arena/92fe256e-agrisense` without force, merge or deletion; readback via `git ls-remote` returns the
+same object for both refs.
