@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="4" skipped="0" tests="9" time="0.094" timestamp="2026-12-19T11:33:18.767808+00:00" hostname="e2b.local"><testcase classname="tests.test_f04_d40_a06_binding" name="test_A06_N01_wrong_executing_interpreter" time="0.001"><failure message="ModuleNotFoundError: No module named 'paho'">monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x7fddaae65b90&gt;
+
+    def test_A06_N01_wrong_executing_interpreter(monkeypatch):
+        monkeypatch.setattr(sys, 'executable', '/usr/bin/python3')
+        with pytest.raises(AssertionError, match='wrong executing interpreter'):
+&gt;           b.verify_live(Path(__file__).resolve().parent.parent)
+
+tests/test_f04_d40_a06_binding.py:13: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+root = PosixPath('/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2')
+
+    def verify_live(root):
+        import _ssl
+        import _sqlite3
+&gt;       import paho.mqtt.client as paho
+E       ModuleNotFoundError: No module named 'paho'
+
+tests/f04_a06_binding.py:119: ModuleNotFoundError</failure></testcase><testcase classname="tests.test_f04_d40_a06_binding" name="test_A06_N02_wrong_runtime_target" time="0.002" /><testcase classname="tests.test_f04_d40_a06_binding" name="test_A06_N03_modified_binding_manifest" time="0.003" /><testcase classname="tests.test_f04_d40_a06_binding" name="test_A06_N04_incorrect_c13_fingerprint" time="0.000" /><testcase classname="tests.test_f04_d40_a06_binding" name="test_A06_N05_incorrect_native_identity" time="0.001"><failure message="ModuleNotFoundError: No module named 'paho'">monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x7fddaa78f4d0&gt;
+
+    def test_A06_N05_incorrect_native_identity(monkeypatch):
+        root = Path(__file__).resolve().parent.parent
+        c09 = json.loads((root / b.EVIDENCE_RELATIVE / 'stages/C09.json').read_bytes())
+        native = b.RUNTIME / next(iter(c09['data']['native_binaries']))
+        actual = b.sha
+        monkeypatch.setattr(b, 'sha', lambda path: '0' * 64 if path == native else actual(path))
+        with pytest.raises(AssertionError, match='C09 native .* identity mismatch'):
+&gt;           b.verify_live(root)
+
+tests/test_f04_d40_a06_binding.py:42: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+root = PosixPath('/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2')
+
+    def verify_live(root):
+        import _ssl
+        import _sqlite3
+&gt;       import paho.mqtt.client as paho
+E       ModuleNotFoundError: No module named 'paho'
+
+tests/f04_a06_binding.py:119: ModuleNotFoundError</failure></testcase><testcase classname="tests.test_f04_d40_a06_binding" name="test_A06_N06_incorrect_broker_and_plugin_identity[broker-mosquitto-2.0.23/src/mosquitto]" time="0.001"><failure message="ModuleNotFoundError: No module named 'paho'">monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x7fddaae977d0&gt;
+name = 'broker', relative = 'mosquitto-2.0.23/src/mosquitto'
+
+    @pytest.mark.parametrize('name,relative', [
+        ('broker', 'mosquitto-2.0.23/src/mosquitto'),
+        ('plugin', 'f04_identity_forward.so'),
+    ])
+    def test_A06_N06_incorrect_broker_and_plugin_identity(monkeypatch, name, relative):
+        actual = b.sha
+        monkeypatch.setattr(b, 'sha', lambda path: '0' * 64 if path == b.BROKER / relative else actual(path))
+        with pytest.raises(AssertionError, match=name + ' identity mismatch'):
+&gt;           b.verify_live(Path(__file__).resolve().parent.parent)
+
+tests/test_f04_d40_a06_binding.py:53: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+root = PosixPath('/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2')
+
+    def verify_live(root):
+        import _ssl
+        import _sqlite3
+&gt;       import paho.mqtt.client as paho
+E       ModuleNotFoundError: No module named 'paho'
+
+tests/f04_a06_binding.py:119: ModuleNotFoundError</failure></testcase><testcase classname="tests.test_f04_d40_a06_binding" name="test_A06_N06_incorrect_broker_and_plugin_identity[plugin-f04_identity_forward.so]" time="0.001"><failure message="ModuleNotFoundError: No module named 'paho'">monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x7fddaae9f910&gt;
+name = 'plugin', relative = 'f04_identity_forward.so'
+
+    @pytest.mark.parametrize('name,relative', [
+        ('broker', 'mosquitto-2.0.23/src/mosquitto'),
+        ('plugin', 'f04_identity_forward.so'),
+    ])
+    def test_A06_N06_incorrect_broker_and_plugin_identity(monkeypatch, name, relative):
+        actual = b.sha
+        monkeypatch.setattr(b, 'sha', lambda path: '0' * 64 if path == b.BROKER / relative else actual(path))
+        with pytest.raises(AssertionError, match=name + ' identity mismatch'):
+&gt;           b.verify_live(Path(__file__).resolve().parent.parent)
+
+tests/test_f04_d40_a06_binding.py:53: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+root = PosixPath('/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2')
+
+    def verify_live(root):
+        import _ssl
+        import _sqlite3
+&gt;       import paho.mqtt.client as paho
+E       ModuleNotFoundError: No module named 'paho'
+
+tests/f04_a06_binding.py:119: ModuleNotFoundError</failure></testcase><testcase classname="tests.test_f04_d40_a06_binding" name="test_A06_N07_unapproved_replacement_binding" time="0.000" /><testcase classname="tests.test_f04_d40_a06_binding" name="test_A06_N08_missing_mandatory_runtime" time="0.001" /></testsuite></testsuites>

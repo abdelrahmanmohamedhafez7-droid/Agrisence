@@ -136,6 +136,7 @@ def lifecycle_at(*, allocation_root: str, g03_root: str, **kwargs):
     from services.g01.identity import G01Authority
 
     repo_root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    kwargs.setdefault("require_actual_prediction", kwargs.pop("require_actual", True))
     return CameraLifecycle.open(allocation=allocation_root, g03_root=g03_root,
                                 authority=G01Authority(
                                     os.path.join(allocation_root, "authority.sqlite3")),

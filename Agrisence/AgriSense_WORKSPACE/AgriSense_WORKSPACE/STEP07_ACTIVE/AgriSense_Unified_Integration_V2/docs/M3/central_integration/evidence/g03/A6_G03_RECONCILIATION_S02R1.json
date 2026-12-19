@@ -1,0 +1,702 @@
+{
+  "a6_campaign": {
+    "anchor_issuer": "g01.managed_sqlite_opener/v2",
+    "attestations": 36,
+    "byte_store_counted_as_sqlite_open": false,
+    "byte_store_objects_scanned": 1,
+    "byte_store_operations_in_population": [],
+    "byte_store_operations_observed": [
+      "g03-protected-object-read",
+      "g03-protected-object-scan",
+      "g03-protected-object-write"
+    ],
+    "campaign_id": "g03-camera-a6:20053",
+    "campaign_opens_declared": 36,
+    "campaign_opens_observed": 36,
+    "capture_id": "capture:job-b6c1b8c66f2258456183072f",
+    "classes": [
+      "g03_store_reconciled",
+      "owner_store_delegated"
+    ],
+    "delegated_class_observed": {
+      "g01-admission-ordering": 4,
+      "g03-g02-camera-request-read": 10
+    },
+    "failures": [],
+    "guard": {
+      "held": true,
+      "read_ok": true,
+      "record": {
+        "acquired": true,
+        "caller": "g03-a6-campaign",
+        "database_basename": "authority.sqlite3",
+        "effects_committed": 0,
+        "events": [
+          "acquired",
+          "released"
+        ],
+        "mechanism": "g01 binding_ordering_guard (allocation admission + BEGIN IMMEDIATE)",
+        "released": true,
+        "revalidations": 0,
+        "timeout_s": 5.0,
+        "wait_seconds": 0.0003
+      }
+    },
+    "job_id": "infjob-4e00776594730a0bf4144fa86ae14829",
+    "observations": [
+      {
+        "error_kind": null,
+        "observation_id": "obs-0001",
+        "operation_id": "g03-state-write",
+        "outcome": "opened",
+        "parent": null,
+        "role": "parent",
+        "sequence": 1
+      },
+      {
+        "error_kind": null,
+        "observation_id": "obs-0002",
+        "operation_id": "g03-g02-camera-request-read",
+        "outcome": "opened",
+        "parent": null,
+        "role": "parent",
+        "sequence": 2
+      },
+      {
+        "error_kind": null,
+        "observation_id": "obs-0003",
+        "operation_id": "g03-g02-camera-request-read",
+        "outcome": "opened",
+        "parent": null,
+        "role": "parent",
+        "sequence": 3
+      },
+      {
+        "error_kind": null,
+        "observation_id": "obs-0004",
+        "operation_id": "g01-admission-ordering",
+        "outcome": "opened",
+        "parent": null,
+        "role": "parent",
+        "sequence": 4
+      },
+      {
+        "error_kind": null,
+        "observation_id": "obs-0005",
+        "operation_id": "g03-g02-camera-request-read",
+        "outcome": "opened",
+        "parent": null,
+        "role": "parent",
+        "sequence": 5
+      },
+      {
+        "error_kind": null,
+        "observation_id": "obs-0006",
+        "operation_id": "g03-g02-camera-request-read",
+        "outcome": "opened",
+        "parent": null,
+        "role": "parent",
+        "sequence": 6
+      },
+      {
+        "error_kind": null,
+        "observation_id": "obs-0007",
+        "operation_id": "g03-state-read",
+        "outcome": "opened",
+        "parent": null,
+        "role": "parent",
+        "sequence": 7
+      },
+      {
+        "error_kind": null,
+        "observation_id": "obs-0008",
+        "operation_id": "g03-state-write",
+        "outcome": "opened",
+        "parent": null,
+        "role": "parent",
+        "sequence": 8
+      },
+      {
+        "error_kind": null,
+        "observation_id": "obs-0009",
+        "operation_id": "g03-g02-camera-request-read",
+        "outcome": "opened",
+        "parent": null,
+        "role": "parent",
+        "sequence": 9
+      },
+      {
+        "error_kind": null,
+        "observation_id": "obs-0010",
+        "operation_id": "g03-g02-camera-request-read",
+        "outcome": "opened",
+        "parent": null,
+        "role": "parent",
+        "sequence": 10
+      },
+      {
+        "error_kind": null,
+        "observation_id": "obs-0011",
+        "operation_id": "g03-state-read",
+        "outcome": "opened",
+        "parent": null,
+        "role": "parent",
+        "sequence": 11
+      },
+      {
+        "error_kind": null,
+        "observation_id": "obs-0012",
+        "operation_id": "g03-state-write",
+        "outcome": "opened",
+        "parent": null,
+        "role": "parent",
+        "sequence": 12
+      },
+      {
+        "error_kind": null,
+        "observation_id": "obs-0013",
+        "operation_id": "g03-state-read",
+        "outcome": "opened",
+        "parent": null,
+        "role": "parent",
+        "sequence": 13
+      },
+      {
+        "error_kind": null,
+        "observation_id": "obs-0014",
+        "operation_id": "g03-state-read",
+        "outcome": "opened",
+        "parent": null,
+        "role": "parent",
+        "sequence": 14
+      },
+      {
+        "error_kind": null,
+        "observation_id": "obs-0015",
+        "operation_id": "g03-state-read",
+        "outcome": "opened",
+        "parent": null,
+        "role": "parent",
+        "sequence": 15
+      },
+      {
+        "error_kind": null,
+        "observation_id": "obs-0016",
+        "operation_id": "g03-state-write",
+        "outcome": "opened",
+        "parent": null,
+        "role": "parent",
+        "sequence": 16
+      },
+      {
+        "error_kind": null,
+        "observation_id": "obs-0017",
+        "operation_id": "g03-state-read",
+        "outcome": "opened",
+        "parent": null,
+        "role": "parent",
+        "sequence": 17
+      },
+      {
+        "error_kind": null,
+        "observation_id": "obs-0018",
+        "operation_id": "g03-state-read",
+        "outcome": "opened",
+        "parent": null,
+        "role": "parent",
+        "sequence": 18
+      },
+      {
+        "error_kind": null,
+        "observation_id": "obs-0019",
+        "operation_id": "g01-admission-ordering",
+        "outcome": "opened",
+        "parent": null,
+        "role": "parent",
+        "sequence": 19
+      },
+      {
+        "error_kind": null,
+        "observation_id": "obs-0020",
+        "operation_id": "g03-state-read",
+        "outcome": "opened",
+        "parent": null,
+        "role": "parent",
+        "sequence": 20
+      },
+      {
+        "error_kind": null,
+        "observation_id": "obs-0021",
+        "operation_id": "g03-g02-camera-request-read",
+        "outcome": "opened",
+        "parent": null,
+        "role": "parent",
+        "sequence": 21
+      },
+      {
+        "error_kind": null,
+        "observation_id": "obs-0022",
+        "operation_id": "g03-g02-camera-request-read",
+        "outcome": "opened",
+        "parent": null,
+        "role": "parent",
+        "sequence": 22
+      },
+      {
+        "error_kind": null,
+        "observation_id": "obs-0023",
+        "operation_id": "g03-state-read",
+        "outcome": "opened",
+        "parent": null,
+        "role": "parent",
+        "sequence": 23
+      },
+      {
+        "error_kind": null,
+        "observation_id": "obs-0024",
+        "operation_id": "g01-admission-ordering",
+        "outcome": "opened",
+        "parent": null,
+        "role": "parent",
+        "sequence": 24
+      },
+      {
+        "error_kind": null,
+        "observation_id": "obs-0025",
+        "operation_id": "g03-state-read",
+        "outcome": "opened",
+        "parent": null,
+        "role": "parent",
+        "sequence": 25
+      },
+      {
+        "error_kind": null,
+        "observation_id": "obs-0026",
+        "operation_id": "g03-state-read",
+        "outcome": "opened",
+        "parent": null,
+        "role": "parent",
+        "sequence": 26
+      },
+      {
+        "error_kind": null,
+        "observation_id": "obs-0027",
+        "operation_id": "g03-g02-camera-request-read",
+        "outcome": "opened",
+        "parent": null,
+        "role": "parent",
+        "sequence": 27
+      },
+      {
+        "error_kind": null,
+        "observation_id": "obs-0028",
+        "operation_id": "g03-g02-camera-request-read",
+        "outcome": "opened",
+        "parent": null,
+        "role": "parent",
+        "sequence": 28
+      },
+      {
+        "error_kind": null,
+        "observation_id": "obs-0029",
+        "operation_id": "g03-state-read",
+        "outcome": "opened",
+        "parent": null,
+        "role": "parent",
+        "sequence": 29
+      },
+      {
+        "error_kind": null,
+        "observation_id": "obs-0030",
+        "operation_id": "g03-state-write",
+        "outcome": "opened",
+        "parent": null,
+        "role": "parent",
+        "sequence": 30
+      },
+      {
+        "error_kind": null,
+        "observation_id": "obs-0031",
+        "operation_id": "g03-state-read",
+        "outcome": "opened",
+        "parent": null,
+        "role": "parent",
+        "sequence": 31
+      },
+      {
+        "error_kind": null,
+        "observation_id": "obs-0032",
+        "operation_id": "g03-state-read",
+        "outcome": "opened",
+        "parent": null,
+        "role": "parent",
+        "sequence": 32
+      },
+      {
+        "error_kind": null,
+        "observation_id": "obs-0033",
+        "operation_id": "g03-state-read",
+        "outcome": "opened",
+        "parent": null,
+        "role": "parent",
+        "sequence": 33
+      },
+      {
+        "error_kind": null,
+        "observation_id": "obs-0034",
+        "operation_id": "g03-state-read",
+        "outcome": "opened",
+        "parent": null,
+        "role": "parent",
+        "sequence": 34
+      },
+      {
+        "error_kind": null,
+        "observation_id": "obs-0035",
+        "operation_id": "g03-state-read",
+        "outcome": "opened",
+        "parent": null,
+        "role": "parent",
+        "sequence": 35
+      },
+      {
+        "error_kind": null,
+        "observation_id": "obs-0036",
+        "operation_id": "g01-admission-ordering",
+        "outcome": "opened",
+        "parent": null,
+        "role": "parent",
+        "sequence": 36
+      }
+    ],
+    "observed_by_operation": {
+      "g01-admission-ordering": 4,
+      "g03-g02-camera-request-read": 10,
+      "g03-state-read": 17,
+      "g03-state-write": 5
+    },
+    "observer_trace_operations": [
+      "g03-g02-camera-request-read",
+      "g03-protected-object-read",
+      "g03-protected-object-scan",
+      "g03-protected-object-write",
+      "g03-state-read",
+      "g03-state-write"
+    ],
+    "plan": {
+      "byte_store_not_an_open": [
+        "g03-protected-object-write",
+        "g03-protected-object-read",
+        "g03-protected-object-scan"
+      ],
+      "declared_operation_ids": [
+        "g01-admission-ordering",
+        "g03-g02-camera-request-read",
+        "g03-state-read",
+        "g03-state-write"
+      ],
+      "delegated": {
+        "g01-admission-ordering": "G01",
+        "g03-g02-camera-request-read": "G02"
+      },
+      "reconciled": {
+        "g03-state-read": "the G03 state database, read on a query_only connection",
+        "g03-state-write": "the G03 state database, written through BEGIN IMMEDIATE"
+      }
+    },
+    "projection_stage": "RESULT_AVAILABLE",
+    "publication": {
+      "published": 1,
+      "recovered_jobs": [],
+      "recovered_leases": []
+    },
+    "published_state": "available",
+    "receipt_id": "rcpt-c06526caec2aa385cd15ce13",
+    "reconciled_class_observed": {
+      "g03-state-read": 17,
+      "g03-state-write": 5
+    },
+    "stage_failures": [],
+    "stages": [
+      "install",
+      "ingest",
+      "worker-pass",
+      "project",
+      "byte-store-scan",
+      "status",
+      "ordering-guard"
+    ],
+    "status": "HOST_TESTED",
+    "undeclared_observed": [],
+    "verdict_errors": [],
+    "verdict_facts": {
+      "approved_negative_controls": 0,
+      "approved_negative_observations": [],
+      "attestations": 36,
+      "campaign_id": "g03-camera-a6:20053",
+      "children": 0,
+      "expected_operations": 4,
+      "failures": 0,
+      "observations": 36,
+      "observed_operations": 4,
+      "roots": 36
+    },
+    "verdict_ok": true
+  },
+  "a6_reconciled": true,
+  "canonical_a06": {
+    "attempted_utc": "2026-12-19T11:33:18Z",
+    "blocker": {
+      "expected_executable": "/home/user/p1s17-runtime/python312/bin/python3.12",
+      "qualified_broker_present": false,
+      "qualified_runtime_present": false,
+      "recovery_procedure_authorized": false
+    },
+    "claim": "CANONICAL_A06_UNCLAIMED_QUALIFIED_RUNTIME_ABSENT",
+    "failure_reasons": {
+      "f03_cp03_entry_A06_runtime_identity": [
+        {
+          "case": "tests.test_f03_cp03_entry::test_A06_runtime_identity_is_the_qualified_one",
+          "message": "ModuleNotFoundError: No module named 'paho'"
+        }
+      ],
+      "f04_d40_a06_binding": [
+        {
+          "case": "tests.test_f04_d40_a06_binding::test_A06_N01_wrong_executing_interpreter",
+          "message": "ModuleNotFoundError: No module named 'paho'"
+        },
+        {
+          "case": "tests.test_f04_d40_a06_binding::test_A06_N05_incorrect_native_identity",
+          "message": "ModuleNotFoundError: No module named 'paho'"
+        },
+        {
+          "case": "tests.test_f04_d40_a06_binding::test_A06_N06_incorrect_broker_and_plugin_identity[broker-mosquitto-2.0.23/src/mosquitto]",
+          "message": "ModuleNotFoundError: No module named 'paho'"
+        },
+        {
+          "case": "tests.test_f04_d40_a06_binding::test_A06_N06_incorrect_broker_and_plugin_identity[plugin-f04_identity_forward.so]",
+          "message": "ModuleNotFoundError: No module named 'paho'"
+        }
+      ]
+    },
+    "native_evidence_produced": false,
+    "satisfies_required_10_passed": false,
+    "selection": {
+      "f03_cp03_entry_A06_runtime_identity": "tests/test_f03_cp03_entry.py::test_A06_runtime_identity_is_the_qualified_one",
+      "f04_d40_a06_binding": "tests/test_f04_d40_a06_binding.py"
+    },
+    "substituted": false,
+    "suites": {
+      "f03_cp03_entry_A06_runtime_identity": {
+        "errors": 0,
+        "exit_code": 1,
+        "failures": 1,
+        "junit_sha256": "6b4555da7c29f1a4257aacb6ec31a53862d2a9e1936bd5d1ddd42f7b066b9f2b",
+        "passed": false,
+        "seconds": 0.21,
+        "selector": "tests/test_f03_cp03_entry.py::test_A06_runtime_identity_is_the_qualified_one",
+        "skipped": 0,
+        "tail": "1 failed in 0.20s",
+        "tests": 1
+      },
+      "f04_d40_a06_binding": {
+        "errors": 0,
+        "exit_code": 1,
+        "failures": 4,
+        "junit_sha256": "5a5223f357ed5d418cb5a4b741eef288dcb905e5ae6a6f47862cd01405015386",
+        "passed": false,
+        "seconds": 0.094,
+        "selector": "tests/test_f04_d40_a06_binding.py",
+        "skipped": 0,
+        "tail": "4 failed, 5 passed in 0.09s",
+        "tests": 9
+      }
+    },
+    "totals": {
+      "errors": 0,
+      "failures": 5,
+      "skipped": 0,
+      "tests": 10
+    },
+    "weakened": false
+  },
+  "changed_suites": {
+    "g02_s02r1_camera_handoff": {
+      "errors": 0,
+      "exit_code": 0,
+      "failures": 0,
+      "junit_sha256": "d3b26b42d3444b81514f65b49952c8947351f2b51dcba319f6a466b842544956",
+      "passed": true,
+      "seconds": 2.756,
+      "selector": "tests/g02/test_g02_s03_camera_handoff.py",
+      "skipped": 0,
+      "tail": "18 passed in 2.75s",
+      "tests": 18
+    },
+    "g02_s02r1_scheduler_store": {
+      "errors": 0,
+      "exit_code": 0,
+      "failures": 0,
+      "junit_sha256": "26fe9cce68609ff7e5d07b3e9a98e684a51dedaa65515a63d239cf5cc8ca7cc4",
+      "passed": true,
+      "seconds": 0.672,
+      "selector": "tests/g02/test_g02_store.py",
+      "skipped": 0,
+      "tail": "17 passed in 0.67s",
+      "tests": 17
+    },
+    "g03_s02r1_a6": {
+      "errors": 0,
+      "exit_code": 0,
+      "failures": 0,
+      "junit_sha256": "cb376e68c5e00e2cda1cf570ede84ccafc9ef6088e49afb89aafe764d720a168",
+      "passed": true,
+      "seconds": 0.744,
+      "selector": "tests/g03/test_g03_s02r1_a6.py",
+      "skipped": 0,
+      "tail": "5 passed in 0.74s",
+      "tests": 5
+    },
+    "g03_s02r1_durability": {
+      "errors": 0,
+      "exit_code": 0,
+      "failures": 0,
+      "junit_sha256": "ac2f27795e3ba10dce811065131cc52ce24dd656e143c06f25a133a7c0cb4663",
+      "passed": true,
+      "seconds": 21.668,
+      "selector": "tests/g03/test_g03_s02_durability.py",
+      "skipped": 0,
+      "tail": "10 passed in 21.66s",
+      "tests": 10
+    },
+    "g03_s02r1_lifecycle": {
+      "errors": 0,
+      "exit_code": 0,
+      "failures": 0,
+      "junit_sha256": "4f8b67abcaa697a40588ca666555571d79e1821133abd8176c340ba3df157b8e",
+      "passed": true,
+      "seconds": 14.406,
+      "selector": "tests/g03/test_g03_s02r1_lifecycle.py",
+      "skipped": 0,
+      "tail": "7 passed in 14.40s",
+      "tests": 7
+    },
+    "g03_s02r1_projection": {
+      "errors": 0,
+      "exit_code": 0,
+      "failures": 0,
+      "junit_sha256": "34e17234dcff99f82600649821d68f5e71fca3bce186f4e577ac10b5dcaa6fab",
+      "passed": true,
+      "seconds": 5.486,
+      "selector": "tests/g03/test_g03_s02_projection.py",
+      "skipped": 0,
+      "tail": "8 passed in 5.48s",
+      "tests": 8
+    }
+  },
+  "findings": [],
+  "finished_utc": "2026-12-19T11:34:10Z",
+  "host": {
+    "cwd": "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2",
+    "filesystem_free_bytes": 14006984704,
+    "filesystem_total_bytes": 21834924032,
+    "hostname": "e2b.local",
+    "machine": "x86_64",
+    "monotonic_utc": "2026-12-19T11:33:17Z",
+    "processor_count": 2,
+    "python": "3.11.2",
+    "release": "6.1.158+",
+    "sqlite": "3.40.1",
+    "system": "Linux"
+  },
+  "model_qualification_claimed": false,
+  "physical_capture_claimed": false,
+  "physical_enablement": false,
+  "preserved_after": {
+    "A06_NATIVE_QUALIFICATION.json": "cc52e28e5c2471f424ebeac9d02efaaf5f091f67aa571f819da4eb43c6302861",
+    "A06_NATIVE_QUALIFICATION_CP02.json": "8e4565d32f464b8d71c53127db4460f27535dc660f9dd7e162ec215aaf69ff8b",
+    "G03_S01_A6_QUALIFICATION.json": null,
+    "G03_S02_CHECKPOINT.md": "db06bad7f66026dfda3f16d098e2a9cdac5df72177d6c0aec783c04ab0ed7507",
+    "G03_S02_LEDGER.md": "7f0e882d328f181bdc14e8b26d7c5264622c7245a02b5b14950e50c38b5f6f97",
+    "P6_AUDIT_CP02.json": "890a2685dec5f57eb363947185384e5e2874dd17feb9a9386c87122b335fd6f4",
+    "PUBLICATION_RECEIPT_CP02.json": "c3bf33476af74634cd5ca53e0a0d4a6745ae3afabd4c835305eb0440bee56bad",
+    "SUBJECT_MANIFEST_CP02.json": "1e4b404edd5bee83315a2059d18eccb8f8c3b2874b8948e57ebb4206b7dd0380",
+    "junit_s02": {
+      "g02_s03_camera_handoff.xml": "1f293800d3e501b7eb5d67632fdb887a1846b1b05c975cdbbcec80e581f41c76",
+      "g02_store_contract.xml": "34149bbe19e6589e01309e5fcee4ef69b2086f5691fb81689841c137473272ef",
+      "g03_cp01_admission.xml": "38bd8e752040ca38fd62811db99bce4d19ba98dd33d3773103ec2de6a45dbaa2",
+      "g03_cp01_evidence.xml": "1d1eefffb9fe9b9f00d93358b806a942eccab6c5b9a9f788c9a2b033ffbfee43",
+      "g03_cp01_inference.xml": "73a94c24f3e6f703feaac7ae3b08ef97016a49184959835b73944cf5169dcdb7",
+      "g03_cp01_p6_audit.xml": "0b6836e16afb96f431e86a689767dd3b1de6ca91c76b7de3b3c4bd7113024596",
+      "g03_cp01_system.xml": "597cc74f429f3204273cb8c7a15fd93570a66c53fcd2b8860cb4c45e4396bfc5",
+      "g03_s02_authority_ordering.xml": "885862060be481c2e4325fab4dbddc4eed20d3a9685feb814431133464a80ef3",
+      "g03_s02_durability.xml": "e9b46429612da6aa26725ae31377ffcb000646f37560ba4585f5e74858efbf3a",
+      "g03_s02_model_runtime.xml": "e23c3070d819b6ff5ca79e486d43bf211f7eeeef796a7471f73d1823a04beb4c",
+      "g03_s02_projection.xml": "61974dec77cb1ae04884c8cd8bc37f6f2f778ec9cd48e4dd5e6eed96bb4f04f2",
+      "g03_s02_qualification.xml": "67be1a564a7c12459668b504d3106562b4927cc6f0461b3bf77a1b79e2f4c1b8"
+    }
+  },
+  "preserved_before": {
+    "A06_NATIVE_QUALIFICATION.json": "cc52e28e5c2471f424ebeac9d02efaaf5f091f67aa571f819da4eb43c6302861",
+    "A06_NATIVE_QUALIFICATION_CP02.json": "8e4565d32f464b8d71c53127db4460f27535dc660f9dd7e162ec215aaf69ff8b",
+    "G03_S01_A6_QUALIFICATION.json": null,
+    "G03_S02_CHECKPOINT.md": "db06bad7f66026dfda3f16d098e2a9cdac5df72177d6c0aec783c04ab0ed7507",
+    "G03_S02_LEDGER.md": "7f0e882d328f181bdc14e8b26d7c5264622c7245a02b5b14950e50c38b5f6f97",
+    "P6_AUDIT_CP02.json": "890a2685dec5f57eb363947185384e5e2874dd17feb9a9386c87122b335fd6f4",
+    "PUBLICATION_RECEIPT_CP02.json": "c3bf33476af74634cd5ca53e0a0d4a6745ae3afabd4c835305eb0440bee56bad",
+    "SUBJECT_MANIFEST_CP02.json": "1e4b404edd5bee83315a2059d18eccb8f8c3b2874b8948e57ebb4206b7dd0380",
+    "junit_s02": {
+      "g02_s03_camera_handoff.xml": "1f293800d3e501b7eb5d67632fdb887a1846b1b05c975cdbbcec80e581f41c76",
+      "g02_store_contract.xml": "34149bbe19e6589e01309e5fcee4ef69b2086f5691fb81689841c137473272ef",
+      "g03_cp01_admission.xml": "38bd8e752040ca38fd62811db99bce4d19ba98dd33d3773103ec2de6a45dbaa2",
+      "g03_cp01_evidence.xml": "1d1eefffb9fe9b9f00d93358b806a942eccab6c5b9a9f788c9a2b033ffbfee43",
+      "g03_cp01_inference.xml": "73a94c24f3e6f703feaac7ae3b08ef97016a49184959835b73944cf5169dcdb7",
+      "g03_cp01_p6_audit.xml": "0b6836e16afb96f431e86a689767dd3b1de6ca91c76b7de3b3c4bd7113024596",
+      "g03_cp01_system.xml": "597cc74f429f3204273cb8c7a15fd93570a66c53fcd2b8860cb4c45e4396bfc5",
+      "g03_s02_authority_ordering.xml": "885862060be481c2e4325fab4dbddc4eed20d3a9685feb814431133464a80ef3",
+      "g03_s02_durability.xml": "e9b46429612da6aa26725ae31377ffcb000646f37560ba4585f5e74858efbf3a",
+      "g03_s02_model_runtime.xml": "e23c3070d819b6ff5ca79e486d43bf211f7eeeef796a7471f73d1823a04beb4c",
+      "g03_s02_projection.xml": "61974dec77cb1ae04884c8cd8bc37f6f2f778ec9cd48e4dd5e6eed96bb4f04f2",
+      "g03_s02_qualification.xml": "67be1a564a7c12459668b504d3106562b4927cc6f0461b3bf77a1b79e2f4c1b8"
+    }
+  },
+  "preserved_unchanged": true,
+  "protocol": "GC-G03-S02-R1",
+  "runtime_identity": {
+    "approved_model_executable": true,
+    "decoder": "13.0.0",
+    "dependency_rfc8785": true,
+    "executable_basename": "python",
+    "identity_digest": "9001631abc13507fd3f03802b24623b259ef15bc47dc5faf9bda3a81eeaf23b7",
+    "implementation": "CPython",
+    "machine": "x86_64",
+    "model_runtime": {
+      "torch": "2.11.0+cu130",
+      "ultralytics": "8.4.192"
+    },
+    "packages": {
+      "PIL": "13.0.0",
+      "pytest": "9.2.0",
+      "rfc8785": "0.1.4"
+    },
+    "platform": "Linux-6.1.158+-x86_64-with-glibc2.36",
+    "python": "3.11.2",
+    "registry_sha256": "293a96280fc05aacbd3383640ad7ff40878654a10c75a8c222a1ef42f6b2bab8"
+  },
+  "started_utc": "2026-12-19T11:33:18Z",
+  "status": {
+    "G01_ACCEPTED": true,
+    "G02_ACCEPTED": "TRUE_BOUNDED",
+    "G03_ACCEPTED": "FALSE_PENDING_CENTRAL_REVIEW",
+    "G04_STARTED": false
+  },
+  "subject": "G03 CAMERA LIFECYCLE -- FINAL LIFECYCLE CLOSURE + A6 RECONCILIATION",
+  "totals": {
+    "canonical_failures": 5,
+    "canonical_tests": 10,
+    "changed_errors": 0,
+    "changed_failures": 0,
+    "changed_tests": 65
+  },
+  "verdict": "G03_S02R1_RECONCILED_CANONICAL_A06_BLOCKED"
+}

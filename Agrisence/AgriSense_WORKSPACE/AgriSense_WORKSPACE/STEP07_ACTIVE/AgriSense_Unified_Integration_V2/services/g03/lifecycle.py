@@ -100,7 +100,7 @@ class CameraLifecycle:
     def __init__(self, *, allocation: str, g03_root: str, authority, clock=None,
                  predictor=None, environment: str = "broker", repo_root: str | None = None,
                  observer=None, require_actual_prediction: bool = DEFAULT_REQUIRE_ACTUAL,
-                 exclusion_timeout_s: float = 5.0):
+                 exclusion_timeout_s: float = 5.0, opener=None):
         from services.g03.g02_source import G02RequestSource
 
         self.allocation = os.path.abspath(str(allocation))
@@ -116,10 +116,15 @@ class CameraLifecycle:
             self.observers.append(observer)
         self.clock = clock or admission_module.TrustedClock()
         self.authority = authority
-        self.source = G02RequestSource(self.allocation, observer=observe)
+        #: GC-G03-S03 / CP02.2. The accepted A6 instrumentation. When the A6 campaign supplies
+        #: one ledger, every authoritative open this lifecycle performs -- G02 request reads,
+        #: G03 state reads and writes, and the delegated G01 ordering guard -- is observed by
+        #: that one ledger, so the reconciled population is the real one rather than a probe.
+        self.opener = opener
+        self.source = G02RequestSource(self.allocation, observer=observe, opener=opener)
         self.bytes = ProtectedByteStore(os.path.join(str(g03_root), "protected"), observer=observe)
         self.store = G03Store(os.path.join(str(g03_root), "state"), environment=environment,
-                              observer=observe)
+                              observer=observe, opener=opener)
         self.predictor = predictor
         self.require_actual_prediction = bool(require_actual_prediction)
         self.pin: RegistryPin | None = None
@@ -166,7 +171,7 @@ class CameraLifecycle:
         exclusion = None
         try:
             with authority_exclusion(db_path=self._authority_path(),
-                                     timeout_s=self.exclusion_timeout_s,
+                                     timeout_s=self.exclusion_timeout_s, opener=self.opener,
                                      caller="g03-capture-receipt") as (exclusion, _excluded):
                 result = self._commit_inside(exclusion, _excluded, admission=admission,
                                              binding=binding, evidence=evidence,
@@ -293,18 +298,18 @@ class CameraLifecycle:
         moment = self.clock.utc()
         if not require_authority:
             return self.store.complete(job["job_id"], attempt=attempt, state=state,
-                                       payload=payload, moment=moment)
+                                       payload=payload, moment=moment, now=self.clock.utc)
         exclusion = None
         try:
             with authority_exclusion(db_path=self._authority_path(),
-                                     timeout_s=self.exclusion_timeout_s,
+                                     timeout_s=self.exclusion_timeout_s, opener=self.opener,
                                      caller=caller) as (exclusion, _excluded):
                 self._revalidate_execution(self.store.job(job["job_id"]), attempt, exclusion,
                                            connection=_excluded)
                 exclusion.note("final-authorization-read")
                 result = self.store.complete(
                     job["job_id"], attempt=attempt, state=state, payload=payload,
-                    moment=self.clock.utc())
+                    moment=self.clock.utc(), now=self.clock.utc)
                 exclusion.effects_committed += 1
                 exclusion.note(f"result-published:{state}")
         finally:
@@ -353,7 +358,7 @@ class CameraLifecycle:
         exclusion = None
         try:
             with authority_exclusion(db_path=self._authority_path(),
-                                     timeout_s=self.exclusion_timeout_s,
+                                     timeout_s=self.exclusion_timeout_s, opener=self.opener,
                                      caller="g03-inference-pre-execution") as (exclusion,
                                                                               _excluded):
                 self._revalidate_execution(job, attempt, exclusion, connection=_excluded)
@@ -388,7 +393,34 @@ class CameraLifecycle:
         return self._publish(job=job, attempt=attempt, state=state, payload=payload,
                              caller="g03-inference-publication")
 
+    def worker_pass(self, *, worker_id: str, limit: int = 8, lease_s: float = 60.0,
+                    recover: bool = True, expired: bool = True) -> dict:
+        """One worker cycle: recover what died, then claim what is claimable.
+
+        GC-G03-S03 / CP02.3A. ``recover_missing_inference_jobs`` existed but only a control
+        called it, so in the real lifecycle a receipt whose job insert never committed would
+        sit durable and unexamined forever -- recovered by hand, or by nobody. A recovery
+        mechanism that is not wired into the worker is a mechanism the worker does not have.
+
+        The pass is ordered, not concurrent: expired leases first (they release claims), then
+        missing jobs (they are new work), then the claims themselves. Both recovery steps are
+        idempotent and derive identity rather than minting it, so a second pass adds nothing.
+        """
+        recovered_jobs = []
+        if recover:
+            recovered_jobs = self.recover_missing_inference_jobs()
+        recovered_leases = self.store.recover_expired(moment=self.clock.utc()) if expired else []
+        outcomes = self._drain_claimable(worker_id=worker_id, limit=limit, lease_s=lease_s)
+        return {"worker_id": worker_id, "recovered_jobs": recovered_jobs,
+                "recovered_leases": recovered_leases, "outcomes": outcomes,
+                "published": sum(1 for outcome in outcomes
+                                 if outcome.get("result_digest") is not None)}
+
     def drain(self, *, worker_id: str, limit: int = 8, lease_s: float = 60.0) -> list[dict]:
+        """The claimable half of one worker cycle, kept for callers that already recovered."""
+        return self._drain_claimable(worker_id=worker_id, limit=limit, lease_s=lease_s)
+
+    def _drain_claimable(self, *, worker_id: str, limit: int, lease_s: float) -> list[dict]:
         """Run every claimable job once. Ordering is durable order, not arrival order."""
         outcomes = []
         for job in self.store.jobs():

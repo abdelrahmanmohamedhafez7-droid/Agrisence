@@ -25,8 +25,10 @@ from __future__ import annotations
 import hashlib
 import json
 
-from services.g03.constants import (EXECUTION_ACTUAL, STATUS_AVAILABLE, STATUS_FAILED,
+from services.g03.constants import (AUTHORITY_NOT_HELD, EXECUTION_ACTUAL, NO_TRUSTED_ADMISSION,
+                                    SCOPE_MISMATCH, STATUS_AVAILABLE, STATUS_FAILED,
                                     STATUS_INCONCLUSIVE, STATUS_PENDING, STATUS_UNAVAILABLE)
+from services.g03.errors import G03Refused
 
 PROJECTION_VERSION = "g03-consumer-projection/1.0"
 
@@ -89,13 +91,16 @@ class ConsumerProjection:
     # -- one capture -------------------------------------------------------- #
     def project(self, capture_id: str) -> dict:
         capture = self.store.capture(capture_id)
+        # GC-G03-S03-R1: ``capture()`` carries a *reference* to the receipt, not its identity
+        # fields. Reading the view from that reference produced an empty receipt section --
+        # a projection that silently omits the digest it is projecting is worse than none.
+        receipt = self.store.receipt(capture_id) if capture else None
         job = (capture or {}).get("inference")
         result = self.store.result(job["job_id"]) if job else None
         stage = _stage_of(capture, job)
         payload = (result or {}).get("payload") or {}
         prediction = payload.get("prediction") or {}
         provenance = payload.get("prediction_provenance") or {}
-        receipt = (capture or {}).get("receipt")
         projection = {
             "projection_version": PROJECTION_VERSION,
             "capture_id": capture_id,
@@ -113,6 +118,56 @@ class ConsumerProjection:
         }
         projection["projection_digest"] = hashlib.sha256(
             json.dumps(projection, sort_keys=True).encode("utf-8")).hexdigest()
+        return projection
+
+    # -- the caller-facing entry point, and the only one -------------------- #
+    def project_for(self, *, capture_id: str, actor, authority, permission: str = "device:manage",
+                     farm: str | None = None, plot: str | None = None) -> dict:
+        """Project one capture for a caller, with the caller's authority re-derived first.
+
+        GC-G03-S03 / CP02.3C. A capture id is an ADDRESS, never an authorization. Anyone who
+        can type one must still hold the permission *in that capture's own scope*, so the
+        scope is resolved from durable state -- not from the caller's claim about it -- and a
+        caller that also names a scope must agree with it. A refusal here is the whole point:
+        an id that merely exists is not a right to read it.
+        """
+        if actor is None or authority is None:
+            raise G03Refused(AUTHORITY_NOT_HELD,
+                             "a projection for a caller requires an authenticated actor and an "
+                             "authority to re-derive it against")
+        capture = self.store.capture(capture_id)
+        if capture is None:
+            # indistinguishable from "not yours": an unknown id must not become an oracle
+            raise G03Refused(NO_TRUSTED_ADMISSION,
+                             f"no admitted capture {capture_id!r} in this allocation")
+        # the scope is the one the CAPTURE was admitted under, read from durable state; an
+        # absent scope is a refusal, never an allocation-wide grant
+        scope = capture.get("scope") or {}
+        if not scope.get("farm"):
+            receipt = self.store.receipt(capture_id) or {}
+            scope = (receipt.get("identity") or {}).get("scope") or {}
+        scope_farm, scope_plot = scope.get("farm"), scope.get("plot")
+        if not scope_farm:
+            raise G03Refused(SCOPE_MISMATCH,
+                             f"capture {capture_id!r} carries no authorization scope, so no "
+                             f"caller can be authorized against it")
+        if (farm is not None and farm != scope_farm) or (plot is not None and plot != scope_plot):
+            raise G03Refused(SCOPE_MISMATCH,
+                             f"the projection was requested for {farm}/{plot} but the capture "
+                             f"is {scope_farm}/{scope_plot}")
+        try:
+            authority.require(actor, permission, farm=scope_farm, plot=scope_plot)
+        except Exception as exc:                       # noqa: BLE001 - translated, not masked
+            # one vocabulary at this boundary: a caller should not have to know G01's
+            # exception classes to know whether it may read a capture
+            from services.g03.constants import AUTHORITY_REVOKED
+
+            code = AUTHORITY_REVOKED if "revok" in str(exc).lower() else AUTHORITY_NOT_HELD
+            raise G03Refused(code, f"{permission} at {scope_farm}/{scope_plot}: {exc}") from exc
+        projection = self.project(capture_id)
+        projection["scoped"] = {"permission": permission, "farm": scope_farm, "plot": scope_plot,
+                               "authority_revalidated": True,
+                               "capture_id_treated_as_authorization": False}
         return projection
 
     # -- one G02 request ---------------------------------------------------- #
@@ -219,7 +274,8 @@ def status_tokens() -> dict:
              ("pending", STATUS_PENDING))}
 
 
-__all__ = ["CONSUMER_GUIDANCE", "ConsumerProjection", "NOT_EMITTED", "PROJECTION_VERSION",
+__all__ = ["CONSUMER_GUIDANCE", "ConsumerProjection", "NOT_EMITTED",
+           "PROJECTION_VERSION",
            "STAGE_DURABLE_RECEIPT", "STAGE_FAILED", "STAGE_INCONCLUSIVE",
            "STAGE_INFERENCE_PENDING", "STAGE_INFERENCE_RETRY", "STAGE_NOT_ADMITTED",
            "STAGE_PENDING_CAPTURE", "STAGE_RESULT_AVAILABLE", "STAGE_UNAVAILABLE",

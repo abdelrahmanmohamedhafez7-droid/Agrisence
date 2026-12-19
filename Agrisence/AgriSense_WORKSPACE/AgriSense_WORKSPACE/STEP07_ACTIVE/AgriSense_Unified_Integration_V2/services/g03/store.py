@@ -534,6 +534,14 @@ class G03Store:
                 "worker_id": worker_id, "lease_id": lease_id,
                 "lease_expires_at_utc": _iso(expires_at)}
 
+    @staticmethod
+    def _transactional_moment(moment: datetime, now) -> datetime:
+        """The later of the caller's sample and the time observed with the lock held."""
+        if now is None:
+            return moment
+        observed = now()
+        return observed if observed > moment else moment
+
     def _assert_current(self, connection, job_id: str, attempt: dict, moment: datetime,
                         *, allow_retryable: bool = False) -> dict:
         """The whole claim, transactionally: state, attempt, fence, worker, lease, deadline.
@@ -574,18 +582,29 @@ class G03Store:
         return _row(row)
 
     def complete(self, job_id: str, *, attempt: dict, state: str, payload: dict | None,
-                 moment: datetime) -> dict:
-        """Publish the job's single terminal result, or record an honest unavailability."""
+                 moment: datetime, now=None) -> dict:
+        """Publish the job's single terminal result, or record an honest unavailability.
+
+        GC-G03-S03 / CP02.1B. ``moment`` is the time the caller *sampled* -- before it waited
+        for anything. Waiting is exactly what a caller must not be allowed to hide: a
+        publication can queue behind another process's write lock, and a timestamp taken
+        before that queue would authorize a completion whose lease expired while it waited.
+        So when a clock is supplied the deadline is compared against the time observed INSIDE
+        the transaction, after the lock is held, and the later of the two is what gets
+        published. A lease that expired during the wait is a refusal, not a formality.
+        """
         if state in (STATE_UNAVAILABLE, STATE_RETRY):
             reason = (payload or {}).get("unavailable_reason") or (
                 (payload or {}).get("retry_reason"))
             detail = (payload or {}).get("unavailable_detail")
             return self._settle_retryable(job_id, attempt=attempt, state=state,
-                                          moment=moment, reason=reason, detail=detail)
+                                          moment=moment, reason=reason, detail=detail,
+                                          now=now)
         if state not in TERMINAL_STATES:
             raise G03Refused(JOB_NOT_CLAIMABLE,
                              f"{state!r} is not a terminal or retryable outcome")
         with self._write() as connection:
+            moment = self._transactional_moment(moment, now)
             row = self._assert_current(connection, job_id, attempt, moment)
             published = connection.execute(
                 "SELECT job_id FROM g03_inference_result WHERE job_id=?", (job_id,)).fetchone()
@@ -637,8 +656,9 @@ class G03Store:
 
     def _settle_retryable(self, job_id: str, *, attempt: dict, state: str,
                           moment: datetime, reason: str | None = None,
-                          detail: str | None = None) -> dict:
+                          detail: str | None = None, now=None) -> dict:
         with self._write() as connection:
+            moment = self._transactional_moment(moment, now)
             row = self._assert_current(connection, job_id, attempt, moment,
                                        allow_retryable=True)
             if row["state"] in TERMINAL_STATES:

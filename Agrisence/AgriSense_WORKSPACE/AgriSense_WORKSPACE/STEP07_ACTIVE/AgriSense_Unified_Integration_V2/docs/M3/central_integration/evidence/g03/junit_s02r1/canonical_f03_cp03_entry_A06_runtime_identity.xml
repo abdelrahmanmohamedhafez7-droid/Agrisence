@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.210" timestamp="2026-12-19T11:33:19.314538+00:00" hostname="e2b.local"><testcase classname="tests.test_f03_cp03_entry" name="test_A06_runtime_identity_is_the_qualified_one" time="0.002"><failure message="ModuleNotFoundError: No module named 'paho'">def test_A06_runtime_identity_is_the_qualified_one():
+        """A06: exact executing runtime against Central's authorized D39 evidence."""
+        from f04_a06_binding import verify_live
+&gt;       verify_live(ROOT)
+
+tests/test_f03_cp03_entry.py:876: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+root = PosixPath('/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2')
+
+    def verify_live(root):
+        import _ssl
+        import _sqlite3
+&gt;       import paho.mqtt.client as paho
+E       ModuleNotFoundError: No module named 'paho'
+
+tests/f04_a06_binding.py:119: ModuleNotFoundError</failure></testcase></testsuite></testsuites>
