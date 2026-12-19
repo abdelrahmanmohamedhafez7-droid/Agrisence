@@ -1,0 +1,40 @@
+import { useCallback, useEffect, useState } from "react";
+
+/**
+ * A three-line router. The notebook is one document with nine screens; a routing library
+ * would add a dependency and a second history model for no gain. Paths are real paths so a
+ * refresh and a bookmark work, and the BFF serves the same shell for all of them.
+ */
+export const ROUTES = [
+  "/overview", "/journeys", "/camera", "/irrigation", "/ventilation",
+  "/simulation", "/alerts", "/reports", "/settings"
+] as const;
+
+export type Route = (typeof ROUTES)[number];
+
+export function normalise(pathname: string): Route {
+  const path = pathname.replace(/\/+$/, "") || "/overview";
+  if (path === "/" || path === "") return "/overview";
+  return (ROUTES as readonly string[]).includes(path) ? (path as Route) : "/overview";
+}
+
+export function navigate(to: Route | string): void {
+  const target = to.startsWith("/") ? to : `/${to}`;
+  if (window.location.pathname === target) return;
+  window.history.pushState({}, "", target);
+  window.dispatchEvent(new PopStateEvent("popstate"));
+}
+
+export function useRoute(): Route {
+  const [route, setRoute] = useState<Route>(() => normalise(window.location.pathname));
+  useEffect(() => {
+    const listener = () => setRoute(normalise(window.location.pathname));
+    window.addEventListener("popstate", listener);
+    return () => window.removeEventListener("popstate", listener);
+  }, []);
+  return route;
+}
+
+export function useNavigate() {
+  return useCallback((to: Route | string) => navigate(to), []);
+}

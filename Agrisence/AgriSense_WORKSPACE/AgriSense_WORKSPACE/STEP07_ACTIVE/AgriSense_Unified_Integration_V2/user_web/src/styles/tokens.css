@@ -1,0 +1,131 @@
+/*
+ * Design tokens. Two themes, one set of semantic names, no component ever names a raw
+ * colour. Direction is handled with logical properties throughout (inline-start/end), so
+ * Arabic and English share every rule and RTL is not a second stylesheet.
+ */
+:root {
+  color-scheme: light;
+
+  --font-latin: "Inter", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --font-arabic: "Noto Sans Arabic", "Segoe UI", "Geeza Pro", "Arabic Typesetting", serif;
+
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-md: 1rem;
+  --text-lg: 1.25rem;
+  --text-xl: 1.5rem;
+  --text-2xl: 2rem;
+  --text-3xl: 2.5rem;
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-pill: 999px;
+
+  --shadow-1: 0 1px 2px rgb(16 32 18 / 8%), 0 2px 8px rgb(16 32 18 / 6%);
+  --shadow-2: 0 8px 24px rgb(16 32 18 / 12%);
+
+  --dur-fast: 120ms;
+  --dur-base: 200ms;
+  --ease: cubic-bezier(0.2, 0.7, 0.3, 1);
+
+  /* light theme */
+  --bg: #f6f7f2;
+  --bg-elevated: #ffffff;
+  --bg-sunken: #eceee6;
+  --bg-inset: #f0f2ea;
+  --text: #17240f;
+  --text-muted: #55614b;
+  --text-inverse: #f7faf2;
+  --border: #d7dbcd;
+  --border-strong: #b9c0ab;
+  --accent: #2f6b31;
+  --accent-strong: #235326;
+  --accent-soft: #e2eddd;
+  --accent-text: #ffffff;
+  --focus: #1f6feb;
+  --ok: #1f6b45;
+  --warn: #8a5a00;
+  --warn-soft: #fdf1d9;
+  --danger: #a52216;
+  --danger-soft: #fbe6e3;
+  --info: #1d4f7c;
+  --info-soft: #e3eef7;
+  --soil: #6b4a2f;
+  --leaf: #3f7d3c;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --bg: #0f1510;
+  --bg-elevated: #171f18;
+  --bg-sunken: #0b100b;
+  --bg-inset: #1d271d;
+  --text: #e8efe2;
+  --text-muted: #a3b09b;
+  --text-inverse: #0f1510;
+  --border: #2b362a;
+  --border-strong: #3d4a3b;
+  --accent: #7dbb72;
+  --accent-strong: #96cf8b;
+  --accent-soft: #1f2d1e;
+  --accent-text: #0f1510;
+  --focus: #7cb0ff;
+  --ok: #7ec79a;
+  --warn: #e5b45e;
+  --warn-soft: #2c2314;
+  --danger: #f08b7f;
+  --danger-soft: #2f1a17;
+  --info: #8dbbdf;
+  --info-soft: #152430;
+  --soil: #b98a60;
+  --leaf: #8cc47e;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root[data-theme="system"] {
+    color-scheme: dark;
+    --bg: #0f1510;
+    --bg-elevated: #171f18;
+    --bg-sunken: #0b100b;
+    --bg-inset: #1d271d;
+    --text: #e8efe2;
+    --text-muted: #a3b09b;
+    --text-inverse: #0f1510;
+    --border: #2b362a;
+    --border-strong: #3d4a3b;
+    --accent: #7dbb72;
+    --accent-strong: #96cf8b;
+    --accent-soft: #1f2d1e;
+    --accent-text: #0f1510;
+    --focus: #7cb0ff;
+    --ok: #7ec79a;
+    --warn: #e5b45e;
+    --warn-soft: #2c2314;
+    --danger: #f08b7f;
+    --danger-soft: #2f1a17;
+    --info: #8dbbdf;
+    --info-soft: #152430;
+    --soil: #b98a60;
+    --leaf: #8cc47e;
+  }
+}
+
+/* A reader who asks for less motion gets none of it, in every theme and both directions. */
+@media (prefers-reduced-motion: reduce) {
+  :root { --dur-fast: 1ms; --dur-base: 1ms; }
+}
+
+:root[data-reduced-motion="true"] {
+  --dur-fast: 1ms;
+  --dur-base: 1ms;
+}

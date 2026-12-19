@@ -1,0 +1,8 @@
+# Build output is generated from the committed lockfile; it is not source.
+dist/
+node_modules/
+
+# Local run artifacts (never committed; the notebook writes nothing to the repository).
+*.tsbuildinfo
+playwright-report/
+test-results/

@@ -1,0 +1,108 @@
+UX-CP01-C — the Field Notebook product shell
+=============================================
+Workstream: UX-CP01, part C. Status: SHELL BUILT AND RUNNING against the real backend.
+Term-1, Gate SW, Gate FULL and physical enablement remain NOT accepted.
+
+1. What it is
+-------------
+  user_web/          an independent React + TypeScript + Vite application, beside
+                     engineering_gui/ (which is untouched and still runs on its own).
+                     Docs: user_web/README.md.
+
+2. Built, not described
+-----------------------
+  npm run build        tsc -b clean, vite build → dist/ (219 kB js / 23.6 kB css, gzip 67/5.4)
+  npm test             30 passed  (5 files: catalogue, journeys, client, router, render)
+  node --test server  28 passed  (the BFF, which is change set CP01-D; this change set is
+                      the shell. The run evidence in §6 was taken with both present, and the
+                      notebook cannot reach the farm without it.)
+  fonts               Noto Sans Arabic (OFL) vendored through @fontsource and emitted into
+                      dist/assets as woff2/woff — no CDN, no third-party runtime request.
+
+3. The nine screens and what each one actually does
+---------------------------------------------------
+  /login      real POST to the BFF, which posts to G01. No "remember me", no hidden token,
+              no client-side account creation. One message for every failure.
+  /overview   real capture-request count and real alert counts for the selected scope, plus
+              a readings card that says there is no reading-history route on this host yet.
+  /journeys   the SIX CANONICAL journeys (J1–J6: environment × scenario from the workflow
+              contract), each building a real `POST /api/v1/workflow/evaluate` declaration:
+              crop only where the journey takes one, soil only where it is read, structural
+              assumptions and indoor observations shown and editable because a
+              recommendation that hides its assumptions is a guess.
+  /camera     real getUserMedia; denied and unsupported are separate, honest states; the
+              frame is captured to a canvas and uploaded only when the grower asks.
+  /alerts     real list, real counts, acknowledge/resolve through the farm's own routes.
+  /irrigation and /ventilation
+              no route on this host can actuate either, so the pages say so instead of
+              offering a button that would only pretend.
+  /simulation disabled, with the reason (ingestion stays off until scope enforcement and
+              synthetic isolation are proved).
+  /reports    says there is no report endpoint and that a print dialog is not a report.
+  /settings   language, theme, motion, scope held, session expiry, and what the account may
+              do — answered from the session, not from a hard-coded list.
+
+4. Arabic, English, RTL, themes, motion
+---------------------------------------
+  * one catalogue, two languages, the same key set enforced by the type system and by
+    `catalogue.test.ts` (which also asserts that no Arabic label is a copy of the English
+    one); 210 keys;
+  * direction is derived from the language (`DIRECTION`), never a toggle; every rule uses
+    logical properties (`inline-start/end`, `border-block-end`), so there is one stylesheet
+    for both directions;
+  * light, dark and system, with the resolved value reported rather than assumed;
+  * reduced motion is honoured from the OS setting and can be turned down in settings
+    (`--dur-*` collapse to 1 ms, the spinner stops).
+
+5. Screenshot matrix — 40 images, real Chromium, real services
+-------------------------------------------------------------
+  Five screens (login, dashboard, journey input, camera, report) × {ar-RTL, en-LTR} ×
+  {light, dark} × {desktop 1440×900, mobile 390×844 @2x}.
+  docs/M3/central_integration/evidence/m4b05/ux/screenshots/*.png + screenshots.json
+  (which records, per shot, the screen, locale, theme, viewport, the document's `dir` and
+  `lang` as the browser resolved them, and the tail of the console log).
+
+  Browser console across all 40: the only messages are the expected `401` on
+  `GET /api/bff/session` from the signed-out shots — the shell asking "who am I" before it
+  has a session. No page errors, no failed module loads, no third-party requests.
+
+  Reproduce: node tools/screenshots.mjs --origin http://127.0.0.1:5198 --out <dir>
+             --password-file <account.json>   (CHROMIUM_PATH / CHROMIUM_LIBS point at the
+             browser this sandbox has; the script never downloads one).
+
+6. Run evidence on this host (real, not simulated)
+--------------------------------------------------
+  backend    uvicorn api.app:app on 127.0.0.1:5197, isolated allocation /tmp/ux-cp01-notebook,
+             schema installed by `python -m services.g02 --install` (schema_version 3)
+  account    provisioned by engineering_gui/scripts/dev_account.py (owner, 0600 file),
+             password never printed, never committed
+  notebook   node server/main.mjs on 127.0.0.1:5198
+  login      POST /api/bff/session → 200; Set-Cookie: fn_session=…; Path=/; HttpOnly;
+             SameSite=Strict; Max-Age=28800   (no Domain attribute)
+  session    GET /api/bff/session → actor usr-eab66dd3f30a92ef, role OWNER,
+             scope {farm:"*", global:true}
+  data       GET /api/bff/capture-requests?farm=* → {"requests":[]}
+             GET /api/bff/alerts/summary?farm=*    → counts all 0
+             (empty is the true answer: nothing has been recorded in this allocation yet)
+  refusals   GET /api/v1/captures/requests  → 404 (never forwarded)
+             POST with Origin: https://attacker.example → 403 (upstream not contacted)
+
+7. What is deliberately still missing (and why)
+-----------------------------------------------
+  * reading history and charts — no historical-read route exists; the durable observation
+    owner and a scoped read contract are a CP03 proposal, not something to fake here;
+  * downloadable Arabic/English PDF reports — CP05;
+  * farm/plot/greenhouse/crop management, onboarding, password change — owner-side
+    enrolment pathways are the only ones that exist today;
+  * Simulation Lab — disabled until scope enforcement and synthetic isolation are proved;
+  * a free-text field on a journey — the workflow contract has no field for it, so the note
+    stays on the device and says so.
+
+8. Interpretations that were decided here (reviewed, reversible)
+----------------------------------------------------------------
+  * A global principal (`farm:"*"`) is offered ONE explicit option, "all farms in your
+    authority", and the notebook sends `farm=*`. A farm-scoped principal still must name a
+    farm, because the service refuses to guess (CP01-A finding). No silent default.
+  * Journey answers are shown with the service's own `status` word, the components that
+    actually executed, the components that were skipped, and any recommendations the
+    service returned. The notebook never paraphrases a decision into a nicer sentence.

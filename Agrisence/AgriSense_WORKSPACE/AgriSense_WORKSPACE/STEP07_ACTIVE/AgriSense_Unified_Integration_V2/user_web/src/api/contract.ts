@@ -1,0 +1,162 @@
+/**
+ * The notebook's only door to the farm: the same-origin BFF (CP01-D).
+ *
+ * There is no backend URL in this file, no token, and no `/api/v1/**` path. The browser
+ * cannot address the backend at all; it names a page-level resource and the BFF decides
+ * which upstream call (if any) that means.
+ *
+ * Every route here is typed, and the BFF must implement exactly these shapes. Anything the
+ * BFF cannot serve is refused rather than passed through, so a new upstream route is never
+ * reachable from a browser until it is added here on purpose.
+ */
+
+export type FarmScope = { farm: string; plot: string | null };
+
+export type SessionView = {
+  actor: { id: string; role: string };
+  scope: { farm: string; plot: string | null; global: boolean };
+  memberships: FarmScope[];
+  expiresAtUtc: string;
+};
+
+export type PlotView = { id: string; label: string };
+export type FarmView = { id: string; label: string; plots: PlotView[] };
+export type ContextView = {
+  farms: FarmView[];
+  crops: string[];
+  degraded: { reason: string } | null;
+};
+
+export type CaptureRequestView = {
+  requestId: string;
+  jobId: string | null;
+  state: string;
+  requestedAtUtc: string | null;
+  scope: FarmScope;
+};
+
+export type CaptureView = {
+  captureId: string;
+  state: string;
+  receiptSha256: string | null;
+  acceptedAtUtc: string | null;
+};
+
+export type InferenceView = {
+  available: boolean;
+  status: string;
+  reason: string | null;
+  modelVersion: string | null;
+};
+
+export type AlertView = {
+  alertId: string;
+  state: "ACTIVE" | "ACKNOWLEDGED" | "RESOLVED" | "MUTED" | string;
+  severity: string;
+  summary: string;
+  scope: FarmScope;
+  raisedAtUtc: string | null;
+  version: number;
+};
+
+export type AlertSummaryView = { counts: Record<string, number>; ready: boolean };
+
+export type JourneyAnswer = {
+  decision: string;
+  scenario: string;
+  environment: string;
+  provenance: string | null;
+  refusals: { code: string; message: string }[];
+};
+
+/** The six canonical journeys, mirroring `POST /api/v1/workflow/evaluate`. */
+export type JourneyId =
+  | "open_field:plant_selected_crop"
+  | "open_field:recommend_crop"
+  | "open_field:monitor_existing_crop"
+  | "greenhouse:plant_selected_crop"
+  | "greenhouse:recommend_crop"
+  | "greenhouse:monitor_existing_crop";
+
+export type JourneyPreset = {
+  id: JourneyId;
+  environment: "open_field" | "greenhouse";
+  scenario: "recommend_crop" | "plant_selected_crop" | "monitor_existing_crop";
+  requiresCrop: boolean;
+  requiresSoil: boolean;
+  requiresGreenhouse: boolean;
+  requiresObservations: boolean;
+  labelKey: "journeys.j1.name" | "journeys.j2.name" | "journeys.j3.name"
+    | "journeys.j4.name" | "journeys.j5.name" | "journeys.j6.name";
+  descKey: "journeys.j1.desc" | "journeys.j2.desc" | "journeys.j3.desc"
+    | "journeys.j4.desc" | "journeys.j5.desc" | "journeys.j6.desc";
+};
+
+export const JOURNEY_PRESETS: readonly JourneyPreset[] = [
+  { id: "open_field:plant_selected_crop", environment: "open_field",
+    scenario: "plant_selected_crop", requiresCrop: true, requiresSoil: true,
+    requiresGreenhouse: false, requiresObservations: false,
+    labelKey: "journeys.j1.name", descKey: "journeys.j1.desc" },
+  { id: "open_field:recommend_crop", environment: "open_field",
+    scenario: "recommend_crop", requiresCrop: false, requiresSoil: true,
+    requiresGreenhouse: false, requiresObservations: false,
+    labelKey: "journeys.j2.name", descKey: "journeys.j2.desc" },
+  { id: "open_field:monitor_existing_crop", environment: "open_field",
+    scenario: "monitor_existing_crop", requiresCrop: true, requiresSoil: false,
+    requiresGreenhouse: false, requiresObservations: false,
+    labelKey: "journeys.j3.name", descKey: "journeys.j3.desc" },
+  { id: "greenhouse:plant_selected_crop", environment: "greenhouse",
+    scenario: "plant_selected_crop", requiresCrop: true, requiresSoil: true,
+    requiresGreenhouse: true, requiresObservations: false,
+    labelKey: "journeys.j4.name", descKey: "journeys.j4.desc" },
+  { id: "greenhouse:recommend_crop", environment: "greenhouse",
+    scenario: "recommend_crop", requiresCrop: false, requiresSoil: true,
+    requiresGreenhouse: true, requiresObservations: false,
+    labelKey: "journeys.j5.name", descKey: "journeys.j5.desc" },
+  { id: "greenhouse:monitor_existing_crop", environment: "greenhouse",
+    scenario: "monitor_existing_crop", requiresCrop: true, requiresSoil: false,
+    requiresGreenhouse: true, requiresObservations: true,
+    labelKey: "journeys.j6.name", descKey: "journeys.j6.desc" },
+] as const;
+
+/** Structural assumptions a greenhouse answer depends on. Declared, not assumed silently. */
+export type GreenhouseAssumptions = {
+  ventilation_type: string;
+  ventilation_capacity_m3_h: number;
+  window_area_sqm: number;
+  heat_load_kw: number;
+  wind_shield_installed: boolean;
+  roof_coverage_percent: number;
+  roof_insulation_installed: boolean;
+  ventilation_controls_present: boolean;
+};
+
+export type IndoorObservations = {
+  air_temperature_c: number;
+  relative_humidity_pct: number;
+};
+
+export const DEFAULT_GREENHOUSE: GreenhouseAssumptions = {
+  ventilation_type: "roof",
+  ventilation_capacity_m3_h: 12000,
+  window_area_sqm: 40,
+  roof_insulation_installed: true,
+  roof_coverage_percent: 90,
+  ventilation_controls_present: true,
+  wind_shield_installed: false,
+  heat_load_kw: 18
+};
+
+export const DEFAULT_OBSERVATIONS: IndoorObservations = {
+  air_temperature_c: 26.4,
+  relative_humidity_pct: 68
+};
+
+export type JourneyDeclaration = {
+  journey: JourneyId;
+  crop: string | null;
+  stage: string;
+  soil: Record<string, number | null> | null;
+  greenhouse: GreenhouseAssumptions | null;
+  observations: IndoorObservations | null;
+};
