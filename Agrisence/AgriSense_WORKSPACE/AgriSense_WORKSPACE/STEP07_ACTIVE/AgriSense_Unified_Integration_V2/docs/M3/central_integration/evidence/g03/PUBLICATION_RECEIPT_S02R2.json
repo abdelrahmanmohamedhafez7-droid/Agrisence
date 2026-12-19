@@ -1,0 +1,187 @@
+{
+  "artifacts": {
+    "g03/G03_CANONICAL_A06_DEFERRED_QUALIFICATION.json": {
+      "bytes": 10487,
+      "sha256": "1208c6659c32c40935c0c7891be30c5290c2d6a0c34a9c720a312dcdb2ff9cc7"
+    },
+    "g03/G03_CANONICAL_A06_DEFERRED_QUALIFICATION.md": {
+      "bytes": 7812,
+      "sha256": "12b2301a5327531a2f0b967f1a3c3626e19bfcc916bcd0807faba5cf2167fb27"
+    },
+    "g04/G04_PROGRESSION_ORDERING_DETERMINATION.json": {
+      "bytes": 7026,
+      "sha256": "2e28acd0177fe9cdd3ac1f09c29dae42c3f3064da563a6297f066d1c7be44c0e"
+    },
+    "g04/G04_PROGRESSION_ORDERING_DETERMINATION.md": {
+      "bytes": 9107,
+      "sha256": "0c25d9b50a6fa234ba0e1cfd663be2aeb5b0707fd6d96aeb7530bb7a67272a1d"
+    },
+    "g04/P7_HANDOFF_AUDIT.json": {
+      "bytes": 8148,
+      "sha256": "9f430b2b21d53eecf5cf84732cbddc188914d293ba787aadf608e2dc86391bf1"
+    },
+    "g04/audit_p7_handoff.py": {
+      "bytes": 9135,
+      "sha256": "dbc74c1d17bff97c61fed91f56846fb600f369351bfd8e3e1913954d01cbf007"
+    }
+  },
+  "branch": "arena/92fe256e-agrisense",
+  "canonical_a06": {
+    "build_attempted": false,
+    "claimed": false,
+    "cold_recovery": {
+      "c08_gate_reachable_after_native_builds": false,
+      "cpu_slots_gate_met": true,
+      "initial_gate_bytes": 16106127360,
+      "initial_gate_deficit_bytes": 2296340480,
+      "inode_gate_met": true,
+      "layout_bytes_required": 9131148467,
+      "machinery_complete_at_ad830a79": true,
+      "measured_free_bytes": 13809786880,
+      "qualified_entry_present_locally": true,
+      "ram_gate_met": true
+    },
+    "decision": "CANONICAL_A06_DEFERRED_ENVIRONMENT_UNRECOVERABLE",
+    "executed_this_cycle": false,
+    "genuine_payload": {
+      "export_contains_executable_payload": false,
+      "export_file_count": 868,
+      "export_total_bytes": 5785410,
+      "python312_interpreters_found": [],
+      "qualified_broker_present": false,
+      "qualified_runtime_present": false
+    },
+    "identity_forged": false,
+    "last_attempt": {
+      "bar_met": false,
+      "cycle": "S02-R1",
+      "errors": 0,
+      "evidence": "docs/M3/central_integration/evidence/g03/A6_G03_RECONCILIATION_S02R1.json",
+      "failure_reason": "ModuleNotFoundError: No module named 'paho'",
+      "failures": 5,
+      "required_bar": "10 passed, zero failures/errors/skips",
+      "selection": {
+        "f03_cp03_entry_A06_runtime_identity": "tests/test_f03_cp03_entry.py::test_A06_runtime_identity_is_the_qualified_one",
+        "f04_d40_a06_binding": "tests/test_f04_d40_a06_binding.py"
+      },
+      "skipped": 0,
+      "tests": 10
+    },
+    "routes_available": {
+      "cold_recovery_feasible_on_this_host": false,
+      "genuine_payload": false
+    },
+    "verifier_weakened": false
+  },
+  "carried_obligations": [
+    {
+      "applied_changes": "none (no speculative fix, per directive)",
+      "cause": "unclaimed",
+      "id": "S02R1-INTERMITTENT-CONCURRENT-UPLOAD",
+      "obligation": "focused regression at final integration with complete diagnostics (child exit codes, both raw child outputs, and the failing JUnit) if it recurs",
+      "observed": "1 failure in one full-suite run at the S02-R1 tested tree",
+      "subsequent_passing_executions": 14,
+      "test": "tests/g03/test_g03_s02_durability.py::test_two_processes_uploading_identical_bytes_produce_one_receipt_and_one_job"
+    }
+  ],
+  "entry_head_verified_at_start": "0d63408c42829a4adc9afec7ada80d4af32b7009",
+  "entry_tree_verified_at_start": "2720dffb5745d5a273e254e43627ca1b84558657",
+  "force_push_used": false,
+  "g04": {
+    "blocking_gates": [
+      {
+        "gate": "P7 adoption 0",
+        "state": "CP05 pending Independent Central review"
+      },
+      {
+        "gate": "P7 adoption 1",
+        "state": "no owner-approved P2/P4/P5-G01/P6-G03 contract pins"
+      },
+      {
+        "gate": "P7 adoption 4",
+        "state": "P6/G03 durable receipt contract not adopted"
+      },
+      {
+        "gate": "P7 adoption 7",
+        "state": "P7 handoff authorizes no shared-path edits"
+      },
+      {
+        "gate": "V4 9.1 overlap",
+        "state": "explicit authorization for executable G overlap absent"
+      },
+      {
+        "gate": "V4 Gate SW",
+        "state": "G03 canonical qualification open (environment-blocked)"
+      }
+    ],
+    "determination": "G04_BOUNDED_EXECUTABLE_ENGINEERING_NOT_AUTHORIZED_UNDER_CURRENT_ORDERING",
+    "implementation_started": false,
+    "owner_authorization_required": [
+      "Milestone-overlap authorization under V4 9.1 for ordinary executable G04 changes while G03_CANONICAL_A06 is deferred, naming the deferred gate and reconfirming that canonical A06 remains mandatory before Gate SW and final integrated acceptance.",
+      "Independent Central disposition of P7 CP05 (adoption gate 0).",
+      "P6/G03 durable-receipt contract decision (gate 4): accepted pin, or written scope restricting G04 to G02 durable handoffs and G03 scoped result projection with no receipt-backed promotion.",
+      "P2/P4/P5-G01 contract pins (gates 1-3), or written exclusion of those seams.",
+      "Path grant naming the surfaces G04 may touch (e.g. services/g04/**, tests/g04/**, docs/M3/central_integration/evidence/g04/**) and confirming no accepted G01/G02/G03 producer, schema, migration or dependency is modified.",
+      "Non-enablement confirmation: no external delivery channel activation, PHYSICAL_ENABLEMENT=FALSE, TERM1_ACCEPTED=FALSE, no protected-ref advance.",
+      "Acceptance-order statement: whether bounded G04 evidence is admissible before canonical A06 closes (deferred-gate acceptance) or only after."
+    ]
+  },
+  "p7_handoff_audit": {
+    "adoption_performed": false,
+    "entries": 746,
+    "files_copied_from_p7": 0,
+    "interface_identifiers": 18,
+    "manifest_sha256": "4e9ffb4d43254d0abf95893340c818aab4b5768e1ad924ac76ac91ebf932ff72",
+    "mismatched": 0,
+    "missing": 0,
+    "pinned_ref": "dbad70eb21ea8e12644b78b600b69e34ee35cf97",
+    "sidecar_matches": true,
+    "verdict": "P7_HANDOFF_CONSISTENT_CANDIDATE_NOT_ACCEPTED",
+    "verified": 746
+  },
+  "previous_published_commit": "0d63408c42829a4adc9afec7ada80d4af32b7009",
+  "previous_published_tree": "2720dffb5745d5a273e254e43627ca1b84558657",
+  "protocol": "g03-publication-receipt/1.0",
+  "protocol_subject": "GC-G03 S02-R2 environment disposition and G04 conditional activation",
+  "publication_mode": "fast_forward_only",
+  "published_commit": "26562e5ff24a1656f3119414c76d5545c364142e",
+  "published_tree": "89cecd3d9fd92958ad27db2fb4922dbbb247e98b",
+  "readback": {
+    "all_present_at_origin": true,
+    "method": "git fetch origin <published>:refs/g03/s02r2-published",
+    "prior_evidence_unchanged": true,
+    "protected_refs": {
+      "main": "d80f903eb4d980c8e21d64447c31fc904f860a86",
+      "parallel/central-integration": "41db190a46bd7427c0077035df8d13c0ceb34a22",
+      "parallel/p1-runtime-recovery": "ad830a796473485dc0ca9c15db4dd8ba842e5fb4",
+      "parallel/p7-g04-alerts-notifications": "dbad70eb21ea8e12644b78b600b69e34ee35cf97"
+    },
+    "readback_commit": "26562e5ff24a1656f3119414c76d5545c364142e",
+    "readback_tree": "89cecd3d9fd92958ad27db2fb4922dbbb247e98b",
+    "readback_tree_matches": true
+  },
+  "receipt_utc": "2026-12-19T11:53:41Z",
+  "status": {
+    "G03_A6_RECONCILIATION": "ACCEPTED",
+    "G03_ACCEPTED": "FALSE_PENDING_CANONICAL_QUALIFICATION",
+    "G03_CANONICAL_A06": "OPEN_ENVIRONMENT_BLOCKED",
+    "G03_ENGINEERING_ACCEPTED_BOUNDED": true,
+    "G04_BOUNDED_ACTIVATION": "NOT_AUTHORIZED_ORDERING",
+    "G04_STARTED": false,
+    "GATE_FULL_ACCEPTED": false,
+    "GATE_SW_ACCEPTED": false,
+    "PHYSICAL_ENABLEMENT": false,
+    "TERM1_ACCEPTED": false
+  },
+  "subject_manifest_note": "SUBJECT_MANIFEST_S02R1.json remains the frozen S02-R1 checkpoint artifact and is preserved byte-identically; the two read-only audit tools added after it (scripts/g03/verify_qualification_environment.py and docs/M3/central_integration/evidence/g04/audit_p7_handoff.py) are deliberately outside that sealed snapshot.",
+  "unclaimed": [
+    "canonical A06",
+    "model qualification",
+    "physical capture",
+    "G04 acceptance",
+    "P7 adoption",
+    "notification delivery",
+    "cross-scope authorization",
+    "any acceptance decision"
+  ]
+}
