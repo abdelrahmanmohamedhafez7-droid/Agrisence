@@ -1,0 +1,407 @@
+{
+  "approved_model_executed": true,
+  "compatibility_suites": {
+    "g02_s03_camera_handoff": {
+      "errors": 0,
+      "exit_code": 0,
+      "failures": 0,
+      "junit_sha256": "1f293800d3e501b7eb5d67632fdb887a1846b1b05c975cdbbcec80e581f41c76",
+      "passed": true,
+      "seconds": 2.849,
+      "selector": "tests/g02/test_g02_s03_camera_handoff.py",
+      "skipped": 0,
+      "tail": "18 passed in 2.85s",
+      "tests": 18
+    },
+    "g02_store_contract": {
+      "errors": 0,
+      "exit_code": 0,
+      "failures": 0,
+      "junit_sha256": "34149bbe19e6589e01309e5fcee4ef69b2086f5691fb81689841c137473272ef",
+      "passed": true,
+      "seconds": 0.706,
+      "selector": "tests/g02/test_g02_store.py",
+      "skipped": 0,
+      "tail": "17 passed in 0.71s",
+      "tests": 17
+    }
+  },
+  "cp01_record": {
+    "path": "docs/M3/central_integration/evidence/g03/A06_NATIVE_QUALIFICATION.json",
+    "present": true,
+    "published_sha256": "cc52e28e5c2471f424ebeac9d02efaaf5f091f67aa571f819da4eb43c6302861",
+    "scope": "CP01: five local G03 suites (78 controls), approved model runtime ABSENT, drain reported MODEL_OR_DEPENDENCY_UNAVAILABLE, three accepted G02 suites unavailable (no fastapi). A narrower claim than CP02's.",
+    "sha256": "cc52e28e5c2471f424ebeac9d02efaaf5f091f67aa571f819da4eb43c6302861",
+    "unchanged_since_publication": true
+  },
+  "evidence_tier": "DURABLE_UPLOAD_RECEIPT",
+  "execution_class": "ACTUAL_APPROVED_MODEL_EXECUTION",
+  "failure_cases": [
+    {
+      "case": "unknown_request",
+      "code": "REQUEST_NOT_FOUND",
+      "refused": true
+    },
+    {
+      "case": "oversized_body",
+      "code": "RAW_BYTES_OVER_LIMIT",
+      "refused": true
+    },
+    {
+      "case": "revoked_principal",
+      "code": "AUTHORITY_REVOKED",
+      "refused": true
+    }
+  ],
+  "findings": [],
+  "finished_utc": "2026-12-19T11:03:39Z",
+  "host": {
+    "cwd": "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2",
+    "filesystem_free_bytes": 13938237440,
+    "filesystem_total_bytes": 21834924032,
+    "hostname": "e2b.local",
+    "machine": "x86_64",
+    "monotonic_utc": "2026-12-19T11:02:11Z",
+    "processor_count": 2,
+    "python": "3.11.2",
+    "release": "6.1.158+",
+    "sqlite": "3.40.1",
+    "system": "Linux"
+  },
+  "lifecycle": {
+    "attribution": {
+      "attempt": 1,
+      "capture_id": "capture:job-b64c6d0d9385d61cf3e15eb3",
+      "fencing_token": 1,
+      "inference_job_id": "infjob-8fb49632c563695de4554dfae24a9137",
+      "lease_id": "lease:infjob-8fb49632c563695de4554dfae24a9137:g03-s02-a06-worker:2026-12-19T11:03:39.371606+00:00",
+      "receipt_id": "rcpt-9265e0747107237f8c574ba6",
+      "worker_id": "g03-s02-a06-worker"
+    },
+    "capture_id": "capture:job-b64c6d0d9385d61cf3e15eb3",
+    "census": {
+      "campaign_id": "g03-a06-native-cp02",
+      "observed_operation_count": 54,
+      "operations": {
+        "g03-g02-camera-request-read": 17,
+        "g03-protected-object-read": 3,
+        "g03-protected-object-scan": 1,
+        "g03-protected-object-write": 1,
+        "g03-state-read": 27,
+        "g03-state-write": 5
+      },
+      "paths": [
+        "cd54b389f97275c16aa020ecd2281e1df7832241f6342947948eb04f2dad458e.jpg",
+        "g02_scheduler.sqlite3",
+        "g03.sqlite3",
+        "protected"
+      ],
+      "undeclared_operations": [],
+      "verdict": "CENSUS_CLEAN"
+    },
+    "confidence": 57.25,
+    "confidence_unit": "percent",
+    "drain_state": "SUCCEEDED",
+    "execution_class": "ACTUAL_APPROVED_MODEL_EXECUTION",
+    "failure_cases": [
+      {
+        "case": "unknown_request",
+        "code": "REQUEST_NOT_FOUND",
+        "refused": true
+      },
+      {
+        "case": "oversized_body",
+        "code": "RAW_BYTES_OVER_LIMIT",
+        "refused": true
+      },
+      {
+        "case": "revoked_principal",
+        "code": "AUTHORITY_REVOKED",
+        "refused": true
+      }
+    ],
+    "image_sha256": "cd54b389f97275c16aa020ecd2281e1df7832241f6342947948eb04f2dad458e",
+    "inference_job_id": "infjob-8fb49632c563695de4554dfae24a9137",
+    "label": "Healthy",
+    "prediction_provenance": {
+      "class_map_sha256": "cc5a72e3694dc46a37dbe5dbb7c35e1046f6b8c131a8202be26eba774618bc4a",
+      "model_qualification_claimed": false,
+      "model_version": "cucumber-model-v1.0.0",
+      "package_manifest_sha256": "b9c8f8b02de1860ff383dbb681b7a999a77f0b1004bf6867c2b67e4e0c5f6d8f",
+      "policy_sha256": "1e2df3ace0b9f5214b8ce3e8406e56ea8af9099552feb37b20ee3c2144e0a530",
+      "raw_status": "accepted",
+      "release_status": "development_only_external_validation_pending"
+    },
+    "qualification": {
+      "campaign_id": "g03-a06-native-cp02",
+      "declared_operations": [
+        "g03-g02-camera-request-read",
+        "g03-state-read",
+        "g03-state-write",
+        "g03-protected-object-write",
+        "g03-protected-object-read",
+        "g03-protected-object-scan"
+      ],
+      "observed_operation_count": 54,
+      "operations": {
+        "g03-g02-camera-request-read": 17,
+        "g03-protected-object-read": 3,
+        "g03-protected-object-scan": 1,
+        "g03-protected-object-write": 1,
+        "g03-state-read": 27,
+        "g03-state-write": 5
+      },
+      "paths": [
+        "cd54b389f97275c16aa020ecd2281e1df7832241f6342947948eb04f2dad458e.jpg",
+        "g02_scheduler.sqlite3",
+        "g03.sqlite3",
+        "protected"
+      ],
+      "undeclared_operations": [],
+      "verdict": "CENSUS_CLEAN"
+    },
+    "receipt_id": "rcpt-9265e0747107237f8c574ba6",
+    "reconcile": {
+      "conflicts": [],
+      "corrupt_objects": [],
+      "missing_objects": [],
+      "objects_present": 1,
+      "orphan_attempts": [],
+      "orphan_objects": [],
+      "receipts": 1,
+      "receipts_without_jobs": [],
+      "results": 1,
+      "rows_with_objects": 1
+    },
+    "registry_pin": {
+      "classes_sha256": null,
+      "crop": "cucumber",
+      "key": "cucumber",
+      "missing_modules": [],
+      "registry_sha256": "293a96280fc05aacbd3383640ad7ff40878654a10c75a8c222a1ef42f6b2bab8",
+      "release_status": "development_only_external_validation_pending",
+      "runtime_available": true,
+      "version": "cucumber-model-v1.0.0",
+      "weights_path": "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/models/cucumber/v1/bestmodel.pt",
+      "weights_sha256": "22b80a1570ee071341eee00cb64b25834667388b0d97c08856721c93cb0bb0a0"
+    },
+    "runtime_identity": {
+      "declared_environment": {
+        "numpy": "2.1.3",
+        "pillow": "13.0.0",
+        "python": "3.13.15",
+        "torch": "2.11.0+cu128",
+        "torchvision": "0.26.0+cu128",
+        "ultralytics": "8.4.192"
+      },
+      "deviations": [
+        {
+          "declared": "3.13.15",
+          "field": "python",
+          "observed": "3.11.2"
+        }
+      ],
+      "device": "cpu",
+      "implementation": "CPython",
+      "packages": {
+        "PIL": "13.0.0",
+        "numpy": "2.1.3",
+        "torch": "2.11.0+cu130",
+        "torchvision": "0.26.0+cu130",
+        "ultralytics": "8.4.192"
+      },
+      "platform": "Linux-6.1.158+-x86_64-with-glibc2.36",
+      "python": "3.11.2",
+      "qualified_by_pin": false
+    },
+    "status_reason": null,
+    "status_state": "available",
+    "stored_bytes_sha256": "cd54b389f97275c16aa020ecd2281e1df7832241f6342947948eb04f2dad458e"
+  },
+  "model_qualification_claimed": false,
+  "operations": {
+    "consistent": true,
+    "declared": [
+      "g03-g02-camera-request-read",
+      "g03-protected-object-read",
+      "g03-protected-object-scan",
+      "g03-protected-object-write",
+      "g03-state-read",
+      "g03-state-write"
+    ],
+    "delegated": [],
+    "observed": [
+      "g03-g02-camera-request-read",
+      "g03-protected-object-read",
+      "g03-protected-object-scan",
+      "g03-protected-object-write",
+      "g03-state-read",
+      "g03-state-write"
+    ],
+    "observed_in_cp01": [
+      "g03-g02-camera-request-read",
+      "g03-protected-object-read",
+      "g03-protected-object-scan",
+      "g03-protected-object-write",
+      "g03-state-read",
+      "g03-state-write"
+    ],
+    "observed_only_in_cp02": [],
+    "undeclared": []
+  },
+  "physical_capture_claimed": false,
+  "protocol": "g03-a06-native/2.0",
+  "runtime_identity": {
+    "approved_model_executable": true,
+    "decoder": "13.0.0",
+    "dependency_rfc8785": true,
+    "executable_basename": "python",
+    "identity_digest": "9001631abc13507fd3f03802b24623b259ef15bc47dc5faf9bda3a81eeaf23b7",
+    "implementation": "CPython",
+    "machine": "x86_64",
+    "model_runtime": {
+      "torch": "2.11.0+cu130",
+      "ultralytics": "8.4.192"
+    },
+    "packages": {
+      "PIL": "13.0.0",
+      "pytest": "9.2.0",
+      "rfc8785": "0.1.4"
+    },
+    "platform": "Linux-6.1.158+-x86_64-with-glibc2.36",
+    "python": "3.11.2",
+    "registry_sha256": "293a96280fc05aacbd3383640ad7ff40878654a10c75a8c222a1ef42f6b2bab8"
+  },
+  "started_utc": "2026-12-19T11:02:11Z",
+  "suites": {
+    "g03_cp01_admission": {
+      "errors": 0,
+      "exit_code": 0,
+      "failures": 0,
+      "junit_sha256": "38bd8e752040ca38fd62811db99bce4d19ba98dd33d3773103ec2de6a45dbaa2",
+      "passed": true,
+      "seconds": 3.465,
+      "selector": "tests/g03/test_g03_s01_admission.py",
+      "skipped": 0,
+      "tail": "14 passed in 3.47s",
+      "tests": 14
+    },
+    "g03_cp01_evidence": {
+      "errors": 0,
+      "exit_code": 0,
+      "failures": 0,
+      "junit_sha256": "1d1eefffb9fe9b9f00d93358b806a942eccab6c5b9a9f788c9a2b033ffbfee43",
+      "passed": true,
+      "seconds": 6.415,
+      "selector": "tests/g03/test_g03_s01_evidence.py",
+      "skipped": 0,
+      "tail": "14 passed in 6.41s",
+      "tests": 14
+    },
+    "g03_cp01_inference": {
+      "errors": 0,
+      "exit_code": 0,
+      "failures": 0,
+      "junit_sha256": "73a94c24f3e6f703feaac7ae3b08ef97016a49184959835b73944cf5169dcdb7",
+      "passed": true,
+      "seconds": 6.169,
+      "selector": "tests/g03/test_g03_s01_inference.py",
+      "skipped": 0,
+      "tail": "14 passed in 6.17s",
+      "tests": 14
+    },
+    "g03_cp01_p6_audit": {
+      "errors": 0,
+      "exit_code": 0,
+      "failures": 0,
+      "junit_sha256": "0b6836e16afb96f431e86a689767dd3b1de6ca91c76b7de3b3c4bd7113024596",
+      "passed": true,
+      "seconds": 0.114,
+      "selector": "tests/g03/test_g03_s01_p6_audit.py",
+      "skipped": 0,
+      "tail": "10 passed in 0.11s",
+      "tests": 10
+    },
+    "g03_cp01_system": {
+      "errors": 0,
+      "exit_code": 0,
+      "failures": 0,
+      "junit_sha256": "597cc74f429f3204273cb8c7a15fd93570a66c53fcd2b8860cb4c45e4396bfc5",
+      "passed": true,
+      "seconds": 5.433,
+      "selector": "tests/g03/test_g03_s01_system.py",
+      "skipped": 0,
+      "tail": "9 passed in 5.43s",
+      "tests": 9
+    },
+    "g03_s02_authority_ordering": {
+      "errors": 0,
+      "exit_code": 0,
+      "failures": 0,
+      "junit_sha256": "885862060be481c2e4325fab4dbddc4eed20d3a9685feb814431133464a80ef3",
+      "passed": true,
+      "seconds": 13.495,
+      "selector": "tests/g03/test_g03_s02_authority_ordering.py",
+      "skipped": 0,
+      "tail": "7 passed in 13.49s",
+      "tests": 7
+    },
+    "g03_s02_durability": {
+      "errors": 0,
+      "exit_code": 0,
+      "failures": 0,
+      "junit_sha256": "e9b46429612da6aa26725ae31377ffcb000646f37560ba4585f5e74858efbf3a",
+      "passed": true,
+      "seconds": 22.496,
+      "selector": "tests/g03/test_g03_s02_durability.py",
+      "skipped": 0,
+      "tail": "10 passed in 22.49s",
+      "tests": 10
+    },
+    "g03_s02_model_runtime": {
+      "errors": 0,
+      "exit_code": 0,
+      "failures": 0,
+      "junit_sha256": "e23c3070d819b6ff5ca79e486d43bf211f7eeeef796a7471f73d1823a04beb4c",
+      "passed": true,
+      "seconds": 5.503,
+      "selector": "tests/g03/test_g03_s02_model_runtime.py",
+      "skipped": 0,
+      "tail": "9 passed in 5.50s",
+      "tests": 9
+    },
+    "g03_s02_projection": {
+      "errors": 0,
+      "exit_code": 0,
+      "failures": 0,
+      "junit_sha256": "61974dec77cb1ae04884c8cd8bc37f6f2f778ec9cd48e4dd5e6eed96bb4f04f2",
+      "passed": true,
+      "seconds": 5.539,
+      "selector": "tests/g03/test_g03_s02_projection.py",
+      "skipped": 0,
+      "tail": "8 passed in 5.53s",
+      "tests": 8
+    },
+    "g03_s02_qualification": {
+      "errors": 0,
+      "exit_code": 0,
+      "failures": 0,
+      "junit_sha256": "67be1a564a7c12459668b504d3106562b4927cc6f0461b3bf77a1b79e2f4c1b8",
+      "passed": true,
+      "seconds": 3.48,
+      "selector": "tests/g03/test_g03_s02_qualification.py",
+      "skipped": 0,
+      "tail": "9 passed in 3.48s",
+      "tests": 9
+    }
+  },
+  "totals": {
+    "compatibility_failures": 0,
+    "compatibility_tests": 35,
+    "required_errors": 0,
+    "required_failures": 0,
+    "required_tests": 104
+  },
+  "unavailable_suites": {},
+  "verdict": "A06_NATIVE_QUALIFIED_CP02"
+}

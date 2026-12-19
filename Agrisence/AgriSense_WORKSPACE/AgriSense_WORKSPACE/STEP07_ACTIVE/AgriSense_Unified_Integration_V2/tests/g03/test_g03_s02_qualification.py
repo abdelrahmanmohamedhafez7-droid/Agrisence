@@ -50,6 +50,10 @@ def _stub_lifecycle(**overrides) -> dict:
                           "observed_operation_count": 7, "undeclared_operations": [],
                           "declared_operations": list(DECLARED_OPERATIONS),
                           "verdict": "CENSUS_CLEAN"},
+        "failure_cases": [
+            {"case": "unknown_request", "refused": True, "code": "REQUEST_NOT_FOUND"},
+            {"case": "oversized_body", "refused": True, "code": "RAW_BYTES_OVER_LIMIT"},
+            {"case": "revoked_principal", "refused": True, "code": "AUTHORITY_REVOKED"}],
         "capture_id": "capture:job-1", "receipt_id": "rcpt-1", "inference_job_id": "infjob-1",
         "drain_state": "SUCCEEDED", "execution_class": EXECUTION_ACTUAL,
         "status_state": "available", "status_reason": None,
@@ -202,6 +206,13 @@ def test_an_unexecuted_model_must_state_why_and_must_not_carry_a_label(evidence,
 # --------------------------------------------------------------------------- #
 def test_the_real_census_observes_only_declared_operations_and_executes_the_model():
     census = Q.cp02_lifecycle_census(REPO_ROOT)
+    # the population includes the refusal paths, each with its own stated cause
+    cases = {case["case"]: case for case in census["failure_cases"]}
+    assert set(cases) == {"unknown_request", "oversized_body", "revoked_principal"}
+    assert cases["unknown_request"]["code"] == "REQUEST_NOT_FOUND"
+    assert cases["oversized_body"]["code"] == "RAW_BYTES_OVER_LIMIT"
+    assert cases["revoked_principal"]["code"] == "AUTHORITY_REVOKED"
+    assert all(case["refused"] for case in cases.values())
     assert census["qualification"]["verdict"] == "CENSUS_CLEAN", census["census"]
     observed = set(census["census"]["operations"])
     assert observed

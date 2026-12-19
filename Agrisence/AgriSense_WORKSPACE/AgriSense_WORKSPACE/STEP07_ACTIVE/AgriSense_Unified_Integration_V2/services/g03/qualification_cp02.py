@@ -46,6 +46,8 @@ REQUIRED_SUITES = {
     "g03_s02_authority_ordering": "tests/g03/test_g03_s02_authority_ordering.py",
     "g03_s02_durability": "tests/g03/test_g03_s02_durability.py",
     "g03_s02_model_runtime": "tests/g03/test_g03_s02_model_runtime.py",
+    "g03_s02_projection": "tests/g03/test_g03_s02_projection.py",
+    "g03_s02_qualification": "tests/g03/test_g03_s02_qualification.py",
 }
 
 #: Suites of other boundaries that this runtime can host, run as compatibility evidence. They are
@@ -84,6 +86,35 @@ def preserved_cp01_record(repo_root: str, evidence_dir: str) -> dict:
             "scope": CP01_SCOPE}
 
 
+def _failure_cases(lifecycle, world, support) -> list[dict]:
+    """Drive the refusal paths too: an A6 population that only counts the happy path is a wish."""
+    from services.g03.errors import G03Refused
+
+    cases: list[dict] = []
+
+    def record(name, action):
+        try:
+            action()
+            cases.append({"case": name, "refused": False, "code": None})
+        except G03Refused as exc:
+            cases.append({"case": name, "refused": True, "code": exc.code})
+        except Exception as exc:                       # noqa: BLE001 - an unhandled failure is a
+            cases.append({"case": name, "refused": False,               # finding, not a skip
+                          "code": type(exc).__name__,
+                          "detail": str(exc)[:200]})
+
+    record("unknown_request",
+           lambda: lifecycle.ingest(binding=world["binding"],
+                                    request_id="g03-request-that-does-not-exist",
+                                    raw_bytes=support.jpeg_bytes()))
+    record("oversized_body",
+           lambda: lifecycle.ingest(binding=world["binding"], raw_bytes=b"\x00" * 40_000_000))
+    support.revoke(world, reason="A06 failure-case census: revoke before admission")
+    record("revoked_principal",
+           lambda: lifecycle.ingest(binding=world["binding"], raw_bytes=support.jpeg_bytes()))
+    return cases
+
+
 def cp02_lifecycle_census(repo_root: str) -> dict:
     """One real lifecycle, executed by the approved package, censused operation by operation."""
     sys.path.insert(0, repo_root)
@@ -101,6 +132,7 @@ def cp02_lifecycle_census(repo_root: str) -> dict:
         outcomes = lifecycle.drain(worker_id="g03-s02-a06-worker")
         status = lifecycle.status(ingested["capture_id"])
         reconciled = lifecycle.reconcile()
+        refusals = _failure_cases(lifecycle, world, _support)
         row = lifecycle.store.result(ingested["job_id"])
         payload = (row or {}).get("payload") or {}
         prediction = payload.get("prediction") or {}
@@ -111,6 +143,7 @@ def cp02_lifecycle_census(repo_root: str) -> dict:
         return {
             "census": census.summary(),
             "qualification": census.qualify(),
+            "failure_cases": refusals,
             "capture_id": ingested["capture_id"],
             "receipt_id": ingested["receipt_id"],
             "inference_job_id": ingested["job_id"],
@@ -214,6 +247,14 @@ def qualify_cp02(repo_root: str, evidence_dir: str, *, strict: bool = True,
         failures.append("CP01_RECORD_MODIFIED_OR_ABSENT")
 
     lifecycle = record["lifecycle"]
+    cases = lifecycle.get("failure_cases") or []
+    record["failure_cases"] = cases
+    if len([case for case in cases if case.get("refused")]) < 2:
+        failures.append("FAILURE_CASES_NOT_EXERCISED")
+    if any(case.get("code") and case["code"][0].isupper() and case["code"] in
+           {"TypeError", "AttributeError", "KeyError", "OperationalError", "ValueError",
+            "RuntimeError"} for case in cases):
+        failures.append("FAILURE_CASE_RAISED_AN_UNHANDLED_ERROR")
     execution_class = lifecycle.get("execution_class")
     record["approved_model_executed"] = execution_class == EXECUTION_ACTUAL
     record["execution_class"] = execution_class

@@ -84,6 +84,9 @@ def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--repo-root", default=DEFAULT_ROOT)
     parser.add_argument("--evidence", default=DEFAULT_EVIDENCE)
+    # GC-G03-S02: CP01's packet files are history. A later section writes a suffixed packet
+    # beside them rather than over them.
+    parser.add_argument("--suffix", default="")
     args = parser.parse_args(argv)
     os.makedirs(args.evidence, exist_ok=True)
 
@@ -92,12 +95,13 @@ def main(argv=None) -> int:
     from services.g03 import p6_audit
 
     audit = p6_audit.audit(args.repo_root)
-    with open(os.path.join(args.evidence, "P6_AUDIT.json"), "w", encoding="utf-8") as handle:
+    with open(os.path.join(args.evidence, f"P6_AUDIT{args.suffix}.json"), "w",
+              encoding="utf-8") as handle:
         json.dump(audit, handle, indent=2, sort_keys=True)
         handle.write("\n")
 
     manifest = subject_manifest(args.repo_root)
-    with open(os.path.join(args.evidence, "SUBJECT_MANIFEST.json"), "w",
+    with open(os.path.join(args.evidence, f"SUBJECT_MANIFEST{args.suffix}.json"), "w",
               encoding="utf-8") as handle:
         json.dump(manifest, handle, indent=2, sort_keys=True)
         handle.write("\n")
