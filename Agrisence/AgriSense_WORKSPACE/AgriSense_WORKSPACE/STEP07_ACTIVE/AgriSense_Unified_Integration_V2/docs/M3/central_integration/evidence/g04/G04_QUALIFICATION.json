@@ -1,0 +1,171 @@
+{
+  "a6_reconciliation": {
+    "additive": "a fresh campaign id on a fresh allocation; G03's own reconciliation artifacts are neither reused nor rewritten",
+    "attestations": 48,
+    "campaign_id": "g04-alerts-a6:28613",
+    "declared_opens": 48,
+    "failures": [],
+    "observed_by_operation": {
+      "g03-state-read": 2,
+      "g04-g02-handoff-read": 3,
+      "g04-state-read": 29,
+      "g04-state-write": 14
+    },
+    "observed_opens": 48,
+    "undeclared_observed": [],
+    "verdict_errors": [],
+    "verdict_ok": true
+  },
+  "artifact_version": "g04-qualification/1",
+  "campaign": "GC-G04-S01",
+  "honest_tiers": {
+    "canonical_runtime_claimed": false,
+    "model_qualification_claimed": false,
+    "physical_capture_claimed": false,
+    "real_push_delivery_claimed": false
+  },
+  "not_claimed": [
+    "G04 acceptance (Central review pending)",
+    "canonical A06 / G03 qualification",
+    "real push delivery or any external provider activation",
+    "physical device behaviour (no GPIO, no firmware)",
+    "multi-host durability"
+  ],
+  "protected_state": {
+    "G01_ACCEPTED": true,
+    "G02_ACCEPTED_BOUNDED": true,
+    "G03_ACCEPTED": "FALSE_PENDING_CANONICAL_QUALIFICATION",
+    "G03_CANONICAL_A06": "OPEN_ENVIRONMENT_BLOCKED",
+    "G04_ACCEPTED": "FALSE_PENDING_CENTRAL_REVIEW",
+    "G05_STARTED": false,
+    "G06_STARTED": false,
+    "GATE_FULL_ACCEPTED": false,
+    "GATE_SW_ACCEPTED": false,
+    "PHYSICAL_ENABLEMENT": false,
+    "TERM1_ACCEPTED": false
+  },
+  "readiness": {
+    "acceptance": "FALSE_PENDING_CENTRAL_REVIEW",
+    "checks_not_executed": 0,
+    "derived_from": [
+      "G04_CONTROLS.json",
+      "JUNIT_G04_CONTROLS.xml"
+    ],
+    "executed_checks_failed": 0,
+    "executed_checks_passed": 69,
+    "not_derived_from": [
+      "declaration",
+      "prior intent",
+      "the campaign's own status field"
+    ],
+    "open_dependencies": [
+      "G04-DEP-01",
+      "G04-DEP-02",
+      "G04-DEP-03",
+      "G04-DEP-04",
+      "G04-DEP-05",
+      "G04-DEP-06",
+      "G04-DEP-07",
+      "G04-DEP-08",
+      "G04-DEP-09",
+      "G04-DEP-11"
+    ],
+    "requirements_executed_passed": 22,
+    "requirements_total": 22,
+    "verdict": "G04_BOUNDED_ENGINEERING_CANDIDATE_EXECUTED_PASSED_PENDING_CENTRAL_REVIEW"
+  },
+  "result_classes": {
+    "executed-failed": 0,
+    "executed-passed": 69
+  },
+  "runtime_identity": {
+    "canonical_p1_runtime": false,
+    "executed_at_utc": "2026-12-19T12:26:20Z",
+    "lane_branch": "arena/92fe256e-agrisence",
+    "lane_head": "8be39c39aebe0829fd9029713045479f3506a01f",
+    "lane_tree": "c154b938bcd99369269ffa06a7aa25ac35f51244",
+    "machine": "x86_64",
+    "model_qualification_claimed": false,
+    "note": "this is the sandbox CPython 3.11 test runtime, not the canonical P1 runtime; G03's canonical A06 qualification remains OPEN_ENVIRONMENT_BLOCKED and nothing here is evidence for it",
+    "physical_capture_claimed": false,
+    "platform": "Linux-6.1.158+-x86_64-with-glibc2.36",
+    "python": "3.11.2",
+    "python_executable": "/home/user/g03-runtime/venv/bin/python",
+    "python_implementation": "CPython",
+    "repo_root": "/home/user/Agrisence"
+  },
+  "unresolved_dependencies": [
+    {
+      "consequence": "G04 adopts P7's pure evidence adapter by pinned digest and its documented policy values only. It does not adopt P7 lifecycle, outbox or indicator stores, does not reuse P7 identifiers, and claims no P7 acceptance.",
+      "id": "G04-DEP-01",
+      "owner": "Central (P7 review)",
+      "state": "OPEN",
+      "summary": "P7's CP05 Independent Central disposition is still pending; P7 gates 0/1/4/7/9 remain open and all 18 P7 interface ids are synthetic/fixture-classed"
+    },
+    {
+      "consequence": "G04 binds producer farm/plot to allocation-configured tenant/crop/device labels (AllocationScope). A production deployment needs an accepted scope authority; until then the labels are candidate configuration.",
+      "id": "G04-DEP-02",
+      "owner": "P5/G01",
+      "state": "OPEN",
+      "summary": "No accepted scope authority supplies tenant/crop/device labels to an alerting consumer"
+    },
+    {
+      "consequence": "Delivery is exercised against an in-process provider double; provider-unavailable is a first-class outcome. No real push is claimed (real_push_delivery_claimed=false).",
+      "id": "G04-DEP-03",
+      "owner": "Deployment configuration",
+      "state": "OPEN",
+      "summary": "FCM (or any external provider) is not configured in this environment"
+    },
+    {
+      "consequence": "G04 maps its operations onto existing permissions (inventory:read, device:manage) rather than extending the accepted matrix. A production alerts:* permission needs an owner-approved G01 extension; the smallest proposed delta is recorded here and NOT applied.",
+      "id": "G04-DEP-04",
+      "owner": "G01 owner (Central)",
+      "proposed_delta": "add `alerts:read` and `alerts:act` to G01's PERMISSION_MATRIX with viewer=alerts:read, operator=alerts:read+alerts:act, owner=both, and re-derive the accepted matrix digest; no other G01 change.",
+      "state": "OPEN",
+      "summary": "G01's accepted permission matrix has no alert permissions (14 permissions, roles owner/operator/viewer)"
+    },
+    {
+      "consequence": "G04 emits indicator *intent* only. No GPIO, no firmware, no device binding, and no claim that a node displayed anything (physical_enablement=false).",
+      "id": "G04-DEP-05",
+      "owner": "P4/Central",
+      "state": "OPEN",
+      "summary": "P4's per-node indicator contract remains a proposal (`p2-g04-proposed/1.0.0`)"
+    },
+    {
+      "consequence": "Severity mapping, 300 s dedup window, 20-admission storm limit, 900 s freshness bound and the S1/S2 assignment are declared in services/g04/constants.py and marked candidate policy. Approval is required before production use.",
+      "id": "G04-DEP-06",
+      "owner": "Central / operations owner",
+      "state": "OPEN",
+      "summary": "Alert policy numbers are candidate policy, not owner-approved"
+    },
+    {
+      "consequence": "G04's qualification is bounded engineering evidence in the sandbox runtime. It does not qualify G03, does not satisfy the canonical A06 requirement, and cannot substitute for it.",
+      "id": "G04-DEP-07",
+      "owner": "Central / P1 runtime",
+      "state": "OPEN_ENVIRONMENT_BLOCKED",
+      "summary": "G03's canonical A06 qualification remains environment-blocked (payload unrecoverable, host floors unmet)"
+    },
+    {
+      "consequence": "The consumer maps the four accepted kinds and skips unknown ones by name; a handoff version change requires re-running the CP02 controls.",
+      "id": "G04-DEP-08",
+      "owner": "G02",
+      "state": "MONITORED",
+      "summary": "G02 handoff consumption depends on `g02-p7-handoff/1` as accepted"
+    },
+    {
+      "consequence": "G04 reads through G03's own ConsumerProjection and treats stage names as opaque labels; a G03 contract change requires re-running the CP02 controls.",
+      "id": "G04-DEP-09",
+      "owner": "G03",
+      "state": "MONITORED",
+      "summary": "G03 projection consumption depends on `g03-consumer-projection/1.0`"
+    },
+    {
+      "consequence": "G04 does not import it. G04 reads the same durable rows G03's projection reads (`g03_capture`, `g03_receipt`) through G03's own accepted `G03Store` on G04's A6 ledger, and derives the published stage labels with an explicit crosswalk that a test pins against G03's own projection output. A production consumer contract would be cleaner; that needs a G03 owner decision.",
+      "id": "G04-DEP-11",
+      "owner": "G03 owner (Central)",
+      "proposed_delta": "G03 exposes an accepted read-only consumer entry point (for example `services/g03/consumer.py` re-exporting stage labels plus a receipt view) and widens its boundary control to name the sanctioned consumers; no G03 behaviour change and no schema change.",
+      "state": "OPEN",
+      "summary": "G03's accepted boundary control forbids any service outside G03 from importing `services/g03/projection.py`"
+    }
+  ]
+}
