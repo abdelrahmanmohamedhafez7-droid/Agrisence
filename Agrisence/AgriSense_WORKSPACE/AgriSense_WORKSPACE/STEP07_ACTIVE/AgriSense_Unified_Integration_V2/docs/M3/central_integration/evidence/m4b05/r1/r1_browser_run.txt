@@ -1,0 +1,18 @@
+# Browser qualification run identity — 2026-12-19T19:20:04Z
+
+commit:            1813af7bdb7eb7ffef6d477ea4b05bfd54532492 (CP01: R1.1 proxy egress allowlist, R1.2 one allocation, R1.3 capture/alert adapters)
+working tree:      no tracked modifications at run start (this file was written afterwards)
+studio:            http://127.0.0.1:34213 (serve.mjs from the committed tree, R1.1 allowlist active)
+backend:           http://127.0.0.1:35693 (uvicorn, allocation /tmp/r1-state4/allocation, 0700)
+launcher:          node scripts/launch_local.mjs (no --scheduler-once: the suite arms and runs what it needs)
+browser:           Chromium 131 (@sparticuz/chromium), CHROMIUM_PATH=/tmp/chromium, CHROMIUM_LIBS=/tmp/al2023/lib
+playwright:        1.49.1
+
+result:            25 passed (1.3m), 0 failed, 0 skipped
+
+cases added/repointed by R1:
+  + the durable capture plane lists requests and never mints one
+  ~ the alert lifecycle is exercised through G04, and an assertion is not a resolution
+  ~ the proxy forwards no undeclared mutation, and the domain still answers 404
+  ~ R1-R5 provenance: asserts the scheduler status route and the ABSENCE of G02_BINDING_MISMATCH
+  ~ the camera lifecycle: 'operator upload against a request' instead of 'operator upload only'

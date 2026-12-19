@@ -234,3 +234,38 @@ flag, any physical path (capture, actuation, delivery).
 | Alert resolution | requires durable G02 recovery evidence; the studio can acknowledge, not close |
 | Twin fast-forward | no `arena/803721a2-agrisense` head newer than `cf6ec596` is published, and the twin lives outside this sandbox; nothing to fast-forward. Recorded as *not performed*, not as *failed* |
 | `FRQ-SOAK-1..4` | open, unchanged |
+
+---
+
+## 9. Publication
+
+| Commit | Contents |
+|---|---|
+| `1813af7b` | CP01: R1.1 egress allowlist + controls, R1.2 one allocation + launcher/install, R1.3 adapters + policy classification + GUI panels + 27 adapter tests, the claim-expiry fix in `services/g02/effects.py`, corrected README, R1 record, owner procedure, live transcript and result evidence |
+| this commit | CP02: browser run identity against the committed tree, and this publication section |
+
+All commits are on `arena/92fe256e-agrisense`. Nothing was merged, force-pushed, deployed or
+tagged, and no other branch was written to.
+
+## 10. Final verification of the published tree
+
+The browser suite was re-run **after** `1813af7b`, against the studio and backend started from
+that commit by `scripts/launch_local.mjs` (studio `http://127.0.0.1:34213`, backend
+`http://127.0.0.1:35693`, allocation `/tmp/r1-state4/allocation`):
+
+```text
+25 passed (1.3m)
+```
+
+Run identity: `evidence/m4b05/r1/r1_browser_run.txt`. The studio unit/DOM suite on the same
+commit: **205 passed, 0 failed, 0 skipped** (`evidence/m4b05/r1/r1_results.txt`).
+
+## 11. What the Owner should read first
+
+1. `OWNER_LOCAL_VERIFICATION_R1.md` §1.3 — the `libgl1`/`libglib2.0-0` install. Without it the
+   capture path is durable but inference reports `MODEL_RUNTIME_UNAVAILABLE`; that is the one
+   step whose absence looks like a defect and is not.
+2. §3 — the ten-minute exercise of R1.1–R1.4, including the worker command that has to run
+   outside the GUI.
+3. §2.3 — the failure table, so a `503 G02_BINDING_MISMATCH` or a `403 PROXY_ROUTE_NOT_ALLOWED`
+   is read as the boundary working rather than as a broken launch.
