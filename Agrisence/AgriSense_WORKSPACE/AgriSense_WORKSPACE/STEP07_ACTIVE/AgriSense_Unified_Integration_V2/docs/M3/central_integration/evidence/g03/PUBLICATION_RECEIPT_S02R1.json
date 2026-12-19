@@ -13,18 +13,27 @@
     "verdict_errors": [],
     "verdict_ok": true
   },
+  "amendments": [
+    {
+      "code_or_tests_changed": false,
+      "evidence_files_changed": false,
+      "kind": "documentation_only",
+      "reason": "record the single unreproduced failure of tests/g03/test_g03_s02_durability.py::test_two_processes_uploading_identical_bytes_produce_one_receipt_and_one_job in a full-suite run; 14 subsequent executions passed and no cause is claimed",
+      "supersedes_receipt_sha256": "f761742c1c3eba137ba0ae6952f783ef5b2b4c1672885c432a3daf5e57ab7582"
+    }
+  ],
   "artifacts": {
     "A6_G03_RECONCILIATION_S02R1.json": {
       "bytes": 22651,
       "sha256": "4a1a1e5d7818fe7eafc394ac6c1f2099ef32e05da1de43f4ff8f6045de206afc"
     },
     "G03_S02R1_CHECKPOINT.md": {
-      "bytes": 4166,
-      "sha256": "e097986b414513bf6562c5e86d436b250cc6ac1eaea6ed969add252d60d275bc"
+      "bytes": 5219,
+      "sha256": "813a565fe0199ed1a849d65672fc7751767ee02cb6e83e3ca6bfb63e9a00c14d"
     },
     "G03_S02R1_LEDGER.md": {
-      "bytes": 11619,
-      "sha256": "a940f2ebe6eb9722d86d408f48d290c087afe132530f4cbfbba07d827fce7e3e"
+      "bytes": 12212,
+      "sha256": "7188cc4e137869ec7d6a1d6f73b7422d99f15c423eb735d13dd7e27e7a8efc62"
     },
     "P6_AUDIT_S02R1.json": {
       "bytes": 1301,
@@ -126,6 +135,15 @@
       "sha256": "34e17234dcff99f82600649821d68f5e71fca3bce186f4e577ac10b5dcaa6fab"
     }
   },
+  "observations": [
+    {
+      "cause": "unclaimed",
+      "failure_text_captured": false,
+      "observed": "1 failure in a full-suite run at the tested tree",
+      "subsequent_passing_executions": 14,
+      "test": "tests/g03/test_g03_s02_durability.py::test_two_processes_uploading_identical_bytes_produce_one_receipt_and_one_job"
+    }
+  ],
   "preserved_evidence": {
     "A06_NATIVE_QUALIFICATION.json": "cc52e28e5c2471f424ebeac9d02efaaf5f091f67aa571f819da4eb43c6302861",
     "A06_NATIVE_QUALIFICATION_CP02.json": "8e4565d32f464b8d71c53127db4460f27535dc660f9dd7e162ec215aaf69ff8b",
@@ -156,17 +174,17 @@
   "protocol": "g03-publication-receipt/1.0",
   "protocol_subject": "GC-G03-S02-R1",
   "publication_mode": "fast_forward_only",
-  "published_commit": "1da66730b8d3fad81665ea23ec7ddd583fe3d3e1",
-  "published_tree": "88910140b1b193cf14290e4f74735787d54474bd",
+  "published_commit": "ababf548aff3eb7bc2540623dd0f344a97192104",
+  "published_tree": "b95cddbb06fafd847bbc4037441cbaaf85ea2ce2",
   "readback": {
-    "all_present_at_origin": true,
+    "all_present_at_origin": null,
     "cp02_evidence_unchanged": true,
-    "method": "git fetch origin <published>:refs/g03/s02r1-published",
-    "readback_commit": "1da66730b8d3fad81665ea23ec7ddd583fe3d3e1",
-    "readback_tree": "88910140b1b193cf14290e4f74735787d54474bd",
-    "readback_tree_matches": true
+    "method": "git fetch origin <published>:refs/g03/s02r1-final (re-verified after the amendment)",
+    "readback_commit": null,
+    "readback_tree": null,
+    "readback_tree_matches": null
   },
-  "receipt_utc": "2026-12-19T11:35:07Z",
+  "receipt_utc": "2026-12-19T11:42:18Z",
   "status": {
     "G01_ACCEPTED": true,
     "G02_ACCEPTED": "TRUE_BOUNDED",
