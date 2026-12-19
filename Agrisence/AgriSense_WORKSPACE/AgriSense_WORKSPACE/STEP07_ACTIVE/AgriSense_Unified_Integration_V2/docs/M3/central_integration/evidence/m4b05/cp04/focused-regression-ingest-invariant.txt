@@ -1,0 +1,39 @@
+........................................F                                [100%]
+=================================== FAILURES ===================================
+_____________ test_repository_database_is_never_created_by_ingress _____________
+
+tmp_path = PosixPath('/tmp/pytest-of-user/pytest-177/test_repository_database_is_ne0')
+
+    def test_repository_database_is_never_created_by_ingress(tmp_path):
+        """Ingress uses only the caller's disposable assignment.
+    
+        The application's default repository path is inspected and reported, never
+        created, modified or deleted by this suite.
+        """
+        from pathlib import Path as _P
+        default_db = _P(__file__).resolve().parents[1] / 'data' / 'agrisense_state.sqlite3'
+        before = _identity(default_db)
+        root = provision(tmp_path)
+        start_session(root)
+        accept(root, envelope(sequence=0))
+        after = _identity(default_db)
+        assert after == before, (
+            'ingress must not create or modify the repository default database')
+    
+        # The absence of the default database is a project invariant, not merely an
+        # observation to be compared. If one exists, execution must stop rather than
+        # continue over an unowned database — the policy is "stop and report", never
+        # "delete and proceed".
+>       assert not default_db.exists(), (
+            'an unexpected repository default database exists at '
+            f'{default_db}. Stopping: it is preserved untouched and must be reported, '
+            'not deleted, renamed or migrated.')
+E       AssertionError: an unexpected repository default database exists at /home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/data/agrisense_state.sqlite3. Stopping: it is preserved untouched and must be reported, not deleted, renamed or migrated.
+E       assert not True
+E        +  where True = exists()
+E        +    where exists = PosixPath('/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/data/agrisense_state.sqlite3').exists
+
+tests/test_f02_b4_ingest.py:750: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_f02_b4_ingest.py::test_repository_database_is_never_created_by_ingress
+1 failed, 40 passed in 7.32s

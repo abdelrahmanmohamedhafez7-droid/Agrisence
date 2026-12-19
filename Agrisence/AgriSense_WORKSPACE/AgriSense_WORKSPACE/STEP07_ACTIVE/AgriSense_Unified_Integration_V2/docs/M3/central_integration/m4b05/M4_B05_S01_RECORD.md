@@ -46,6 +46,16 @@ route, or a non-implemented status without a reason.
 | `serve.mjs` serves source with `no-store` | A 60-second module cache let a browser run execute stale code during qualification. Caching a source file is exactly the failure this build refuses. |
 | Three adopted copy assertions were rewritten (profile defaults, diagnostics wording, alerts reason) | They pinned text that CP01–CP03 made false. Each was replaced with the invariant it protected, not dropped. See the commit messages for the before/after. |
 
+## 3.5 One open environment item (reported, not fixed)
+
+`tests/test_f02_b4_ingest.py::test_repository_database_is_never_created_by_ingress` stops
+because `<lane>/data/agrisense_state.sqlite3` exists. The file predates this milestone's
+commits, is gitignored and untracked, and was produced by a pre-CP00 probe with a default
+backend environment. The invariant that caught it requires the file to be **preserved and
+reported, never deleted, renamed or migrated**, and that is what was done. The studio
+launcher pins its own allocation and does not write there. Full detail and evidence:
+`CP04_INTEGRATED_QUALIFICATION.md` §4.5.
+
 ## 4. Not claimed
 
 `GATE_SW_ACCEPTED=FALSE`, `GATE_FULL_ACCEPTED=FALSE`, `TERM1_ACCEPTED=FALSE`,

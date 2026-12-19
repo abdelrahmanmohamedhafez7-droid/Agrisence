@@ -1,6 +1,6 @@
 {
   "record": "GC-M4-B05-S01 / CP04 integrated qualification",
-  "captured_at": "2026-12-19T18:26:08.128437Z",
+  "captured_at": "2026-12-19T18:27:23.162735Z",
   "repository": {
     "branch": "arena/92fe256e-agrisence",
     "commit": "9bcbfaf153e46a51ede9b684214b8cc12d98cdfa",
@@ -30,6 +30,19 @@
       "skipped": 0,
       "junit": "junit-backend-qualification.xml",
       "sha256": "49c1c0c71510be905dac2c30b1c7eec077a553126f371f26a9bb6d23d45705f9"
+    },
+    "backend_focused_regression": {
+      "command": "python -m pytest -q tests/test_api_smoke.py tests/test_core_lifecycle_unified.py tests/test_f02_b3_2_feature_compatibility.py tests/test_invalid_irrigation_readings.py",
+      "result": "43 passed",
+      "evidence": "focused-regression-backend.txt",
+      "sha256": "3ff78d31f2a46af462c584d6309919bd60f42c715f6fb45ee705288effe85b1f"
+    },
+    "backend_ingest_invariant": {
+      "command": "python -m pytest -q tests/test_f02_b4_ingest.py",
+      "result": "40 passed, 1 failed",
+      "failure": "test_repository_database_is_never_created_by_ingress \u2014 data/agrisense_state.sqlite3 exists; the invariant stops and reports, so the file was preserved untouched and is gitignored/untracked",
+      "evidence": "focused-regression-ingest-invariant.txt",
+      "sha256": "69d7f839ffea23a20e42e0dbf126a99bceb46cda39d59ff98c84989ecc54cdfc"
     }
   },
   "runtime_under_test": {

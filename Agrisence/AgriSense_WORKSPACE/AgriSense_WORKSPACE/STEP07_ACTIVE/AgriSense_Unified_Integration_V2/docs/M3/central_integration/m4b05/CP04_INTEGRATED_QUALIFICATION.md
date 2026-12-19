@@ -83,6 +83,45 @@ or if a credential appears in a downloaded file.
 | Idle view for 8 s | zero API requests (no polling, no timers) |
 | Disabled ack/resolve/notify controls | clicking changes no text and writes nothing |
 
+## 4.5 Focused backend regression (no backend file was modified)
+
+Because `changed_paths_outside_engineering_gui` is empty, the regression is a
+compatibility check rather than a re-verification of the backend:
+
+```bash
+python -m pytest -q tests/test_api_smoke.py tests/test_core_lifecycle_unified.py \
+  tests/test_f02_b3_2_feature_compatibility.py tests/test_invalid_irrigation_readings.py
+# 43 passed
+```
+
+Output: `evidence/m4b05/cp04/focused-regression-backend.txt`.
+
+`tests/test_f02_b4_ingest.py` was run as well and reports **40 passed, 1 failed**:
+
+```
+test_repository_database_is_never_created_by_ingress
+AssertionError: an unexpected repository default database exists at
+<lane>/data/agrisense_state.sqlite3.
+Stopping: it is preserved untouched and must be reported, not deleted, renamed or migrated.
+```
+
+This is the project's own "stop and report" invariant firing, not a code defect, and it is
+reported exactly as the invariant requires:
+
+- The file is **gitignored and untracked** (`git status` is clean); it is not part of any
+  commit in this milestone.
+- It predates every commit of this milestone (created 13:54, first milestone commit 15:14)
+  and was produced by a pre-CP00 probe of the backend with default environment, not by the
+  studio.
+- The studio launcher pins its own allocation and never writes there: the running backend
+  uses `AGRISENCE_G01_DB=<state>/g01/authority.sqlite3` and
+  `AGRISENSE_DB_PATH=<state>/app.sqlite3` under `/tmp/m4b05/state` (verified by inspection
+  of the launcher and of the live allocation).
+- **It was not deleted, renamed or migrated.** Disposition is a Central decision; the
+  evidence needed to make it is above.
+
+Output: `evidence/m4b05/cp04/focused-regression-ingest-invariant.txt`.
+
 ## 5. A6 reconciliation
 
 The milestone introduced **no new persistent store**. The studio writes exactly one
