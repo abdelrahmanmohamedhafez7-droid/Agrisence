@@ -15,6 +15,7 @@ import rfc8785
 
 from services.g03.constants import (
     AUTHORITY_NOT_HELD,
+    GUARD_NOT_ACQUIRED,
     AUTHORITY_REVOKED,
     BINDING_FIELDS_INCOMPLETE,
     BINDING_MISMATCH,
@@ -184,6 +185,8 @@ def admit(source, *, request_id: str | None = None, capture_id: str | None = Non
     actor = VerifiedActor(user_id=job["subject"], session_id=job["authz_session"],
                           domain="human")
     needed = permission or _permission_for_camera(job["mode"])
+    import sqlite3 as _sqlite3
+
     try:
         if connection is not None:
             # GC-G03-S02: the caller holds the accepted G01 writer exclusion, so it cannot
@@ -198,6 +201,12 @@ def admit(source, *, request_id: str | None = None, capture_id: str | None = Non
         message = str(exc)
         code = AUTHORITY_REVOKED if "revok" in message else AUTHORITY_NOT_HELD
         raise G03Refused(code, f"{needed} at {job['farm']}/{job['plot']}: {message}") from exc
+    except _sqlite3.OperationalError as exc:
+        # GC-G03-S02: a busy authority store is a refusal with a stated cause, not a leaked
+        # driver error. The caller may not proceed on an authorization it could not read.
+        raise G03Refused(GUARD_NOT_ACQUIRED,
+                         f"the G01 authority store could not be read for {needed!r} at "
+                         f"{job['farm']}/{job['plot']}: {exc}") from exc
 
     return CaptureAdmission(
         capture_id=durable["capture_id"], job_id=job["job_id"],

@@ -163,19 +163,23 @@ class CameraLifecycle:
         # before this interval -- and the read inside it observes it -- or cannot commit
         # inside it. A G03 transaction alone could never have closed this: it locks
         # g03.sqlite3, not authority.sqlite3.
-        with authority_exclusion(db_path=self._authority_path(),
-                                 timeout_s=self.exclusion_timeout_s,
-                                 caller="g03-capture-receipt") as (exclusion, _excluded):
-            # the interval is recorded whether it commits or refuses: a refusal that could
-            # not be attributed to a held exclusion would be indistinguishable from one that
-            # never had the lock at all
-            try:
-                return self._commit_inside(exclusion, _excluded, admission=admission,
-                                           binding=binding, evidence=evidence,
-                                           object_key=object_key, moment=moment)
-            finally:
+        exclusion = None
+        try:
+            with authority_exclusion(db_path=self._authority_path(),
+                                     timeout_s=self.exclusion_timeout_s,
+                                     caller="g03-capture-receipt") as (exclusion, _excluded):
+                result = self._commit_inside(exclusion, _excluded, admission=admission,
+                                             binding=binding, evidence=evidence,
+                                             object_key=object_key, moment=moment)
+        finally:
+            # the interval is recorded whether it commits or refuses, and AFTER it is
+            # released: an interval that claims to be held when it is not would be a lie in
+            # the evidence
+            if exclusion is not None:
                 self.last_exclusion = exclusion.describe()
                 self.exclusion_records.append(self.last_exclusion)
+        result["exclusion"] = self.last_exclusion
+        return result
 
     def _commit_inside(self, exclusion, _excluded, *, admission, binding, evidence,
                    object_key, moment):
@@ -290,10 +294,11 @@ class CameraLifecycle:
         if not require_authority:
             return self.store.complete(job["job_id"], attempt=attempt, state=state,
                                        payload=payload, moment=moment)
-        with authority_exclusion(db_path=self._authority_path(),
-                                 timeout_s=self.exclusion_timeout_s,
-                                 caller=caller) as (exclusion, _excluded):
-            try:
+        exclusion = None
+        try:
+            with authority_exclusion(db_path=self._authority_path(),
+                                     timeout_s=self.exclusion_timeout_s,
+                                     caller=caller) as (exclusion, _excluded):
                 self._revalidate_execution(self.store.job(job["job_id"]), attempt, exclusion,
                                            connection=_excluded)
                 exclusion.note("final-authorization-read")
@@ -302,7 +307,8 @@ class CameraLifecycle:
                     moment=self.clock.utc())
                 exclusion.effects_committed += 1
                 exclusion.note(f"result-published:{state}")
-            finally:
+        finally:
+            if exclusion is not None:
                 self.last_exclusion = exclusion.describe()
                 self.exclusion_records.append(self.last_exclusion)
         result["exclusion"] = self.last_exclusion
@@ -344,13 +350,16 @@ class CameraLifecycle:
 
         # The execution-time authorization runs BEFORE the model spends an execution: a
         # revoked capture may not even be predicted on.
-        with authority_exclusion(db_path=self._authority_path(),
-                                 timeout_s=self.exclusion_timeout_s,
-                                 caller="g03-inference-pre-execution") as (exclusion, _excluded):
-            try:
+        exclusion = None
+        try:
+            with authority_exclusion(db_path=self._authority_path(),
+                                     timeout_s=self.exclusion_timeout_s,
+                                     caller="g03-inference-pre-execution") as (exclusion,
+                                                                              _excluded):
                 self._revalidate_execution(job, attempt, exclusion, connection=_excluded)
                 exclusion.note("pre-execution-authorization")
-            finally:
+        finally:
+            if exclusion is not None:
                 self.last_exclusion = exclusion.describe()
                 self.exclusion_records.append(self.last_exclusion)
 
@@ -466,6 +475,32 @@ class CameraLifecycle:
             except G03Refused:
                 self._approved_runtime = None
         return self.pin, self._approved_runtime
+
+    # -- recovery ---------------------------------------------------------- #
+    def recover_missing_inference_jobs(self) -> list[dict]:
+        """Enqueue exactly one job for each receipt that has none, deterministically.
+
+        GC-G03-S02. A process can die between the receipt commit and the job insert. The
+        recovery is not a second scheduler: the job identity is DERIVED from the receipt
+        identity by the same function ingest uses, and the insert is idempotent on that id, so
+        two recoverers race to the same single row and a second run is a no-op.
+        """
+        recovered = []
+        for receipt in self.store.receipts_without_jobs():
+            identity = receipt["identity"]
+            pin, _predictor = self._model_context()
+            job_id = inference_job_id(
+                receipt_id=receipt["receipt_id"], capture_id=receipt["capture_id"],
+                scope=identity["scope"], identity=identity,
+                model_version=pin.version if pin else "unavailable")
+            job = self.store.enqueue_inference(capture_id=receipt["capture_id"],
+                                               receipt_id=receipt["receipt_id"],
+                                               job_id=job_id, moment=self.clock.utc())
+            recovered.append({"capture_id": receipt["capture_id"],
+                              "receipt_id": receipt["receipt_id"],
+                              "job_id": job["job_id"], "state": job["state"],
+                              "derived_identity": job_id == job["job_id"]})
+        return recovered
 
     # -- reporting --------------------------------------------------------- #
     def status(self, capture_id: str) -> dict:

@@ -23,7 +23,8 @@ def now() -> datetime:
 
 
 def jpeg_bytes(width: int = 96, height: int = 96, *, quality: int = 80,
-               color=(20, 140, 60), mode: str = "RGB", noise: int = 0) -> bytes:
+               color=(20, 140, 60), mode: str = "RGB", noise: int = 0,
+               variant: int = 0) -> bytes:
     """A real, decodable JPEG generated in memory. Not a photograph, and never described as one."""
     from PIL import Image
 
@@ -33,6 +34,9 @@ def jpeg_bytes(width: int = 96, height: int = 96, *, quality: int = 80,
         image = Image.new("RGB", (width, height))
         image.putdata(pixels)
     else:
+        image = Image.new(mode, (width, height), color)
+    if variant == 2:
+        color, quality = (200, 30, 30), 65
         image = Image.new(mode, (width, height), color)
     buffer = io.BytesIO()
     image.save(buffer, format="JPEG", quality=quality)
@@ -88,7 +92,7 @@ def authority(world):
 
 
 def lifecycle(world, tmp_path, *, predictor=None, clock=None, require_actual=True,
-              observer=None, name: str = "g03"):
+              observer=None, name: str = "g03", **kwargs):
     from services.g03.admission import TrustedClock
     from services.g03.lifecycle import CameraLifecycle
 
@@ -98,7 +102,7 @@ def lifecycle(world, tmp_path, *, predictor=None, clock=None, require_actual=Tru
                                 authority=authority(world), clock=clock or TrustedClock(),
                                 predictor=predictor, repo_root=repo_root,
                                 observer=observer,
-                                require_actual_prediction=require_actual)
+                                require_actual_prediction=require_actual, **kwargs)
 
 
 def revoke(world, *, reason: str = "g03 control revocation") -> None:
@@ -123,3 +127,43 @@ def request_row(world) -> dict:
     finally:
         connection.close()
     return {key: row[key] for key in row.keys()}
+
+
+def lifecycle_at(*, allocation_root: str, g03_root: str, **kwargs):
+    """Open a lifecycle on paths alone: the form a second PROCESS has to use."""
+    from services.g03.admission import TrustedClock
+    from services.g03.lifecycle import CameraLifecycle
+    from services.g01.identity import G01Authority
+
+    repo_root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    return CameraLifecycle.open(allocation=allocation_root, g03_root=g03_root,
+                                authority=G01Authority(
+                                    os.path.join(allocation_root, "authority.sqlite3")),
+                                clock=kwargs.pop("clock", None) or TrustedClock(),
+                                repo_root=repo_root, **kwargs)
+
+
+def stash_world(world, g03_root) -> str:
+    """Write the durable facts a second process needs; it re-reads them from disk."""
+    import json
+
+    stash = os.path.join(world["root"], "g03-control-handoff.json")
+    with open(stash, "w", encoding="utf-8") as handle:
+        json.dump({"root": world["root"], "g03_root": str(g03_root),
+                   "request_id": world["request"]["request_id"],
+                   "binding": world["binding"],
+                   "principal": {"subject": world["principal"]["subject"],
+                                 "session": world["principal"]["session"]},
+                   "provisioner": {"subject": world["auth"]["subject"],
+                                   "session": world["auth"]["session"]}}, handle)
+    return stash
+
+
+def world_at(stash: str) -> dict:
+    """The world a child process works with: root paths plus the durable request identity."""
+    import json
+
+    with open(stash, "r", encoding="utf-8") as handle:
+        data = json.load(handle)
+    data["auth"] = data["provisioner"]
+    return data

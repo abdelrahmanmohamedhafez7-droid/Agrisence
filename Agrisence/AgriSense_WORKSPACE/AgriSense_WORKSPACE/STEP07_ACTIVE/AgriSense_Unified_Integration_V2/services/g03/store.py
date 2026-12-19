@@ -477,6 +477,7 @@ class G03Store:
               max_attempts: int = 3) -> dict:
         """Take the job's lease: monotonic fencing token, one attempt, one owner."""
         lease_id = f"lease:{job_id}:{worker_id}:{_iso(moment)}"
+        exhausted = None
         with self._write() as connection:
             row = connection.execute("SELECT * FROM g03_inference_job WHERE job_id=?",
                                      (job_id,)).fetchone()
@@ -494,27 +495,35 @@ class G03Store:
                 else:
                     raise G03Refused(JOB_NOT_CLAIMABLE, f"job is {row['state']}")
             if int(row["attempt"]) >= int(max_attempts):
-                # GC-G03-S02: exhaustion is a DISPOSITION, not a silently stuck job. The
-                # refusal alone would leave a job that can never be claimed and never
-                # reports why, so the terminal state and its reason are written here,
-                # in this transaction, before the refusal is raised.
+                # GC-G03-S02: exhaustion is a DISPOSITION, not a silently stuck job -- and a
+                # disposition has to be COMMITTED before the caller is refused. Raising here
+                # used to roll the disposition back with the transaction, leaving a job that
+                # could never be claimed and never said why. A real lapse-and-exhaust control
+                # found it; the flag defers the refusal until the write is durable.
                 self._exhaust(connection, job_id=job_id, row=row, moment=moment,
                               max_attempts=int(max_attempts))
-                raise G03Refused(ATTEMPTS_EXHAUSTED,
-                                 f"{row['attempt']} attempts reached max {max_attempts}; the "
-                                 f"job is now TERMINAL_FAILURE with reason {ATTEMPTS_EXHAUSTED}")
-            attempt = int(row["attempt"]) + 1
-            token = int(row["fencing_token"]) + 1
-            expires_at = moment + timedelta(seconds=float(lease_s))
-            connection.execute(
-                "UPDATE g03_inference_job SET state=?, attempt=?, fencing_token=?, worker_id=?,"
-                " lease_id=?, lease_expires_at_utc=?, updated_at_utc=? WHERE job_id=?",
-                (STATE_CLAIMED, attempt, token, worker_id, lease_id, _iso(expires_at),
-                 _iso(moment), job_id))
-            connection.execute(
-                "INSERT INTO g03_inference_attempt (job_id, attempt, fencing_token, worker_id,"
-                " lease_id, started_at_utc) VALUES (?,?,?,?,?,?)",
-                (job_id, attempt, token, worker_id, lease_id, _iso(moment)))
+                exhausted = (int(row["attempt"]), int(max_attempts))
+            else:
+                # the claim itself is the else-branch: writing it after an exhaustion would
+                # overwrite the disposition with a claim nobody can honour
+                attempt = int(row["attempt"]) + 1
+                token = int(row["fencing_token"]) + 1
+                expires_at = moment + timedelta(seconds=float(lease_s))
+                connection.execute(
+                    "UPDATE g03_inference_job SET state=?, attempt=?, fencing_token=?,"
+                    " worker_id=?, lease_id=?, lease_expires_at_utc=?, updated_at_utc=?"
+                    " WHERE job_id=?",
+                    (STATE_CLAIMED, attempt, token, worker_id, lease_id, _iso(expires_at),
+                     _iso(moment), job_id))
+                connection.execute(
+                    "INSERT INTO g03_inference_attempt (job_id, attempt, fencing_token,"
+                    " worker_id, lease_id, started_at_utc) VALUES (?,?,?,?,?,?)",
+                    (job_id, attempt, token, worker_id, lease_id, _iso(moment)))
+        if exhausted is not None:
+            used, limit = exhausted
+            raise G03Refused(ATTEMPTS_EXHAUSTED,
+                             f"{used} attempts reached max {limit}; the job is now "
+                             f"TERMINAL_FAILURE with reason {ATTEMPTS_EXHAUSTED}")
         return {"job_id": job_id, "attempt": attempt, "fencing_token": token,
                 "worker_id": worker_id, "lease_id": lease_id,
                 "lease_expires_at_utc": _iso(expires_at)}
@@ -603,12 +612,14 @@ class G03Store:
             "UPDATE g03_inference_job SET state=?, worker_id=NULL, lease_id=NULL,"
             " lease_expires_at_utc=NULL, updated_at_utc=? WHERE job_id=?",
             (STATE_TERMINAL_FAILURE, _iso(moment), job_id))
+        # GC-G03-S02: this INSERT was written against a result schema that no longer exists and
+        # raised on the first real exhaustion. The control that found it is the control that
+        # matters: exhaustion had no disposition, it had a crash.
         connection.execute(
-            "INSERT OR REPLACE INTO g03_inference_result (job_id, capture_id, receipt_id,"
-            " state, payload_json, result_digest, published_at_utc)"
-            " VALUES (?,?,?,?,?,?,?)",
-            (job_id, row["capture_id"], row["receipt_id"], STATE_TERMINAL_FAILURE,
-             json.dumps(payload, sort_keys=True), digest, _iso(moment)))
+            "INSERT OR REPLACE INTO g03_inference_result (job_id, result_digest,"
+            " execution_class, payload_json, published_at_utc) VALUES (?,?,?,?,?)",
+            (job_id, digest, "NOT_EXECUTED", json.dumps(payload, sort_keys=True),
+             _iso(moment)))
         connection.execute(
             "UPDATE g03_inference_attempt SET finished_at_utc=?, outcome=?"
             " WHERE job_id=? AND attempt=?",
@@ -633,13 +644,21 @@ class G03Store:
                 "execution_class": None}
 
     def recover_expired(self, *, moment: datetime) -> list[dict]:
-        """Return every expired live lease to RETRY_PENDING. Never fabricates an outcome."""
+        """Return every expired live lease to RETRY_PENDING. Never fabricates an outcome.
+
+        GC-G03-S02. The candidate list is a SNAPSHOT, and a snapshot goes stale: between the
+        read and the update another process may have recovered the job and re-claimed it. The
+        update is therefore conditioned on the exact claim the snapshot observed -- state,
+        attempt number, fencing token and the deadline itself -- and closes the attempt only
+        when it actually changed the row. A stale recovery can now only do nothing, which is
+        the only safe thing a stale recovery may do.
+        """
         recovered = []
         connection = self._read()
         try:
             rows = connection.execute(
-                "SELECT job_id, lease_expires_at_utc, attempt FROM g03_inference_job"
-                " WHERE state=?", (STATE_CLAIMED,)).fetchall()
+                "SELECT job_id, lease_expires_at_utc, attempt, fencing_token"
+                " FROM g03_inference_job WHERE state=?", (STATE_CLAIMED,)).fetchall()
         finally:
             connection.close()
         for row in rows:
@@ -647,16 +666,60 @@ class G03Store:
             if expires and _parse(expires) > moment:
                 continue
             with self._write() as connection:
-                connection.execute(
+                changed = connection.execute(
                     "UPDATE g03_inference_job SET state=?, worker_id=NULL, lease_id=NULL,"
-                    " lease_expires_at_utc=NULL, updated_at_utc=? WHERE job_id=? AND state=?",
-                    (STATE_RETRY, _iso(moment), row["job_id"], STATE_CLAIMED))
+                    " lease_expires_at_utc=NULL, updated_at_utc=?"
+                    " WHERE job_id=? AND state=? AND attempt=? AND fencing_token=?"
+                    " AND lease_expires_at_utc IS NOT NULL AND lease_expires_at_utc <= ?",
+                    (STATE_RETRY, _iso(moment), row["job_id"], STATE_CLAIMED,
+                     int(row["attempt"]), int(row["fencing_token"]), _iso(moment))).rowcount
+                if changed != 1:
+                    continue          # the snapshot was stale: somebody else owns the claim
                 connection.execute(
                     "UPDATE g03_inference_attempt SET finished_at_utc=?, outcome=?"
                     " WHERE job_id=? AND attempt=?",
                     (_iso(moment), STATE_RETRY, row["job_id"], row["attempt"]))
             recovered.append({"job_id": row["job_id"], "state": STATE_RETRY})
         return recovered
+
+    # -- recovery of a receipt that never got its job ----------------------- #
+    def receipts_without_jobs(self) -> list[dict]:
+        """Durable receipts that have no inference job: the crash-between-two-commits case."""
+        connection = self._read()
+        try:
+            rows = connection.execute(
+                "SELECT r.receipt_id, r.capture_id, r.identity_json FROM g03_receipt r"
+                " LEFT JOIN g03_inference_job j ON j.receipt_id = r.receipt_id"
+                " WHERE j.job_id IS NULL ORDER BY r.receipt_at_utc, r.receipt_id").fetchall()
+        finally:
+            connection.close()
+        return [{"receipt_id": row["receipt_id"], "capture_id": row["capture_id"],
+                 "identity": json.loads(row["identity_json"])} for row in rows]
+
+    def jobs_without_captures(self) -> list[dict]:
+        """Inference jobs whose capture row is gone: the reverse inconsistency."""
+        connection = self._read()
+        try:
+            rows = connection.execute(
+                "SELECT j.job_id FROM g03_inference_job j"
+                " LEFT JOIN g03_capture c ON c.capture_id = j.capture_id"
+                " WHERE c.capture_id IS NULL").fetchall()
+        finally:
+            connection.close()
+        return [row["job_id"] for row in rows]
+
+    def orphan_attempts(self) -> list[dict]:
+        """Attempts that never reached a disposition: reported, never silently completed."""
+        connection = self._read()
+        try:
+            rows = connection.execute(
+                "SELECT a.job_id, a.attempt, a.fencing_token, a.worker_id, a.lease_id,"
+                " a.started_at_utc, j.state AS job_state FROM g03_inference_attempt a"
+                " JOIN g03_inference_job j ON j.job_id = a.job_id"
+                " WHERE a.finished_at_utc IS NULL ORDER BY a.started_at_utc").fetchall()
+        finally:
+            connection.close()
+        return [_row(row) for row in rows]
 
     def result(self, job_id: str) -> dict | None:
         connection = self._read()
@@ -732,6 +795,9 @@ class G03Store:
         return {"objects_present": len(present), "rows_with_objects": len(recorded),
                 "orphan_objects": sorted(present - recorded),
                 "missing_objects": missing, "corrupt_objects": corrupt,
+                "conflicts": self.conflicts(), "orphan_attempts": self.orphan_attempts(),
+                "receipts_without_jobs": [r["receipt_id"]
+                                          for r in self.receipts_without_jobs()],
                 "recovered_jobs": recovered,
                 "receipts": self._count("g03_receipt"),
                 "jobs": {state: self._count("g03_inference_job", state)
@@ -785,4 +851,5 @@ def verify_stored(receipt: dict, *, byte_store) -> bytes:
     return data
 
 
-__all__ = ["DB_NAME", "G03Store", "require_identity_fields", "result_digest", "verify_stored"]
+__all__ = ["DB_NAME", "G03Store", "require_identity_fields", "result_digest",
+           "verify_stored"]
