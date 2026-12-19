@@ -189,9 +189,11 @@ _set("GET", "/api/v1/g02/scheduler/status", HUMAN_AUTHENTICATED,
 # vent/pump pattern): a wildcard policy entry would silently make every schedule
 # operation Owner-only, which is neither the intent nor a scope check.
 _set("POST", "/api/v1/g02/scheduler/schedules", HUMAN_AUTHENTICATED,
-     "schedule definition creation/revision; crops:write admitted per scope in the handler")
+     "schedule definition creation/revision; the family/mode permission is admitted per "
+     "scope in the handler, against the existing identity when one exists")
 _set("POST", "/api/v1/g02/scheduler/schedules/{schedule_id}/enabled", HUMAN_AUTHENTICATED,
-     "schedule enablement; crops:write admitted per scope in the handler")
+     "schedule enablement; the identity's own family/mode permission is admitted per scope "
+     "in the handler")
 
 
 # GC-S05 §2A: authentication alone is not authorization to mutate global assets.

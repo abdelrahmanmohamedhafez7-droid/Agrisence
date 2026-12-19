@@ -2838,29 +2838,117 @@ class G02ScheduleEnabledIn(BaseModel):
     enabled: bool
 
 
+#: Family x mode -> the *accepted* G01 permission the caller must hold on the scope.
+#: No new permission is invented here: an activity without a permission in the accepted
+#: matrix is refused, and a family that does not support a mode says so with ``None``.
+G02_FAMILY_MODES: dict[str, dict[str, str | None]] = {
+    "monitoring.projection": {"monitor": "inventory:read", "advisory": None,
+                              "automate": None},
+    "soil.irrigation.advisory": {"monitor": "irrigation:read", "advisory": "irrigation:read",
+                                 "automate": "irrigation:write"},
+    "climate.ventilation.advisory": {"monitor": "vent:simulate",
+                                     "advisory": "vent:simulate", "automate": None},
+    "camera.capture.request": {"monitor": None, "advisory": None,
+                               "automate": "assets:write"},
+}
+
+
+def _g02_permission(job_family: str, mode: str) -> str:
+    """The permission an operation on this family in this mode requires, or refuse."""
+    modes = G02_FAMILY_MODES.get(job_family)
+    if modes is None:
+        raise HTTPException(status_code=422,
+                            detail={"code": "G02_UNKNOWN_FAMILY", "family": job_family})
+    permission = modes.get(mode)
+    if permission is None:
+        raise HTTPException(status_code=422,
+                            detail={"code": "G02_MODE_NOT_PERMITTED_FOR_FAMILY",
+                                    "family": job_family, "mode": mode})
+    return permission
+
+
 def _g02_root() -> str:
-    """The allocation the scheduler store lives in.
+    """The one admitted allocation, canonicalized.
 
     Explicit configuration only: the API never invents a store, and a caller can never
-    select one.
+    select one. The path is canonicalized and must be a private directory, because a
+    symlink or an alias would let one deployment read another allocation's store while
+    claiming to be bound to its own.
     """
     root = (os.environ.get("AGRISENSE_G02_ROOT") or "").strip()
     if not root:
         raise HTTPException(status_code=503,
                             detail={"code": "G02_NOT_CONFIGURED",
                                     "detail": "AGRISENSE_G02_ROOT is not configured"})
-    return root
+    if os.path.islink(root):
+        raise HTTPException(status_code=503,
+                            detail={"code": "G02_ALLOCATION_SYMLINK",
+                                    "detail": "the scheduler allocation must not be a symlink"})
+    canonical = os.path.realpath(root)
+    if canonical != os.path.abspath(root):
+        raise HTTPException(status_code=503,
+                            detail={"code": "G02_ALLOCATION_NOT_CANONICAL", "detail": canonical})
+    if not os.path.isdir(canonical):
+        raise HTTPException(status_code=503,
+                            detail={"code": "G02_ALLOCATION_MISSING", "detail": canonical})
+    try:
+        mode = os.stat(canonical).st_mode
+    except OSError as exc:
+        raise HTTPException(status_code=503,
+                            detail={"code": "G02_ALLOCATION_UNREADABLE",
+                                    "detail": str(exc)}) from exc
+    if mode & 0o077:
+        raise HTTPException(status_code=503,
+                            detail={"code": "G02_ALLOCATION_NOT_PRIVATE",
+                                    "detail": "the scheduler allocation must be 0700"})
+    return canonical
+
+
+def _g02_environment() -> str:
+    environment = (os.environ.get("AGRISENSE_G02_ENV") or "broker").strip()
+    if environment != "broker":
+        raise HTTPException(status_code=503,
+                            detail={"code": "G02_ENVIRONMENT_REFUSED",
+                                    "detail": "the API is bound to a 'broker' allocation"})
+    return environment
+
+
+def _g02_binding(root: str) -> dict:
+    """One allocation: authority store, domain state and scheduler store together.
+
+    The authority DB and the domain state DB are the deployment's accepted bindings. If
+    either resolves outside the scheduler allocation, the API would authorize from one
+    store while reading another's rows -- so the request is refused rather than answered
+    from a mismatched pair.
+    """
+    bound = {}
+    # The accepted deployment names: the authority store is ``AGRISENCE_G01_DB`` and the
+    # domain state is ``AGRISENSE_DB_PATH`` (the application's own name for it). Both are
+    # required, so the interface cannot authorize from one allocation while reading rows
+    # produced against another.
+    for name, env_name in (("authority", "AGRISENCE_G01_DB"),
+                           ("domain_state", "AGRISENSE_DB_PATH")):
+        value = (os.environ.get(env_name) or "").strip()
+        if not value:
+            raise HTTPException(status_code=503,
+                                detail={"code": "G02_BINDING_MISSING", "binding": name,
+                                        "detail": f"{env_name} is not configured"})
+        resolved = os.path.realpath(value)
+        if os.path.dirname(resolved) != root:
+            raise HTTPException(status_code=503,
+                                detail={"code": "G02_BINDING_MISMATCH", "binding": name,
+                                        "detail": f"{env_name} is not inside the admitted "
+                                                  f"allocation"})
+        bound[name] = resolved
+    return bound
 
 
 def _g02_store():
     from services.g02.store import SchedulerError, SchedulerStore
 
     root = _g02_root()
-    if not os.path.isdir(root):
-        raise HTTPException(status_code=503,
-                            detail={"code": "G02_ALLOCATION_MISSING", "detail": root})
-    store = SchedulerStore(root, environment=os.environ.get("AGRISENSE_G02_ENV",
-                                                            "broker"))
+    _g02_binding(root)
+    store = SchedulerStore(root, environment=_g02_environment())
     try:
         if not store.installed():
             # A read-only observation, never a provisioning act.
@@ -2874,11 +2962,45 @@ def _g02_store():
     return store
 
 
-def _g02_visible(global_scope, scopes, farm, plot) -> bool:
+def _g02_constraints(actor) -> tuple[bool, tuple]:
+    """Farm-level scope inheritance from the authoritative membership population.
+
+    A farm-wide membership selects every authorized plot of that farm; a plot membership
+    selects exactly its plot; a global principal selects everything.
+    """
+    return _rs.selection_constraints(actor)
+
+
+def _g02_visible(global_scope, constraints, farm, plot) -> bool:
     """Tenant isolation by the caller's own authoritative scope population."""
     if global_scope:
         return True
-    return ((farm or ""), (plot or "")) in scopes
+    farm_n = (farm or "").strip().lower()
+    plot_n = ((plot or "").strip().lower() or None)
+    for (c_farm, c_plot) in constraints:
+        if c_farm != farm_n:
+            continue
+        if c_plot is None or c_plot == plot_n:
+            return True
+    return False
+
+
+#: The fields each view returns. Everything else stays in the store: an operator surface
+#: does not need another tenant's payloads, ids or free-text detail.
+G02_SCHEDULE_FIELDS = ("schedule_id", "job_family", "farm", "plot", "resource",
+                       "interval_s", "due_at_utc", "mode", "enabled", "revision",
+                       "policy_id", "policy_version")
+G02_JOB_FIELDS = ("job_id", "job_family", "farm", "plot", "resource", "state", "mode",
+                  "attempt_count", "max_attempts", "effect_state", "outcome_code",
+                  "schedule_id")
+G02_WORKER_FIELDS = ("worker_id", "state", "last_heartbeat_utc", "cycles", "jobs_completed",
+                     "jobs_failed", "consecutive_failures", "families", "environment")
+G02_CAMERA_FIELDS = ("request_id", "job_id", "farm", "plot", "state", "consumer_state",
+                     "capture_identity", "inference_identity", "requested_at_utc")
+
+
+def _g02_view(row: dict, fields) -> dict:
+    return {name: row.get(name) for name in fields}
 
 
 @app.get("/api/v1/g02/scheduler/status", tags=["G02 Scheduler"],
@@ -2887,15 +3009,14 @@ def g02_scheduler_status(farm: str | None = None, plot: str | None = None,
                          actor=Depends(g01_scope.current_actor)):
     """Durable scheduler state, restricted to the caller's authorized scope.
 
-    Tenant isolation is by construction: schedules, jobs and workers are filtered by the
-    caller's own memberships, and a caller with no membership sees nothing.
+    Tenant isolation is by construction: schedules, jobs, camera requests and workers are
+    filtered by the caller's own memberships, and a caller with no membership sees nothing.
     """
     store = _g02_store()
-    global_scope, scope_rows = _rs.allowed_scopes(actor)
-    scopes = {(row[0] or "", row[1] or "") for row in scope_rows}
+    global_scope, constraints = _g02_constraints(actor)
 
     def visible(row):
-        if not _g02_visible(global_scope, scopes, row.get("farm"), row.get("plot")):
+        if not _g02_visible(global_scope, constraints, row.get("farm"), row.get("plot")):
             return False
         if farm is not None and (row.get("farm") or "") != farm:
             return False
@@ -2903,19 +3024,29 @@ def g02_scheduler_status(farm: str | None = None, plot: str | None = None,
             return False
         return True
 
-    schedules = [row for row in store.schedules() if visible(row)]
-    jobs = [row for row in store.jobs() if visible(row)]
+    schedules = [_g02_view(row, G02_SCHEDULE_FIELDS)
+                 for row in store.schedules() if visible(row)]
+    jobs = [_g02_view(row, G02_JOB_FIELDS) for row in store.jobs() if visible(row)]
+    camera_requests = [_g02_view(row, G02_CAMERA_FIELDS)
+                       for row in store.camera_requests() if visible(row)]
+    if global_scope:
+        workers = [_g02_view(row, G02_WORKER_FIELDS) for row in store.worker_health()]
+    else:
+        # A worker is a process, not a tenant: it is shown only while the work it holds is
+        # work the caller may see. Nothing else about it is disclosed.
+        visible_owners = {job.get("lease_owner") for job in store.jobs()
+                          if job.get("state") == "leased"
+                          and _g02_visible(global_scope, constraints, job.get("farm"),
+                                           job.get("plot"))}
+        workers = [_g02_view(row, G02_WORKER_FIELDS) for row in store.worker_health()
+                   if row.get("worker_id") in visible_owners]
     return {
         "contract": G02_API_VERSION,
-        "scope_filter": {"farm": farm, "plot": plot, "global": global_scope,
-                         "scopes": sorted(scopes)},
+        "scope_filter": {"farm": farm, "plot": plot, "global": global_scope},
         "schedules": schedules,
         "jobs": jobs,
-        "workers": store.worker_health(),
-        "camera_requests": store.camera_requests(),
-        "authority": {"composed": True,
-                      "source": "services.g01.api_scope.authority"},
-        "execution_independent_of_api": True,
+        "workers": workers,
+        "camera_requests": camera_requests,
     }
 
 
@@ -2927,11 +3058,22 @@ def g02_upsert_schedule(item: G02ScheduleIn,
     `authz_subject`/`authz_session` are derived from the verified session — a body field
     could not grant them, and a job materialized from this definition is executed under
     exactly this grant (and refused if it is no longer valid).
+
+    A revision is authorized against the **existing** schedule identity, not only against
+    the body's declared scope: otherwise a caller with a legitimate scope of its own could
+    replace another tenant's definition by naming its id. The read, the decision and the
+    write are one guarded store transaction, so the scope cannot change between them.
     """
     from services.g02.store import SchedulerError, utc_now
 
-    _rs.admit_scope("crops:write", item.farm, item.plot, actor=actor)
+    permission = _g02_permission(item.job_family, item.mode)
+    _rs.admit_scope(permission, item.farm, item.plot, actor=actor)
     store = _g02_store()
+    existing = [row for row in store.schedules() if row["schedule_id"] == item.schedule_id]
+    if existing:
+        # the identity being revised is authorized in its own scope, by the same permission
+        _rs.admit_scope(permission, existing[0].get("farm"), existing[0].get("plot"),
+                        actor=actor)
     try:
         revision = store.upsert_schedule(
             schedule_id=item.schedule_id, job_family=item.job_family,
@@ -2939,9 +3081,12 @@ def g02_upsert_schedule(item: G02ScheduleIn,
             due_at_utc=utc_now() + __import__("datetime").timedelta(seconds=item.due_in_s),
             farm=item.farm, plot=item.plot, resource=item.resource,
             payload=item.payload, enabled=True,
-            authz_subject=actor.user_id, authz_session=actor.session_id)
+            authz_subject=actor.user_id, authz_session=actor.session_id,
+            expect_scope=(existing[0].get("farm"), existing[0].get("plot")) if existing
+            else None,
+            expect_revision=existing[0].get("revision") if existing else None)
     except SchedulerError as exc:
-        raise HTTPException(status_code=422, detail=str(exc)) from exc
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
     return {"contract": G02_API_VERSION, "schedule_id": item.schedule_id,
             "revision": revision, "grant_subject": actor.user_id}
 
@@ -2957,7 +3102,9 @@ def g02_set_schedule_enabled(schedule_id: str, item: G02ScheduleEnabledIn,
     rows = [row for row in store.schedules() if row["schedule_id"] == schedule_id]
     if not rows:
         raise HTTPException(status_code=404, detail={"code": "G02_UNKNOWN_SCHEDULE"})
-    _rs.admit_scope("crops:write", rows[0].get("farm"), rows[0].get("plot"), actor=actor)
+    # the permission is the identity's own family in its own mode, on its own scope
+    permission = _g02_permission(rows[0]["job_family"], rows[0]["mode"])
+    _rs.admit_scope(permission, rows[0].get("farm"), rows[0].get("plot"), actor=actor)
     try:
         store.set_schedule_enabled(schedule_id, enabled=item.enabled)
     except SchedulerError as exc:

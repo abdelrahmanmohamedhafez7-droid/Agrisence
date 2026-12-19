@@ -76,6 +76,14 @@ class JobConflict(SchedulerError):
     """An idempotency key was reused for a different job identity."""
 
 
+class ScopeChangeRefused(SchedulerError):
+    """A revision would move an existing definition to another scope."""
+
+
+class StaleRevisionRefused(SchedulerError):
+    """The definition changed between the authorization decision and the write."""
+
+
 class StaleWorkerRefused(SchedulerError):
     """The worker no longer holds this job: its lease expired or was fenced."""
 
@@ -200,7 +208,17 @@ class SchedulerStore:
                         resource=None, policy_id=None, policy_version=None,
                         payload: dict | None = None, enabled: bool = True,
                         authz_subject=None, authz_session=None,
-                        now: datetime | None = None) -> int:
+                        now: datetime | None = None,
+                        expect_scope: tuple | None = None,
+                        expect_revision: int | None = None) -> int:
+        """Insert or revise a definition.
+
+        ``expect_scope`` / ``expect_revision`` make a revision a *guarded* one: the caller
+        states the identity and revision it authorized, and the check happens inside the
+        same transaction as the write. An unauthorized tenant therefore cannot replace
+        another tenant's definition by naming its id, and the scope cannot change between
+        the decision and the write.
+        """
         if not schedule_id or not job_family:
             raise SchedulerError("schedule identity and family are required")
         if not isinstance(interval_s, (int, float)) or isinstance(interval_s, bool) \
@@ -212,6 +230,28 @@ class SchedulerStore:
         with self._connection(OP_SCHEDULE) as conn:
             try:
                 self._begin(conn)
+                if expect_scope is not None or expect_revision is not None:
+                    current = conn.execute(
+                        "SELECT scope_farm, scope_plot, revision FROM g02_schedule"
+                        " WHERE schedule_id=?", (schedule_id,)).fetchone()
+                    if current is not None:
+                        if expect_scope is not None:
+                            wanted = ((expect_scope[0] or None), (expect_scope[1] or None))
+                            actual = ((current[0] or None), (current[1] or None))
+                            if wanted != actual:
+                                raise ScopeChangeRefused(
+                                    f"schedule {schedule_id!r} is bound to a different "
+                                    f"scope; a revision may not move it")
+                            if ((farm or None), (plot or None)) != actual:
+                                raise ScopeChangeRefused(
+                                    f"schedule {schedule_id!r} is bound to scope "
+                                    f"{actual!r}; a revision may not move it to "
+                                    f"{((farm or None), (plot or None))!r}")
+                        if expect_revision is not None and int(current[2]) != expect_revision:
+                            raise StaleRevisionRefused(
+                                f"schedule {schedule_id!r} was revised after it was "
+                                f"authorized (expected revision {expect_revision}, "
+                                f"found {current[2]})")
                 conn.execute(
                     "INSERT INTO g02_schedule (schedule_id, job_family, scope_farm, scope_plot,"
                     " scope_resource, interval_s, due_at_utc, mode, enabled, policy_id,"
@@ -979,6 +1019,15 @@ class SchedulerStore:
             try:
                 self._begin(conn)
                 self._assert_fence(conn, claim, now=moment)
+                # The scope is the job's own authoritative scope, read inside the same
+                # transaction: a caller cannot widen or mislabel a request by passing a
+                # scope, and a job with no scope cannot acquire one here.
+                scoped = conn.execute(
+                    "SELECT scope_farm, scope_plot FROM g02_job WHERE job_id=?",
+                    (job_id,)).fetchone()
+                if scoped is None:
+                    raise SchedulerError(f"no durable job {job_id!r} for this request")
+                farm, plot = scoped[0], scoped[1]
                 conn.execute(
                     "INSERT INTO g02_camera_request (request_id, job_id, capture_identity,"
                     " inference_identity, scope_farm, scope_plot, state, consumer_state,"
