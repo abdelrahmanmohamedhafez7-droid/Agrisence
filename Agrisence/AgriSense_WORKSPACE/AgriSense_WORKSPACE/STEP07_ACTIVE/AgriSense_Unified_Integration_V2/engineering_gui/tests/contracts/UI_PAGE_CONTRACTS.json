@@ -1,0 +1,186 @@
+{
+  "schema": "p3-engineering-gui/ui-page-contracts/v1",
+  "checkpoint": "P3-02_UX_AND_ARCHITECTURE",
+  "note": "Page contracts describe the shell as implemented in engineering_gui/. They do not claim backend behaviour, scientific correctness or browser acceptance.",
+  "global_states": ["loading", "ready", "empty", "degraded", "error", "unavailable", "stale"],
+  "global_invariants": [
+    "Every page states its data source and provenance.",
+    "Every status is conveyed by text and/or an icon, never by colour alone.",
+    "No page issues a network request while MOCK is active.",
+    "No page renders an actuator control.",
+    "Missing values render as an em dash and are never replaced by zero."
+  ],
+  "pages": [
+    {
+      "id": "overview",
+      "title_key": "page.overview.title",
+      "purpose": "State what the current source profile can and cannot show, and restate the safety limits of the shell.",
+      "layout": "Banner, four metric cards, an explicit-limits list, a profile note.",
+      "navigation": { "incoming": ["all pages"], "outgoing": ["sensors", "journeys", "settings"] },
+      "feature_ids": ["P3-B-01", "P3-B-02"],
+      "data_source": { "profile": "MOCK", "contract": "deterministic fixture bundle; no network call", "provenance": "synthetic" },
+      "states": {
+        "loading": "centred spinner state card",
+        "empty": "state card with a reload hint",
+        "error": "state card with the typed source error message",
+        "degraded": "warning badge plus a degraded banner",
+        "unsupported": "not applicable — the page renders from any fixture bundle",
+        "unavailable": "state card explaining that the profile is disabled"
+      },
+      "synthetic_labels": ["SYNTHETIC banner", "per-metric provenance note"],
+      "tests": ["tests/staticStructure.test.mjs", "tests/domain.test.mjs"]
+    },
+    {
+      "id": "sensors",
+      "title_key": "page.sensors.title",
+      "purpose": "Present the fifteen-channel vocabulary with every field kept separate and gaps preserved.",
+      "layout": "Filter row, channel table, selected-channel detail with a gap-preserving sparkline, unit caveat table.",
+      "navigation": { "incoming": ["overview"], "outgoing": ["journeys", "irrigation"] },
+      "feature_ids": ["P3-B-01", "P3-B-02", "P3-B-03", "P3-B-04", "P3-B-05", "P3-B-06", "P3-B-07", "P3-B-08", "P3-B-09", "P3-B-10", "P3-B-11", "P3-B-12", "P3-B-13", "P3-B-14", "P3-B-15"],
+      "data_source": { "profile": "MOCK", "contract": "src/fixtures/channels.js; each reading carries channel, value, unit, provenance, quality, timestamp, freshness, synthetic", "provenance": "synthetic" },
+      "states": {
+        "loading": "table replaced by a loading state card",
+        "empty": "empty-state card when filters match nothing",
+        "error": "state card",
+        "degraded": "invalid or conflicting rows keep their value and gain a fault/unknown badge",
+        "unsupported": "a channel with no fixture value is shown as missing, not as unsupported",
+        "unavailable": "state card"
+      },
+      "synthetic_labels": ["SYNTHETIC column", "per-value note for ambiguous units"],
+      "tests": ["tests/fixtures.test.mjs", "tests/domain.test.mjs"]
+    },
+    {
+      "id": "journeys",
+      "title_key": "page.journeys.title",
+      "purpose": "Let the reviewer select one of the six canonical journeys and inspect its fixture scenario without issuing a request.",
+      "layout": "Six journey cards (toggle buttons), then a detail card with identity fields, model status and operation records.",
+      "navigation": { "incoming": ["overview", "sensors"], "outgoing": ["diagnostics"] },
+      "feature_ids": ["P3-B-16", "P3-B-17"],
+      "data_source": { "profile": "MOCK", "contract": "src/fixtures/scenarios.js; selection is a local view state", "provenance": "synthetic" },
+      "states": {
+        "loading": "journey grid replaced by a loading state card",
+        "empty": "not reachable — six fixtures always exist",
+        "error": "state card",
+        "degraded": "the unsupported-model scenario renders a warning callout instead of substituting a model",
+        "unsupported": "J5 deliberately carries an unsupported crop/model pair",
+        "unavailable": "state card"
+      },
+      "synthetic_labels": ["actuation: none chip on every card", "SYNTHETIC banner"],
+      "tests": ["tests/fixtures.test.mjs"]
+    },
+    {
+      "id": "diagnostics",
+      "title_key": "page.diagnostics.title",
+      "purpose": "Report component and registry versions as installed facts, with no compatibility verdict and no model loading.",
+      "layout": "Crop registry table, component version table, explicit “compatibility not asserted” note, endpoint inventory note, absence table.",
+      "navigation": { "incoming": ["journeys", "settings"], "outgoing": ["settings"] },
+      "feature_ids": ["P3-B-18"],
+      "data_source": { "profile": "MOCK", "contract": "src/api/mockAdapter.js REGISTRY; read-only template count from src/api/readOnlyAdapter.js", "provenance": "synthetic" },
+      "states": {
+        "loading": "loading state card",
+        "empty": "not reachable",
+        "error": "state card",
+        "degraded": "registry entries missing a version render “unknown” rather than being hidden",
+        "unsupported": "model loading is explicitly out of scope and labelled as such",
+        "unavailable": "state card"
+      },
+      "synthetic_labels": ["“not a quality claim” notes"],
+      "tests": ["tests/readOnlyAdapter.test.mjs"]
+    },
+    {
+      "id": "irrigation",
+      "title_key": "page.irrigation.title",
+      "purpose": "Show one irrigation operation as distinct states and three separate water quantities, with no control surface.",
+      "layout": "Variant selector (view only), identity table, three water metrics, lifecycle strip, history timeline, control-boundary callout.",
+      "navigation": { "incoming": ["overview", "journeys"], "outgoing": ["ventilation"] },
+      "feature_ids": ["P3-B-19", "P3-B-20"],
+      "data_source": { "profile": "MOCK", "contract": "src/fixtures/operations.js IRRIGATION_FIXTURES", "provenance": "synthetic" },
+      "states": {
+        "loading": "loading state card",
+        "empty": "not reachable",
+        "error": "state card",
+        "degraded": "unknown and expired variants render as uncertain or expired, never as delivered",
+        "unsupported": "a command with no commandId renders “none issued”",
+        "unavailable": "state card"
+      },
+      "synthetic_labels": ["SYNTHETIC fixture callout", "“no delivery confirmation” note"],
+      "tests": ["tests/fixtures.test.mjs"]
+    },
+    {
+      "id": "ventilation",
+      "title_key": "page.ventilation.title",
+      "purpose": "Keep window A and window B identities, states and histories separate and refuse an aggregate success verdict.",
+      "layout": "Two window cards with per-window history, a counts-only pair summary, the closed state vocabulary.",
+      "navigation": { "incoming": ["irrigation"], "outgoing": ["camera"] },
+      "feature_ids": ["P3-B-21", "P3-B-22"],
+      "data_source": { "profile": "MOCK", "contract": "src/fixtures/operations.js WINDOW_PAIR_FIXTURES", "provenance": "synthetic" },
+      "states": {
+        "loading": "loading state card",
+        "empty": "not reachable",
+        "error": "state card",
+        "degraded": "a fault or unknown window renders its own badge; the pair summary stays non-successful",
+        "unsupported": "no open-field ventilation control exists in this shell",
+        "unavailable": "state card"
+      },
+      "synthetic_labels": ["no-actuation callout"],
+      "tests": ["tests/fixtures.test.mjs"]
+    },
+    {
+      "id": "camera",
+      "title_key": "page.camera.title",
+      "purpose": "Separate camera identity, heartbeat, capture status, upload, image receipt, inference and diagnosis; never render a non-image buffer as an image.",
+      "layout": "Variant selector, identity table, eight-stage pipeline table, buffer frame, capture-admission callout, inference/diagnosis table.",
+      "navigation": { "incoming": ["ventilation", "alerts"], "outgoing": ["alerts"] },
+      "feature_ids": ["P3-B-23", "P3-B-24"],
+      "data_source": { "profile": "MOCK", "contract": "src/fixtures/operations.js CAMERA_FIXTURES", "provenance": "synthetic" },
+      "states": {
+        "loading": "loading state card",
+        "empty": "heartbeat-only fixture renders “no buffer received”",
+        "error": "state card",
+        "degraded": "unavailable capture renders the durable blocker; non-image buffers render a labelled placeholder",
+        "unsupported": "inference and diagnosis render “not performed” / “not available”",
+        "unavailable": "state card"
+      },
+      "synthetic_labels": ["“not an image” placeholder", "no-fabricated-diagnosis callout"],
+      "tests": ["tests/fixtures.test.mjs"]
+    },
+    {
+      "id": "alerts",
+      "title_key": "page.alerts.title",
+      "purpose": "Separate alert intent, feedback, acknowledgement and resolution, keep synthetic severity apart from reported faults, and label the timeline as a view.",
+      "layout": "Alert cards, lifecycle vocabulary table, duplicate-handling table, delivery-boundary table, operation-record timeline.",
+      "navigation": { "incoming": ["camera", "ventilation"], "outgoing": ["settings"] },
+      "feature_ids": ["P3-B-25", "P3-B-26"],
+      "data_source": { "profile": "MOCK", "contract": "src/fixtures/operations.js ALERT_FIXTURES; src/state/timeline.js ordering", "provenance": "synthetic" },
+      "states": {
+        "loading": "loading state card",
+        "empty": "no alerts renders an empty-state card",
+        "error": "state card",
+        "degraded": "duplicate records are marked duplicate; unknown/offline stays unresolved",
+        "unsupported": "notification delivery is explicitly not implemented",
+        "unavailable": "state card"
+      },
+      "synthetic_labels": ["“delivery: not attempted” on every card"],
+      "tests": ["tests/fixtures.test.mjs", "tests/domain.test.mjs"]
+    },
+    {
+      "id": "settings",
+      "title_key": "page.settings.title",
+      "purpose": "Expose profile, locale, theme, fixture identity and limitations, and point at the documentation set without inventing credentials.",
+      "layout": "Profile table, locale and theme key-value lists, fixture identity, limitations table, documentation path table.",
+      "navigation": { "incoming": ["all pages"], "outgoing": ["overview"] },
+      "feature_ids": ["P3-B-01"],
+      "data_source": { "profile": "MOCK", "contract": "session state plus the locale and theme controllers", "provenance": "synthetic" },
+      "states": {
+        "loading": "loading state card",
+        "empty": "not reachable",
+        "error": "state card",
+        "degraded": "not applicable",
+        "unsupported": "no credential entry is offered; absence of credentials is stated",
+        "unavailable": "state card"
+      },
+      "synthetic_labels": ["“no credentials” statement"],
+      "tests": ["tests/profile.test.mjs", "tests/localeTheme.test.mjs"]
+    }
+  ]
+}

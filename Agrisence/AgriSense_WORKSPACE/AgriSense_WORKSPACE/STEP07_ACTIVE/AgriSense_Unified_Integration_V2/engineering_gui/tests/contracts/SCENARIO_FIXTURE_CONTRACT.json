@@ -1,0 +1,190 @@
+{
+  "schema": "p3-engineering-gui/scenario-fixture-contract/v1",
+  "checkpoint": "P3-02_UX_AND_ARCHITECTURE",
+  "purpose": "Define the deterministic fixture surface the shell renders in the MOCK profile. Fixtures are invented data: they never measure, infer or command anything.",
+  "global_invariants": [
+    "Every fixture value is synthetic and carries the synthetic marker.",
+    "A missing reading is null and renders as a dash; it is never replaced by zero.",
+    "No fixture performs a forbidden conversion (co2_ppm_from_raw, ppfd_from_lux, litres_from_pulses, tank_percentage).",
+    "No fixture contains a command, actuator reference or device address.",
+    "No fixture claims a diagnosis, a delivery confirmation or a physical position."
+  ],
+  "reading_fields": [
+    "channel",
+    "value",
+    "unit",
+    "provenance",
+    "quality",
+    "timestamp",
+    "freshness",
+    "synthetic",
+    "note"
+  ],
+  "quality_values": [
+    "good",
+    "degraded",
+    "stale",
+    "invalid",
+    "conflict",
+    "missing",
+    "unknown"
+  ],
+  "channel_vocabulary": {
+    "count": 15,
+    "ids": [
+      "temperature",
+      "humidity",
+      "pressure",
+      "soil_moisture",
+      "soil_temperature",
+      "soil_ph",
+      "soil_ec",
+      "soil_nitrogen",
+      "soil_phosphorus",
+      "soil_potassium",
+      "illuminance",
+      "raw_adc",
+      "flow_pulses",
+      "float_low",
+      "float_high"
+    ],
+    "rule": "A channel definition is metadata only; it never converts or imputes a value."
+  },
+  "journey_scenarios": {
+    "count": 6,
+    "ids": [
+      "j1-open-field-plant",
+      "j2-open-field-recommend",
+      "j3-open-field-monitor",
+      "j4-greenhouse-plant",
+      "j5-greenhouse-recommend",
+      "j6-greenhouse-monitor"
+    ],
+    "mapping": {
+      "j1-open-field-plant": "open_field:plant_selected_crop",
+      "j2-open-field-recommend": "open_field:recommend_crop",
+      "j3-open-field-monitor": "open_field:monitor_existing_crop",
+      "j4-greenhouse-plant": "greenhouse:plant_selected_crop",
+      "j5-greenhouse-recommend": "greenhouse:recommend_crop",
+      "j6-greenhouse-monitor": "greenhouse:monitor_existing_crop"
+    },
+    "actuation": "none"
+  },
+  "quality_coverage": [
+    {
+      "case": "nominal",
+      "fixture": "nominalReadings()",
+      "expectation": "all fifteen channels present with values"
+    },
+    {
+      "case": "missing",
+      "fixture": "edgeCaseReadings() flow_pulses",
+      "expectation": "value null, quality missing, rendered as a dash"
+    },
+    {
+      "case": "stale",
+      "fixture": "edgeCaseReadings() float_high",
+      "expectation": "timestamp outside the freshness window; freshness computed as stale"
+    },
+    {
+      "case": "invalid",
+      "fixture": "edgeCaseReadings() soil_moisture",
+      "expectation": "value retained for inspection but flagged invalid; never presented as trustworthy"
+    },
+    {
+      "case": "conflict",
+      "fixture": "edgeCaseReadings() temperature",
+      "expectation": "value retained with a conflict flag; no winner is chosen"
+    }
+  ],
+  "domain_fixtures": {
+    "irrigation": {
+      "source": "IRRIGATION_FIXTURES",
+      "states_covered": [
+        "desired",
+        "authorized",
+        "acknowledged",
+        "running",
+        "confirmed",
+        "unknown",
+        "expired",
+        "blocked"
+      ],
+      "variants": [
+        "completed",
+        "acknowledged",
+        "unknown",
+        "expired",
+        "blocked",
+        "duplicate",
+        "stopped"
+      ],
+      "invariant": "reservedMl, deliveredMl and uncertainMl are separate fields; deliveredMl is null whenever no physical confirmation exists",
+      "variants_note": "duplicate and stopped demonstrate repeated acknowledgements and stop correlation; neither changes delivered volume"
+    },
+    "ventilation_windows": {
+      "source": "WINDOW_PAIR_FIXTURES",
+      "pairs": [
+        "both_nominal",
+        "a_fault_b_nominal",
+        "b_fault_a_nominal",
+        "independent_failure",
+        "both_unavailable",
+        "unconfirmed_position",
+        "stale_conflicting",
+        "blocked_and_unknown"
+      ],
+      "invariant": "each window has its own id, state and history; summariseWindowPair never returns aggregateSuccess = true"
+    },
+    "camera": {
+      "source": "CAMERA_FIXTURES",
+      "variants": [
+        "heartbeatOnly",
+        "unavailable",
+        "nonImageBuffer",
+        "imageReceivedNoDiagnosis"
+      ],
+      "invariant": "a non-image buffer is never rendered as an image; inference and diagnosis are never fabricated"
+    },
+    "alerts": {
+      "source": "ALERT_FIXTURES",
+      "lifecycle_covered": [
+        "intent",
+        "feedback",
+        "acknowledged",
+        "resolved",
+        "expired",
+        "duplicate",
+        "unknown_offline"
+      ],
+      "invariant": "severitySource records whether severity is synthetic or reported; duplicate records share an alert id and are never merged into a new alert",
+      "scenarios": [
+        "sequence",
+        "reconnection",
+        "reboot",
+        "partialFailure",
+        "unknownDelivery"
+      ]
+    },
+    "recovery": {
+      "source": "RECOVERY_FIXTURE",
+      "phases": [
+        "connected",
+        "disconnected",
+        "stale",
+        "reconnected",
+        "resynced"
+      ],
+      "invariant": "reconnect re-reads fixtures; it never invents values that were not present before"
+    }
+  },
+  "unsupported_model_or_crop": {
+    "fixture": "j5-greenhouse-recommend",
+    "expectation": "the requested crop has no trained model; the shell reports the gap and applies no fallback"
+  },
+  "consumption_rules": [
+    "Pages render fixtures; they never mutate them.",
+    "Selecting a journey or variant changes local view state only.",
+    "The MOCK profile performs no network call; the fixture bundle is assembled in process."
+  ]
+}

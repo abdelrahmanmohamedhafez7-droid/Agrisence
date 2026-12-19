@@ -1,0 +1,7 @@
+# Development-only tooling installed next to the suites; the studio itself has no runtime
+# dependencies and must keep working without any of this.
+node_modules/
+tests/browser/test-results/
+tests/browser/*.xml
+tests/browser/backend-qualification.xml
+tests/browser/*.png

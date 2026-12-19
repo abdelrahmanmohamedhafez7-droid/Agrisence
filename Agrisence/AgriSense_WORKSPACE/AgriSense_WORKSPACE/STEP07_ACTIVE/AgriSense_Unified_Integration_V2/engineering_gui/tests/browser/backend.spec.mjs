@@ -1,0 +1,237 @@
+/**
+ * GC-M4-B05 — real browser qualification against the ACTUAL integrated backend.
+ *
+ * This suite needs three things and refuses to pretend otherwise:
+ *   STUDIO_URL    the studio (serve.mjs) that proxies /api to the backend
+ *   BACKEND_URL   the backend origin, used only for negative controls
+ *   a running isolated allocation with a provisioned operator session
+ *
+ * Nothing here screenshots its way to a conclusion: every assertion reads the DOM the
+ * browser actually built, or the HTTP status the service actually returned.
+ */
+import { test, expect } from "@playwright/test";
+import zlib from "node:zlib";
+
+const STUDIO = process.env.STUDIO_URL;
+const BACKEND = process.env.BACKEND_URL;
+
+const PAGES = ["overview", "sensors", "journeys", "diagnostics", "irrigation",
+  "ventilation", "camera", "alerts", "settings"];
+
+/** Minimal RGB PNG encoder: a solid frame and a two-band frame (content-bearing). */
+function png(width, height, pixel) {
+  const raw = Buffer.alloc((width * 3 + 1) * height);
+  let offset = 0;
+  for (let y = 0; y < height; y += 1) {
+    raw[offset] = 0; // filter: none
+    offset += 1;
+    for (let x = 0; x < width; x += 1) {
+      const [r, g, b] = pixel(x, y);
+      raw[offset] = r; raw[offset + 1] = g; raw[offset + 2] = b;
+      offset += 3;
+    }
+  }
+  const chunk = (type, data) => {
+    const length = Buffer.alloc(4);
+    length.writeUInt32BE(data.length);
+    const body = Buffer.concat([Buffer.from(type, "ascii"), data]);
+    const crc = Buffer.alloc(4);
+    crc.writeUInt32BE(crc32(body) >>> 0);
+    return Buffer.concat([length, body, crc]);
+  };
+  const ihdr = Buffer.alloc(13);
+  ihdr.writeUInt32BE(width, 0);
+  ihdr.writeUInt32BE(height, 4);
+  ihdr[8] = 8; ihdr[9] = 2; ihdr[10] = 0; ihdr[11] = 0; ihdr[12] = 0;
+  return Buffer.concat([
+    Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
+    chunk("IHDR", ihdr),
+    chunk("IDAT", zlib.deflateSync(raw)),
+    chunk("IEND", Buffer.alloc(0))
+  ]);
+}
+
+let crcTable = null;
+function crc32(buffer) {
+  if (!crcTable) {
+    crcTable = [];
+    for (let n = 0; n < 256; n += 1) {
+      let c = n;
+      for (let k = 0; k < 8; k += 1) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+      crcTable[n] = c >>> 0;
+    }
+  }
+  let crc = 0xffffffff;
+  for (const byte of buffer) crc = crcTable[(crc ^ byte) & 0xff] ^ (crc >>> 8);
+  return (crc ^ 0xffffffff) >>> 0;
+}
+
+const leafFrame = () => png(320, 256, (x, y) => [40 + Math.floor(x / 4), 100 + Math.floor(y / 6), 40 + ((x + y) % 50)]);
+const solidFrame = () => png(320, 256, () => [120, 120, 120]);
+
+async function gotoStudio(page, hash = "/overview") {
+  await page.goto(`${STUDIO}/#${hash}`);
+  await page.waitForSelector("#main-content");
+}
+
+async function enterSimulation(page) {
+  await page.selectOption("#profile-select", "SIMULATION");
+  await expect(page.locator("#profile-banner")).toHaveText(/SIMULATION/);
+  await page.waitForFunction(() => document.documentElement.dataset.profile === "SIMULATION");
+  await expect(page.locator("#source-indicator")).toHaveText(/SIMULATION/);
+}
+
+test.describe("Engineering Studio against the actual backend", () => {
+  test("MOCK is the default profile and makes no backend request", async ({ page }) => {
+    const apiCalls = [];
+    page.on("request", (request) => {
+      // Only real API traffic counts: /src/api/*.js are module files, not endpoints.
+      const pathname = new URL(request.url()).pathname;
+      if (pathname.startsWith("/api/")) apiCalls.push(pathname);
+    });
+    await gotoStudio(page);
+    await expect(page.locator("#profile-select")).toHaveValue("MOCK");
+    await expect(page.locator("#source-indicator")).toHaveText(/MOCK/);
+    await expect(page.locator("#profile-banner")).toBeHidden();
+    for (const p of PAGES) {
+      await page.click(`a[data-page-link="${p}"]`);
+      await page.waitForTimeout(120);
+    }
+    // The only permitted backend call in MOCK is the profile-availability probe, which
+    // asks whether a backend *could* be used. No data endpoint may be touched.
+    const dataCalls = apiCalls.filter((pathname) => pathname !== "/api/v1/__gui/session");
+    expect(dataCalls).toEqual([]);
+  });
+
+  test("availability is measured: SIMULATION is offered, monitoring is refused with its reason", async ({ page }) => {
+    await gotoStudio(page);
+    const options = await page.locator("#profile-select option").evaluateAll((nodes) =>
+      nodes.map((node) => ({ value: node.value, disabled: node.disabled, title: node.title })));
+    const simulation = options.find((option) => option.value === "SIMULATION");
+    const monitoring = options.find((option) => option.value === "HARDWARE_MONITORING");
+    expect(simulation.disabled).toBe(false);
+    expect(monitoring.disabled).toBe(true);
+    expect(monitoring.title).toMatch(/enrolled hardware/);
+  });
+
+  test("SIMULATION is served by the actual backend through the verified session", async ({ page, request }) => {
+    await gotoStudio(page);
+    await enterSimulation(page);
+    const me = await request.get(`${STUDIO}/api/v1/g01/me`);
+    expect(me.status()).toBe(200);
+    const identity = await me.json();
+    expect(identity.roles).toContain("OWNER");
+    expect(identity.session_id).toMatch(/^ses-/);
+    await expect(page.locator("#source-indicator")).toHaveText(/no physical command/);
+  });
+
+  test("all nine pages render in SIMULATION without a page error", async ({ page }) => {
+    const errors = [];
+    page.on("pageerror", (error) => errors.push(error.message));
+    await gotoStudio(page);
+    await enterSimulation(page);
+    for (const p of PAGES) {
+      await page.click(`a[data-page-link="${p}"]`);
+      await page.waitForTimeout(250);
+      const text = await page.locator("#main-content").innerText();
+      expect(text.length, `${p} rendered nothing`).toBeGreaterThan(80);
+    }
+    expect(errors).toEqual([]);
+  });
+
+  test("J1–J6 execute through the real workflow service and report their provenance", async ({ page }) => {
+    await gotoStudio(page, "/journeys");
+    await enterSimulation(page);
+    const journeys = ["open-field-plant-selected-crop", "open-field-recommend-crop",
+      "open-field-monitor-existing-crop", "greenhouse-plant-selected-crop",
+      "greenhouse-recommend-crop", "greenhouse-monitor-existing-crop"];
+    for (const id of journeys) {
+      await page.click(`#run-${id}`);
+      await expect(page.locator("section.panel", { hasText: "Actions performed" }))
+        .toContainText("HTTP 200", { timeout: 30_000 });
+      const panel = await page.locator("section.panel", { hasText: "Actions performed" }).innerText();
+      expect(panel).toMatch(/scenario_id/);
+      expect(panel).toMatch(/environment/);
+    }
+  });
+
+  test("the synthetic six-reading window is accepted by the backend", async ({ page }) => {
+    await gotoStudio(page, "/sensors");
+    await enterSimulation(page);
+    await page.click("#clear-buffer");
+    await expect(page.locator("section.panel", { hasText: "Actions performed" }))
+      .toContainText("Clear climate buffer");
+    await page.waitForTimeout(600);
+    await page.click("#send-synthetic-window");
+    await expect(page.locator("section.panel", { hasText: "Actions performed" }))
+      .toContainText("HTTP 200", { timeout: 30_000 });
+    const panel = await page.locator("section.panel", { hasText: "Actions performed" }).innerText();
+    expect(panel).toMatch(/readings_collected|accepted/);
+  });
+
+  test("approved inference runs on a real upload and refuses a contentless frame", async ({ page }) => {
+    await gotoStudio(page, "/camera");
+    await enterSimulation(page);
+    await page.setInputFiles("#camera-upload", { name: "leaf.png", mimeType: "image/png", buffer: leafFrame() });
+    await page.click("#run-inference");
+    await expect(page.locator("section.panel", { hasText: "Actions performed" }))
+      .toContainText("HTTP 200", { timeout: 60_000 });
+    const panel = await page.locator("section.panel", { hasText: "Actions performed" }).innerText();
+    expect(panel).toMatch(/predicted_class|model_version/);
+
+    // Negative control: a uniform frame has no usable content and must be refused by
+    // the reviewed input guard at the public boundary — not "classified".
+    await page.setInputFiles("#camera-upload", { name: "solid.png", mimeType: "image/png", buffer: solidFrame() });
+    await page.click("#run-inference");
+    await expect(page.locator("section.panel", { hasText: "Actions performed" }))
+      .toContainText("HTTP 422", { timeout: 60_000 });
+  });
+
+  test("an anonymous caller is refused by the backend itself", async ({ request }) => {
+    const response = await request.get(`${BACKEND}/api/v1/g01/me`);
+    expect(response.status()).toBe(401);
+    const body = await response.json();
+    expect(JSON.stringify(body)).toMatch(/bearer session token/);
+  });
+
+  test("an unknown simulated operation is a 404 and writes nothing", async ({ request }) => {
+    const before = await (await request.get(`${STUDIO}/api/v1/pump-simulation/operations`)).json();
+    const response = await request.post(
+      `${STUDIO}/api/v1/pump-simulation/operations/op-does-not-exist/transitions`,
+      { data: { event_id: "evt-neg", event_type: "acknowledge", expected_version: 1, simulation: true, simulation_confirmed: true } }
+    );
+    expect([404, 422]).toContain(response.status());
+    const after = await (await request.get(`${STUDIO}/api/v1/pump-simulation/operations`)).json();
+    expect(after.count).toBe(before.count);
+  });
+
+  test("switching back to MOCK leaves no backend datum behind", async ({ page }) => {
+    await gotoStudio(page);
+    await enterSimulation(page);
+    await page.waitForTimeout(600);
+    await page.selectOption("#profile-select", "MOCK");
+    await expect(page.locator("#source-indicator")).toHaveText(/MOCK/);
+    await expect(page.locator("#profile-banner")).toBeHidden();
+    await page.click('a[data-page-link="journeys"]');
+    await expect(page.locator("#run-open-field-plant-selected-crop")).toHaveCount(0);
+    const overview = await page.locator("#main-content").innerText();
+    expect(overview).not.toMatch(/Actions performed/);
+  });
+
+  test("no credential reaches browser code or browser storage", async ({ page }) => {
+    await gotoStudio(page);
+    await enterSimulation(page);
+    const stored = await page.evaluate(() => ({
+      local: { ...localStorage },
+      session: { ...sessionStorage },
+      globals: Object.keys(window).filter((key) => /token|credential|bearer/i.test(key))
+    }));
+    expect(JSON.stringify(stored)).not.toMatch(/ses-|Bearer|token=/i);
+    for (const path of ["/src/main.js", "/src/api/backendAdapter.js", "/src/api/profile.js"]) {
+      const response = await page.request.get(`${STUDIO}${path}`);
+      const text = await response.text();
+      expect(text).not.toMatch(/Bearer\s+[A-Za-z0-9._-]{8,}/);
+      expect(text).not.toMatch(/session_token["']?\s*[:=]\s*["'][^"']+/);
+    }
+  });
+});

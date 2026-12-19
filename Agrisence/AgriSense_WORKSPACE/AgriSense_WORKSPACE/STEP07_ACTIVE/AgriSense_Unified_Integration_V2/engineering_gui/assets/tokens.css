@@ -1,0 +1,127 @@
+/* ==========================================================================
+   AgriSense Engineering Studio — semantic design tokens
+   Declared once, referenced everywhere by meaning rather than by colour.
+   Light values are the default; [data-theme="dark"] overrides them.
+   All spacing uses logical properties so the same rules hold in RTL.
+   ========================================================================== */
+
+:root {
+  color-scheme: light;
+
+  /* Surfaces and backgrounds (three deliberate levels) */
+  --surface-canvas: #f6f8f4;
+  --surface-raised: #ffffff;
+  --surface-inset: #eef2ea;
+  --surface-header: #ffffff;
+
+  /* Text */
+  --text-primary: #17211a;
+  --text-secondary: #46544a;
+  --text-muted: #5f6d63;
+  --text-on-accent: #ffffff;
+
+  /* Borders and dividers */
+  --border-subtle: #d8dfd2;
+  --border-strong: #b6c1b1;
+  --border-focus: #1f6feb;
+
+  /* Primary action */
+  --action-primary-bg: #1f6b3a;
+  --action-primary-bg-hover: #18572f;
+  --action-primary-text: #ffffff;
+  --action-secondary-bg: #ffffff;
+  --action-secondary-text: #1f6b3a;
+
+  /* Status semantics — always paired with a text label and/or icon */
+  --status-healthy-bg: #e3f2e6;
+  --status-healthy-text: #14532d;
+  --status-warning-bg: #fdf0d2;
+  --status-warning-text: #6b4400;
+  --status-fault-bg: #fbe3e1;
+  --status-fault-text: #8a1c12;
+  --status-unknown-bg: #e8eaf0;
+  --status-unknown-text: #333a4d;
+  --status-offline-bg: #e6e6e8;
+  --status-offline-text: #3a3a3d;
+  --status-synthetic-bg: #e6e0f7;
+  --status-synthetic-text: #3b2a6b;
+
+  /* Focus */
+  --focus-ring-width: 3px;
+  --focus-ring-offset: 2px;
+
+  /* Shape and elevation */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 14px;
+  --shadow-1: 0 1px 2px rgba(23, 33, 26, 0.08);
+  --shadow-2: 0 4px 14px rgba(23, 33, 26, 0.10);
+
+  /* Typography — system stack only; no external font downloads */
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+
+  /* Spacing scale */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+
+  /* Layout */
+  --measure: 72ch;
+  --breakpoint-compact: 40rem;
+  --breakpoint-narrow: 30rem;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --surface-canvas: #111613;
+  --surface-raised: #1a221c;
+  --surface-inset: #222c25;
+  --surface-header: #161d18;
+  --text-primary: #eef4ee;
+  --text-secondary: #c3cfc6;
+  --text-muted: #a9b6ad;
+  --border-subtle: #2d3a31;
+  --border-strong: #46584b;
+  --border-focus: #7fb2ff;
+  --action-primary-bg: #3f9a5f;
+  --action-primary-bg-hover: #4cb273;
+  --action-primary-text: #08130c;
+  --action-secondary-bg: #1a221c;
+  --action-secondary-text: #8fd6a8;
+  --status-healthy-bg: #1d3a29;
+  --status-healthy-text: #9fe0b5;
+  --status-warning-bg: #3f3113;
+  --status-warning-text: #f0c97a;
+  --status-fault-bg: #421d1a;
+  --status-fault-text: #ffb3aa;
+  --status-unknown-bg: #232a3a;
+  --status-unknown-text: #c3cbe6;
+  --status-offline-bg: #2a2a2d;
+  --status-offline-text: #c9c9ce;
+  --status-synthetic-bg: #2b2350;
+  --status-synthetic-text: #d3c8ff;
+  --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-2: 0 6px 18px rgba(0, 0, 0, 0.45);
+}
+
+/* A reduced-motion preference disables every transition and animation. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* High-contrast preference keeps the semantic colours but strengthens borders. */
+@media (prefers-contrast: more) {
+  :root { --border-subtle: #8c9a8c; --border-strong: #5d6b5d; }
+  [data-theme="dark"] { --border-subtle: #5c6d60; --border-strong: #8ea394; }
+}

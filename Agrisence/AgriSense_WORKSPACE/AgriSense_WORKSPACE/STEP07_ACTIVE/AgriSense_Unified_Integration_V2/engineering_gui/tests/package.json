@@ -1,0 +1,16 @@
+{
+  "name": "agrisense-engineering-gui-dom-tests",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Pinned development-only DOM test tooling for the AgriSense engineering GUI. Not part of the dependency-free runtime.",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test *.test.mjs"
+  },
+  "devDependencies": {
+    "jsdom": "24.1.3"
+  }
+}
