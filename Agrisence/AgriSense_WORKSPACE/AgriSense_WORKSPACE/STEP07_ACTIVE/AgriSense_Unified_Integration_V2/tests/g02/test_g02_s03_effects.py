@@ -220,7 +220,7 @@ def test_long_running_work_renews_its_lease_and_is_never_reclaimed(world):
     store = world["store"]
     store.enqueue(job_family="soil.irrigation.advisory",
                   payload={"crop": "tomato", "stage": "fruiting", "medium": "soil",
-                           "method": "drip", "moisture": {"value": 22.0, "unit": "pct"},
+                           "method": "drip",
                            "dose": {"target_mm": 4.0}, "state": {}},
                   idempotency_key="long-1", **store.grant, farm="farm-a", plot="plot-1",
                   now=_now())
@@ -235,7 +235,8 @@ def test_long_running_work_renews_its_lease_and_is_never_reclaimed(world):
     try:
         worker = Worker(WorkerConfig(root=store.root, environment="broker",
                                      worker_id="long-worker", lease_s=0.5),
-                        store=store, authority=_support.operational_authority(store.root))
+                        store=store, authority=_support.operational_authority(store.root),
+                        sensor_reader=_support.sensor_reader())
         summary = worker.run_once()
     finally:
         handlers.HANDLERS["soil.irrigation.advisory"] = slow

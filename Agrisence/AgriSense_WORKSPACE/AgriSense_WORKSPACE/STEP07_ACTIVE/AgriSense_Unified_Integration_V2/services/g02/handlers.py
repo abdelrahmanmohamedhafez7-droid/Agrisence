@@ -26,6 +26,7 @@ FAMILY_MONITORING = "monitoring.projection"
 FAMILY_IRRIGATION = "soil.irrigation.advisory"
 FAMILY_CAMERA = "camera.capture.request"
 FAMILY_CLIMATE = "climate.ventilation.advisory"
+FAMILY_SOIL = "soil.nutrition.assessment"
 
 #: Families this build actually implements, with the property that makes retry safe.
 #: ``probe`` names the function that can *prove* what a crashed attempt did. A family
@@ -56,6 +57,13 @@ FAMILIES = {
         "probe": "climate",
         "real_handler": True,
         "description": "Rule 3 / vent-controller advisory per window (never actuates)",
+    },
+    FAMILY_SOIL: {
+        "effect": "soil_assessment",
+        "probe": "soil",
+        "real_handler": True,
+        "description": ("Rule 1 soil analysis + bounded nutrition assessment over one "
+                        "bounded laboratory evidence document"),
     },
 }
 
@@ -152,39 +160,137 @@ def monitoring_projection(job, context) -> HandlerOutcome:
 # --------------------------------------------------------------------------- #
 # irrigation advisory
 # --------------------------------------------------------------------------- #
-def _reading(spec, label: str):
-    """Build the accepted ``Reading`` from a job payload field, or refuse it."""
-    from rules.common import Reading
+#: Fields a Rule 4 occurrence may NOT carry. Readings are sensor authority, an
+#: arbitrary profile path is policy authority, and the safety tunables are neither a
+#: scheduled input nor a caller's to move. Naming them explicitly means a refusal can say
+#: *what* was refused instead of silently ignoring it.
+RULE4_CALLER_INPUTS = ("moisture", "water_level", "readings", "sensor_readings")
+RULE4_PROFILE_INPUTS = ("profile_file", "profile_path", "profiles")
+RULE4_TUNABLES = ("tank_unit", "low_tank_pct", "flow_tolerance_pct", "require_flow_feedback",
+                  "max_age_s", "tank_max_age_s")
+#: ``tank_unit`` is a *unit*, not a threshold: a caller may not declare it, but the unit of
+#: the authoritative reservoir reading is a property of that reading, so it is derived from
+#: it here rather than trusted from the payload.
 
-    if not isinstance(spec, dict):
-        raise ValueError(f"{label} is required")
-    value = spec.get("value")
-    unit = spec.get("unit")
-    if value is None or not isinstance(unit, str) or not unit:
-        raise ValueError(f"{label} requires a numeric value and a unit")
-    when = spec.get("timestamp")
-    timestamp = None
-    if when is not None:
-        from services.g02.store import parse
-        timestamp = parse(when) if isinstance(when, str) else when
-    return Reading(value, unit, timestamp=timestamp, method=spec.get("method"),
-                   quality=spec.get("quality", "ok"), source=spec.get("source"))
+
+def _rule4_refusals(payload: dict) -> list[tuple[str, str]]:
+    refused = []
+    for field in RULE4_CALLER_INPUTS:
+        if payload.get(field) is not None:
+            refused.append((field, "RULE4_CALLER_READING_REFUSED"))
+    for field in RULE4_PROFILE_INPUTS:
+        if payload.get(field) is not None:
+            refused.append((field, "RULE4_PROFILE_PATH_REFUSED"))
+    for field in RULE4_TUNABLES:
+        if payload.get(field) is not None:
+            refused.append((field, "RULE4_SAFETY_TUNABLE_REFUSED"))
+    return refused
+
+
+#: The provenance vocabulary the accepted vent controller recognises. A reading from the
+#: F02-C projection is a *measurement at an identified station* — ``station_observation``
+#: — not an "explicitly labeled simulation context". Labelling it ``synthetic_fixture``
+#: would make an authoritative input indistinguishable from a test fixture, which is what
+#: the directive forbids; labelling it ``station_observation`` is both truthful and
+#: accepted by the controller's own boundary.
+PROVENANCE_ALLOWED = ("synthetic_fixture", "user_declaration", "provider_estimate",
+                      "station_observation")
+DEFAULT_AUTHORITATIVE_PROVENANCE = "station_observation"
+
+
+def _sensor_reading(item: dict, default_unit: str, *, method_default: str | None = None):
+    """Build the accepted ``Reading`` from an authoritative sensor item."""
+    from rules.common import Reading
+    from services.g02.store import parse
+
+    timestamp = item.get("observed_at")
+    provenance = item.get("provenance") or {}
+    declared = item.get("source") or provenance.get("source")
+    if declared in PROVENANCE_ALLOWED:
+        # the source travelled with the reading: never overwritten
+        source = declared
+    elif provenance or item.get("channel_id"):
+        # attributable to a projected channel: a measurement at an identified station
+        source = DEFAULT_AUTHORITATIVE_PROVENANCE
+    else:
+        # an unattributed measurement is a fixture. Calling it a station observation
+        # would be the fabrication; the accepted controller's simulation lane is the
+        # honest context for it.
+        source = "synthetic_fixture"
+    # The measurement method is the reading's own when it reports one. Only when it does
+    # not, the schedule's declared method is used -- and the durable record says so
+    # (``method_source``), so a declared method is never presented as a measured one.
+    method = item.get("method") or method_default or "f02c_projection"
+    return Reading(item["value"], item.get("unit") or default_unit,
+                   timestamp=parse(timestamp) if isinstance(timestamp, str) else timestamp,
+                   method=method, quality=item.get("quality") or "ok", source=source)
+
+
+def _authoritative_reader(context, job, payload, measurement_types):
+    """The one reader path for scheduled readings: the accepted scoped F02-C contract.
+
+    A handler never reads a job payload for a measurement and never takes a caller's
+    reader. Absent authority is a named refusal for this occurrence only.
+    """
+    from services.g02 import sensors
+
+    node_id = payload.get("node_id")
+    composed = getattr(context, "sensor_reader", None)
+    if (not isinstance(node_id, str) or not node_id) and composed is None:
+        # The operational reader needs the node identity to resolve authority; a composed
+        # reader already names its own source, so it does not (and a control that omits the
+        # node cannot silently reach the operational path).
+        raise sensors.SensorUnavailable(
+            "SENSOR_NODE_ABSENT",
+            "a scheduled occurrence must name the sensor node whose authority it reads")
+    def _checked(measurement_type):
+        item = (reader_ref[0] or _default_reader)(measurement_type)
+        # Freshness is enforced HERE, not only inside the operational reader: a seam that
+        # returned a stale value would otherwise put a lapsed reading into a decision.
+        freshness = item.get("freshness")
+        if freshness is not None and freshness != "FRESH":
+            raise sensors.SensorUnavailable(f"SENSOR_{freshness}",
+                                            f"{measurement_type} is not fresh")
+        return item
+
+    reader_ref = [getattr(context, "sensor_reader", None)]
+    _default_reader = None
+    if reader_ref[0] is None:
+        def _default_reader(measurement_type):
+            return sensors.reading_for(
+                sensors.node_view(context.root, context.environment,
+                                  tenant_id=payload.get("tenant_id"),
+                                  farm=job.get("farm"), plot=job.get("plot"),
+                                  node_id=node_id),
+                measurement_type)
+    return {name: _checked(name) for name in measurement_types}
 
 
 def irrigation_advisory(job, context) -> HandlerOutcome:
-    """Rule 4, software-only, advisory. It cannot actuate and does not pretend to.
+    """Rule 4, software-only, advisory — reading only what the deployment authorizes.
 
-    A recommendation is a *recommendation*: the handler records the decision as its
-    effect. No pump command, no dose confirmation and no physical delivery is created
-    here — the accepted pump lifecycle remains the only path to that, under its own
-    authority.
+    Central's S02 finding: the handler accepted caller-supplied readings, an arbitrary
+    profile file and the safety tunables in the payload. Each of those is *authority*, not
+    input, so each is now refused by name. Readings come from the accepted scoped F02-C
+    reader through the same seam the climate family uses; the policy is a named selector,
+    never a path.
     """
     from services import rule4_simulation
+    from services.g02 import sensors
 
     payload = job.get("payload") or {}
+    refused = _rule4_refusals(payload)
+    if refused:
+        return HandlerOutcome(
+            "blocked", refused[0][1],
+            "refused scheduled inputs: " + ", ".join(f"{name} ({code})"
+                                                     for name, code in refused),
+            detail_json={"refused_inputs": [{"field": name, "code": code}
+                                            for name, code in refused]},
+            retryable=False)
     try:
         profiles = rule4_simulation.load_simulation_thresholds(
-            payload.get("profile_file"))
+            payload.get("profile_selector"))
     except Exception as exc:                                  # noqa: BLE001
         return HandlerOutcome("blocked", "POLICY_NOT_APPROVED",
                               f"simulation policy unavailable: {exc}", retryable=False)
@@ -195,28 +301,37 @@ def irrigation_advisory(job, context) -> HandlerOutcome:
         return HandlerOutcome("blocked", "INPUTS_INCOMPLETE",
                               "missing " + ", ".join(sorted(missing)), retryable=False)
     try:
-        moisture = _reading(payload.get("moisture"), "moisture")
+        readings = _authoritative_reader(context, job, payload, ("soil_moisture",))
+        moisture = readings["soil_moisture"]
+    except sensors.SensorUnavailable as exc:
+        return HandlerOutcome("blocked", exc.code, exc.detail, retryable=False)
+    except Exception as exc:                                  # noqa: BLE001
+        return HandlerOutcome("failed", "SENSOR_READ_ERROR",
+                              f"{type(exc).__name__}: {exc}")
+    water_level = None
+    try:
+        water_level = _authoritative_reader(context, job, payload, ("water_level",))[
+            "water_level"]
+    except Exception:                                         # noqa: BLE001 - optional
+        # optional evidence: absent is stated, never filled in
         water_level = None
-        if payload.get("water_level") is not None:
-            water_level = _reading(payload.get("water_level"), "water_level")
-    except (ValueError, Exception) as exc:                    # noqa: BLE001
-        return HandlerOutcome("blocked", "INPUTS_INVALID", str(exc), retryable=False)
     dose = payload.get("dose") or {}
     state = payload.get("state") or {}
     if not isinstance(dose, dict) or not isinstance(state, dict):
         return HandlerOutcome("blocked", "INPUTS_INVALID", "dose/state must be objects",
                               retryable=False)
-    tunables = {name: payload[name] for name in
-                ("tank_unit", "low_tank_pct", "flow_tolerance_pct", "require_flow_feedback",
-                 "max_age_s", "tank_max_age_s")
-                if payload.get(name) is not None}
     _effect_gate(context)()          # re-derived authority, immediately before the effect
+    derived = {"tank_unit": water_level.get("unit")} if (
+        water_level is not None and water_level.get("unit")) else {}
     try:
         result = rule4_simulation.simulation_irrigation_decision(
-            payload["crop"], payload["stage"], payload["medium"], moisture, water_level,
+            payload["crop"], payload["stage"], payload["medium"],
+            _sensor_reading(moisture, "pct", method_default=payload["method"]),
+            (_sensor_reading(water_level, "pct", method_default=payload["method"])
+             if water_level is not None else None),
             dose, state, method=payload["method"], now=context.now,
             environment=payload.get("environment", "greenhouse"),
-            simulation_profiles=profiles, **tunables)
+            simulation_profiles=profiles, **derived)
     except rule4_simulation.Rule4SimulationError as exc:
         return HandlerOutcome("blocked", "RULE4_REFUSED", str(exc), retryable=False)
     except Exception as exc:                                  # noqa: BLE001
@@ -227,10 +342,20 @@ def irrigation_advisory(job, context) -> HandlerOutcome:
         "decision": decision,
         "reasons": list(getattr(result, "reasons", []) or []),
         "details": details,
+        "inputs": {"soil_moisture": {**{key: moisture.get(key) for key in
+                                        ("value", "unit", "observed_at", "quality",
+                                         "channel_id", "freshness", "provenance")},
+                                     "method": moisture.get("method"),
+                                     "method_source": ("reading" if moisture.get("method")
+                                                       else "declared_by_schedule")},
+                   "water_level": ({key: water_level.get(key) for key in
+                                    ("value", "unit", "observed_at", "quality",
+                                     "channel_id", "freshness", "provenance")}
+                                   if water_level is not None else None)},
     }
     return HandlerOutcome("effect", f"RULE4_{str(decision).upper()}",
                           "advisory only; no actuation", effect_kind="rule4_advisory",
-                          detail_json=advice)
+                          detail_json=_jsonable(advice))
 
 
 # --------------------------------------------------------------------------- #
@@ -346,6 +471,21 @@ def probe_climate(store, job_id: str) -> str:
     return EFFECT_COMMITTED if row else NO_EFFECT
 
 
+def probe_receipt_only(store, job_id: str) -> str:
+    """An assessment's only durable effect outside the receipt is the receipt itself.
+
+    So "no receipt" provably means "no assessment was recorded" — a property of the
+    handler, not an assumption about the crash.
+    """
+    from services.g02.store import EFFECT_COMMITTED, NO_EFFECT, OP_PROBE
+    with store._connection(OP_PROBE) as conn:
+        row = conn.execute(
+            "SELECT 1 FROM g02_effect_receipt r JOIN g02_job j"
+            " ON r.idempotency_key=j.idempotency_key WHERE j.job_id=?",
+            (job_id,)).fetchone()
+    return EFFECT_COMMITTED if row else NO_EFFECT
+
+
 def probe_camera(store, job_id: str) -> str:
     """The durable capture request is the camera effect; its identity is the job's."""
     from services.g02.store import EFFECT_COMMITTED, NO_EFFECT, OP_PROBE
@@ -407,13 +547,11 @@ def climate_vent_advisory(job, context) -> HandlerOutcome:
                               "a scheduled climate occurrence names no sensor node",
                               retryable=False)
 
-    reader = getattr(context, "sensor_reader", None) or (
-        lambda measurement_type: sensors.reading_for(
-            sensors.node_view(context.root, context.environment,
-                             tenant_id=payload.get("tenant_id"),
-                             farm=job.get("farm"), plot=job.get("plot"),
-                             node_id=node_id),
-            measurement_type))
+    # One reader path, always: the seam a control supplies and the operational F02-C
+    # contract go through the same freshness and provenance checks.
+    def reader(measurement_type):
+        return _authoritative_reader(context, job, payload, (measurement_type,))[
+            measurement_type]
     readings = {}
     try:
         readings["air_t"] = reader("temperature")
@@ -424,18 +562,27 @@ def climate_vent_advisory(job, context) -> HandlerOutcome:
     except Exception as exc:                                  # noqa: BLE001
         return HandlerOutcome("failed", "SENSOR_READ_ERROR",
                               f"{type(exc).__name__}: {exc}")
+    # Outside evidence is what the accepted controller requires before it will recommend a
+    # *movement*. It is read from the same authoritative source when the deployment
+    # projects it; when it is absent the controller's own refusal is recorded, and no
+    # synthetic value is substituted.
+    outside: dict = {}
+    outside_absent: dict = {}
+    for name, measurement in (("outside_t", "outside_temperature"),
+                              ("outside_rh", "outside_humidity")):
+        try:
+            outside[name] = reader(measurement)
+        except Exception as exc:                              # noqa: BLE001 - optional
+            # Optional evidence: its absence (for any reason, including a channel the
+            # deployment does not project) is recorded and never substituted.
+            outside[name] = None
+            outside_absent[name] = f"{type(exc).__name__}: {exc}"
 
-    from rules.common import Reading
     from services.vent_controller import VentContractError, evaluate_vent_decision
     from services.vent_simulation import _local_daypart_dt
 
     def _as_reading(item, unit):
-        from services.g02.store import parse
-        timestamp = item.get("observed_at")
-        return Reading(item["value"], item.get("unit") or unit,
-                       timestamp=parse(timestamp) if isinstance(timestamp, str) else timestamp,
-                       method="f02c_projection", quality=item.get("quality") or "ok",
-                       source="synthetic_fixture")
+        return _sensor_reading(item, unit)
 
     projection = getattr(context, "vent_projection", None)
     try:
@@ -451,7 +598,11 @@ def climate_vent_advisory(job, context) -> HandlerOutcome:
             air_t=_as_reading(readings["air_t"], "°C"),
             air_rh=_as_reading(readings["air_rh"], "%RH"),
             reported_state=reported, farm=job.get("farm"), plot=job.get("plot"),
-            window=window, reference_now=moment)
+            window=window, reference_now=moment,
+            outside_t=(_sensor_reading(outside["outside_t"], "°C")
+                       if outside.get("outside_t") is not None else None),
+            outside_rh=(_sensor_reading(outside["outside_rh"], "%RH")
+                        if outside.get("outside_rh") is not None else None))
     except VentContractError as exc:
         return HandlerOutcome("blocked", "VENT_CONTRACT_REFUSED", str(exc), retryable=False)
     except Exception as exc:                                  # noqa: BLE001
@@ -472,6 +623,12 @@ def climate_vent_advisory(job, context) -> HandlerOutcome:
                             if key in ("value", "unit", "observed_at", "quality",
                                        "freshness", "channel_id")}
                      for name, item in readings.items()},
+        "outside_absent": outside_absent,
+        "outside_readings": {name: ({key: value for key, value in item.items()
+                                     if key in ("value", "unit", "observed_at", "quality",
+                                                "freshness", "channel_id")}
+                                    if item is not None else None)
+                             for name, item in outside.items()},
         "decision": _jsonable(decision),
     }
     _effect_gate(context)()          # re-derived authority, immediately before the effect
@@ -482,12 +639,61 @@ def climate_vent_advisory(job, context) -> HandlerOutcome:
     return _vent_mode_outcome(mode, decision, advice)
 
 
+
+# --------------------------------------------------------------------------- #
+# soil / nutrition: the bounded headless evidence adapter
+# --------------------------------------------------------------------------- #
+def soil_nutrition_assessment(job, context) -> HandlerOutcome:
+    """Run the accepted Rule 1 + nutrition assessment over ONE evidence document.
+
+    The document is named by identity, never by path; it is validated for structure,
+    scope, environment and freshness before any consumer sees it; and every refusal is a
+    named durable code. Nothing is inferred, so an absent nutrient stays absent.
+    """
+    from services.g02 import soil_evidence
+
+    payload = job.get("payload") or {}
+    evidence_id = payload.get("evidence_id")
+    crop, stage = payload.get("crop"), payload.get("stage")
+    missing = [name for name, value in (("evidence_id", evidence_id), ("crop", crop),
+                                       ("stage", stage))
+               if not isinstance(value, str) or not value]
+    if missing:
+        return HandlerOutcome("blocked", "INPUTS_INCOMPLETE",
+                              "missing " + ", ".join(sorted(missing)), retryable=False)
+    environment = payload.get("environment", "greenhouse")
+    try:
+        document = soil_evidence.load(context.root, evidence_id)
+        soil_evidence.validate(document, farm=job.get("farm"), plot=job.get("plot"),
+                               environment=environment, now=context.now)
+    except soil_evidence.EvidenceRefused as exc:
+        return HandlerOutcome("blocked", exc.code, exc.detail,
+                              detail_json=exc.as_detail(), retryable=False)
+    _effect_gate(context)()          # re-derived authority, immediately before the effect
+    try:
+        result = soil_evidence.assess(
+            document, crop=crop, stage=stage, environment=environment,
+            assessment_context={"farm": job.get("farm"), "plot": job.get("plot"),
+                                "now": context.now})
+    except soil_evidence.EvidenceRefused as exc:
+        return HandlerOutcome("blocked", exc.code, exc.detail,
+                              detail_json=exc.as_detail(), retryable=False)
+    except Exception as exc:                                  # noqa: BLE001
+        return HandlerOutcome("failed", "SOIL_ASSESSMENT_ERROR",
+                              f"{type(exc).__name__}: {exc}")
+    status = (result.get("soil_monitoring") or {}).get("status")
+    return HandlerOutcome("effect", "SOIL_ASSESSMENT_COMPLETED",
+                          f"soil_status={status}; advisory only", 
+                          effect_kind="soil_assessment", detail_json=_jsonable(result))
+
+
 #: The registry the worker dispatches through. Absence is a first-class outcome.
 HANDLERS = {
     FAMILY_MONITORING: monitoring_projection,
     FAMILY_IRRIGATION: irrigation_advisory,
     FAMILY_CAMERA: camera_capture,
     FAMILY_CLIMATE: climate_vent_advisory,
+    FAMILY_SOIL: soil_nutrition_assessment,
 }
 
 #: family -> probe. Used by reconciliation; a missing entry means "uncertain".
@@ -496,6 +702,7 @@ EFFECT_PROBES = {
     FAMILY_CLIMATE: probe_climate,
     FAMILY_IRRIGATION: probe_irrigation,
     FAMILY_CAMERA: probe_camera,
+    FAMILY_SOIL: probe_receipt_only,
 }
 
 

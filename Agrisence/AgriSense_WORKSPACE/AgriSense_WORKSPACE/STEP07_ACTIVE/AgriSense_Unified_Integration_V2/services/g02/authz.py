@@ -54,6 +54,10 @@ FAMILY_PERMISSION: dict[str, dict[str, str]] = {
                                      "automate": "vent:simulate"},
     "camera.capture.request": {"monitor": "device:manage", "advisory": "device:manage",
                                "automate": "device:manage"},
+    # CP04: the soil/nutrition assessment reads laboratory evidence for a crop; producing
+    # it is a write activity (it becomes part of the crop record), reading it is not.
+    "soil.nutrition.assessment": {"monitor": "crops:read", "advisory": "crops:read",
+                                  "automate": "crops:write"},
 }
 
 DEFAULT_MODE = "advisory"

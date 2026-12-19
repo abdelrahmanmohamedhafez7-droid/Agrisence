@@ -36,21 +36,24 @@ def store(tmp_path):
     return instance
 
 
-def _worker(store, *, families=(), binding_reader=None, dispatcher=None):
+def _worker(store, *, families=(), binding_reader=None, dispatcher=None,
+            sensor_reader=None):
+    # GC-G02 S03 / CP04: readings are sensor authority, so a control supplies them through
+    # the accepted reader seam instead of the job payload.
     return Worker(WorkerConfig(root=store.root, environment="broker", worker_id="worker-1",
                                families=families),
                   store=store, clock=lambda: NOW, binding_reader=binding_reader,
+                  sensor_reader=sensor_reader if sensor_reader is not None
+                  else _support.sensor_reader(now=NOW),
                   dispatcher=dispatcher)
 
 
+#: GC-G02 S03 / CP04: the occurrence names the sensor node it reads and carries no
+#: reading, no tank unit and no safety tunable. The fixture readings arrive through the
+#: reader seam (``_worker(..., sensor_reader=...)``), which is the accepted instrument.
 IRRIGATION = {
     "crop": "tomato", "stage": "vegetative", "medium": "mineral_soil",
     "method": "capacitive_calibrated", "environment": "open_field",
-    "moisture": {"value": 18.0, "unit": "%VWC", "method": "capacitive_calibrated",
-                 "timestamp": _stamp(NOW - timedelta(minutes=2))},
-    "water_level": {"value": 80.0, "unit": "%",
-                    "timestamp": _stamp(NOW - timedelta(minutes=2))},
-    "tank_unit": "%",
     "dose": {"dose_ml": 150, "wait_s": 300, "max_cycle_ml": 300, "max_daily_ml": 400,
              "max_run_s": 300, "flow_ml_per_min": 105},
     "state": {"daily_used_ml": 0, "cycle_used_ml": 0, "irrigating": False},

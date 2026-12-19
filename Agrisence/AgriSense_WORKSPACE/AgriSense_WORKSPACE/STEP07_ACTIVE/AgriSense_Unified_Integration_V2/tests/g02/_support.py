@@ -55,3 +55,34 @@ def add_operator(grant: dict, *, farm: str, plot: str | None = None,
                       "mode": "advisory"},
             "authority": authority, "actor": actor, "subject": user_id,
             "session": actor.session_id, "farm": farm, "plot": plot}
+
+
+def sensor_reader(now=None, **overrides):
+    """A labelled *fixture* reader for controls (never used by production).
+
+    GC-G02 S03 / CP04: a scheduled irrigation occurrence no longer accepts readings in its
+    payload, so a control that wants a reading supplies it through the same reader seam the
+    worker composes. The items here deliberately carry no ``channel_id`` and no
+    ``provenance``: they are unattributed fixtures, and the handler labels them
+    ``synthetic_fixture`` rather than pretending they are station observations.
+    """
+    from datetime import datetime, timedelta, timezone
+
+    from services.g02 import sensors
+
+    moment = now or datetime.now(timezone.utc)
+    values = {
+        "soil_moisture": {"value": 18.0, "unit": "%VWC"},
+        "water_level": {"value": 80.0, "unit": "%"},
+    }
+    for name, override in overrides.items():
+        values[name] = override
+
+    def read(measurement_type):
+        spec = values.get(measurement_type)
+        if spec is None:
+            raise sensors.SensorUnavailable("SENSOR_CHANNEL_ABSENT", measurement_type)
+        return {**spec, "quality": spec.get("quality", "ok"), "freshness": "FRESH",
+                "observed_at": (moment - timedelta(minutes=2)).isoformat()}
+
+    return read

@@ -2850,6 +2850,8 @@ G02_FAMILY_MODES: dict[str, dict[str, str | None]] = {
                                      "advisory": "vent:simulate", "automate": None},
     "camera.capture.request": {"monitor": None, "advisory": None,
                                "automate": "assets:write"},
+    "soil.nutrition.assessment": {"monitor": "crops:read", "advisory": "crops:read",
+                                  "automate": "crops:write"},
 }
 
 

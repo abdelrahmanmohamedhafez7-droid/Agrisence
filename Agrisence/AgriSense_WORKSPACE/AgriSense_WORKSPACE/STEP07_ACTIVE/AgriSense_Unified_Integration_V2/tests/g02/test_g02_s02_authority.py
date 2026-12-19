@@ -28,9 +28,9 @@ from tests.g02 import _support
 NOW = datetime(2026, 5, 1, 12, 0, tzinfo=timezone.utc)
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
+#: GC-G02 S03 / CP04: no caller reading. The values arrive through the reader seam.
 IRRIGATION = {
     "crop": "tomato", "stage": "fruiting", "medium": "soil", "method": "drip",
-    "moisture": {"value": 24.0, "unit": "pct"},
     "dose": {"target_mm": 4.0}, "state": {},
 }
 
@@ -50,6 +50,8 @@ def store(allocation):
 
 
 def _worker(store, **kwargs):
+    # GC-G02 S03 / CP04: readings arrive through the accepted reader seam, never the payload
+    kwargs.setdefault("sensor_reader", _support.sensor_reader(now=NOW))
     return Worker(WorkerConfig(root=store.root, environment="broker", worker_id="auth-worker"),
                   store=store, clock=lambda: NOW,
                   authority=_support.operational_authority(store.root), **kwargs)
