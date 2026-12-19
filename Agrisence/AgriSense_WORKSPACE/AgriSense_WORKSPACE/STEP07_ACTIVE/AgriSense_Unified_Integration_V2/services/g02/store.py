@@ -128,8 +128,15 @@ def payload_digest(payload: dict) -> str:
 class SchedulerStore:
     """Durable scheduler state inside one allocation root."""
 
-    def __init__(self, root, *, environment: str, opener=None, campaign_id: str | None = None):
+    def __init__(self, root, *, environment: str, opener=None, campaign_id: str | None = None,
+                 effect_root=None):
         self.root = os.path.abspath(str(root))
+        # GC-G02 S03: the sandbox an occurrence's *domain* effect lands in is deployment
+        # configuration, not an accident of where the scheduler DB lives. The operational
+        # gateway keeps the scheduler allocation and the F02 owner sandbox separate, and the
+        # effect probe has to resolve the real one; defaulting to ``root`` keeps every
+        # existing single-directory deployment identical.
+        self.effect_root = os.path.abspath(str(effect_root or root))
         self.environment = environment
         self.path = os.path.join(self.root, schema.STORE_FILENAME)
         self._opener = opener

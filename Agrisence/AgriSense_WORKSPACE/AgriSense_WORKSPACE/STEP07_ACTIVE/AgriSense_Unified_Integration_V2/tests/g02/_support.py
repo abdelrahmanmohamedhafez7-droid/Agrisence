@@ -16,7 +16,10 @@ def provision_authority(allocation: str) -> dict:
     """Create (once) the allocation's accepted authority and return the job grant."""
     from services.g01.identity import G01Authority
 
-    os.environ.setdefault("AGRISENCE_G01_BOOTSTRAP_TOKEN", BOOTSTRAP_TOKEN)
+    # Explicit, not ``setdefault``: another control (or the operational gateway harness)
+    # may legitimately have pointed the bootstrap token at its own value, and a test-support
+    # helper that silently inherits it turns "bootstrap refused" into an unrelated failure.
+    os.environ["AGRISENCE_G01_BOOTSTRAP_TOKEN"] = BOOTSTRAP_TOKEN
     path = os.path.join(str(allocation), "authority.sqlite3")
     authority = G01Authority(path)
     from services.g01.identity import IdentityError

@@ -122,6 +122,18 @@ def run(holder, config, report):
         """
         return _g01_ordering_guard()
 
+    # GC-G02 S03 / CP01: the operational scheduler composition.
+    #
+    # Central's finding: the typed owner-thread projection existed, but the production
+    # entry never supplied the submitter, so the composition was only ever proven from a
+    # test-owned worker. The composition below is the gateway's own: it submits to THIS
+    # executor -- the process's single F02 owner -- and it adds no database owner, no
+    # second scheduler and no HTTP dependency. It is optional in configuration and
+    # mandatory in behaviour once configured: a composition that cannot be admitted
+    # (no allocation, no authority, no installed store) refuses at startup.
+    scheduler_config = config.get('scheduler')
+    composition = None
+
     try:
         with SimulationExecutor(config['f02_root'], environment='broker', capacity=8,
                                 require_g01_authorization=True,
@@ -143,8 +155,17 @@ def run(holder, config, report):
             if transport._closed or not transport._connected:
                 raise RuntimeError('broker connection ended before readiness')
             report('BROKER_SUBSCRIPTIONS_READY')
+            # Started only after the broker is ready and subscriptions are accepted, so the
+            # supervisor's readiness contract is unchanged: every scheduled occurrence is
+            # produced by a gateway that is provably connected.
+            if scheduler_config:
+                from services.g02.gateway_composition import SchedulerComposition
+                composition = SchedulerComposition(scheduler_config, executor=executor,
+                                                   clock=clock, report=report).start()
             runtime.run()
     finally:
+        if composition is not None:
+            composition.stop()
         # Unlike runtime.close(), do not suppress an unsuccessful transport close.
         # The F03 sender interlock must keep ownership from being cleanly released
         # while any bound transport could still publish.

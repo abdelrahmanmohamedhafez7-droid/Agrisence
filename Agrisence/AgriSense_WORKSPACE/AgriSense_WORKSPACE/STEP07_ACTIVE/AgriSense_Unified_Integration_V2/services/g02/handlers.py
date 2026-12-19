@@ -288,10 +288,13 @@ def probe_monitoring(store, job_id: str) -> str:
     if job is None or not attempt:
         return EFFECT_OUTCOME_UNCERTAIN
     cycle_id = projection_cycle_id({**job, "attempt_no": attempt["attempt_no"]})
-    db_path = os.path.join(str(store.root), "f02.sqlite3")
+    # The probe must read where the effect actually lands: the configured effect root,
+    # which is the allocation root itself in a single-directory deployment.
+    effect_root = getattr(store, "effect_root", None) or store.root
+    db_path = os.path.join(str(effect_root), "f02.sqlite3")
     try:
         from iot.f02_database import DB_NAME
-        db_path = os.path.join(str(store.root), DB_NAME)
+        db_path = os.path.join(str(effect_root), DB_NAME)
     except Exception:                                          # noqa: BLE001
         pass
     if not os.path.isfile(db_path):
