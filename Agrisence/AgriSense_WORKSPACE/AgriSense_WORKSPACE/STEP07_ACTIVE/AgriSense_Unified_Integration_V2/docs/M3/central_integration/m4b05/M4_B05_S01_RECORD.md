@@ -67,10 +67,21 @@ milestone is a soak result. No G01–G06 evidence was reopened or re-run.
 Cumulative on `arena/92fe256e-agrisence`:
 
 | Commit | Content |
-|---|---|
-| `71e8a8d9` | CP01–CP03: profiles, adapter, capabilities, journeys, qualification harness |
-| `95b578fa` | CP02: per-page boundary disclosure and stale-copy removal |
-| `fd2eeac5` | CP03: R1–R5 provenance read live |
-| `000e1bc2` | CP03: editable inputs, honest boundaries, evidence export |
-| `9bcbfaf1` | CP04: explicit retry beside the adopted MOCK recovery |
-| _this commit_ | CP04 evidence, CP05 runbook, this record |
+|---|---|---|
+| `71e8a8d9` | CP01–CP03: three profiles, backend adapter, capabilities, journey presets, browser harness |
+| `95b578fa` | CP02: per-page backend-boundary disclosure; stale "disabled" copy removed |
+| `fd2eeac5` | CP03: R1–R5 provenance read live from `/api/v1/integration/status` |
+| `000e1bc2` | CP03: editable synthetic inputs, honest alert/camera boundaries, evidence export |
+| `9bcbfaf1` | CP04: explicit retry beside the adopted MOCK recovery label |
+| `0d2cc68c` | CP04–CP05: JUnit evidence, run identity, qualification write-up, owner runbook |
+| `bed58011` | CP04: focused backend regression, including the reported ingest invariant |
+
+All commits are on `arena/92fe256e-agrisence`; nothing was pushed to another branch, force
+pushed, merged or deployed.
+
+## 6. Final verification of the published tree
+
+The last browser run was made against the **committed** tree served from the lane path
+(not a temporary copy): 24/24 passing, studio `http://127.0.0.1:37025`, backend
+`http://127.0.0.1:43223`. The unit/DOM suite was re-run on the same commit: 193 JUnit
+cases, 0 failures, 0 skipped.
