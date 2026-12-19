@@ -1,0 +1,56 @@
+GC-G02-S03-R2 — authenticated publication readback
+
+branch            : arena/92fe256e-agrisense
+ENTRY_HEAD        : 6ea326ed87be2b5e2b1d3fefcc33f03ffe25bd5a
+CANDIDATE_HEAD    : 754ad4713efa0167f1f4623985ac9506751238e3   (source+tests, then the R2 packet)
+CANDIDATE_TREE    : af90a7b4659fa954f73560383b0b85bb149449aa
+ahead_by/behind_by: 2 / 0   (compare 6ea326ed...754ad471)
+
+-- remote ref (git ls-remote origin refs/heads/arena/92fe256e-agrisense) --
+754ad4713efa0167f1f4623985ac9506751238e3	refs/heads/arena/92fe256e-agrisense
+
+-- authenticated commit readback (gh api .../commits/754ad471) --
+sha        : 754ad4713efa0167f1f4623985ac9506751238e3
+tree       : af90a7b4659fa954f73560383b0b85bb149449aa
+message    : GC-G02-S03-R2 evidence: boundary correction packet, bounded requalification, R1 conservation
+
+-- compare 6ea326ed...754ad471, every changed path (28) --
+added, additive evidence under s03-r2/ (10):
+  R1_CONSERVATION.txt (+37)            R2_BOUNDARY_CORRECTION.md (+183)
+  fingerprint-after.json (+13)         run_regression.sh (+57)
+  junit-g02-native.xml                 junit-g01-native.xml
+  junit-f02-native.xml                 junit-f04-native.xml
+  junit-f02c-api-domain.xml            lane-c-first-attempt.log.txt (+132)
+modified, the boundary correction (14):
+  services/g01/identity.py             (+33 -0)
+  services/g02/authz.py                (+53 -5)
+  services/g02/effects.py              (+140 -12)
+  services/g02/handlers.py             (+28 -4)
+  services/g02/store.py                (+55 -27)
+  services/g02/runtime.py              (+32 -11)
+  services/g02/camera.py               (+2 -2)
+  services/g02/__main__.py             (+8 -1)
+  services/g02/gateway_composition.py  (+41 -5)
+  iot/f02_b23_executor.py              (+36 -2)
+  tests/g02/_support.py                (+11 -1)
+  tests/g02/test_g02_s02_campaign.py   (+1 -1)
+  tests/g02/test_g02_s02_owner_thread.py (+2 -2)
+  tests/g02/test_g02_s03_r1_ordering.py  (+13 -9)  fixture corrected to the corrected contract
+added, the R2 controls (2):
+  tests/g02/test_g02_s03_r2_boundaries.py (+532)
+  tests/g02/test_g02_s03_r2_native.py     (+137)
+
+-- conservation checks --
+git diff --name-only 6ea326ed 754ad471 -- '*/evidence/g02/s02' '*/evidence/g02/s03' '*/evidence/g02/s05'
+  (empty: no earlier packet, and no R1 artifact, was touched)
+s03-r1 blob-id list at 6ea326ed and at 754ad471, md5 of (blob id, path):
+  6ea326ed: fd0626a277bd07624af135b75f5b9332
+  754ad471: fd0626a277bd07624af135b75f5b9332   (identical; 15 files)
+
+TESTED_TREE       : the working tree the bounded requalification ran against is exactly
+                    CANDIDATE_TREE af90a7b4 (no source edit after the final lane run).
+
+FINAL_PUBLISHED_HEAD : this readback commit (one additive file over CANDIDATE_HEAD);
+                       the commit id is in the session return block, and
+                       CANDIDATE_HEAD/CANDIDATE_TREE above are the immutable candidate.
+PUBLICATION_VERIFIED : true (authenticated ref read + commit read + compare above).
