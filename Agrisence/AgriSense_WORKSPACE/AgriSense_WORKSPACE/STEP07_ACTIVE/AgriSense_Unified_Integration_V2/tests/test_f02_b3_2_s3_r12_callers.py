@@ -38,8 +38,19 @@ def test_accounting_invalid_scope_uses_existing_422_error_envelope(tmp_path,monk
     from services.pump_simulation import PumpSimulation
     from test_f02_b3_2_s3_r2 import dump
     store=GreenhouseStore(tmp_path/'db');monkeypatch.setattr(app,'store',store);monkeypatch.setattr(app,'pump_sim',PumpSimulation(store));before=dump(store)
-    with TestClient(app.app,raise_server_exceptions=False) as c:r=c.get('/api/v1/pump-simulation/accounting',params={component:' '})
-    assert r.status_code==422 and component in r.json()['detail']
+    with TestClient(app.app,raise_server_exceptions=False) as c:
+        r=c.get('/api/v1/pump-simulation/accounting',params={component:' '})
+        assert r.status_code==422,r.text
+        detail=r.json()['detail']
+        if component=='plot':
+            # A plot-only scope cannot name a resource: the contract requires the farm,
+            # and says so. With the farm supplied, the malformed plot itself is named.
+            assert detail=='this route requires an explicit farm scope',detail
+            r2=c.get('/api/v1/pump-simulation/accounting',params={'farm':'f','plot':' '})
+            assert r2.status_code==422,r2.text
+            assert 'plot must be a non-empty string' in r2.json()['detail'],r2.text
+        else:
+            assert 'must be a non-empty string' in detail and component in detail,detail
     assert dump(store)==before
 
 

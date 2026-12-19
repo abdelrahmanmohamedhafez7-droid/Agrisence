@@ -341,15 +341,33 @@ def test_vent_http_unexpected_failure_is_not_client_error_or_leaked(cycle_env,mo
 def test_pump_http_unexpected_errors_are_sanitized(cycle_env,monkeypatch,error,status,endpoint):
     import api.app as app
     from test_m3_d_pump_simulation import _irrigation_block
-    env=cycle_env;before=dump(env.store)
-    def fail(*a,**k):raise error('private /database/path')
-    monkeypatch.setattr(app.pump_sim,'create_operation' if endpoint=='create' else 'transition',fail)
+    env=cycle_env
     if endpoint=='create':
+        before=dump(env.store)
+        def fail(*a,**k):raise error('private /database/path')
+        monkeypatch.setattr(app.pump_sim,'create_operation',fail)
         block=_irrigation_block(env.now);body={'event_id':'evt','crop':'tomato','stage':'vegetative','environment':'open_field',**block,'simulation':True,'simulation_confirmed':True}
         url='/api/v1/pump-simulation/operations'
     else:
-        body={'event_id':'evt','event_type':'acknowledge','expected_version':1,'simulation':True,'simulation_confirmed':True}
-        url='/api/v1/pump-simulation/operations/op/transitions'
+        # A genuine authorized simulated operation must exist first: the transition
+        # route resolves the record before it mutates, so a placeholder id only ever
+        # proves the 404 path. Create it through the real route and use its own id.
+        block=_irrigation_block(env.now)
+        # one active simulated operation per resource, so each case owns its own plot
+        plot=f'tr-{error.__name__.lower()}'
+        created=env.client.post('/api/v1/pump-simulation/operations',
+            json={'event_id':f'evt-transition-{error.__name__}','farm':'f','plot':plot,
+                  'crop':'tomato','stage':'vegetative','environment':'open_field',**block,
+                  'simulation':True,'simulation_confirmed':True})
+        assert created.status_code in (200,201),created.text
+        op=created.json()['operation'];operation_id=op['operation_id']
+        assert env.store is app.store
+        before=dump(env.store)
+        def fail(*a,**k):raise error('private /database/path')
+        monkeypatch.setattr(app.pump_sim,'transition',fail)
+        body={'event_id':'evt-ack','event_type':'acknowledge','expected_version':1,
+              'simulation':True,'simulation_confirmed':True,'farm':op['farm'],'plot':op['plot']}
+        url=f'/api/v1/pump-simulation/operations/{operation_id}/transitions'
     r=env.client.post(url,json=body)
     assert r.status_code==status,r.text
     assert '/database/path' not in r.text and dump(env.store)==before

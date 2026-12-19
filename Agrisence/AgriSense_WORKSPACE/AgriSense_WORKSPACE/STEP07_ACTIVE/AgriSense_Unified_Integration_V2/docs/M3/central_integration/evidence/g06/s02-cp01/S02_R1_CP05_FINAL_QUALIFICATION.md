@@ -215,3 +215,15 @@ Candidate commit `1f8ef9b6f6b26c27b0f6efa4d6dd1be8aad5de9e`, tree
 (`G06_S02_R1_PUBLICATION_RECEIPT.json` names it). Pushed to `refs/heads/arena/92fe256e-agrisence` and
 `refs/heads/arena/92fe256e-agrisense` without force, merge or deletion; readback via `git ls-remote` returns the
 same object for both refs.
+
+---
+
+## 10. Post-closeout note (additive — GC-G06 final bounded closeout)
+
+The two residual legacy classes named in §6.2 were corrected under the bounded closeout directive and now pass:
+the pump-transition controls create a genuine authorized simulated operation and use its own operation id, and
+the accounting-scope control asserts the route's actual 422 contract. Result: the five corrected controls
+`10 passed`, their directly affected regression modules `806 passed`, reconciliation residue **zero**.
+See `evidence/g06/closeout/G06_BOUNDED_CLOSEOUT_RECORD.md` and the consolidated ledger
+`docs/M3/central_integration/G01_G06_BOUNDED_ACCEPTANCE_LEDGER.md`. §6.2 is kept unchanged as the historical
+record of what the R1 run observed.
