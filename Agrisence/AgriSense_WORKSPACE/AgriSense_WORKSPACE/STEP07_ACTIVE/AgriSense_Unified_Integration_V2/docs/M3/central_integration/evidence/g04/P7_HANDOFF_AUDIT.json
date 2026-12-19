@@ -1,0 +1,96 @@
+{
+  "adoption_performed": false,
+  "adoption_plan": {
+    "gates": [
+      "### 0. Independent CP05 disposition",
+      "### 1. Freeze owner-approved contract versions",
+      "### 2. Establish production identity, scope, and recipient authority (P5/G01)",
+      "### 3. Adopt P2 lifecycle/API semantics",
+      "### 4. Adopt the authoritative P6/G03 durable upload-receipt contract",
+      "### 5. Adopt P4/G04 device-output and fault semantics",
+      "### 6. Resolve cross-lane interoperability and system architecture",
+      "### 7. Implement only in Central-owned integration paths",
+      "### 8. Qualify the integrated canonical runtime and controlled staging",
+      "### 9. Independent Central integrated-G04 decision and official-ref gate",
+      "### 10. Separate production and physical authorization"
+    ],
+    "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P7-alerts-notifications/evidence/CP05/CENTRAL_ADOPTION_PLAN.md"
+  },
+  "disposition": {
+    "cp04": "ACCEPTED_BOUNDED (bf4883e76336ccb3c6ca07b33269916bffc1f87e)",
+    "cp05": "PENDING_INDEPENDENT_CENTRAL_REVIEW",
+    "evidence": {
+      "CP04": "- **Current disposition:** CP04 is `ACCEPTED_BOUNDED` at `bf4883e76336ccb3c6ca07b33269916bffc1f87e`. The CP05 bounded synthetic complete regression passed **158/158** with 0 failures, 0 errors, 0 skips, and exit 0; CP05 acceptance remains pending Independent Central review. General Central acceptance and integrated G04 acceptance remain pending.",
+      "CP05": "# P7 G04 Alerts & Notifications \u2014 Directive 16 CP05 final regression and Central handoff",
+      "General Central": "- **Current disposition:** CP04 is `ACCEPTED_BOUNDED` at `bf4883e76336ccb3c6ca07b33269916bffc1f87e`. The CP05 bounded synthetic complete regression passed **158/158** with 0 failures, 0 errors, 0 skips, and exit 0; CP05 acceptance remains pending Independent Central review. General Central acceptance and integrated G04 acceptance remain pending.",
+      "P2/P4 production contracts": "**Boundary and open gates:** CP05 adds documentation/evidence only; P7 scripts, tests, fixtures, production paths, dependency files, migrations, and other lanes are unchanged. P2/P4 production contracts remain pending adoption; an accepted P6 durable receipt contract is required; production principal/recipient authority is not established; C23 inference interoperability and C29 deployed worker/client independence remain open. Existing-data migration, canonical runtime, live provider/external exactly-once delivery, and physical qualification remain unestablished. No Central integration, production operation, live notification, GPIO, or physical actuation is claimed."
+    },
+    "general_central_acceptance": "PENDING",
+    "integrated_g04_acceptance": "PENDING"
+  },
+  "files_written_from_ref": 0,
+  "interface_register": {
+    "interface_notes": [
+      "The key is deterministic for the exact caller-supplied scope and producer-owned source identity. The state fingerprint is distinct and must be compared by any future durable owner before treating same-key records as the same payload.",
+      "The adapter contains no clock or ordering comparator. It cannot decide whether an observation is fresh, newest, recovered, stale, or eligible. Distinct source event IDs produce distinct immutable candidates; this does not establish durable anti-storm behavior.",
+      "`OFFLINE` is carried as `OFFLINE`, not `stopped`. F02-C `UNKNOWN`/`UNAVAILABLE` remains distinct from `ONLINE`/`FRESH`. The module does not infer physical state or healthy/normal state.",
+      "A command acknowledgement is carried as a command fact; it does not contain measured-flow fields or resolution effect. An upload fact is not inference/diagnosis. A source status is never mapped to alert severity or lifecycle.",
+      "All five scope dimensions must be present before a candidate can be formed. Their presence is not proof of tenant/farm/plot/crop/device authority; authorization and non-disclosing reads remain outside CP01.",
+      "CP01's identity serializer is local to this adapter and is **not** JCS/F01 canonicalization. F01 raw JSON must continue through the existing strict F01 validator without reserialization."
+    ],
+    "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P7-alerts-notifications/INTERFACE_REGISTER.md",
+    "sha256": "9d18f155ea3ab64a88760cc13f5c8257162b5a62afbe84c32285b66a2fecfbd6",
+    "version_tokens": [
+      "schema v1",
+      "schema v2"
+    ],
+    "versioned_identifiers": [
+      "p7-cp02-synthetic-policy/1",
+      "p7-cp02-synthetic-recovery-evidence/1",
+      "p7-cp02-synthetic-recovery-policy/1",
+      "p7-cp03-delivery-attempt/1",
+      "p7-cp03-synthetic-delivery-confirmation/1",
+      "p7-cp03-synthetic-outbox-policy/1",
+      "p7-cp03-synthetic-outbox-policy/2",
+      "p7-cp03-synthetic-provider-receipt/1",
+      "p7-cp03-synthetic-retry/1",
+      "p7-cp03-transition-handoff/1",
+      "p7-cp04-adoption-assessment/1",
+      "p7-cp04-capture-descriptor-fixture/1",
+      "p7-cp04-cp02-indicator-severity-map/1",
+      "p7-cp04-p2-synthetic-mapping/1",
+      "p7-cp04-p6-receipt-fixture/2",
+      "p7-cp04-synthetic-indicator-policy/2",
+      "p7-cp04-synthetic-required-health/2",
+      "p7-cp04-upload-attempt-fixture/1"
+    ]
+  },
+  "manifest": {
+    "entries_mismatched": 0,
+    "entries_missing": 0,
+    "entries_verified": 746,
+    "entry_count": 746,
+    "mismatched": [],
+    "missing": [],
+    "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P7-alerts-notifications/HANDOFF_MANIFEST.json",
+    "sha256": "4e9ffb4d43254d0abf95893340c818aab4b5768e1ad924ac76ac91ebf932ff72",
+    "sidecar": "4e9ffb4d43254d0abf95893340c818aab4b5768e1ad924ac76ac91ebf932ff72  HANDOFF_MANIFEST.json",
+    "sidecar_matches": true
+  },
+  "path_allowlist": {
+    "entries": [
+      "1. `docs/M3/parallel/P7-alerts-notifications/**` \u2014 CP05 status, changelog, source/interface/requirement/path records, final handoff, and evidence/manifest envelopes.",
+      "2. `scripts/parallel/p7_alerts_notifications/**` \u2014 existing bounded P7 executable subject; frozen and unchanged by CP05.",
+      "3. `tests/parallel/p7_alerts_notifications/**` \u2014 existing bounded P7 tests/fixtures; frozen and unchanged by CP05.",
+      "1. `docs/M3/parallel/P7-alerts-notifications/**` \u2014 status, source/requirement crosswalks, interfaces, change record, manifest, and CP01/R1 evidence.",
+      "2. `scripts/parallel/p7_alerts_notifications/**` \u2014 isolated CP01 candidate adapter, R1 scope/evidence-proposal seam, standard-library runner, and fail-and-restore mutation drivers.",
+      "3. `tests/parallel/p7_alerts_notifications/**` \u2014 the original 22 CP01 tests and 23 R1 adversarial test methods.",
+      "Directive 05 extended work only within the same three roots: `docs/M3/parallel/P7-alerts-notifications/**`, `scripts/parallel/p7_alerts_notifications/**`, and `tests/parallel/p7_alerts_notifications/**`. CP02 added the isolated synthetic-only lifecycle candidate, its dedicated tests/qualification driver, and CP02 evidence. Production/shared routes, workers, databases/migrations, registries, dependencies, central docs, other lanes, CI/release/deployment, and physical paths remain read-only. The two untracked historical R1 recovery patches are deliberately excluded from staging, manifests, and publication; fresh before/after protected-ref snapshots are recorded under `evidence/CP02/`."
+    ],
+    "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P7-alerts-notifications/PATH_ALLOWLIST.md"
+  },
+  "pinned_ref": "dbad70eb21ea8e12644b78b600b69e34ee35cf97",
+  "pinned_root": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P7-alerts-notifications",
+  "protocol": "g04-p7-handoff-audit/1.0",
+  "verdict": "P7_HANDOFF_CONSISTENT_CANDIDATE_NOT_ACCEPTED"
+}

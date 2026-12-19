@@ -1,0 +1,270 @@
+{
+  "a06_binding": {
+    "note": "the canonical selector asserts THE qualified identity; a rebuilt runtime is a different measured runtime and cannot satisfy it",
+    "pins": {
+      "BROKER": "Path('/home/user/p1s17-broker')",
+      "FINGERPRINT": "'2fcde1483f6fc16b88b3dbe15521e4188fe1a294ddc4ad84a95ae408d300f860'",
+      "MANIFEST_SHA": "'b78d912e1ce095382cf609484c2255308c2154ba553016c0a85b945e84e4a800'",
+      "RUNTIME": "Path('/home/user/p1s17-runtime')",
+      "RUN_ID": "'r7-export-20261218T202442Z-dbc8b4a7'"
+    }
+  },
+  "authorization": {
+    "a06_rebinding_authorized_for_this_qualification": true,
+    "p1_recovery_authorized_for_this_qualification": true,
+    "protected_p1_reference": "ad830a796473485dc0ca9c15db4dd8ba842e5fb4",
+    "source": "Central, GC-G03 FINAL ENVIRONMENT DISPOSITION (this directive)",
+    "verified_allowed_routes": [
+      "genuine qualified payload",
+      "sanctioned cold recovery pipeline"
+    ]
+  },
+  "authorized_routes_available": {
+    "cold_recovery_feasible_on_this_host": false,
+    "genuine_payload": false
+  },
+  "branch": "arena/92fe256e-agrisence",
+  "canonical_a06": {
+    "claimed": false,
+    "executed_this_cycle": false,
+    "last_attempt": {
+      "bar_met": false,
+      "cycle": "S02-R1",
+      "errors": 0,
+      "evidence": "docs/M3/central_integration/evidence/g03/A6_G03_RECONCILIATION_S02R1.json",
+      "failure_reason": "ModuleNotFoundError: No module named 'paho'",
+      "failures": 5,
+      "required_bar": "10 passed, zero failures/errors/skips",
+      "selection": {
+        "f03_cp03_entry_A06_runtime_identity": "tests/test_f03_cp03_entry.py::test_A06_runtime_identity_is_the_qualified_one",
+        "f04_d40_a06_binding": "tests/test_f04_d40_a06_binding.py"
+      },
+      "skipped": 0,
+      "tests": 10
+    },
+    "reason": "no authorized route is available on this host; the selection was run in S02-R1 and is not re-run while the measured conditions are unchanged"
+  },
+  "carried_obligations": [
+    {
+      "applied_changes": "none (no speculative fix, per directive)",
+      "cause": "unclaimed",
+      "id": "S02R1-INTERMITTENT-CONCURRENT-UPLOAD",
+      "obligation": "focused regression at final integration with complete diagnostics (child exit codes, both raw child outputs, and the failing JUnit) if it recurs",
+      "observed": "1 failure in one full-suite run at the S02-R1 tested tree",
+      "subsequent_passing_executions": 14,
+      "test": "tests/g03/test_g03_s02_durability.py::test_two_processes_uploading_identical_bytes_produce_one_receipt_and_one_job"
+    }
+  ],
+  "decision": "CANONICAL_A06_DEFERRED_ENVIRONMENT_UNRECOVERABLE",
+  "entry_head": "0d63408c42829a4adc9afec7ada80d4af32b7009",
+  "entry_tree": "2720dffb5745d5a273e254e43627ca1b84558657",
+  "export": {
+    "branch_relative_prefix": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2",
+    "contains_executable_payload": false,
+    "file_count": 868,
+    "path": "docs/M3/central_integration/evidence/g01/s17-cp00/p1-runtime-export",
+    "present": true,
+    "stage_receipts": [
+      "stages/C01.attempt.json",
+      "stages/C01.json",
+      "stages/C02.attempt.json",
+      "stages/C02.json",
+      "stages/C03.attempt.json",
+      "stages/C03.json",
+      "stages/C04.attempt.json",
+      "stages/C04.json",
+      "stages/C05.attempt.json",
+      "stages/C05.json",
+      "stages/C06.attempt.json",
+      "stages/C06.json",
+      "stages/C07.attempt.json",
+      "stages/C07.json",
+      "stages/C08.attempt.json",
+      "stages/C08.json",
+      "stages/C09.attempt.json",
+      "stages/C09.json",
+      "stages/C10.attempt.json",
+      "stages/C10.json",
+      "stages/C11.attempt.json",
+      "stages/C11.json",
+      "stages/C12.attempt.json",
+      "stages/C12.json",
+      "stages/C13.attempt.json",
+      "stages/C13.json"
+    ],
+    "target_json": {
+      "broker": "/home/user/p1s17-broker",
+      "contract": "52ac9491aa1e709b891ce701b1f5580450216942e6fc74d306a0109f6d6cc84a",
+      "entry": "f2b79f4580686f2c9b71614b335bb06bd35d9e1f",
+      "runtime": "/home/user/p1s17-runtime"
+    },
+    "total_bytes": 5785410
+  },
+  "gates": {
+    "c08_gate_reachable_after_native_builds": false,
+    "c08_install_gate_bytes": 11811160064,
+    "conservative_planning_floor_bytes": 12884901888,
+    "conservative_planning_floor_deficit_bytes": 0,
+    "conservative_planning_floor_met": true,
+    "cpu_slots_gate": 2,
+    "cpu_slots_gate_met": true,
+    "initial_cold_gate_bytes": 16106127360,
+    "initial_cold_gate_deficit_bytes": 2296340480,
+    "initial_cold_gate_met": false,
+    "inode_gate": 100000,
+    "inode_gate_met": true,
+    "layout_headroom_bytes_before_archives_and_wheels": 4678638413,
+    "measured_layout_bytes": 9131148467,
+    "ram_gate_kib": 2500000,
+    "ram_gate_met": true
+  },
+  "host": {
+    "cpu_affinity_slots": 2,
+    "cpu_count": 2,
+    "filesystem_free_bytes": 13809786880,
+    "filesystem_total_bytes": 21834924032,
+    "free_inodes": 5627917,
+    "glibc": "ldd (Debian GLIBC 2.36-9+deb12u14) 2.36",
+    "libraries": {
+      "libX11.so.6": {
+        "present": true,
+        "resolved": "/usr/lib/x86_64-linux-gnu/libX11.so.6.4.0"
+      },
+      "libXext.so.6": {
+        "present": true,
+        "resolved": "/usr/lib/x86_64-linux-gnu/libXext.so.6.4.0"
+      },
+      "libffi.so.8": {
+        "present": true,
+        "resolved": "/usr/lib/x86_64-linux-gnu/libffi.so.8.1.2"
+      },
+      "liblzma.so.5": {
+        "present": true,
+        "resolved": "/usr/lib/x86_64-linux-gnu/liblzma.so.5.4.1"
+      }
+    },
+    "mem_available_kib": 3676592,
+    "mem_total_kib": 4034452,
+    "platform": "Linux-6.1.158+-x86_64-with-glibc2.36",
+    "python_version": "3.11.2",
+    "tools": {
+      "curl": "/usr/bin/curl",
+      "gcc": "/usr/bin/gcc",
+      "git": "/usr/bin/git",
+      "ld": "/usr/bin/ld",
+      "make": "/usr/bin/make",
+      "meson": null,
+      "ninja": null,
+      "perl": "/usr/bin/perl",
+      "pkg-config": null,
+      "python3": "/usr/bin/python3",
+      "python3.11": "/usr/bin/python3.11",
+      "sha256sum": "/usr/bin/sha256sum",
+      "tar": "/usr/bin/tar"
+    }
+  },
+  "measured_utc": "2026-12-19T11:52:11Z",
+  "missing": [
+    {
+      "detail": "/home/user/p1s17-runtime and /home/user/p1s17-broker are absent. The runtime was never exportable as Git evidence by policy (the recovery packet forbids exporting binaries/venvs/wheelhouses), and the P1 handoff records that the external runtime/broker roots did not survive sandbox rehydration. What is in the repository is a receipt set.",
+      "item": "genuine qualified runtime and broker payload",
+      "measured": {
+        "broker_present": false,
+        "export_contains_executable_payload": false,
+        "export_file_count": 868,
+        "export_total_bytes": 5785410,
+        "runtime_present": false
+      }
+    },
+    {
+      "detail": "COLD_RECOVERY_EXECUTION_PACKET.md sets an initial 15 GiB free-space gate and 11 GiB before the C08 wheel install; RUNTIME_TRANSFER_CONTRACT.md records a 9,131,148,467-byte measured layout and a 12 GiB planning floor. This host meets the RAM, CPU, inode, glibc and native-library requirements but not the capacity floor.",
+      "item": "a host that satisfies the sanctioned cold pipeline's capacity gates",
+      "measured": {
+        "c08_gate_reachable_after_native_builds": false,
+        "c08_install_gate_bytes": 11811160064,
+        "conservative_planning_floor_bytes": 12884901888,
+        "conservative_planning_floor_deficit_bytes": 0,
+        "conservative_planning_floor_met": true,
+        "cpu_slots_gate": 2,
+        "cpu_slots_gate_met": true,
+        "initial_cold_gate_bytes": 16106127360,
+        "initial_cold_gate_deficit_bytes": 2296340480,
+        "initial_cold_gate_met": false,
+        "inode_gate": 100000,
+        "inode_gate_met": true,
+        "layout_headroom_bytes_before_archives_and_wheels": 4678638413,
+        "measured_layout_bytes": 9131148467,
+        "ram_gate_kib": 2500000,
+        "ram_gate_met": true
+      }
+    }
+  ],
+  "not_done": {
+    "accepted_runtime_modified": false,
+    "build_attempted": false,
+    "protected_refs_modified": false,
+    "receipts_used_as_a_runtime": true,
+    "runtime_identity_forged": false,
+    "verifier_weakened": false
+  },
+  "payload": {
+    "candidate_roots": [],
+    "python312_interpreters_found": [],
+    "qualified_broker_path_expected": "/home/user/p1s17-broker",
+    "qualified_broker_present": false,
+    "qualified_runtime_path_expected": "/home/user/p1s17-runtime",
+    "qualified_runtime_present": false
+  },
+  "pipeline": {
+    "binaries_in_reference": false,
+    "machinery": {
+      "cold_recovery.py": {
+        "blob": "fae20239021996de5102508958bc0c9bfe4ed984",
+        "path": "scripts/parallel/p1-runtime/cold_recovery.py",
+        "present": true
+      },
+      "export_cold_evidence.py": {
+        "blob": "5eabcc7f378c07c13b7337e36a19029e099080c6",
+        "path": "scripts/parallel/p1-runtime/export_cold_evidence.py",
+        "present": true
+      },
+      "intake.py": {
+        "blob": "f5c41d674b875ecffd7525c1ca5d8c1f7a1125f9",
+        "path": "scripts/parallel/p1-runtime/intake.py",
+        "present": true
+      },
+      "qualify_packages.py": {
+        "blob": "abcf5d0ee1d3cd7c8721983ff66bc1bf34d6ce55",
+        "path": "scripts/parallel/p1-runtime/qualify_packages.py",
+        "present": true
+      },
+      "recover_runtime.py": {
+        "blob": "05d62e5b05a02cf53bb348a1ac729001fb101df0",
+        "path": "scripts/parallel/p1-runtime/recover_runtime.py",
+        "present": true
+      },
+      "verified_wheels.py": {
+        "blob": "3c93f64affd7c0bcf6c3632dffafe6636beff114",
+        "path": "scripts/parallel/p1-runtime/verified_wheels.py",
+        "present": true
+      }
+    },
+    "machinery_complete": true,
+    "p1_reference": "ad830a796473485dc0ca9c15db4dd8ba842e5fb4",
+    "qualified_entry": "f2b79f4580686f2c9b71614b335bb06bd35d9e1f",
+    "qualified_entry_present_locally": true
+  },
+  "protocol": "g03-canonical-a06-deferred-qualification/1.0",
+  "status": {
+    "G03_A6_RECONCILIATION": "ACCEPTED",
+    "G03_ACCEPTED": "FALSE_PENDING_CANONICAL_QUALIFICATION",
+    "G03_CANONICAL_A06": "OPEN_ENVIRONMENT_BLOCKED",
+    "G03_ENGINEERING_ACCEPTED_BOUNDED": true,
+    "G04_STARTED": false,
+    "GATE_FULL_ACCEPTED": false,
+    "GATE_SW_ACCEPTED": false,
+    "PHYSICAL_ENABLEMENT": false,
+    "TERM1_ACCEPTED": false
+  },
+  "subject": "GC-G03 canonical A06 qualification under authorized P1 recovery"
+}

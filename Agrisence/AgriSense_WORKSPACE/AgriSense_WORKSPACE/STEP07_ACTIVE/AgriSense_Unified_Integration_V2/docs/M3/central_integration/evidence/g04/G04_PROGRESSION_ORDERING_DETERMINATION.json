@@ -1,0 +1,143 @@
+{
+  "blocking_gates": [
+    {
+      "gate": "P7 adoption 0",
+      "state": "CP05 pending Independent Central review"
+    },
+    {
+      "gate": "P7 adoption 1",
+      "state": "no owner-approved P2/P4/P5-G01/P6-G03 contract pins"
+    },
+    {
+      "gate": "P7 adoption 4",
+      "state": "P6/G03 durable receipt contract not adopted"
+    },
+    {
+      "gate": "P7 adoption 7",
+      "state": "P7 handoff authorizes no shared-path edits"
+    },
+    {
+      "gate": "V4 9.1 overlap",
+      "state": "explicit authorization for executable G overlap absent"
+    },
+    {
+      "gate": "V4 Gate SW",
+      "state": "G03 canonical qualification open (environment-blocked)"
+    }
+  ],
+  "branch": "arena/92fe256e-agrisense",
+  "carried_obligations": [
+    {
+      "applied_changes": "none (no speculative fix, per directive)",
+      "cause": "unclaimed",
+      "id": "S02R1-INTERMITTENT-CONCURRENT-UPLOAD",
+      "obligation": "focused regression at final integration with complete diagnostics (child exit codes, both raw child outputs, and the failing JUnit) if it recurs",
+      "observed": "1 failure in one full-suite run at the S02-R1 tested tree",
+      "subsequent_passing_executions": 14,
+      "test": "tests/g03/test_g03_s02_durability.py::test_two_processes_uploading_identical_bytes_produce_one_receipt_and_one_job"
+    }
+  ],
+  "determination": "G04_BOUNDED_EXECUTABLE_ENGINEERING_NOT_AUTHORIZED_UNDER_CURRENT_ORDERING",
+  "determined_utc": "2026-12-19T11:53:24Z",
+  "entry_head": "0d63408c42829a4adc9afec7ada80d4af32b7009",
+  "entry_tree": "2720dffb5745d5a273e254e43627ca1b84558657",
+  "executed_this_cycle": {
+    "files_copied_from_p7": 0,
+    "g03_reopened": false,
+    "g04_implementation": false,
+    "p7_adoption": false,
+    "p7_handoff_audit": true,
+    "protected_refs_modified": false
+  },
+  "g03_canonical": {
+    "cold_recovery_feasible": false,
+    "decision": "CANONICAL_A06_DEFERRED_ENVIRONMENT_UNRECOVERABLE",
+    "genuine_payload_present": false,
+    "initial_cold_gate_deficit_bytes": 2296340480,
+    "record": "docs/M3/central_integration/evidence/g03/G03_CANONICAL_A06_DEFERRED_QUALIFICATION.json",
+    "record_sha256": "1208c6659c32c40935c0c7891be30c5290c2d6a0c34a9c720a312dcdb2ff9cc7"
+  },
+  "governing_ordering": {
+    "dependency_path": "Resume -> S2 owner record -> S3 -> S4 -> S5 -> B4 -> F02-C -> F03 -> F04 -> F05 -> G01..G06 -> SW release",
+    "gate_sw": "All applicable backend milestones complete: S3-S5, B4, F02-C, F03-F05, G01-G06, backend/contract portions of M4-A/M4-B, and the applicable clean-install/security/deployment/release evidence of M5.",
+    "overlap_rule": "G workstreams can overlap only where their required contracts and data ownership are fixed and there is explicit authorization: schema/repository and auth design, GUI/contract preparation, camera/alerts designs, runtime verification. Integration of actual executable G changes still follows dependencies and independent checkpoints.",
+    "source": "docs/M3/AGRISENSE_MASTER_ENGINEERING_PLAN_V4_BACKEND_INTEGRATION.md"
+  },
+  "not_claimed": [
+    "G04 acceptance",
+    "P7 adoption",
+    "canonical A06",
+    "model qualification",
+    "physical capture",
+    "notification delivery",
+    "cross-scope authorization"
+  ],
+  "owner_authorization_required": [
+    "Milestone-overlap authorization under V4 9.1 for ordinary executable G04 changes while G03_CANONICAL_A06 is deferred, naming the deferred gate and reconfirming that canonical A06 remains mandatory before Gate SW and final integrated acceptance.",
+    "Independent Central disposition of P7 CP05 (adoption gate 0).",
+    "P6/G03 durable-receipt contract decision (gate 4): accepted pin, or written scope restricting G04 to G02 durable handoffs and G03 scoped result projection with no receipt-backed promotion.",
+    "P2/P4/P5-G01 contract pins (gates 1-3), or written exclusion of those seams.",
+    "Path grant naming the surfaces G04 may touch (e.g. services/g04/**, tests/g04/**, docs/M3/central_integration/evidence/g04/**) and confirming no accepted G01/G02/G03 producer, schema, migration or dependency is modified.",
+    "Non-enablement confirmation: no external delivery channel activation, PHYSICAL_ENABLEMENT=FALSE, TERM1_ACCEPTED=FALSE, no protected-ref advance.",
+    "Acceptance-order statement: whether bounded G04 evidence is admissible before canonical A06 closes (deferred-gate acceptance) or only after."
+  ],
+  "p7_audit": {
+    "adoption_gates": [
+      "0. Independent CP05 disposition",
+      "1. Freeze owner-approved contract versions",
+      "2. Establish production identity, scope, and recipient authority (P5/G01)",
+      "3. Adopt P2 lifecycle/API semantics",
+      "4. Adopt the authoritative P6/G03 durable upload-receipt contract",
+      "5. Adopt P4/G04 device-output and fault semantics",
+      "6. Resolve cross-lane interoperability and system architecture",
+      "7. Implement only in Central-owned integration paths",
+      "8. Qualify the integrated canonical runtime and controlled staging",
+      "9. Independent Central integrated-G04 decision and official-ref gate",
+      "10. Separate production and physical authorization"
+    ],
+    "entries": 746,
+    "manifest_sha256": "4e9ffb4d43254d0abf95893340c818aab4b5768e1ad924ac76ac91ebf932ff72",
+    "mismatched": 0,
+    "missing": 0,
+    "pinned_ref": "dbad70eb21ea8e12644b78b600b69e34ee35cf97",
+    "record": "docs/M3/central_integration/evidence/g04/P7_HANDOFF_AUDIT.json",
+    "record_sha256": "9f430b2b21d53eecf5cf84732cbddc188914d293ba787aadf608e2dc86391bf1",
+    "sidecar_matches": true,
+    "verdict": "P7_HANDOFF_CONSISTENT_CANDIDATE_NOT_ACCEPTED",
+    "verified": 746,
+    "versioned_identifiers": [
+      "p7-cp02-synthetic-policy/1",
+      "p7-cp02-synthetic-recovery-evidence/1",
+      "p7-cp02-synthetic-recovery-policy/1",
+      "p7-cp03-delivery-attempt/1",
+      "p7-cp03-synthetic-delivery-confirmation/1",
+      "p7-cp03-synthetic-outbox-policy/1",
+      "p7-cp03-synthetic-outbox-policy/2",
+      "p7-cp03-synthetic-provider-receipt/1",
+      "p7-cp03-synthetic-retry/1",
+      "p7-cp03-transition-handoff/1",
+      "p7-cp04-adoption-assessment/1",
+      "p7-cp04-capture-descriptor-fixture/1",
+      "p7-cp04-cp02-indicator-severity-map/1",
+      "p7-cp04-p2-synthetic-mapping/1",
+      "p7-cp04-p6-receipt-fixture/2",
+      "p7-cp04-synthetic-indicator-policy/2",
+      "p7-cp04-synthetic-required-health/2",
+      "p7-cp04-upload-attempt-fixture/1"
+    ]
+  },
+  "protocol": "g04-progression-ordering-determination/1.0",
+  "status": {
+    "G03_A6_RECONCILIATION": "ACCEPTED",
+    "G03_ACCEPTED": "FALSE_PENDING_CANONICAL_QUALIFICATION",
+    "G03_CANONICAL_A06": "OPEN_ENVIRONMENT_BLOCKED",
+    "G03_ENGINEERING_ACCEPTED_BOUNDED": true,
+    "G04_BOUNDED_ACTIVATION": "NOT_AUTHORIZED_ORDERING",
+    "G04_STARTED": false,
+    "GATE_FULL_ACCEPTED": false,
+    "GATE_SW_ACCEPTED": false,
+    "PHYSICAL_ENABLEMENT": false,
+    "TERM1_ACCEPTED": false
+  },
+  "subject": "GC-G04 conditional activation under a deferred G03 canonical gate"
+}
