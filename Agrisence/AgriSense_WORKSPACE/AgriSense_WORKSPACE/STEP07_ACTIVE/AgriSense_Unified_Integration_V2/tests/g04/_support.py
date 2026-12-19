@@ -1,12 +1,14 @@
-"""G04 test support: real producers, real stores, one explicit clock.
+"""G04 test support: real producers, real stores, one explicit clock, one declared authority.
 
-Nothing here stubs the things under test. G02's durable handoff events are written by G02's own
-accepted `handoff.build/emit` into G02's own installed scheduler store; G03's projection is
-produced by G03's own accepted lifecycle and read back through `ConsumerProjection`; G04's store is
-a real SQLite database opened through the accepted `ManagedSqliteOpener`. The only synthetic
-element is the G02 *job* the handoff describes -- a job row is not required to emit a handoff, and
-the handoff is the fact G04 consumes, so fabricating a scheduler run would add risk without adding
-evidence.
+GC-G04-S01-R1. Nothing here stubs the things under test. G02's durable handoff events are written
+by G02's own accepted `handoff.build/emit` into G02's own installed scheduler store; G03's durable
+receipts are produced by G03's own accepted lifecycle; G04's store is a real SQLite database opened
+through the accepted `ManagedSqliteOpener`.
+
+The one thing that *is* synthetic is the authority fixture -- and it says so out loud. `FixtureAuthority`
+is wrapped in `G04Authority(synthetic=True)`, so every audit row it produces carries
+``authority_mode="synthetic-fixture"``. The operational path additionally has a *real* G01 authority
+(`real_authority`), used by the A6 campaign and by the controls that prove the real boundary works.
 """
 from __future__ import annotations
 
@@ -15,6 +17,8 @@ from datetime import datetime, timedelta, timezone
 
 from services.g02 import handoff as g02_handoff
 from services.g02.store import SchedulerStore
+from services.g04 import constants as C
+from services.g04.authority import G04Authority
 from services.g04.facts import AllocationScope, ProducerFact, iso
 
 
@@ -35,6 +39,48 @@ class FakeClock:
         return self.moment
 
 
+class FixtureAuthority:
+    """A synthetic authority: grants a configured set, can be revoked, and is labelled synthetic."""
+
+    synthetic = True
+
+    def __init__(self, *, permissions=None, revoked=()) -> None:
+        self.permissions = set(permissions or ("inventory:read", "device:manage"))
+        self.revoked = set(revoked)
+
+    def require(self, actor, permission: str, *, farm=None, plot=None) -> None:
+        if actor is None or not str(actor).strip():
+            raise PermissionError("a synthetic authority still needs an actor")
+        if str(actor) in self.revoked:
+            raise PermissionError(f"session revoked for {actor}")
+        if permission not in self.permissions:
+            raise PermissionError(f"{permission} not granted to {actor}")
+
+
+def fixture_authority(*, permissions=None, revoked=()) -> G04Authority:
+    return G04Authority(FixtureAuthority(permissions=permissions, revoked=revoked),
+                        synthetic=True, label="test-fixture-authority")
+
+
+def real_authority(root) -> tuple[G04Authority, dict]:
+    """The accepted G01 authority, provisioned the way G02's own suite provisions it."""
+    from tests.g02 import _support as g02_support
+
+    os.makedirs(str(root), mode=0o700, exist_ok=True)
+    grant = g02_support.provision_authority(str(root))
+    from services.g01.identity import G01Authority
+
+    return G04Authority(G01Authority(os.path.join(str(root), "authority.sqlite3")),
+                        synthetic=False, label="g01-accepted-authority"), grant
+
+
+def add_operator(grant: dict, *, farm: str, plot: str | None = None, username: str = "operator-1"):
+    from tests.g02 import _support as g02_support
+
+    return g02_support.add_principal(grant, farm=farm, plot=plot, username=username,
+                                     role="OPERATOR")
+
+
 def allocate(root) -> str:
     os.makedirs(str(root), mode=0o700, exist_ok=True)
     os.chmod(str(root), 0o700)
@@ -52,6 +98,20 @@ def fact(*, kind: str = "tank_low", farm: str = "farm-a", plot: str = "plot-1",
                         availability=availability, provenance={"producer": producer})
 
 
+def health_facts(*, now: datetime, farm: str = "farm-a", plot: str = "plot-1",
+                 kinds=None, availability: str = "AVAILABLE", producer="f01-sensor-gateway",
+                 observed: datetime | None = None) -> list[ProducerFact]:
+    """The complete applicable health set, so a test can withhold exactly one kind."""
+    out = []
+    for kind in (kinds or C.REQUIRED_HEALTH_KINDS):
+        out.append(ProducerFact(
+            kind=kind, farm=farm, plot=plot, source_family="f01.sensor-gateway",
+            source_record_id=f"rec-{kind}", source_event_id=f"evt-{kind}",
+            source_state="HEALTHY", observed_at_utc=iso(observed or now),
+            availability=availability, provenance={"producer": producer} if producer else {}))
+    return out
+
+
 def g02_job(*, job_id: str = "job-1", state: str = "FAILED", effect_state: str = "",
             outcome_code: str = "TRANSPORT_ERROR", farm: str = "farm-a",
             plot: str = "plot-1", moment: datetime | None = None) -> dict:
@@ -63,29 +123,36 @@ def g02_job(*, job_id: str = "job-1", state: str = "FAILED", effect_state: str =
             "subject": "operator-1", "mode": "monitor", "updated_at_utc": stamp}
 
 
-def provision_g02(root, *, moment: datetime | None = None, recovery: bool = True) -> dict:
+def provision_g02(root, *, moment: datetime | None = None, recovery: bool = True,
+                  recovery_job: str = "job-terminal", second_fault: bool = False) -> dict:
     """Install a real G02 store and emit real handoff events through G02's accepted builder."""
     root = allocate(root)
+    moment = moment or FakeClock()()
     store = SchedulerStore(root, environment="broker")
-    store.install(now=moment or FakeClock()())
+    store.install(now=moment)
     terminal = g02_handoff.emit(store, g02_job(job_id="job-terminal", state="FAILED",
                                               outcome_code="TRANSPORT_ERROR", moment=moment),
                                 kind=g02_handoff.KIND_TERMINAL_FAILURE,
-                                now=moment or FakeClock()(), worker_id="g02-worker-1")
+                                now=moment, worker_id="g02-worker-1")
     uncertain = g02_handoff.emit(store, g02_job(job_id="job-uncertain", state="FAILED",
                                                effect_state="EFFECT_OUTCOME_UNCERTAIN",
                                                moment=moment),
                                  kind=g02_handoff.KIND_OUTCOME_UNCERTAIN,
-                                 now=moment or FakeClock()(), worker_id="g02-worker-1")
+                                 now=moment, worker_id="g02-worker-1")
+    other = None
+    if second_fault:
+        other = g02_handoff.emit(store, g02_job(job_id="job-other", state="FAILED",
+                                               outcome_code="TRANSPORT_ERROR", moment=moment),
+                                 kind=g02_handoff.KIND_TERMINAL_FAILURE,
+                                 now=moment, worker_id="g02-worker-1")
     recovered = None
     if recovery:
         recovered = g02_handoff.emit(
-            store, g02_job(job_id="job-terminal", state="DONE", effect_state="EFFECT_COMMITTED",
+            store, g02_job(job_id=recovery_job, state="DONE", effect_state="EFFECT_COMMITTED",
                            outcome_code="RECONCILED_AFTER_EFFECT", moment=moment),
-            kind=g02_handoff.KIND_RECOVERY, now=moment or FakeClock()(),
-            worker_id="g02-worker-1")
+            kind=g02_handoff.KIND_RECOVERY, now=moment, worker_id="g02-worker-1")
     return {"root": root, "store": store, "terminal": terminal, "uncertain": uncertain,
-            "recovery": recovered}
+            "other": other, "recovery": recovered}
 
 
 def provision_g03(tmp_path, *, name: str = "g03", ingest: bool = True) -> dict:
@@ -109,3 +176,14 @@ def allocation_scope(**overrides) -> AllocationScope:
     values = {"tenant_id": "tenant-a", "crop_id": "crop-tomato", "device_id": "device-node-1"}
     values.update(overrides)
     return AllocationScope(**values)
+
+
+def lifecycle(store, *, clock, authority=None, g02_root=None, g03_root=None, opener=None,
+              allocation=None):
+    """Build a lifecycle the way a test should: with an explicit, declared authority."""
+    from services.g04.lifecycle import AlertLifecycle
+
+    return AlertLifecycle(
+        store, allocation=allocation or allocation_scope(), clock=clock,
+        authority=authority if authority is not None else fixture_authority(),
+        g02_root=g02_root, g03_root=g03_root, opener=opener)

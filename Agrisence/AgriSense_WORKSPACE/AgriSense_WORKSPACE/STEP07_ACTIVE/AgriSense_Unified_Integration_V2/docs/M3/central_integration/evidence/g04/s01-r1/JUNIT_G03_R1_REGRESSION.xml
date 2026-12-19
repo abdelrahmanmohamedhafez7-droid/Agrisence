@@ -1,0 +1,340 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="14" skipped="0" tests="116" time="38.617" timestamp="2026-12-19T13:34:00.053524+00:00" hostname="e2b.local"><testcase classname="tests.g03.test_g03_s01_admission" name="test_the_durable_request_admits_its_own_binding" time="0.265" /><testcase classname="tests.g03.test_g03_s01_admission" name="test_each_of_the_five_binding_fields_must_correspond[capture_id]" time="0.192" /><testcase classname="tests.g03.test_g03_s01_admission" name="test_each_of_the_five_binding_fields_must_correspond[resource_scope]" time="0.189" /><testcase classname="tests.g03.test_g03_s01_admission" name="test_each_of_the_five_binding_fields_must_correspond[job_id]" time="0.204" /><testcase classname="tests.g03.test_g03_s01_admission" name="test_each_of_the_five_binding_fields_must_correspond[lease_id]" time="0.188" /><testcase classname="tests.g03.test_g03_s01_admission" name="test_each_of_the_five_binding_fields_must_correspond[expires_at]" time="0.192" /><testcase classname="tests.g03.test_g03_s01_admission" name="test_a_binding_that_omits_a_field_is_refused_before_anything_runs" time="0.192" /><testcase classname="tests.g03.test_g03_s01_admission" name="test_an_unknown_capture_is_refused" time="0.197" /><testcase classname="tests.g03.test_g03_s01_admission" name="test_a_request_that_is_no_longer_pending_is_refused" time="0.199" /><testcase classname="tests.g03.test_g03_s01_admission" name="test_an_expired_capture_is_refused_on_the_trusted_clock" time="0.200" /><testcase classname="tests.g03.test_g03_s01_admission" name="test_a_revoked_principal_cannot_be_admitted" time="0.208" /><testcase classname="tests.g03.test_g03_s01_admission" name="test_the_binding_scope_must_be_the_scope_of_the_durable_job" time="0.209" /><testcase classname="tests.g03.test_g03_s01_admission" name="test_no_admitted_capture_is_ever_written_by_a_refusal" time="0.220" /><testcase classname="tests.g03.test_g03_s01_admission" name="test_the_admission_report_carries_no_session_or_lease_credential" time="0.198" /><testcase classname="tests.g03.test_g03_s01_evidence" name="test_real_jpeg_bytes_are_decoded_stored_and_receipted" time="0.429" /><testcase classname="tests.g03.test_g03_s01_evidence" name="test_the_decoder_actually_ran_on_these_bytes" time="0.211" /><testcase classname="tests.g03.test_g03_s01_evidence" name="test_invalid_or_oversized_bytes_are_refused_and_nothing_is_stored[png]" time="0.213" /><testcase classname="tests.g03.test_g03_s01_evidence" name="test_invalid_or_oversized_bytes_are_refused_and_nothing_is_stored[no_eoi]" time="0.222" /><testcase classname="tests.g03.test_g03_s01_evidence" name="test_invalid_or_oversized_bytes_are_refused_and_nothing_is_stored[not_jpeg]" time="0.205" /><testcase classname="tests.g03.test_g03_s01_evidence" name="test_invalid_or_oversized_bytes_are_refused_and_nothing_is_stored[over_cap]" time="0.222" /><testcase classname="tests.g03.test_g03_s01_evidence" name="test_a_media_type_other_than_jpeg_is_refused" time="0.230" /><testcase classname="tests.g03.test_g03_s01_evidence" name="test_a_digest_claim_is_never_taken_as_the_value" time="0.198" /><testcase classname="tests.g03.test_g03_s01_evidence" name="test_a_repeat_of_the_same_identity_returns_the_same_receipt" time="0.272" /><testcase classname="tests.g03.test_g03_s01_evidence" name="test_conflicting_bytes_are_refused_and_audited" time="0.253" /><testcase classname="tests.g03.test_g03_s01_evidence" name="test_a_receipt_row_alone_is_not_durability" time="0.240" /><testcase classname="tests.g03.test_g03_s01_evidence" name="test_corrupt_stored_bytes_are_detected" time="0.249" /><testcase classname="tests.g03.test_g03_s01_evidence" name="test_a_symlink_planted_in_the_tree_is_refused" time="0.220" /><testcase classname="tests.g03.test_g03_s01_evidence" name="test_a_restart_rediscovers_the_receipt_and_the_bytes" time="0.228" /><testcase classname="tests.g03.test_g03_s01_inference" name="test_capture_and_inference_identities_are_distinct_and_stable" time="0.237" /><testcase classname="tests.g03.test_g03_s01_inference" name="test_the_job_identity_is_deterministic_across_processes" time="0.063" /><testcase classname="tests.g03.test_g03_s01_inference" name="test_the_approved_model_pin_reports_its_runtime_capability_honestly" time="0.244" /><testcase classname="tests.g03.test_g03_s01_inference" name="test_the_operational_path_never_fabricates_a_prediction" time="0.288" /><testcase classname="tests.g03.test_g03_s01_inference" name="test_a_synthetic_predictor_cannot_publish_an_operational_result" time="0.259" /><testcase classname="tests.g03.test_g03_s01_inference" name="test_a_labelled_synthetic_control_completes_the_pipeline_and_says_so" time="0.239" /><testcase classname="tests.g03.test_g03_s01_inference" name="test_an_abstention_is_inconclusive_not_a_label" time="0.245" /><testcase classname="tests.g03.test_g03_s01_inference" name="test_a_second_worker_cannot_take_a_live_lease" time="0.228" /><testcase classname="tests.g03.test_g03_s01_inference" name="test_a_stale_fence_cannot_publish" time="0.228" /><testcase classname="tests.g03.test_g03_s01_inference" name="test_a_terminal_result_is_published_exactly_once" time="0.253" /><testcase classname="tests.g03.test_g03_s01_inference" name="test_the_result_digest_covers_the_payload_it_publishes" time="0.242" /><testcase classname="tests.g03.test_g03_s01_inference" name="test_the_registry_pin_travels_with_the_result" time="0.242" /><testcase classname="tests.g03.test_g03_s01_inference" name="test_an_approved_pin_that_drifts_is_refused" time="0.001" /><testcase classname="tests.g03.test_g03_s01_inference" name="test_the_pin_reader_reports_a_missing_runtime_honestly" time="0.001" /><testcase classname="tests.g03.test_g03_s01_p6_audit" name="test_the_audited_pin_is_the_interface_g02_already_relies_on" time="0.020" /><testcase classname="tests.g03.test_g03_s01_p6_audit" name="test_both_accepted_p6_sources_hash_to_the_digest_p6_published" time="0.001" /><testcase classname="tests.g03.test_g03_s01_p6_audit" name="test_the_register_declares_the_five_field_binding_and_its_own_status" time="0.000" /><testcase classname="tests.g03.test_g03_s01_p6_audit" name="test_the_sources_are_byte_identical_to_the_published_checkpoint" time="0.000" /><testcase classname="tests.g03.test_g03_s01_p6_audit" name="test_the_source_checkpoint_identity_is_recorded_even_when_its_object_is_absent" time="0.000" /><testcase classname="tests.g03.test_g03_s01_p6_audit" name="test_the_requirement_matrix_and_manifest_are_present" time="0.000" /><testcase classname="tests.g03.test_g03_s01_p6_audit" name="test_the_handoff_does_not_lend_g03_an_acceptance_it_does_not_have" time="0.000" /><testcase classname="tests.g03.test_g03_s01_p6_audit" name="test_the_audit_verdict_is_computed_from_findings_not_asserted" time="0.000" /><testcase classname="tests.g03.test_g03_s01_p6_audit" name="test_a_missing_pin_is_reported_absent_rather_than_assumed" time="0.002" /><testcase classname="tests.g03.test_g03_s01_p6_audit" name="test_an_unsigned_source_cannot_be_audited" time="0.000" /><testcase classname="tests.g03.test_g03_s01_system" name="test_a_revocation_between_admission_and_commit_refuses_the_receipt" time="0.213" /><testcase classname="tests.g03.test_g03_s01_system" name="test_the_recording_of_a_receipt_is_ordered_after_its_own_admission" time="0.244" /><testcase classname="tests.g03.test_g03_s01_system" name="test_a_writer_killed_before_the_receipt_leaves_an_orphan_and_no_false_durability" time="0.297" /><testcase classname="tests.g03.test_g03_s01_system" name="test_an_expired_lease_is_recovered_not_completed" time="0.267" /><testcase classname="tests.g03.test_g03_s01_system" name="test_every_g03_store_operation_is_declared_and_censused" time="0.249" /><testcase classname="tests.g03.test_g03_s01_system" name="test_the_g03_package_never_opens_sqlite_outside_the_managed_opener" time="0.001" /><testcase classname="tests.g03.test_g03_s01_system" name="test_the_runtime_identity_is_computed_and_reports_capability_honestly" time="0.002" /><testcase classname="tests.g03.test_g03_s01_system" name="test_g03_never_writes_the_scheduler_store_and_g02_keeps_its_own_accounting" time="0.247" /><testcase classname="tests.g03.test_g03_s01_system" name="test_the_g02_request_row_still_carries_the_pinned_binding" time="0.206" /><testcase classname="tests.g03.test_g03_s02_authority_ordering" name="test_the_receipt_commits_inside_the_authority_exclusion" time="0.229" /><testcase classname="tests.g03.test_g03_s02_authority_ordering" name="test_a_revocation_after_the_first_read_is_observed_inside_the_guard" time="0.309" /><testcase classname="tests.g03.test_g03_s02_authority_ordering" name="test_a_revocation_cannot_commit_while_the_exclusion_is_held" time="1.435" /><testcase classname="tests.g03.test_g03_s02_authority_ordering" name="test_a_capture_refused_by_a_revoked_authority_cannot_be_retried_into_a_receipt" time="0.335" /><testcase classname="tests.g03.test_g03_s02_authority_ordering" name="test_an_unavailable_exclusion_refuses_the_effect_instead_of_proceeding" time="7.115" /><testcase classname="tests.g03.test_g03_s02_authority_ordering" name="test_a_revocation_before_result_publication_prevents_the_result" time="0.375" /><testcase classname="tests.g03.test_g03_s02_authority_ordering" name="test_a_result_cannot_be_republished_after_a_revocation" time="0.359"><failure message="AssertionError: assert [{'job_id': '...was revoked'}] == []&#10;  &#10;  Left contains one more item: {'job_id': 'infjob-86d43dba22dbbb72d6cfa15de37e6f50', 'state': 'REFUSED', 'code': 'AUTHORITY_REVOKED', 'detail': 'device:manage at farm-a/plot-1: session was revoked'}&#10;  Use -v to get more diff">world = {'root': '/tmp/pytest-of-user/pytest-36/test_a_result_cannot_be_republ0/allocation', 'store': &lt;services.g02.store.Sche...uman', memberships=(('*', None, 'OWNER'),), authenticated_at=1797687261), 'subject': 'usr-608106d9a8f03995', ...}, ...}
+tmp_path = PosixPath('/tmp/pytest-of-user/pytest-36/test_a_result_cannot_be_republ0')
+
+    def test_a_result_cannot_be_republished_after_a_revocation(world, tmp_path):
+        lifecycle = S.lifecycle(world, tmp_path)
+        result = lifecycle.ingest(binding=world["binding"], raw_bytes=S.jpeg_bytes())
+        first = lifecycle.drain(worker_id="g03-worker")
+        assert first and first[0]["state"] in ("SUCCEEDED", "INCONCLUSIVE", "UNAVAILABLE_OR_DEGRADED")
+        published = lifecycle.store.result(result["job_id"])
+        _revoke_in_another_process(world)
+        again = lifecycle.drain(worker_id="g03-worker-2")
+&gt;       assert again == []                                # nothing claimable: the result is terminal
+        ^^^^^^^^^^^^^^^^^^
+E       AssertionError: assert [{'job_id': '...was revoked'}] == []
+E         
+E         Left contains one more item: {'job_id': 'infjob-86d43dba22dbbb72d6cfa15de37e6f50', 'state': 'REFUSED', 'code': 'AUTHORITY_REVOKED', 'detail': 'device:manage at farm-a/plot-1: session was revoked'}
+E         Use -v to get more diff
+
+tests/g03/test_g03_s02_authority_ordering.py:266: AssertionError</failure></testcase><testcase classname="tests.g03.test_g03_s02_durability" name="test_two_processes_uploading_identical_bytes_produce_one_receipt_and_one_job" time="0.721"><failure message="AssertionError: assert [{'job_id': '...': None, ...}] == []&#10;  &#10;  Left contains one more item: {'job_id': 'infjob-185923825d659af10c1064d79d40a3d4', 'state': 'UNAVAILABLE_OR_DEGRADED', 'result_digest': None, 'execution_class': None, ...}&#10;  Use -v to get more diff">world = {'root': '/tmp/pytest-of-user/pytest-36/test_two_processes_uploading_i0/allocation', 'store': &lt;services.g02.store.Sche...uman', memberships=(('*', None, 'OWNER'),), authenticated_at=1797687261), 'subject': 'usr-b68267c4cccb093f', ...}, ...}
+tmp_path = PosixPath('/tmp/pytest-of-user/pytest-36/test_two_processes_uploading_i0')
+
+    def test_two_processes_uploading_identical_bytes_produce_one_receipt_and_one_job(
+            world, tmp_path):
+        first, second = _spawn(world, tmp_path, "upload"), _spawn(world, tmp_path, "upload")
+        (code_a, lines_a), (code_b, lines_b) = _await(first), _await(second)
+        assert code_a == 0 and code_b == 0, (lines_a, lines_b)
+        a, b = lines_a[-1], lines_b[-1]
+        assert a["ok"] is True and b["ok"] is True, (a, b)
+        assert a["receipt_id"] == b["receipt_id"]          # same capture, same bytes: same receipt
+        assert a["job_id"] == b["job_id"]
+        lifecycle = _parent(world, tmp_path)
+        audit = lifecycle.store.reconcile(byte_store=lifecycle.bytes,
+                                          moment=lifecycle.clock.utc())
+        assert audit["receipts"] == 1
+        assert len(lifecycle.store.jobs()) == 1
+        # draining publishes exactly one result, which a second drain cannot duplicate
+        outcomes = lifecycle.drain(worker_id="g03-parent")
+        assert len(outcomes) == 1
+&gt;       assert lifecycle.drain(worker_id="g03-parent") == []
+E       AssertionError: assert [{'job_id': '...': None, ...}] == []
+E         
+E         Left contains one more item: {'job_id': 'infjob-185923825d659af10c1064d79d40a3d4', 'state': 'UNAVAILABLE_OR_DEGRADED', 'result_digest': None, 'execution_class': None, ...}
+E         Use -v to get more diff
+
+tests/g03/test_g03_s02_durability.py:140: AssertionError</failure></testcase><testcase classname="tests.g03.test_g03_s02_durability" name="test_two_processes_uploading_different_bytes_preserve_the_first_and_refuse_the_second" time="1.052" /><testcase classname="tests.g03.test_g03_s02_durability" name="test_a_death_after_writing_the_object_leaves_no_receipt_and_the_bytes_are_orphaned" time="0.394" /><testcase classname="tests.g03.test_g03_s02_durability" name="test_a_death_between_the_receipt_and_the_job_recovers_exactly_one_job" time="0.624"><failure message="assert 0 == 1">world = {'root': '/tmp/pytest-of-user/pytest-36/test_a_death_between_the_recei0/allocation', 'store': &lt;services.g02.store.Sche...uman', memberships=(('*', None, 'OWNER'),), authenticated_at=1797687263), 'subject': 'usr-8453c84d706f1e52', ...}, ...}
+tmp_path = PosixPath('/tmp/pytest-of-user/pytest-36/test_a_death_between_the_recei0')
+
+    def test_a_death_between_the_receipt_and_the_job_recovers_exactly_one_job(world, tmp_path):
+        code, _lines = _await(_spawn(world, tmp_path, "die_after_receipt"))
+        assert code == 9
+        lifecycle = _parent(world, tmp_path)
+        assert lifecycle.store.receipt(world["binding"]["capture_id"]) is not None   # durable
+        assert lifecycle.store.jobs() == []                                          # no job
+        assert len(lifecycle.store.receipts_without_jobs()) == 1
+        recovered = lifecycle.recover_missing_inference_jobs()
+        assert len(recovered) == 1 and recovered[0]["derived_identity"] is True
+        job_id = recovered[0]["job_id"]
+        assert job_id.startswith("infjob-") and len(lifecycle.store.jobs()) == 1
+        # idempotent: a second recovery (or a second recoverer) adds nothing
+        assert lifecycle.recover_missing_inference_jobs() == []
+        assert [job["job_id"] for job in lifecycle.store.jobs()] == [job_id]
+        # and the recovered job is a first-class job: it drains and publishes exactly one result
+        outcomes = lifecycle.drain(worker_id="g03-recovery-worker")
+        assert len(outcomes) == 1 and outcomes[0]["job_id"] == job_id
+&gt;       assert lifecycle.store.reconcile(byte_store=lifecycle.bytes,
+                                         moment=lifecycle.clock.utc())["results"] == 1
+E       assert 0 == 1
+
+tests/g03/test_g03_s02_durability.py:210: AssertionError</failure></testcase><testcase classname="tests.g03.test_g03_s02_durability" name="test_the_recovered_job_identity_is_the_one_ingest_would_have_written" time="0.596" /><testcase classname="tests.g03.test_g03_s02_durability" name="test_a_death_during_inference_leaves_an_expired_claim_that_a_replacement_can_take" time="0.370"><failure message="AssertionError: assert None is not None&#10; +  where None = result('infjob-3696ec5fbd1673dc3ffc4fefefd1ed8e')&#10; +    where result = &lt;services.g03.store.G03Store object at 0x7f65a4888b10&gt;.result&#10; +      where &lt;services.g03.store.G03Store object at 0x7f65a4888b10&gt; = &lt;services.g03.lifecycle.CameraLifecycle object at 0x7f65a4889a10&gt;.store">world = {'root': '/tmp/pytest-of-user/pytest-36/test_a_death_during_inference_0/allocation', 'store': &lt;services.g02.store.Sche...uman', memberships=(('*', None, 'OWNER'),), authenticated_at=1797687264), 'subject': 'usr-9cc55e4f6d903885', ...}, ...}
+tmp_path = PosixPath('/tmp/pytest-of-user/pytest-36/test_a_death_during_inference_0')
+
+    def test_a_death_during_inference_leaves_an_expired_claim_that_a_replacement_can_take(
+            world, tmp_path):
+        lifecycle = _parent(world, tmp_path)
+        lifecycle.ingest(binding=world["binding"], raw_bytes=S.jpeg_bytes())
+        code, lines = _await(_spawn(world, tmp_path, "die_in_inference", worker="g03-doomed",
+                                    lease_s=120.0))
+        assert code == 9 and lines[-1]["claimed"] is True, lines
+        dead = lines[-1]
+        job = lifecycle.store.job(dead["job_id"])
+        assert job["state"] == "CLAIMED_OR_RUNNING" and job["worker_id"] == "g03-doomed"
+        assert lifecycle.store.result(dead["job_id"]) is None
+        # the attempt is visible as unfinished, not silently completed
+        assert [a["worker_id"] for a in lifecycle.store.orphan_attempts()] == ["g03-doomed"]
+        # nothing may publish until the deadline has actually passed
+        assert lifecycle.store.recover_expired(moment=lifecycle.clock.utc()) == []
+        later = lifecycle.clock.utc() + timedelta(seconds=600)
+        assert [r["job_id"] for r in lifecycle.store.recover_expired(moment=later)] == \
+            [dead["job_id"]]
+        assert lifecycle.store.job(dead["job_id"])["state"] == "RETRY_PENDING"
+        # the replacement claimant publishes exactly one result
+        replacement = lifecycle.run_inference(dead["job_id"], worker_id="g03-replacement",
+                                              lease_s=600.0)
+        assert replacement["job_id"] == dead["job_id"]
+&gt;       assert lifecycle.store.result(dead["job_id"]) is not None
+E       AssertionError: assert None is not None
+E        +  where None = result('infjob-3696ec5fbd1673dc3ffc4fefefd1ed8e')
+E        +    where result = &lt;services.g03.store.G03Store object at 0x7f65a4888b10&gt;.result
+E        +      where &lt;services.g03.store.G03Store object at 0x7f65a4888b10&gt; = &lt;services.g03.lifecycle.CameraLifecycle object at 0x7f65a4889a10&gt;.store
+
+tests/g03/test_g03_s02_durability.py:257: AssertionError</failure></testcase><testcase classname="tests.g03.test_g03_s02_durability" name="test_a_dead_attempt_cannot_publish_after_the_job_moved_on" time="0.370"><failure message="assert None is not None">world = {'root': '/tmp/pytest-of-user/pytest-36/test_a_dead_attempt_cannot_pub0/allocation', 'store': &lt;services.g02.store.Sche...uman', memberships=(('*', None, 'OWNER'),), authenticated_at=1797687265), 'subject': 'usr-75dc89f96180f838', ...}, ...}
+tmp_path = PosixPath('/tmp/pytest-of-user/pytest-36/test_a_dead_attempt_cannot_pub0')
+
+    def test_a_dead_attempt_cannot_publish_after_the_job_moved_on(world, tmp_path):
+        lifecycle = _parent(world, tmp_path)
+        lifecycle.ingest(binding=world["binding"], raw_bytes=S.jpeg_bytes())
+        code, lines = _await(_spawn(world, tmp_path, "die_in_inference", worker="g03-doomed",
+                                    lease_s=120.0))
+        assert code == 9
+        dead = lines[-1]
+        stale_attempt = {"job_id": dead["job_id"], "attempt": dead["attempt"],
+                         "fencing_token": dead["fencing_token"], "worker_id": "g03-doomed"}
+        later = lifecycle.clock.utc() + timedelta(seconds=600)
+        lifecycle.store.recover_expired(moment=later)
+        lifecycle.run_inference(dead["job_id"], worker_id="g03-replacement", lease_s=600.0)
+        published = lifecycle.store.result(dead["job_id"])
+&gt;       assert published is not None
+E       assert None is not None
+
+tests/g03/test_g03_s02_durability.py:277: AssertionError</failure></testcase><testcase classname="tests.g03.test_g03_s02_durability" name="test_a_stale_recovery_snapshot_cannot_reset_a_newly_claimed_job" time="0.389" /><testcase classname="tests.g03.test_g03_s02_durability" name="test_retry_exhaustion_produces_a_visible_terminal_disposition" time="0.250" /><testcase classname="tests.g03.test_g03_s02_durability" name="test_publication_happens_exactly_once_across_death_recovery_and_replacement" time="0.369"><failure message="AssertionError: [{'job_id': 'infjob-410fd0a6bc2a89a2c4382d7813bd4a7a', 'state': 'UNAVAILABLE_OR_DEGRADED', 'result_digest': None, 'exe...OR_DEGRADED', 'result_digest': None, 'execution_class': None, ...}, {'state': 'REFUSED', 'code': 'ATTEMPTS_EXHAUSTED'}]&#10;assert 2 == 1&#10;[+1 more line; full report in element text]">world = {'root': '/tmp/pytest-of-user/pytest-36/test_publication_happens_exact0/allocation', 'store': &lt;services.g02.store.Sche...uman', memberships=(('*', None, 'OWNER'),), authenticated_at=1797687266), 'subject': 'usr-07990112b0be418b', ...}, ...}
+tmp_path = PosixPath('/tmp/pytest-of-user/pytest-36/test_publication_happens_exact0')
+
+    def test_publication_happens_exactly_once_across_death_recovery_and_replacement(
+            world, tmp_path):
+        lifecycle = _parent(world, tmp_path)
+        ingest = lifecycle.ingest(binding=world["binding"], raw_bytes=S.jpeg_bytes())
+        job_id = ingest["job_id"]
+        code, lines = _await(_spawn(world, tmp_path, "die_in_inference", worker="g03-doomed",
+                                    lease_s=120.0))
+        assert code == 9 and lines[-1]["job_id"] == job_id
+        later = lifecycle.clock.utc() + timedelta(seconds=600)
+        lifecycle.store.recover_expired(moment=later)
+        published = []
+        for worker in ("g03-a", "g03-b", "g03-c"):
+            try:
+                published.append(lifecycle.run_inference(job_id, worker_id=worker, lease_s=600.0))
+            except Exception as exc:                      # a losing racer must refuse, not rewrite
+                published.append({"state": "REFUSED", "code": getattr(exc, "code", None)})
+        successes = [p for p in published
+                     if p.get("state") in ("SUCCEEDED", "INCONCLUSIVE", "UNAVAILABLE_OR_DEGRADED")]
+&gt;       assert len(successes) == 1, published
+E       AssertionError: [{'job_id': 'infjob-410fd0a6bc2a89a2c4382d7813bd4a7a', 'state': 'UNAVAILABLE_OR_DEGRADED', 'result_digest': None, 'exe...OR_DEGRADED', 'result_digest': None, 'execution_class': None, ...}, {'state': 'REFUSED', 'code': 'ATTEMPTS_EXHAUSTED'}]
+E       assert 2 == 1
+E        +  where 2 = len([{'job_id': 'infjob-410fd0a6bc2a89a2c4382d7813bd4a7a', 'state': 'UNAVAILABLE_OR_DEGRADED', 'result_digest': None, 'exe...0a6bc2a89a2c4382d7813bd4a7a', 'state': 'UNAVAILABLE_OR_DEGRADED', 'result_digest': None, 'execution_class': None, ...}])
+
+tests/g03/test_g03_s02_durability.py:384: AssertionError</failure></testcase><testcase classname="tests.g03.test_g03_s02_model_runtime" name="test_the_pinned_package_manifest_covers_every_artifact_it_claims" time="0.064" /><testcase classname="tests.g03.test_g03_s02_model_runtime" name="test_the_class_map_is_the_registry_class_set_and_is_frozen_for_reserved_test" time="0.026" /><testcase classname="tests.g03.test_g03_s02_model_runtime" name="test_a_tampered_weight_file_is_refused_rather_than_scored" time="0.051" /><testcase classname="tests.g03.test_g03_s02_model_runtime" name="test_a_reordered_class_map_is_refused_rather_than_reindexed" time="0.064"><failure message="services.g03.errors.G03Unavailable: MODEL_RUNTIME_UNAVAILABLE: the approved artifacts are pinned, but the execution runtime is absent: ['torch', 'ultralytics']">tmp_path = PosixPath('/tmp/pytest-of-user/pytest-36/test_a_reordered_class_map_is_0')
+
+    def test_a_reordered_class_map_is_refused_rather_than_reindexed(tmp_path):
+        """Reordering the labels would silently relabel every prediction. It must be refused."""
+        root = _copy_model_tree(tmp_path)
+        directory = _package_path(root)
+        path = os.path.join(directory, "frozen_policy.json")
+        with open(path, "r", encoding="utf-8") as handle:
+            policy = json.load(handle)
+        policy["classifier"]["classes"] = list(reversed(policy["classifier"]["classes"]))
+        with open(path, "w", encoding="utf-8") as handle:
+            json.dump(policy, handle)
+        pin = load_approved_pin(root)
+        with pytest.raises(G03Refused) as refused:
+            class_mapping(directory, pin)
+        assert "disagree" in (refused.value.detail or "").lower()
+        with pytest.raises(G03Refused):
+&gt;           ApprovedModelRuntime.open(root)
+
+tests/g03/test_g03_s02_model_runtime.py:128: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+cls = &lt;class 'services.g03.model.ApprovedModelRuntime'&gt;
+root = '/tmp/pytest-of-user/pytest-36/test_a_reordered_class_map_is_0/model-root'
+crop = 'cucumber'
+
+    @classmethod
+    def open(cls, root: str, *, crop: str = "cucumber") -&gt; "ApprovedModelRuntime":
+        pin = load_approved_pin(root, crop=crop)
+        if not pin.runtime_available:
+&gt;           raise G03Unavailable(MODEL_RUNTIME_UNAVAILABLE,
+                                 f"the approved artifacts are pinned, but the execution runtime "
+                                 f"is absent: {list(pin.missing_modules)}")
+E           services.g03.errors.G03Unavailable: MODEL_RUNTIME_UNAVAILABLE: the approved artifacts are pinned, but the execution runtime is absent: ['torch', 'ultralytics']
+
+services/g03/model.py:287: G03Unavailable</failure></testcase><testcase classname="tests.g03.test_g03_s02_model_runtime" name="test_an_operational_prediction_carries_the_exact_image_and_runtime_identity" time="0.256"><failure message="assert None is not None">world = {'root': '/tmp/pytest-of-user/pytest-36/test_an_operational_prediction0/allocation', 'store': &lt;services.g02.store.Sche...uman', memberships=(('*', None, 'OWNER'),), authenticated_at=1797687266), 'subject': 'usr-b9da470c4b821253', ...}, ...}
+tmp_path = PosixPath('/tmp/pytest-of-user/pytest-36/test_an_operational_prediction0')
+
+    def test_an_operational_prediction_carries_the_exact_image_and_runtime_identity(world, tmp_path):
+        lifecycle = S.lifecycle(world, tmp_path)
+        raw = S.jpeg_bytes(noise=7)
+        result = lifecycle.ingest(binding=world["binding"], raw_bytes=raw)
+        outcomes = lifecycle.drain(worker_id="g03-model-worker")
+        assert len(outcomes) == 1, outcomes
+        assert outcomes[0]["state"] in ("SUCCEEDED", "INCONCLUSIVE",
+                                        "UNAVAILABLE_OR_DEGRADED"), outcomes
+        row = lifecycle.store.result(result["job_id"])
+&gt;       assert row is not None
+E       assert None is not None
+
+tests/g03/test_g03_s02_model_runtime.py:143: AssertionError</failure></testcase><testcase classname="tests.g03.test_g03_s02_model_runtime" name="test_scoring_different_bytes_yields_a_different_image_digest" time="0.233"><failure message="services.g03.errors.G03Unavailable: MODEL_RUNTIME_UNAVAILABLE: the approved artifacts are pinned, but the execution runtime is absent: ['torch', 'ultralytics']">world = {'root': '/tmp/pytest-of-user/pytest-36/test_scoring_different_bytes_y0/allocation', 'store': &lt;services.g02.store.Sche...uman', memberships=(('*', None, 'OWNER'),), authenticated_at=1797687267), 'subject': 'usr-75a7708feb8f2776', ...}, ...}
+tmp_path = PosixPath('/tmp/pytest-of-user/pytest-36/test_scoring_different_bytes_y0')
+
+    def test_scoring_different_bytes_yields_a_different_image_digest(world, tmp_path):
+        lifecycle = S.lifecycle(world, tmp_path)
+        pin = load_approved_pin(REPO_ROOT)
+&gt;       runtime = ApprovedModelRuntime.open(REPO_ROOT)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/g03/test_g03_s02_model_runtime.py:178: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+cls = &lt;class 'services.g03.model.ApprovedModelRuntime'&gt;
+root = '/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2'
+crop = 'cucumber'
+
+    @classmethod
+    def open(cls, root: str, *, crop: str = "cucumber") -&gt; "ApprovedModelRuntime":
+        pin = load_approved_pin(root, crop=crop)
+        if not pin.runtime_available:
+&gt;           raise G03Unavailable(MODEL_RUNTIME_UNAVAILABLE,
+                                 f"the approved artifacts are pinned, but the execution runtime "
+                                 f"is absent: {list(pin.missing_modules)}")
+E           services.g03.errors.G03Unavailable: MODEL_RUNTIME_UNAVAILABLE: the approved artifacts are pinned, but the execution runtime is absent: ['torch', 'ultralytics']
+
+services/g03/model.py:287: G03Unavailable</failure></testcase><testcase classname="tests.g03.test_g03_s02_model_runtime" name="test_the_runtime_identity_reports_its_own_deviations" time="0.243"><failure message="assert None is not None">world = {'root': '/tmp/pytest-of-user/pytest-36/test_the_runtime_identity_repo0/allocation', 'store': &lt;services.g02.store.Sche...uman', memberships=(('*', None, 'OWNER'),), authenticated_at=1797687267), 'subject': 'usr-6c88f8ee5daee0a2', ...}, ...}
+tmp_path = PosixPath('/tmp/pytest-of-user/pytest-36/test_the_runtime_identity_repo0')
+
+    def test_the_runtime_identity_reports_its_own_deviations(world, tmp_path):
+        pin = load_approved_pin(REPO_ROOT)
+        directory = _package_path(REPO_ROOT)
+        identity = model_runtime_identity(directory)
+        assert identity["python"] and identity["implementation"] and identity["platform"]
+&gt;       assert identity["packages"]["torch"] is not None
+E       assert None is not None
+
+tests/g03/test_g03_s02_model_runtime.py:199: AssertionError</failure></testcase><testcase classname="tests.g03.test_g03_s02_model_runtime" name="test_a_synthetic_control_result_can_never_pass_as_an_operational_result" time="0.264" /><testcase classname="tests.g03.test_g03_s02_model_runtime" name="test_an_absent_runtime_produces_unavailability_and_claims_no_qualification" time="0.263" /><testcase classname="tests.g03.test_g03_s02_projection" name="test_the_projection_distinguishes_every_state_of_one_capture" time="0.267"><failure message="assert None is not None">world = {'root': '/tmp/pytest-of-user/pytest-36/test_the_projection_distinguis0/allocation', 'store': &lt;services.g02.store.Sche...uman', memberships=(('*', None, 'OWNER'),), authenticated_at=1797687268), 'subject': 'usr-bee7aca634636bf1', ...}, ...}
+tmp_path = PosixPath('/tmp/pytest-of-user/pytest-36/test_the_projection_distinguis0')
+
+    def test_the_projection_distinguishes_every_state_of_one_capture(world, tmp_path):
+        lifecycle = S.lifecycle(world, tmp_path)
+        view = _projection(lifecycle)
+        # nothing admitted yet
+        assert view.project("capture:does-not-exist")["stage"] == P.STAGE_NOT_ADMITTED
+        # a receipt exists, but no job has been registered: durable, execution not started
+        ingested = lifecycle.ingest(binding=world["binding"], raw_bytes=S.jpeg_bytes())
+        assert view.project(ingested["capture_id"])["stage"] in (P.STAGE_DURABLE_RECEIPT,
+                                                                 P.STAGE_INFERENCE_PENDING)
+        # a job that is claimed but unpublished is "pending", not "available"
+        job = lifecycle.store.jobs()[0]
+        lifecycle.store.claim(job["job_id"], worker_id="g03-view", lease_s=1.0,
+                              moment=lifecycle.clock.utc())
+        pending = view.project(ingested["capture_id"])
+        assert pending["stage"] == P.STAGE_INFERENCE_PENDING
+        assert pending["label_visible"] is False and pending["result"] is None
+        assert pending["inference"]["claimed_by"] == "g03-view"
+        # after publication the projection shows the result with its classification
+        from datetime import timedelta
+    
+        lifecycle.store.recover_expired(moment=lifecycle.clock.utc() + timedelta(seconds=30))
+        lifecycle.run_inference(job["job_id"], worker_id="g03-view-2", lease_s=600.0)
+        published = view.project(ingested["capture_id"])
+        assert published["stage"] in (P.STAGE_RESULT_AVAILABLE, P.STAGE_INCONCLUSIVE,
+                                      P.STAGE_UNAVAILABLE)
+&gt;       assert published["result"] is not None
+E       assert None is not None
+
+tests/g03/test_g03_s02_projection.py:71: AssertionError</failure></testcase><testcase classname="tests.g03.test_g03_s02_projection" name="test_an_unavailable_capture_is_projected_as_unavailable_with_its_reason" time="0.280" /><testcase classname="tests.g03.test_g03_s02_projection" name="test_an_inconclusive_result_is_not_a_label" time="0.256" /><testcase classname="tests.g03.test_g03_s02_projection" name="test_a_retry_pending_job_is_projected_as_pending_not_as_a_result" time="0.268" /><testcase classname="tests.g03.test_g03_s02_projection" name="test_projection_uses_only_read_operations_and_leaves_both_stores_untouched" time="0.304" /><testcase classname="tests.g03.test_g03_s02_projection" name="test_the_projection_states_what_it_does_not_emit" time="0.271" /><testcase classname="tests.g03.test_g03_s02_projection" name="test_p6_correspondence_is_reported_only_where_it_was_actually_audited" time="0.239" /><testcase classname="tests.g03.test_g03_s02_projection" name="test_the_projection_vocabulary_is_stable_and_read_only" time="0.000" /><testcase classname="tests.g03.test_g03_s02_qualification" name="test_the_published_cp01_record_is_byte_identical_to_its_publication" time="0.000" /><testcase classname="tests.g03.test_g03_s02_qualification" name="test_the_cp02_record_references_the_cp01_record_and_adds_its_own_suites" time="0.002" /><testcase classname="tests.g03.test_g03_s02_qualification" name="test_a_red_required_suite_blocks_the_verdict" time="0.002" /><testcase classname="tests.g03.test_g03_s02_qualification" name="test_an_undeclared_operation_blocks_the_verdict" time="0.002" /><testcase classname="tests.g03.test_g03_s02_qualification" name="test_an_executed_model_is_only_accepted_with_byte_exact_attribution" time="0.003" /><testcase classname="tests.g03.test_g03_s02_qualification" name="test_a_modified_cp01_record_blocks_the_verdict" time="0.002" /><testcase classname="tests.g03.test_g03_s02_qualification" name="test_an_unexecuted_model_must_state_why_and_must_not_carry_a_label" time="0.002" /><testcase classname="tests.g03.test_g03_s02_qualification" name="test_the_real_census_observes_only_declared_operations_and_executes_the_model" time="0.300" /><testcase classname="tests.g03.test_g03_s02_qualification" name="test_the_reconciliation_names_what_only_cp02_observes" time="0.000" /><testcase classname="tests.g03.test_g03_s02r1_a6" name="test_one_shared_ledger_reconciles_every_authoritative_open" time="0.252" /><testcase classname="tests.g03.test_g03_s02r1_a6" name="test_the_population_covers_the_consumer_reads_and_the_delegated_guard" time="0.000" /><testcase classname="tests.g03.test_g03_s02r1_a6" name="test_a_byte_store_scan_is_observed_but_is_never_a_sqlite_open" time="0.001" /><testcase classname="tests.g03.test_g03_s02r1_a6" name="test_the_reconciler_refuses_a_population_that_does_not_conserve" time="0.000" /><testcase classname="tests.g03.test_g03_s02r1_a6" name="test_an_operation_that_is_not_declared_cannot_open_the_store" time="0.007" /><testcase classname="tests.g03.test_g03_s02r1_lifecycle" name="test_the_worker_recovers_a_job_after_a_death_and_publishes_it_once" time="0.613"><failure message="AssertionError: assert None is not None&#10; +  where None = result('infjob-e2b488aa432eac5afc2839cba848dc9b')&#10; +    where result = &lt;services.g03.store.G03Store object at 0x7f65a2d67e10&gt;.result&#10; +      where &lt;services.g03.store.G03Store object at 0x7f65a2d67e10&gt; = &lt;services.g03.lifecycle.CameraLifecycle object at 0x7f65a2d65b10&gt;.store">world = {'root': '/tmp/pytest-of-user/pytest-36/test_the_worker_recovers_a_job0/allocation', 'store': &lt;services.g02.store.Sche...uman', memberships=(('*', None, 'OWNER'),), authenticated_at=1797687270), 'subject': 'usr-de848cf576d17b47', ...}, ...}
+tmp_path = PosixPath('/tmp/pytest-of-user/pytest-36/test_the_worker_recovers_a_job0')
+
+    def test_the_worker_recovers_a_job_after_a_death_and_publishes_it_once(world, tmp_path):
+        stash = S.stash_world(world, str(tmp_path / "g03"))
+        child = _spawn(DIE_AFTER_RECEIPT, json.dumps({"stash": stash}))
+        out, err = child.communicate(timeout=240)
+        assert child.returncode == 9, err[-800:]
+        lifecycle = _parent(world, tmp_path, require_actual=False)
+        # the state the dead process left behind: a durable receipt, no job
+        assert lifecycle.store.receipt(world["binding"]["capture_id"]) is not None
+        assert lifecycle.store.jobs() == []
+        # the WORKER recovers it. No control calls recover_missing_inference_jobs here.
+        pass_result = lifecycle.worker_pass(worker_id="g03-recovery-worker")
+        assert len(pass_result["recovered_jobs"]) == 1
+        recovered_id = pass_result["recovered_jobs"][0]["job_id"]
+        assert recovered_id.startswith("infjob-")
+        # ... and the same pass went on to settle it: recovery and execution are one cycle
+        assert len(pass_result["outcomes"]) == 1
+        assert pass_result["outcomes"][0]["job_id"] == recovered_id
+&gt;       assert lifecycle.store.result(recovered_id) is not None
+E       AssertionError: assert None is not None
+E        +  where None = result('infjob-e2b488aa432eac5afc2839cba848dc9b')
+E        +    where result = &lt;services.g03.store.G03Store object at 0x7f65a2d67e10&gt;.result
+E        +      where &lt;services.g03.store.G03Store object at 0x7f65a2d67e10&gt; = &lt;services.g03.lifecycle.CameraLifecycle object at 0x7f65a2d65b10&gt;.store
+
+tests/g03/test_g03_s02r1_lifecycle.py:119: AssertionError</failure></testcase><testcase classname="tests.g03.test_g03_s02r1_lifecycle" name="test_a_worker_pass_also_returns_an_expired_claim_to_the_pool" time="0.284"><failure message="assert 0 == 1">world = {'root': '/tmp/pytest-of-user/pytest-36/test_a_worker_pass_also_return0/allocation', 'store': &lt;services.g02.store.Sche...uman', memberships=(('*', None, 'OWNER'),), authenticated_at=1797687271), 'subject': 'usr-85b356ef0d369d24', ...}, ...}
+tmp_path = PosixPath('/tmp/pytest-of-user/pytest-36/test_a_worker_pass_also_return0')
+
+    def test_a_worker_pass_also_returns_an_expired_claim_to_the_pool(world, tmp_path):
+        lifecycle = _parent(world, tmp_path, require_actual=False)
+        lifecycle.ingest(binding=world["binding"], raw_bytes=S.jpeg_bytes())
+        job_id = lifecycle.store.jobs()[0]["job_id"]
+        lifecycle.store.claim(job_id, worker_id="g03-doomed", lease_s=1.0,
+                              moment=lifecycle.clock.utc())
+        later = lifecycle.clock.utc() + timedelta(seconds=30)
+        lifecycle.store.recover_expired(moment=later)          # the deadline has now passed
+        result = lifecycle.worker_pass(worker_id="g03-live")
+        assert result["recovered_jobs"] == []
+        assert len(result["outcomes"]) &gt;= 1 and result["outcomes"][0]["job_id"] == job_id
+&gt;       assert result["published"] == 1
+E       assert 0 == 1
+
+tests/g03/test_g03_s02r1_lifecycle.py:141: AssertionError</failure></testcase><testcase classname="tests.g03.test_g03_s02r1_lifecycle" name="test_a_completion_delayed_past_its_lease_cannot_publish" time="3.309"><failure message="AssertionError: assert None is not None&#10; +  where None = result('infjob-c06c2104817e86247783300bbc71be0d')&#10; +    where result = &lt;services.g03.store.G03Store object at 0x7f65a4c83f10&gt;.result&#10; +      where &lt;services.g03.store.G03Store object at 0x7f65a4c83f10&gt; = &lt;services.g03.lifecycle.CameraLifecycle object at 0x7f65a4c80410&gt;.store">world = {'root': '/tmp/pytest-of-user/pytest-36/test_a_completion_delayed_past0/allocation', 'store': &lt;services.g02.store.Sche...uman', memberships=(('*', None, 'OWNER'),), authenticated_at=1797687271), 'subject': 'usr-5afafc218a87f2eb', ...}, ...}
+tmp_path = PosixPath('/tmp/pytest-of-user/pytest-36/test_a_completion_delayed_past0')
+
+    def test_a_completion_delayed_past_its_lease_cannot_publish(world, tmp_path):
+        """The pre-wait sample says the lease is live; the transactional clock says it is not."""
+        lifecycle = _parent(world, tmp_path, require_actual=False)
+        ingested = lifecycle.ingest(binding=world["binding"], raw_bytes=S.jpeg_bytes())
+        job_id = ingested["job_id"]
+        attempt = lifecycle.store.claim(job_id, worker_id="g03-slow", lease_s=1.0,
+                                        moment=lifecycle.clock.utc())
+        sampled = lifecycle.clock.utc()                 # taken BEFORE waiting for the lock
+        holder = _hold_lock(lifecycle.store.db_path, 3.0)
+        try:
+            assert json.loads(holder.stdout.readline())["held"] is True
+            with pytest.raises(G03Refused) as refused:
+                lifecycle.store.complete(job_id, attempt=attempt, state="SUCCEEDED",
+                                         payload={"prediction": {"label": "Healthy"}},
+                                         moment=sampled, now=lifecycle.clock.utc)
+        finally:
+            holder.communicate(timeout=60)
+        assert refused.value.code in (LEASE_EXPIRED_FENCED_OUT, FENCED_OUT), refused.value.code
+        assert lifecycle.store.result(job_id) is None
+        assert lifecycle.store.job(job_id)["state"] == "CLAIMED_OR_RUNNING"
+        # the same job is recoverable afterwards, and publishes exactly once
+        later = lifecycle.clock.utc() + timedelta(seconds=30)
+        assert lifecycle.store.recover_expired(moment=later)
+        replacement = lifecycle.run_inference(job_id, worker_id="g03-honest", lease_s=600.0)
+        assert replacement["job_id"] == job_id
+&gt;       assert lifecycle.store.result(job_id) is not None
+E       AssertionError: assert None is not None
+E        +  where None = result('infjob-c06c2104817e86247783300bbc71be0d')
+E        +    where result = &lt;services.g03.store.G03Store object at 0x7f65a4c83f10&gt;.result
+E        +      where &lt;services.g03.store.G03Store object at 0x7f65a4c83f10&gt; = &lt;services.g03.lifecycle.CameraLifecycle object at 0x7f65a4c80410&gt;.store
+
+tests/g03/test_g03_s02r1_lifecycle.py:172: AssertionError</failure></testcase><testcase classname="tests.g03.test_g03_s02r1_lifecycle" name="test_the_pre_wait_sample_alone_would_have_authorized_the_same_completion" time="3.333" /><testcase classname="tests.g03.test_g03_s02r1_lifecycle" name="test_a_capture_id_is_an_address_and_not_an_authorization" time="0.248" /><testcase classname="tests.g03.test_g03_s02r1_lifecycle" name="test_a_principal_without_the_scope_cannot_project_another_farms_capture" time="0.299" /><testcase classname="tests.g03.test_g03_s02r1_lifecycle" name="test_the_projection_module_is_not_consumed_outside_its_own_boundary" time="0.084" /></testsuite></testsuites>

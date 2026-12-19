@@ -1,0 +1,1488 @@
+{
+  "a6_campaign": {
+    "attestations": 53,
+    "delegated_class_observed": {
+      "g03-state-read": 4,
+      "g04-g02-handoff-read": 3
+    },
+    "failures": 0,
+    "observed_by_operation": {
+      "g03-state-read": 4,
+      "g04-g02-handoff-read": 3,
+      "g04-state-read": 32,
+      "g04-state-write": 14
+    },
+    "opens_declared": 53,
+    "opens_observed": 53,
+    "reconciled_class_observed": {
+      "g04-state-read": 32,
+      "g04-state-write": 14
+    },
+    "undeclared_observed": [],
+    "verdict_ok": true
+  },
+  "acceptance_flags": {
+    "G01_ACCEPTED": true,
+    "G02_ACCEPTED_BOUNDED": true,
+    "G03_ACCEPTED": "FALSE_PENDING_CANONICAL_QUALIFICATION",
+    "G03_CANONICAL_A06": "OPEN_ENVIRONMENT_BLOCKED",
+    "G04_ACCEPTED": "FALSE_PENDING_CENTRAL_REVIEW",
+    "G05_STARTED": false,
+    "G06_STARTED": false,
+    "GATE_FULL_ACCEPTED": false,
+    "GATE_SW_ACCEPTED": false,
+    "PHYSICAL_ENABLEMENT": false,
+    "TERM1_ACCEPTED": false
+  },
+  "artifact_version": "g04-r1-requirement-ledger/1",
+  "campaign": "GC-G04-S01-R1",
+  "consumer_contracts": {
+    "g02_consumer_contract": {
+      "kinds_consumed": [
+        "terminal_failure",
+        "blocked_dependency",
+        "outcome_uncertain",
+        "recovery"
+      ],
+      "producer_edits": "none",
+      "read_operation": "g04-g02-handoff-read (delegated, query_only, read-only on g02_audit)",
+      "recovery_use": "recovery is evidence for resolution, never an alert cause",
+      "unknown_kinds": "skipped by name, with the skip recorded in the admission report",
+      "version": "g02-p7-handoff/1"
+    },
+    "g03_projection_contract": {
+      "label_use": "G04 never shows a model label; it only alerts on degradation stages",
+      "producer_edits": "none",
+      "read_operation": "g03-state-read through G03's own G03Store durable reads (delegated, read-only, on G04's A6 ledger); the internal projection module is NOT imported, per G03's accepted boundary control",
+      "stages_consumed": [
+        "NO_ADMITTED_CAPTURE",
+        "PENDING_CAPTURE",
+        "DURABLE_UPLOAD_RECEIPT",
+        "INFERENCE_PENDING",
+        "INFERENCE_RETRY_PENDING",
+        "RESULT_AVAILABLE",
+        "INCONCLUSIVE",
+        "UNAVAILABLE_OR_DEGRADED",
+        "TERMINAL_FAILURE"
+      ],
+      "version": "g03-consumer-projection/1.0",
+      "yellow_trigger": "DURABLE_UPLOAD_RECEIPT/INFERENCE_PENDING within 2 s of the durable receipt; never an inference completion"
+    }
+  },
+  "correction_of": {
+    "artifact_version": "g04-requirement-ledger/1",
+    "campaign": "GC-G04-S01",
+    "entry_head": "f956c1e3f749bca8812e2f43666442437696a391",
+    "note": "S01's ledger is preserved unedited next door; this document re-executes its requirements and records what R1 changed."
+  },
+  "dependencies": [
+    {
+      "consequence": "G04 adopts P7's pure evidence adapter by pinned digest and its documented policy values only. It does not adopt P7 lifecycle, outbox or indicator stores, does not reuse P7 identifiers, and claims no P7 acceptance.",
+      "id": "G04-DEP-01",
+      "owner": "Central (P7 review)",
+      "state": "OPEN",
+      "summary": "P7's CP05 Independent Central disposition is still pending; P7 gates 0/1/4/7/9 remain open and all 18 P7 interface ids are synthetic/fixture-classed"
+    },
+    {
+      "consequence": "G04 binds producer farm/plot to allocation-configured tenant/crop/device labels (AllocationScope). A production deployment needs an accepted scope authority; until then the labels are candidate configuration.",
+      "id": "G04-DEP-02",
+      "owner": "P5/G01",
+      "state": "OPEN",
+      "summary": "No accepted scope authority supplies tenant/crop/device labels to an alerting consumer"
+    },
+    {
+      "consequence": "Delivery is exercised against an in-process provider double; provider-unavailable is a first-class outcome. No real push is claimed (real_push_delivery_claimed=false).",
+      "id": "G04-DEP-03",
+      "owner": "Deployment configuration",
+      "state": "OPEN",
+      "summary": "FCM (or any external provider) is not configured in this environment"
+    },
+    {
+      "consequence": "G04 maps its operations onto existing permissions (inventory:read, device:manage) rather than extending the accepted matrix. A production alerts:* permission needs an owner-approved G01 extension; the smallest proposed delta is recorded here and NOT applied.",
+      "id": "G04-DEP-04",
+      "owner": "G01 owner (Central)",
+      "proposed_delta": "add `alerts:read` and `alerts:act` to G01's PERMISSION_MATRIX with viewer=alerts:read, operator=alerts:read+alerts:act, owner=both, and re-derive the accepted matrix digest; no other G01 change.",
+      "state": "OPEN",
+      "summary": "G01's accepted permission matrix has no alert permissions (14 permissions, roles owner/operator/viewer)"
+    },
+    {
+      "consequence": "G04 emits indicator *intent* only. No GPIO, no firmware, no device binding, and no claim that a node displayed anything (physical_enablement=false).",
+      "id": "G04-DEP-05",
+      "owner": "P4/Central",
+      "state": "OPEN",
+      "summary": "P4's per-node indicator contract remains a proposal (`p2-g04-proposed/1.0.0`)"
+    },
+    {
+      "consequence": "Severity mapping, 300 s dedup window, 20-admission storm limit, 900 s freshness bound and the S1/S2 assignment are declared in services/g04/constants.py and marked candidate policy. Approval is required before production use.",
+      "id": "G04-DEP-06",
+      "owner": "Central / operations owner",
+      "state": "OPEN",
+      "summary": "Alert policy numbers are candidate policy, not owner-approved"
+    },
+    {
+      "consequence": "G04's qualification is bounded engineering evidence in the sandbox runtime. It does not qualify G03, does not satisfy the canonical A06 requirement, and cannot substitute for it.",
+      "id": "G04-DEP-07",
+      "owner": "Central / P1 runtime",
+      "state": "OPEN_ENVIRONMENT_BLOCKED",
+      "summary": "G03's canonical A06 qualification remains environment-blocked (payload unrecoverable, host floors unmet)"
+    },
+    {
+      "consequence": "The consumer maps the four accepted kinds and skips unknown ones by name; a handoff version change requires re-running the CP02 controls.",
+      "id": "G04-DEP-08",
+      "owner": "G02",
+      "state": "MONITORED",
+      "summary": "G02 handoff consumption depends on `g02-p7-handoff/1` as accepted"
+    },
+    {
+      "consequence": "G04 reads through G03's own ConsumerProjection and treats stage names as opaque labels; a G03 contract change requires re-running the CP02 controls.",
+      "id": "G04-DEP-09",
+      "owner": "G03",
+      "state": "MONITORED",
+      "summary": "G03 projection consumption depends on `g03-consumer-projection/1.0`"
+    },
+    {
+      "consequence": "G04 does not import it. G04 reads the same durable rows G03's projection reads (`g03_capture`, `g03_receipt`) through G03's own accepted `G03Store` on G04's A6 ledger, and derives the published stage labels with an explicit crosswalk that a test pins against G03's own projection output. A production consumer contract would be cleaner; that needs a G03 owner decision.",
+      "id": "G04-DEP-11",
+      "owner": "G03 owner (Central)",
+      "proposed_delta": "G03 exposes an accepted read-only consumer entry point (for example `services/g03/consumer.py` re-exporting stage labels plus a receipt view) and widens its boundary control to name the sanctioned consumers; no G03 behaviour change and no schema change.",
+      "state": "OPEN",
+      "summary": "G03's accepted boundary control forbids any service outside G03 from importing `services/g03/projection.py`"
+    },
+    {
+      "consequence": "BEGIN IMMEDIATE serialisation, WAL, hash-chained audit and lease recovery are exercised for one host with concurrent threads. Multi-host or multi-writer-over-network operation is out of scope and is not claimed.",
+      "id": "G04-DEP-10",
+      "owner": "G04",
+      "state": "BOUNDED",
+      "summary": "Durability is a single SQLite file on one host"
+    },
+    {
+      "consequence": "R1.1 resolution requires that record. Where it is absent the incident stays open and the refusal names this dependency; G02's store was not edited (`test_without_durable_readback_resolution_is_refused_and_the_dependency_named`).",
+      "id": "G04-DEP-12",
+      "owner": "G02",
+      "state": "OPEN",
+      "summary": "G02's durable audit does not carry a producer-emitted recovery record for every incident class G04 can admit"
+    },
+    {
+      "consequence": "R1.2 yellow and health evidence are read from G03's durable rows and the receipt is verified per read. No consumer-contract adoption is claimed; the contract-level dependency stays G04-DEP-09.",
+      "id": "G04-DEP-13",
+      "owner": "G03",
+      "state": "OPEN",
+      "summary": "G03 exposes capture and receipt rows through its store (`G03Store`); no accepted public consumer contract is adopted by an alerting consumer"
+    },
+    {
+      "consequence": "No F02 sensor-fault integration is claimed anywhere in this cycle's evidence, in either direction.",
+      "id": "G04-DEP-14",
+      "owner": "F02 / Central",
+      "state": "OPEN",
+      "summary": "No F02 sensor-fault producer is integrated with G04: `f02c.liveness` states are mapped through the pinned P7 vocabulary, which is a mapping control, not an integration"
+    },
+    {
+      "consequence": "Every intent carries `physical_actuation_performed=false`; `PHYSICAL_ENABLEMENT=FALSE` is unchanged by R1.",
+      "id": "G04-DEP-15",
+      "owner": "P4 / G05",
+      "state": "MONITORED",
+      "summary": "Indicators remain intent-only: the per-node indicator contract is still the proposal `p2-g04-proposed/1.0.0` and no actuation path exists"
+    },
+    {
+      "consequence": "`real_push_delivery_claimed=false`. What R1.3 adds is that a revoked recipient's queued *and* provider-unavailable intents are terminated rather than left claimable; it adds no channel. Refines G04-DEP-03.",
+      "id": "G04-DEP-16",
+      "owner": "Deployment configuration",
+      "state": "OPEN",
+      "summary": "No external notification channel exists; delivery is exercised against an in-process provider double"
+    }
+  ],
+  "exclusions": [
+    "no physical actuation: no GPIO, no firmware, no device write path (PHYSICAL_ENABLEMENT=false)",
+    "no external delivery channel activation: no FCM credentials, no provider configured",
+    "no scheduling, capture, inference or admission logic: G04 is a consumer of G02 and G03",
+    "no modification of G01/G02/G03/F01-F05/A6 or any P7 producer implementation",
+    "no G05, G06, TERM1, gate-level or integrated acceptance activity",
+    "no merge, deployment, or protected-ref modification"
+  ],
+  "executed_evidence": {
+    "controls": "G04_R1_CONTROLS.json",
+    "junit": [
+      "JUNIT_G04_R1_CONTROLS.xml",
+      "JUNIT_G03_R1_REGRESSION.xml"
+    ],
+    "result_classes": {
+      "executed-failed": 0,
+      "executed-passed": 109
+    }
+  },
+  "g03_regression": {
+    "entry_head_comparison": {
+      "available": true,
+      "baseline_failed": 14,
+      "baseline_failed_ids": [
+        "tests/g03/test_g03_s02_authority_ordering.py::test_a_result_cannot_be_republished_after_a_revocation",
+        "tests/g03/test_g03_s02_durability.py::test_a_dead_attempt_cannot_publish_after_the_job_moved_on",
+        "tests/g03/test_g03_s02_durability.py::test_a_death_between_the_receipt_and_the_job_recovers_exactly_one_job",
+        "tests/g03/test_g03_s02_durability.py::test_a_death_during_inference_leaves_an_expired_claim_that_a_replacement_can_take",
+        "tests/g03/test_g03_s02_durability.py::test_publication_happens_exactly_once_across_death_recovery_and_replacement",
+        "tests/g03/test_g03_s02_durability.py::test_two_processes_uploading_identical_bytes_produce_one_receipt_and_one_job",
+        "tests/g03/test_g03_s02_model_runtime.py::test_a_reordered_class_map_is_refused_rather_than_reindexed",
+        "tests/g03/test_g03_s02_model_runtime.py::test_an_operational_prediction_carries_the_exact_image_and_runtime_identity",
+        "tests/g03/test_g03_s02_model_runtime.py::test_scoring_different_bytes_yields_a_different_image_digest",
+        "tests/g03/test_g03_s02_model_runtime.py::test_the_runtime_identity_reports_its_own_deviations",
+        "tests/g03/test_g03_s02_projection.py::test_the_projection_distinguishes_every_state_of_one_capture",
+        "tests/g03/test_g03_s02r1_lifecycle.py::test_a_completion_delayed_past_its_lease_cannot_publish",
+        "tests/g03/test_g03_s02r1_lifecycle.py::test_a_worker_pass_also_returns_an_expired_claim_to_the_pool",
+        "tests/g03/test_g03_s02r1_lifecycle.py::test_the_worker_recovers_a_job_after_a_death_and_publishes_it_once"
+      ],
+      "current_failed": 14,
+      "entry_head": "f956c1e3f749bca8812e2f43666442437696a391",
+      "failures_no_longer_reproducing": [],
+      "identical": true,
+      "new_failures_attributable_to_r1": []
+    },
+    "environment": {
+      "available": true,
+      "missing_modules": [
+        "torch",
+        "ultralytics"
+      ],
+      "runtime_available": false
+    },
+    "interpretation": "G03's model-runtime tests cannot execute in this sandbox (`MODEL_RUNTIME_UNAVAILABLE`); the ENTRY_HEAD worktree run fails the identical set, so R1 owns none of them. This is the same OPEN_ENVIRONMENT_BLOCKED condition already recorded for G03, not a new regression.",
+    "pytest_exit_code": 1,
+    "result_classes": {
+      "executed-failed": 14,
+      "executed-passed": 102
+    },
+    "stdout_tail": [
+      "FAILED tests/g03/test_g03_s02_model_runtime.py::test_an_operational_prediction_carries_the_exact_image_and_runtime_identity",
+      "FAILED tests/g03/test_g03_s02_model_runtime.py::test_scoring_different_bytes_yields_a_different_image_digest",
+      "FAILED tests/g03/test_g03_s02_model_runtime.py::test_the_runtime_identity_reports_its_own_deviations",
+      "FAILED tests/g03/test_g03_s02_projection.py::test_the_projection_distinguishes_every_state_of_one_capture",
+      "FAILED tests/g03/test_g03_s02r1_lifecycle.py::test_the_worker_recovers_a_job_after_a_death_and_publishes_it_once",
+      "FAILED tests/g03/test_g03_s02r1_lifecycle.py::test_a_worker_pass_also_returns_an_expired_claim_to_the_pool",
+      "FAILED tests/g03/test_g03_s02r1_lifecycle.py::test_a_completion_delayed_past_its_lease_cannot_publish",
+      "14 failed, 102 passed in 38.65s"
+    ]
+  },
+  "honest_tiers": {
+    "canonical_runtime_claimed": false,
+    "f02_sensor_fault_integration_claimed": false,
+    "fcm_configured": false,
+    "g03_public_consumer_contract_adoption_claimed": false,
+    "indicator_hardware_actuation_claimed": false,
+    "model_qualification_claimed": false,
+    "physical_capture_claimed": false,
+    "real_push_delivery_claimed": false
+  },
+  "p7_adoption": {
+    "adopted_policy": {
+      "MAX_ATTEMPTS": {
+        "source": "cp03_outbox.py:MAX_ATTEMPTS",
+        "value": 4
+      },
+      "RETRY_BACKOFF_SECONDS": {
+        "source": "cp03_outbox.py:RETRY_BACKOFF_SECONDS",
+        "value": [
+          5,
+          10,
+          20
+        ]
+      },
+      "YELLOW_DURATION_SECONDS": {
+        "source": "cp04_indicators.py:YELLOW_DURATION_SECONDS",
+        "value": 2
+      },
+      "candidate_identity": {
+        "source": "adapter.py:build_notification_candidate",
+        "value": "p7-evidence-candidate/1 (scope + producer-owned source identity; state excluded)"
+      },
+      "delivery_vocabulary": {
+        "source": "adapter.py:DeliveryState",
+        "value": [
+          "not_attempted",
+          "queued",
+          "provider_accepted",
+          "delivered",
+          "provider_error",
+          "unknown"
+        ]
+      }
+    },
+    "executed": [
+      "adapter.py"
+    ],
+    "files": {
+      "adapter.py": {
+        "bytes": 8757,
+        "matches_pin": true,
+        "name": "adapter.py",
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/parallel/p7_alerts_notifications/adapter.py",
+        "sha256": "3eb90d1ff577ab876171b43838984d0b505b07a2078b93c8b22220aa3ce561bc"
+      },
+      "cp02_lifecycle.py": {
+        "bytes": 97539,
+        "matches_pin": true,
+        "name": "cp02_lifecycle.py",
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/parallel/p7_alerts_notifications/cp02_lifecycle.py",
+        "sha256": "8a215cdbb954a890e4dbd20a5866260157ec7bd37c6cca9f79b727d87c36e589"
+      },
+      "cp03_outbox.py": {
+        "bytes": 144302,
+        "matches_pin": true,
+        "name": "cp03_outbox.py",
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/parallel/p7_alerts_notifications/cp03_outbox.py",
+        "sha256": "c808190891ce564f3e73e3275e1daa19d1cf1e05422cfe1fdf41742de32118a1"
+      },
+      "cp04_indicators.py": {
+        "bytes": 154430,
+        "matches_pin": true,
+        "name": "cp04_indicators.py",
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/parallel/p7_alerts_notifications/cp04_indicators.py",
+        "sha256": "010316de81d16bd92c9afef32751fc88508bdcfdd96f0b2bf0b24ab299a36c38"
+      }
+    },
+    "not_adopted": [
+      "cp02_lifecycle.py durable lifecycle (fixture-classed, disposable schema v1)",
+      "cp03_outbox.py outbox engine (fixture identifier grammar, synthetic destinations)",
+      "cp04_indicators.py store and DTOs (fixture principals, synthetic receipts)"
+    ],
+    "p7_ref": "dbad70eb21ea8e12644b78b600b69e34ee35cf97",
+    "policy_only": [
+      "cp03_outbox.py",
+      "cp04_indicators.py",
+      "cp02_lifecycle.py"
+    ],
+    "reason_not_adopted": "P7 adoption gate 4 and CP04's own record state that fixture receipts and synthetic principals cannot substitute for accepted contracts; importing that machinery into a product path would launder fixtures into production"
+  },
+  "r1_requirements": [
+    {
+      "checks": [
+        {
+          "check": "test_a_caller_supplied_recovery_fact_is_not_accepted_at_all",
+          "detail": "",
+          "result": "executed-passed",
+          "seconds": 0.049
+        },
+        {
+          "check": "test_an_unrelated_recovery_in_the_same_plot_resolves_nothing",
+          "detail": "",
+          "result": "executed-passed",
+          "seconds": 0.061
+        },
+        {
+          "check": "test_a_recovery_recorded_before_the_fault_is_not_causal",
+          "detail": "",
+          "result": "executed-passed",
+          "seconds": 0.049
+        },
+        {
+          "check": "test_a_recovery_older_than_the_bound_is_stale",
+          "detail": "",
+          "result": "executed-passed",
+          "seconds": 0.049
+        },
+        {
+          "check": "test_a_future_dated_recovery_is_refused",
+          "detail": "",
+          "result": "executed-passed",
+          "seconds": 0.051
+        },
+        {
+          "check": "test_a_tampered_event_identity_is_refused",
+          "detail": "",
+          "result": "executed-passed",
+          "seconds": 0.052
+        },
+        {
+          "check": "test_a_recovery_from_another_contract_version_is_refused",
+          "detail": "",
+          "result": "executed-passed",
+          "seconds": 0.049
+        },
+        {
+          "check": "test_a_recovery_from_a_foreign_scope_is_refused",
+          "detail": "",
+          "result": "executed-passed",
+          "seconds": 0.049
+        },
+        {
+          "check": "test_without_durable_readback_resolution_is_refused_and_the_dependency_named",
+          "detail": "",
+          "result": "executed-passed",
+          "seconds": 0.015
+        },
+        {
+          "check": "test_the_evidence_reader_returns_provenance_for_the_durable_row",
+          "detail": "",
+          "result": "executed-passed",
+          "seconds": 0.027
+        }
+      ],
+      "id": "G04-R1.1",
+      "status": "executed-passed",
+      "superseded_checks": [],
+      "title": "Resolution needs durable producer readback, exact correspondence, scope, event identity/version and causal order -- never a caller label"
+    },
+    {
+      "checks": [
+        {
+          "check": "test_an_open_s1_alert_turns_the_intent_red_and_the_buzzer_critical",
+          "detail": "",
+          "result": "executed-passed",
+          "seconds": 0.015
+        },
+        {
+          "check": "test_muting_one_critical_incident_does_not_silence_another",
+          "detail": "",
+          "result": "executed-passed",
+          "seconds": 0.03
+        },
+        {
+          "check": "test_acknowledging_does_not_silence_the_buzzer",
+          "detail": "",
+          "result": "executed-passed",
+          "seconds": 0.018
+        },
+        {
+          "check": "test_a_single_available_fact_is_not_green",
+          "detail": "",
+          "result": "executed-passed",
+          "seconds": 0.01
+        },
+        {
+          "check": "test_a_fresh_reading_observed_48_hours_ago_is_not_healthy",
+          "detail": "",
+          "result": "executed-passed",
+          "seconds": 0.01
+        },
+        {
+          "check": "test_complete_fresh_attributed_in_scope_evidence_is_green",
+          "detail": "",
+          "result": "executed-passed",
+          "seconds": 0.01
+        },
+        {
+          "check": "test_foreign_scope_future_timestamp_and_missing_producer_all_refuse_green",
+          "detail": "",
+          "result": "executed-passed",
+          "seconds": 0.016
+        },
+        {
+          "check": "test_unknown_timestamp_fails_closed",
+          "detail": "",
+          "result": "executed-passed",
+          "seconds": 0.011
+        },
+        {
+          "check": "test_yellow_requires_durable_receipt_readback_not_a_caller_projection",
+          "detail": "",
+          "result": "executed-passed",
+          "seconds": 0.238
+        },
+        {
+          "check": "test_yellow_in_the_nodes_own_scope_inside_the_absolute_window",
+          "detail": "",
+          "result": "executed-passed",
+          "seconds": 0.011
+        },
+        {
+          "check": "test_repeated_evaluation_does_not_extend_the_receipt_window",
+          "detail": "",
+          "result": "executed-passed",
+          "seconds": 0.02
+        },
+        {
+          "check": "test_a_foreign_node_scope_gets_no_yellow",
+          "detail": "",
+          "result": "executed-passed",
+          "seconds": 0.011
+        },
+        {
+          "check": "test_an_unknown_capture_and_an_unconfigured_g03_root_both_fail_closed",
+          "detail": "",
+          "result": "executed-passed",
+          "seconds": 0.014
+        },
+        {
+          "check": "test_inference_completion_is_not_yellow",
+          "detail": "",
+          "result": "executed-passed",
+          "seconds": 0.023
+        },
+        {
+          "check": "test_the_intent_never_mutates_the_alert_it_reports_on",
+          "detail": "",
+          "result": "executed-passed",
+          "seconds": 0.017
+        },
+        {
+          "check": "test_an_intent_needs_a_node_and_a_tenant_scope_still_binds_it",
+          "detail": "",
+          "result": "executed-passed",
+          "seconds": 0.018
+        }
+      ],
+      "id": "G04-R1.2",
+      "status": "executed-passed",
+      "superseded_checks": [],
+      "title": "Indicator truth and scope: green needs the complete fresh authoritative set, yellow needs a verified durable receipt in an absolute 2 s window, mute is per-incident, everything unknown fails closed"
+    },
+    {
+      "checks": [
+        {
+          "check": "test_operational_actions_without_an_authority_are_refused",
+          "detail": "",
+          "result": "executed-passed",
+          "seconds": 0.014
+        },
+        {
+          "check": "test_an_authority_that_denies_the_permission_is_refused",
+          "detail": "",
+          "result": "executed-passed",
+          "seconds": 0.013
+        },
+        {
+          "check": "test_a_revoked_actor_is_refused",
+          "detail": "",
+          "result": "executed-passed",
+          "seconds": 0.013
+        },
+        {
+          "check": "test_a_synthetic_authority_is_usable_but_labelled_in_the_audit_trail",
+          "detail": "",
+          "result": "executed-passed",
+          "seconds": 0.022
+        },
+        {
+          "check": "test_the_real_g01_authority_is_recorded_as_operational",
+          "detail": "",
+          "result": "executed-passed",
+          "seconds": 0.126
+        },
+        {
+          "check": "test_a_recipient_revoked_after_queueing_is_not_dispatched",
+          "detail": "",
+          "result": "executed-passed",
+          "seconds": 0.021
+        },
+        {
+          "check": "test_authority_revoked_after_queueing_stops_the_dispatch",
+          "detail": "",
+          "result": "executed-passed",
+          "seconds": 0.192
+        },
+        {
+          "check": "test_provider_unavailable_intents_are_terminated_on_revocation",
+          "detail": "",
+          "result": "executed-passed",
+          "seconds": 0.024
+        },
+        {
+          "check": "test_a_leased_intent_is_terminated_on_revocation_and_never_dispatched",
+          "detail": "",
+          "result": "executed-passed",
+          "seconds": 0.02
+        },
+        {
+          "check": "test_the_synthetic_fixture_gate_is_explicit_in_the_authority_record",
+          "detail": "",
+          "result": "executed-passed",
+          "seconds": 0.0
+        }
+      ],
+      "id": "G04-R1.3a",
+      "status": "executed-passed",
+      "superseded_checks": [],
+      "title": "No unguarded operational authority: refusal without an authority, a labelled synthetic fixture, revalidation of registration *and* current authority before dispatch, and no dispatch to a revoked recipient"
+    },
+    {
+      "checks": [
+        {
+          "check": "test_a_reclaimed_intent_refuses_the_previous_claims_completion",
+          "detail": "",
+          "result": "executed-passed",
+          "seconds": 0.024
+        },
+        {
+          "check": "test_a_completion_after_the_claim_deadline_is_refused",
+          "detail": "",
+          "result": "executed-passed",
+          "seconds": 0.019
+        },
+        {
+          "check": "test_two_workers_racing_for_one_intent_never_both_win",
+          "detail": "",
+          "result": "executed-passed",
+          "seconds": 0.022
+        },
+        {
+          "check": "test_concurrent_duplicate_admission_is_one_alert_many_occurrences",
+          "detail": "",
+          "result": "executed-passed",
+          "seconds": 0.071
+        },
+        {
+          "check": "test_concurrent_distinct_admissions_all_land",
+          "detail": "",
+          "result": "executed-passed",
+          "seconds": 0.044
+        },
+        {
+          "check": "test_a_stale_state_transition_is_refused",
+          "detail": "",
+          "result": "executed-passed",
+          "seconds": 0.021
+        },
+        {
+          "check": "test_concurrent_acknowledgements_admit_exactly_one",
+          "detail": "",
+          "result": "executed-passed",
+          "seconds": 0.022
+        },
+        {
+          "check": "test_a_resolution_cannot_overwrite_a_newer_transition",
+          "detail": "",
+          "result": "executed-passed",
+          "seconds": 0.057
+        }
+      ],
+      "id": "G04-R1.3b",
+      "status": "executed-passed",
+      "superseded_checks": [],
+      "title": "Claim fencing by claim identity and deadline, transactional duplicate admission and occurrence accounting, and transitions protected from stale concurrent ops -- shown causally with threads, not sequentially"
+    },
+    {
+      "checks": [
+        {
+          "check": "test_no_g04_module_opens_a_database_outside_instrumentation",
+          "detail": "",
+          "result": "executed-passed",
+          "seconds": 0.021
+        },
+        {
+          "check": "test_reading_g02_without_the_managed_opener_is_refused",
+          "detail": "",
+          "result": "executed-passed",
+          "seconds": 0.026
+        },
+        {
+          "check": "test_a_lifecycle_without_an_explicit_opener_still_uses_the_accepted_one",
+          "detail": "",
+          "result": "executed-passed",
+          "seconds": 0.044
+        },
+        {
+          "check": "test_g03_reads_are_visible_in_the_delegated_class",
+          "detail": "",
+          "result": "executed-passed",
+          "seconds": 0.239
+        },
+        {
+          "check": "test_the_declared_population_includes_every_delegated_operation",
+          "detail": "",
+          "result": "executed-passed",
+          "seconds": 0.0
+        }
+      ],
+      "id": "G04-R1.4",
+      "status": "executed-passed",
+      "superseded_checks": [],
+      "title": "A6 boundary: no raw sqlite3 open in G04, a missing managed opener is a refusal, delegated reads carry the owner's operation id, and the declared population is the reconciled population"
+    }
+  ],
+  "requirement_accounting": [
+    {
+      "basis": [
+        "services/g01/identity.py:G01Authority, VerifiedActor",
+        "tests/g04/test_g04_r1_authority.py::test_the_real_g01_authority_is_recorded_as_operational"
+      ],
+      "claim": "Operational authority is the accepted G01 authority, re-derived per action",
+      "class": "real-integrated",
+      "not_shown": "G01's accepted permission matrix has no alert permissions (G04-DEP-04); the harness grants `inventory:read` to the operator. The gate is real, the permission name is borrowed, and that is recorded rather than hidden."
+    },
+    {
+      "basis": [
+        "tests/g04/test_g04_consumers.py::test_g02_handoffs_are_read_only_from_the_accepted_store",
+        "tests/g04/test_g04_r1_a6_boundary.py::test_a_lifecycle_without_an_explicit_opener_still_uses_the_accepted_one"
+      ],
+      "claim": "G02 handoffs are read from the accepted G02 store through the accepted opener",
+      "class": "real-integrated",
+      "not_shown": "the producer side is untouched: G04 still cannot make G02 emit a recovery record it does not emit (G04-DEP-12)."
+    },
+    {
+      "basis": [
+        "tests/g04/test_g04_indicators.py::test_yellow_in_the_nodes_own_scope_inside_the_absolute_window",
+        "tests/g04/test_g04_r1_a6_boundary.py::test_g03_reads_are_visible_in_the_delegated_class"
+      ],
+      "claim": "G03 capture/receipt evidence and the 2 s yellow window come from G03's durable rows",
+      "class": "real-integrated",
+      "not_shown": "the inference runtime is absent (`torch`, `ultralytics`), so the *model* stage is exercised through G03's own stage logic, not through a qualified model; `G03_CANONICAL_A06=OPEN_ENVIRONMENT_BLOCKED` stands."
+    },
+    {
+      "basis": [
+        "tests/g04/test_g04_consumers.py::test_the_stage_crosswalk_agrees_with_g03s_own_projection"
+      ],
+      "claim": "The stage crosswalk agrees with G03's own projection",
+      "class": "real-integrated-with-test-only-import",
+      "not_shown": "`services/g03/projection.py` is imported in the *test* only, to compare answers. No G04 service module imports it (G04-DEP-11 stays open and enforced)."
+    },
+    {
+      "basis": [
+        "services/g04/p7_adoption.py",
+        "tests/g04/test_g04_contracts.py::test_adapter_is_executed_from_the_pinned_ref_not_copied_into_the_lane"
+      ],
+      "claim": "Alert identity and delivery vocabulary follow the pinned P7 adapter",
+      "class": "executed-by-digest-from-pinned-ref",
+      "not_shown": "P7's CP05 disposition is pending, its gates 0/1/4/7/9 remain open and all 18 interface ids are synthetic-classed (G04-DEP-01). No P7 acceptance claimed."
+    },
+    {
+      "basis": [
+        "services/g04/a6.py:MemoryDispatcher",
+        "tests/g04/test_g04_outbox.py",
+        "tests/g04/test_g04_r1_authority.py::test_provider_unavailable_intents_are_terminated_on_revocation"
+      ],
+      "claim": "Notification intent, retry, backoff, terminal failure and revocation",
+      "class": "synthetic-control",
+      "not_shown": "FCM is not configured, so nothing here is evidence of push delivery (G04-DEP-03/G04-DEP-16). `DELIVERED` means the double said `delivered`."
+    },
+    {
+      "basis": [
+        "tests/g04/test_g04_indicators.py::test_muting_one_critical_incident_does_not_silence_another"
+      ],
+      "claim": "Indicator intent under mute, ack and outstanding criticals",
+      "class": "synthetic-control",
+      "not_shown": "intent-only: no lamp, buzzer or relay is driven (G04-DEP-15, PHYSICAL_ENABLEMENT=FALSE)."
+    },
+    {
+      "basis": [],
+      "claim": "F02 sensor-fault integration",
+      "class": "not-claimed",
+      "not_shown": "absent: `f02c.liveness` is mapped through the pinned P7 vocabulary as a mapping control only (G04-DEP-14)."
+    },
+    {
+      "basis": [],
+      "claim": "Approved scope authority for tenant/crop/device labels",
+      "class": "not-claimed",
+      "not_shown": "the labels are candidate allocation configuration (G04-DEP-02)."
+    },
+    {
+      "basis": [],
+      "claim": "G03 public consumer-contract adoption",
+      "class": "not-claimed",
+      "not_shown": "evidence is read from G03's durable store; no contract is adopted (G04-DEP-13)."
+    },
+    {
+      "basis": [],
+      "claim": "Canonical P1 runtime / G03 canonical A06 qualification",
+      "class": "not-claimed",
+      "not_shown": "the payload is unrecoverable and the host floors are unmet (G04-DEP-07, `G03_CANONICAL_A06=OPEN_ENVIRONMENT_BLOCKED`)."
+    }
+  ],
+  "requirements": [
+    {
+      "checks": [
+        {
+          "check": "test_g04_contracts.py::test_pinned_p7_blobs_match_their_recorded_digests",
+          "detail": "",
+          "result": "executed-passed",
+          "seconds": 0.064
+        },
+        {
+          "check": "test_g04_contracts.py::test_adapter_is_executed_from_the_pinned_ref_not_copied_into_the_lane",
+          "detail": "",
+          "result": "executed-passed",
+          "seconds": 0.0
+        },
+        {
+          "check": "test_g04_contracts.py::test_adoption_record_states_what_was_not_adopted_and_why",
+          "detail": "",
+          "result": "executed-passed",
+          "seconds": 0.063
+        }
+      ],
+      "id": "G04-R01",
+      "status": "executed-passed",
+      "superseded_checks": [],
+      "title": "P7 adoption is by identity and refuses an unverified component"
+    },
+    {
+      "checks": [
+        {
+          "check": "test_g04_contracts.py::test_candidate_identity_excludes_state_so_a_conflicting_replay_cannot_be_a_new_event",
+          "detail": "",
+          "result": "executed-passed",
+          "seconds": 0.0
+        },
+        {
+          "check": "test_g04_contracts.py::test_candidate_identity_separates_scope_and_tenant",
+          "detail": "",
+          "result": "executed-passed",
+          "seconds": 0.0
+        },
+        {
+          "check": "test_g04_contracts.py::test_p7_vocabulary_is_enforced_for_f02c_families",
+          "detail": "",
+          "result": "executed-passed",
+          "seconds": 0.0
+        }
+      ],
+      "id": "G04-R02",
+      "status": "executed-passed",
+      "superseded_checks": [],
+      "title": "Alert identity is deterministic and excludes producer state"
+    },
+    {
+      "checks": [
+        {
+          "check": "test_g04_lifecycle.py::test_admission_creates_alert_incident_and_outbox_intent_in_one_transaction",
+          "detail": "",
+          "result": "executed-passed",
+          "seconds": 0.016
+        },
+        {
+          "check": "test_g04_lifecycle.py::test_a_failure_mid_transaction_leaves_no_alert_and_no_notification",
+          "detail": "",
+          "result": "executed-passed",
+          "seconds": 0.038
+        },
+        {
+          "check": "test_g04_lifecycle.py::test_recipients_are_scoped_and_cross_scope_delivery_is_not_enqueued",
+          "detail": "",
+          "result": "executed-passed",
+          "seconds": 0.025
+        },
+        {
+          "check": "test_g04_lifecycle.py::test_a_revoked_recipient_receives_nothing_new",
+          "detail": "",
+          "result": "executed-passed",
+          "seconds": 0.021
+        }
+      ],
+      "id": "G04-R03",
+      "status": "executed-passed",
+      "superseded_checks": [],
+      "title": "Alert admission is durable, atomic with its notifications, and scoped"
+    },
+    {
+      "checks": [
+        {
+          "check": "test_g04_lifecycle.py::test_the_same_event_replayed_is_one_alert_and_the_replay_is_recorded",
+          "detail": "",
+          "result": "executed-passed",
+          "seconds": 0.019
+        },
+        {
+          "check": "test_g04_lifecycle.py::test_a_conflicting_replay_with_a_different_state_is_still_the_same_event",
+          "detail": "",
+          "result": "executed-passed",
+          "seconds": 0.018
+        },
+        {
+          "check": "test_g04_lifecycle.py::test_distinct_producer_events_are_distinct_alerts",
+          "detail": "",
+          "result": "executed-passed",
+          "seconds": 0.02
+        },
+        {
+          "check": "test_g04_lifecycle.py::test_a_storm_is_suppressed_without_losing_the_first_cause",
+          "detail": "",
+          "result": "executed-passed",
+          "seconds": 0.126
+        }
+      ],
+      "id": "G04-R04",
+      "status": "executed-passed",
+      "superseded_checks": [],
+      "title": "Replay is deduplicated; distinct events are not merged; storms are suppressed without losing the cause"
+    },
+    {
+      "checks": [
+        {
+          "check": "test_g04_lifecycle.py::test_an_acknowledgement_does_not_resolve_and_the_incident_stays_open",
+          "detail": "",
+          "result": "executed-passed",
+          "seconds": 0.019
+        },
+        {
+          "check": "test_g04_r1_authenticity.py::test_a_caller_supplied_recovery_fact_is_not_accepted_at_all",
+          "detail": "",
+          "result": "executed-passed",
+          "supersedes": "test_g04_lifecycle.py::test_resolution_requires_producer_emitted_recovery_evidence"
+        },
+        {
+          "check": "test_g04_r1_authenticity.py::test_without_durable_readback_resolution_is_refused_and_the_dependency_named",
+          "detail": "",
+          "result": "executed-passed",
+          "supersedes": "test_g04_lifecycle.py::test_resolution_requires_producer_emitted_recovery_evidence"
+        },
+        {
+          "check": "test_g04_r1_authenticity.py::test_a_recovery_from_a_foreign_scope_is_refused",
+          "detail": "",
+          "result": "executed-passed",
+          "supersedes": "test_g04_lifecycle.py::test_recovery_evidence_must_match_the_alert_scope"
+        },
+        {
+          "check": "test_g04_lifecycle.py::test_mute_is_independent_of_resolution_and_of_the_alert_state",
+          "detail": "",
+          "result": "executed-passed",
+          "seconds": 0.054
+        }
+      ],
+      "id": "G04-R05",
+      "status": "executed-passed",
+      "superseded_checks": [
+        {
+          "replaced_by": [
+            "test_g04_r1_authenticity.py::test_a_caller_supplied_recovery_fact_is_not_accepted_at_all",
+            "test_g04_r1_authenticity.py::test_without_durable_readback_resolution_is_refused_and_the_dependency_named"
+          ],
+          "s01_check": "test_g04_lifecycle.py::test_resolution_requires_producer_emitted_recovery_evidence"
+        },
+        {
+          "replaced_by": [
+            "test_g04_r1_authenticity.py::test_a_recovery_from_a_foreign_scope_is_refused"
+          ],
+          "s01_check": "test_g04_lifecycle.py::test_recovery_evidence_must_match_the_alert_scope"
+        }
+      ],
+      "title": "Acknowledging is not resolving; resolution needs producer recovery evidence"
+    },
+    {
+      "checks": [
+        {
+          "check": "test_g04_lifecycle.py::test_stale_unavailable_and_unknown_facts_are_refused_by_reason",
+          "detail": "",
+          "result": "executed-passed",
+          "seconds": 0.012
+        },
+        {
+          "check": "test_g04_lifecycle.py::test_a_fact_without_a_farm_is_refused_rather_than_defaulted",
+          "detail": "",
+          "result": "executed-passed",
+          "seconds": 0.011
+        },
+        {
+          "check": "test_g04_outbox.py::test_an_unknown_provider_outcome_is_refused_rather_than_recorded",
+          "detail": "",
+          "result": "executed-passed",
+          "seconds": 0.018
+        },
+        {
+          "check": "test_g04_indicators.py::test_yellow_requires_durable_receipt_readback_not_a_caller_projection",
+          "detail": "",
+          "result": "executed-passed",
+          "supersedes": "test_g04_indicators.py::test_a_fabricated_or_contradicted_receipt_is_refused"
+        },
+        {
+          "check": "test_g04_indicators.py::test_an_unknown_capture_and_an_unconfigured_g03_root_both_fail_closed",
+          "detail": "",
+          "result": "executed-passed",
+          "supersedes": "test_g04_indicators.py::test_a_fabricated_or_contradicted_receipt_is_refused"
+        }
+      ],
+      "id": "G04-R06",
+      "status": "executed-passed",
+      "superseded_checks": [
+        {
+          "replaced_by": [
+            "test_g04_indicators.py::test_yellow_requires_durable_receipt_readback_not_a_caller_projection",
+            "test_g04_indicators.py::test_an_unknown_capture_and_an_unconfigured_g03_root_both_fail_closed"
+          ],
+          "s01_check": "test_g04_indicators.py::test_a_fabricated_or_contradicted_receipt_is_refused"
+        }
+      ],
+      "title": "Refusals are explicit: stale, unavailable, unknown and unscoped facts never become alerts"
+    },
+    {
+      "checks": [
+        {
+          "check": "test_g04_lifecycle.py::test_state_survives_a_restart_and_the_audit_chain_still_verifies",
+          "detail": "",
+          "result": "executed-passed",
+          "seconds": 0.023
+        },
+        {
+          "check": "test_g04_lifecycle.py::test_a_tampered_audit_row_breaks_the_chain_detectably",
+          "detail": "",
+          "result": "executed-passed",
+          "seconds": 0.019
+        },
+        {
+          "check": "test_g04_lifecycle.py::test_open_alerts_and_audit_are_readable_after_concurrent_writers",
+          "detail": "",
+          "result": "executed-passed",
+          "seconds": 0.082
+        }
+      ],
+      "id": "G04-R07",
+      "status": "executed-passed",
+      "superseded_checks": [],
+      "title": "Durable audit history is a verifiable hash chain across restart"
+    },
+    {
+      "checks": [
+        {
+          "check": "test_g04_consumers.py::test_g02_handoffs_are_read_only_from_the_accepted_store",
+          "detail": "",
+          "result": "executed-passed",
+          "seconds": 0.026
+        },
+        {
+          "check": "test_g04_consumers.py::test_terminal_and_uncertain_dispositions_become_alerts_and_recovery_does_not",
+          "detail": "",
+          "result": "executed-passed",
+          "seconds": 0.048
+        },
+        {
+          "check": "test_g04_consumers.py::test_recovery_closes_the_alert_it_recovers_through_durable_readback",
+          "detail": "",
+          "result": "executed-passed",
+          "supersedes": "test_g04_consumers.py::test_recovery_is_used_as_evidence_to_close_the_alert_it_recovers"
+        },
+        {
+          "check": "test_g04_consumers.py::test_consuming_the_same_handoffs_twice_is_idempotent",
+          "detail": "",
+          "result": "executed-passed",
+          "seconds": 0.052
+        }
+      ],
+      "id": "G04-R08",
+      "status": "executed-passed",
+      "superseded_checks": [
+        {
+          "replaced_by": [
+            "test_g04_consumers.py::test_recovery_closes_the_alert_it_recovers_through_durable_readback"
+          ],
+          "s01_check": "test_g04_consumers.py::test_recovery_is_used_as_evidence_to_close_the_alert_it_recovers"
+        }
+      ],
+      "title": "G02 handoffs are consumed read-only; recovery is evidence, never an alert"
+    },
+    {
+      "checks": [
+        {
+          "check": "test_g04_consumers.py::test_a_missing_g02_store_is_unavailable_and_invents_no_alert",
+          "detail": "",
+          "result": "executed-passed",
+          "seconds": 0.01
+        },
+        {
+          "check": "test_g04_consumers.py::test_g03_an_unknown_capture_yields_nothing_and_no_exception",
+          "detail": "",
+          "result": "executed-passed",
+          "seconds": 0.228
+        },
+        {
+          "check": "test_g04_indicators.py::test_a_single_available_fact_is_not_green",
+          "detail": "",
+          "result": "executed-passed",
+          "supersedes": "test_g04_indicators.py::test_green_requires_evidence_and_is_never_the_default"
+        },
+        {
+          "check": "test_g04_indicators.py::test_complete_fresh_attributed_in_scope_evidence_is_green",
+          "detail": "",
+          "result": "executed-passed",
+          "supersedes": "test_g04_indicators.py::test_green_requires_evidence_and_is_never_the_default"
+        }
+      ],
+      "id": "G04-R09",
+      "status": "executed-passed",
+      "superseded_checks": [
+        {
+          "replaced_by": [
+            "test_g04_indicators.py::test_a_single_available_fact_is_not_green",
+            "test_g04_indicators.py::test_complete_fresh_attributed_in_scope_evidence_is_green"
+          ],
+          "s01_check": "test_g04_indicators.py::test_green_requires_evidence_and_is_never_the_default"
+        }
+      ],
+      "title": "Producer unavailability stays unavailable and invents no alert"
+    },
+    {
+      "checks": [
+        {
+          "check": "test_g04_consumers.py::test_g03_pending_inference_is_not_degradation",
+          "detail": "",
+          "result": "executed-passed",
+          "seconds": 0.247
+        },
+        {
+          "check": "test_g04_consumers.py::test_inference_degradation_is_admitted_from_a_failed_stage",
+          "detail": "",
+          "result": "executed-passed",
+          "seconds": 0.261
+        },
+        {
+          "check": "test_g04_consumers.py::test_the_stage_crosswalk_agrees_with_g03s_own_projection",
+          "detail": "",
+          "result": "executed-passed",
+          "seconds": 0.237
+        },
+        {
+          "check": "test_g04_consumers.py::test_a_g03_fact_carrying_no_scope_is_refused",
+          "detail": "",
+          "result": "executed-passed",
+          "seconds": 0.231
+        }
+      ],
+      "id": "G04-R10",
+      "status": "executed-passed",
+      "superseded_checks": [],
+      "title": "G03 evidence is consumed through G03's durable rows and its boundary control is respected; degradation is not inferred from pending inference"
+    },
+    {
+      "checks": [
+        {
+          "check": "test_g04_outbox.py::test_each_eligible_recipient_gets_exactly_one_intent",
+          "detail": "",
+          "result": "executed-passed",
+          "seconds": 0.023
+        },
+        {
+          "check": "test_g04_outbox.py::test_delivery_requires_the_provider_to_say_delivered",
+          "detail": "",
+          "result": "executed-passed",
+          "seconds": 0.019
+        },
+        {
+          "check": "test_g04_outbox.py::test_delivery_is_recorded_once_per_attempt_with_the_provider_reference",
+          "detail": "",
+          "result": "executed-passed",
+          "seconds": 0.02
+        }
+      ],
+      "id": "G04-R11",
+      "status": "executed-passed",
+      "superseded_checks": [],
+      "title": "Notification intent is durable and delivered only on a provider `delivered`"
+    },
+    {
+      "checks": [
+        {
+          "check": "test_g04_outbox.py::test_two_workers_claim_disjoint_sets_and_never_the_same_intent",
+          "detail": "",
+          "result": "executed-passed",
+          "seconds": 0.028
+        },
+        {
+          "check": "test_g04_outbox.py::test_a_delivery_outcome_can_only_come_from_the_lease_holder",
+          "detail": "",
+          "result": "executed-passed",
+          "seconds": 0.019
+        },
+        {
+          "check": "test_g04_outbox.py::test_an_expired_lease_returns_the_intent_to_the_queue",
+          "detail": "",
+          "result": "executed-passed",
+          "seconds": 0.026
+        }
+      ],
+      "id": "G04-R12",
+      "status": "executed-passed",
+      "superseded_checks": [],
+      "title": "Leasing is exclusive and recovers after a crash"
+    },
+    {
+      "checks": [
+        {
+          "check": "test_g04_outbox.py::test_a_provider_error_backs_off_and_is_not_claimable_before_its_time",
+          "detail": "",
+          "result": "executed-passed",
+          "seconds": 0.022
+        },
+        {
+          "check": "test_g04_outbox.py::test_exhausted_attempts_are_terminal_and_named",
+          "detail": "",
+          "result": "executed-passed",
+          "seconds": 0.035
+        }
+      ],
+      "id": "G04-R13",
+      "status": "executed-passed",
+      "superseded_checks": [],
+      "title": "Retry, backoff and terminal failure are recorded, not promised"
+    },
+    {
+      "checks": [
+        {
+          "check": "test_g04_outbox.py::test_a_provider_that_is_unavailable_is_reported_as_unavailable_not_failed",
+          "detail": "",
+          "result": "executed-passed",
+          "seconds": 0.032
+        },
+        {
+          "check": "test_g04_outbox.py::test_no_dispatcher_means_provider_unavailable_and_the_intent_is_not_abandoned",
+          "detail": "",
+          "result": "executed-passed",
+          "seconds": 0.02
+        },
+        {
+          "check": "test_g04_outbox.py::test_a_dispatcher_that_raises_is_a_provider_error_not_a_lost_intent",
+          "detail": "",
+          "result": "executed-passed",
+          "seconds": 0.022
+        }
+      ],
+      "id": "G04-R14",
+      "status": "executed-passed",
+      "superseded_checks": [],
+      "title": "An unavailable provider is reported as unavailable, never as delivered"
+    },
+    {
+      "checks": [
+        {
+          "check": "test_g04_outbox.py::test_revoking_a_recipient_terminates_their_pending_intents",
+          "detail": "",
+          "result": "executed-passed",
+          "seconds": 0.023
+        }
+      ],
+      "id": "G04-R15",
+      "status": "executed-passed",
+      "superseded_checks": [],
+      "title": "Recipient revocation terminates their pending intents"
+    },
+    {
+      "checks": [
+        {
+          "check": "test_g04_indicators.py::test_an_open_s1_alert_turns_the_intent_red_and_the_buzzer_critical",
+          "detail": "",
+          "result": "executed-passed",
+          "seconds": 0.015
+        },
+        {
+          "check": "test_g04_indicators.py::test_acknowledging_does_not_silence_the_buzzer",
+          "detail": "",
+          "result": "executed-passed",
+          "seconds": 0.018
+        }
+      ],
+      "id": "G04-R16",
+      "status": "executed-passed",
+      "superseded_checks": [],
+      "title": "Red intent for an open critical alert; ack does not silence the buzzer"
+    },
+    {
+      "checks": [
+        {
+          "check": "test_g04_indicators.py::test_muting_one_critical_incident_does_not_silence_another",
+          "detail": "",
+          "result": "executed-passed",
+          "supersedes": "test_g04_indicators.py::test_muting_silences_the_buzzer_without_changing_the_intent_or_the_alert"
+        },
+        {
+          "check": "test_g04_indicators.py::test_the_intent_never_mutates_the_alert_it_reports_on",
+          "detail": "",
+          "result": "executed-passed",
+          "supersedes": "test_g04_indicators.py::test_muting_silences_the_buzzer_without_changing_the_intent_or_the_alert"
+        }
+      ],
+      "id": "G04-R17",
+      "status": "executed-passed",
+      "superseded_checks": [
+        {
+          "replaced_by": [
+            "test_g04_indicators.py::test_muting_one_critical_incident_does_not_silence_another",
+            "test_g04_indicators.py::test_the_intent_never_mutates_the_alert_it_reports_on"
+          ],
+          "s01_check": "test_g04_indicators.py::test_muting_silences_the_buzzer_without_changing_the_intent_or_the_alert"
+        }
+      ],
+      "title": "Mute is independent of resolution and never hides the alert"
+    },
+    {
+      "checks": [
+        {
+          "check": "test_g04_indicators.py::test_yellow_in_the_nodes_own_scope_inside_the_absolute_window",
+          "detail": "",
+          "result": "executed-passed",
+          "supersedes": "test_g04_indicators.py::test_yellow_follows_a_durable_upload_receipt_and_expires_after_two_seconds"
+        },
+        {
+          "check": "test_g04_indicators.py::test_repeated_evaluation_does_not_extend_the_receipt_window",
+          "detail": "",
+          "result": "executed-passed",
+          "supersedes": "test_g04_indicators.py::test_yellow_follows_a_durable_upload_receipt_and_expires_after_two_seconds"
+        },
+        {
+          "check": "test_g04_indicators.py::test_inference_completion_is_not_yellow",
+          "detail": "",
+          "result": "executed-passed",
+          "supersedes": "test_g04_indicators.py::test_yellow_is_not_triggered_by_inference_completion"
+        }
+      ],
+      "id": "G04-R18",
+      "status": "executed-passed",
+      "superseded_checks": [
+        {
+          "replaced_by": [
+            "test_g04_indicators.py::test_yellow_in_the_nodes_own_scope_inside_the_absolute_window",
+            "test_g04_indicators.py::test_repeated_evaluation_does_not_extend_the_receipt_window"
+          ],
+          "s01_check": "test_g04_indicators.py::test_yellow_follows_a_durable_upload_receipt_and_expires_after_two_seconds"
+        },
+        {
+          "replaced_by": [
+            "test_g04_indicators.py::test_inference_completion_is_not_yellow"
+          ],
+          "s01_check": "test_g04_indicators.py::test_yellow_is_not_triggered_by_inference_completion"
+        }
+      ],
+      "title": "Yellow follows a durable upload receipt for two seconds, not inference"
+    },
+    {
+      "checks": [
+        {
+          "check": "test_g04_indicators.py::test_a_fresh_reading_observed_48_hours_ago_is_not_healthy",
+          "detail": "",
+          "result": "executed-passed",
+          "supersedes": "test_g04_indicators.py::test_a_breach_or_a_stale_fact_prevents_green"
+        },
+        {
+          "check": "test_g04_indicators.py::test_foreign_scope_future_timestamp_and_missing_producer_all_refuse_green",
+          "detail": "",
+          "result": "executed-passed",
+          "supersedes": "test_g04_indicators.py::test_a_breach_or_a_stale_fact_prevents_green"
+        },
+        {
+          "check": "test_g04_indicators.py::test_the_intent_never_mutates_the_alert_it_reports_on",
+          "detail": "",
+          "result": "executed-passed",
+          "seconds": 0.017
+        },
+        {
+          "check": "test_g04_indicators.py::test_an_intent_needs_a_node_and_a_tenant_scope_still_binds_it",
+          "detail": "",
+          "result": "executed-passed",
+          "supersedes": "test_g04_indicators.py::test_an_intent_needs_a_node_and_a_scope_mismatch_cannot_widen_it"
+        },
+        {
+          "check": "test_g04_indicators.py::test_a_foreign_node_scope_gets_no_yellow",
+          "detail": "",
+          "result": "executed-passed",
+          "supersedes": "test_g04_indicators.py::test_an_intent_needs_a_node_and_a_scope_mismatch_cannot_widen_it"
+        }
+      ],
+      "id": "G04-R19",
+      "status": "executed-passed",
+      "superseded_checks": [
+        {
+          "replaced_by": [
+            "test_g04_indicators.py::test_a_fresh_reading_observed_48_hours_ago_is_not_healthy",
+            "test_g04_indicators.py::test_foreign_scope_future_timestamp_and_missing_producer_all_refuse_green"
+          ],
+          "s01_check": "test_g04_indicators.py::test_a_breach_or_a_stale_fact_prevents_green"
+        },
+        {
+          "replaced_by": [
+            "test_g04_indicators.py::test_an_intent_needs_a_node_and_a_tenant_scope_still_binds_it",
+            "test_g04_indicators.py::test_a_foreign_node_scope_gets_no_yellow"
+          ],
+          "s01_check": "test_g04_indicators.py::test_an_intent_needs_a_node_and_a_scope_mismatch_cannot_widen_it"
+        }
+      ],
+      "title": "Green requires evidence and fresh conditions; intent never mutates the alert"
+    },
+    {
+      "checks": [
+        {
+          "check": "test_g04_contracts.py::test_g04_has_no_physical_actuation_path",
+          "detail": "",
+          "result": "executed-passed",
+          "seconds": 0.034
+        },
+        {
+          "check": "test_g04_contracts.py::test_g04_does_not_open_a_database_of_its_own_outside_the_ledger",
+          "detail": "",
+          "result": "executed-passed",
+          "seconds": 0.0
+        },
+        {
+          "check": "test_g04_contracts.py::test_only_declared_operations_can_be_opened",
+          "detail": "",
+          "result": "executed-passed",
+          "seconds": 0.008
+        }
+      ],
+      "id": "G04-R20",
+      "status": "executed-passed",
+      "superseded_checks": [],
+      "title": "No physical actuation path exists in G04"
+    },
+    {
+      "checks": [
+        {
+          "check": "test_g04_a6.py::test_the_campaign_reconciles_the_declared_population",
+          "detail": "",
+          "result": "executed-passed",
+          "seconds": 0.842
+        },
+        {
+          "check": "test_g04_a6.py::test_no_operation_is_undeclared_and_both_classes_are_populated",
+          "detail": "",
+          "result": "executed-passed",
+          "seconds": 0.0
+        },
+        {
+          "check": "test_g04_a6.py::test_the_population_is_pinned_so_a_control_flow_drift_fails",
+          "detail": "",
+          "result": "executed-passed",
+          "seconds": 0.0
+        },
+        {
+          "check": "test_g04_a6.py::test_a_wrong_declaration_fails_the_same_reconciler",
+          "detail": "",
+          "result": "executed-passed",
+          "seconds": 0.012
+        }
+      ],
+      "id": "G04-R21",
+      "status": "executed-passed",
+      "superseded_checks": [],
+      "title": "A6 accounting reconciles every open it declares on one shared ledger"
+    },
+    {
+      "checks": [
+        {
+          "check": "test_g04_a6.py::test_the_campaign_exercised_the_behaviour_it_reports",
+          "detail": "",
+          "result": "executed-passed",
+          "seconds": 0.0
+        }
+      ],
+      "id": "G04-R22",
+      "status": "executed-passed",
+      "superseded_checks": [],
+      "title": "The campaign exercises the reported behaviour end to end"
+    }
+  ],
+  "runtime_identity": {
+    "campaign": "GC-G04-S01-R1",
+    "canonical_p1_runtime": false,
+    "entry_head": "f956c1e3f749bca8812e2f43666442437696a391",
+    "executed_at_utc": "2026-12-19T13:33:53Z",
+    "lane_branch": "arena/92fe256e-agrisence",
+    "lane_head": "f956c1e3f749bca8812e2f43666442437696a391",
+    "lane_tree": "872fd37473bb92dd1d32394c25bf1472ff0b4191",
+    "machine": "x86_64",
+    "model_qualification_claimed": false,
+    "note": "this is the sandbox CPython 3.11 test runtime, not the canonical P1 runtime; G03's canonical A06 qualification remains OPEN_ENVIRONMENT_BLOCKED and nothing here is evidence for it",
+    "physical_capture_claimed": false,
+    "platform": "Linux-6.1.158+-x86_64-with-glibc2.36",
+    "python": "3.11.2",
+    "python_executable": "/home/user/g03-runtime/venv/bin/python",
+    "python_implementation": "CPython",
+    "repo_root": "/home/user/Agrisence"
+  },
+  "unresolved_dependency_register": [
+    "G04-DEP-01",
+    "G04-DEP-02",
+    "G04-DEP-03",
+    "G04-DEP-04",
+    "G04-DEP-05",
+    "G04-DEP-06",
+    "G04-DEP-07",
+    "G04-DEP-11",
+    "G04-DEP-12",
+    "G04-DEP-13",
+    "G04-DEP-14",
+    "G04-DEP-16"
+  ]
+}

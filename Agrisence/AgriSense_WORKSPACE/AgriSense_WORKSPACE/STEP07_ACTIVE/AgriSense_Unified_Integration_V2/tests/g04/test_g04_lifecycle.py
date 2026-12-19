@@ -1,26 +1,33 @@
-"""CP01: durable incident/alert lifecycle -- identity, scope, dedup, suppression, ack, resolution.
+"""CP01 (R1): durable incident/alert lifecycle -- identity, scope, dedup, suppression, ack, resolution.
 
-Each test names the property it defends. Where a control is about a *refusal*, it asserts the
-reason code rather than "an exception", because the reason is part of the contract.
+R1.1 changed what resolution *means*: an operator cannot hand G04 a recovery fact. These tests use
+G02's real durable handoffs, because the resolved-alert cases now depend on the producer's own
+evidence rather than on a caller's assertion.
+
+Each test names the property it defends. Where a control is about a refusal, it asserts the reason
+code rather than "an exception", because the reason is part of the contract.
 """
 from __future__ import annotations
 
 import sqlite3
+import threading
+from datetime import timedelta
 
 import pytest
 
 from services.g04 import constants as C
 from services.g04.errors import G04Refused
-from services.g04.lifecycle import AlertLifecycle
+from services.g04.facts import AllocationScope
 from services.g04.store import G04Store
 from tests.g04 import _support as support
 
 
-def build(tmp_path, *, with_recipient: bool = True, clock=None, name: str = "g04"):
+def build(tmp_path, *, with_recipient: bool = True, clock=None, name: str = "g04",
+          g02_root=None, authority=None):
     clock = clock or support.FakeClock()
     store = G04Store(str(tmp_path / name), clock=clock)
     store.install()
-    lifecycle = AlertLifecycle(store, allocation=support.allocation_scope(), clock=clock)
+    lifecycle = support.lifecycle(store, clock=clock, g02_root=g02_root, authority=authority)
     if with_recipient:
         lifecycle.register_recipient(recipient_id="rcp-a", principal_id="operator-a",
                                      farm_id="farm-a", plot_id="plot-1", actor="owner-a")
@@ -44,15 +51,14 @@ def test_admission_creates_alert_incident_and_outbox_intent_in_one_transaction(t
 def test_a_failure_mid_transaction_leaves_no_alert_and_no_notification(tmp_path):
     store, lifecycle, clock = build(tmp_path)
     with pytest.raises(Exception):
-        # the second notification row is missing a required field: the INSERT raises inside the
-        # transaction, so the alert must not survive
         store.admit_alert(
             alert={"alert_id": "alr-broken", "incident_id": "inc-broken", "dedup_key": "dk-b",
                    "fingerprint": "fp", "source_family": "f01.sensor-gateway",
                    "source_record_id": "rec", "source_event_id": "evt", "source_state": "S",
                    "fact_kind": "tank_low", "severity": C.SEVERITY_S1, "state": C.STATE_ACTIVE,
                    "tenant_id": "tenant-a", "farm_id": "farm-a", "plot_id": "plot-1",
-                   "crop_id": "crop", "device_id": "device", "first_seen_utc": "2026-12-17T09:00:00Z",
+                   "crop_id": "crop", "device_id": "device",
+                   "first_seen_utc": "2026-12-17T09:00:00Z",
                    "last_seen_utc": "2026-12-17T09:00:00Z"},
             incident={"incident_id": "inc-broken", "alert_id": "alr-broken", "dedup_key": "dk-b",
                       "opened_utc": "2026-12-17T09:00:00Z"},
@@ -71,7 +77,6 @@ def test_the_same_event_replayed_is_one_alert_and_the_replay_is_recorded(tmp_pat
     assert replay.alert["alert_id"] == first.alert["alert_id"]
     assert replay.alert["occurrences"] == 2
     assert len(store.alerts()) == 1
-    # a replay must not mint a second recipient notification
     assert len(store.notifications()) == 1
 
 
@@ -100,55 +105,42 @@ def test_an_acknowledgement_does_not_resolve_and_the_incident_stays_open(tmp_pat
     assert acknowledged["resolved_utc"] is None
     incident = store.incidents()[0]
     assert incident["state"] == C.STATE_ACTIVE and incident["closed_utc"] is None
+    # with no durable G02 readback configured, resolution is refused -- an operator statement is
+    # not a producer recovery
     with pytest.raises(G04Refused) as refused:
-        lifecycle.resolve(admitted.alert["alert_id"], actor="operator-a", evidence=[])
-    assert refused.value.code == C.RESOLUTION_EVIDENCE_REQUIRED
+        lifecycle.resolve(admitted.alert["alert_id"], actor="operator-a")
+    assert refused.value.code == C.EVIDENCE_NOT_DURABLE
 
 
-def test_resolution_requires_producer_emitted_recovery_evidence(tmp_path):
-    store, lifecycle, clock = build(tmp_path)
-    admitted = lifecycle.admit(support.fact(observed=clock()))
-    # an operator statement shaped like a fact is not producer evidence
-    forged = support.fact(kind=C.RECOVERY_KIND, event_id="evt-r", observed=clock(),
-                          producer="")
-    with pytest.raises(G04Refused) as refused:
-        lifecycle.resolve(admitted.alert["alert_id"], actor="operator-a", evidence=[forged])
-    assert refused.value.code == C.RESOLUTION_EVIDENCE_REQUIRED
-    # the same shape, carrying its producer, resolves the incident and closes it durably
-    recovery = support.fact(kind=C.RECOVERY_KIND, event_id="evt-r", observed=clock(),
-                            producer="g02-durable-scheduler")
-    resolved = lifecycle.resolve(admitted.alert["alert_id"], actor="operator-a",
-                                 evidence=[recovery])
+def test_resolution_uses_the_producers_own_recovery_for_this_incident(tmp_path):
+    clock = support.FakeClock()
+    g02 = support.provision_g02(tmp_path / "g02", moment=clock())
+    store, lifecycle, clock = build(tmp_path, clock=clock, g02_root=g02["root"])
+    lifecycle.admit_g02(g02["root"])
+    alert = next(alert for alert in store.alerts()
+                 if alert["fact_kind"] == "g02_terminal_failure")
+    assert alert["source_record_id"] == "job-terminal"
+    resolved = lifecycle.resolve(alert["alert_id"], actor="operator-a")
     assert resolved["state"] == C.STATE_RESOLVED
-    assert resolved["resolved_by"] == "operator-a"
     assert resolved["resolution_evidence_id"].startswith("ev-")
-    incident = store.incidents()[0]
+    incident = next(item for item in store.incidents()
+                    if item["alert_id"] == alert["alert_id"])
     assert incident["state"] == C.STATE_RESOLVED
     assert len(incident["resolution_evidence_sha256"]) == 64
 
 
-def test_recovery_evidence_must_match_the_alert_scope(tmp_path):
-    store, lifecycle, clock = build(tmp_path)
-    other_scope = lifecycle.admit(support.fact(farm="farm-b", plot="plot-9", event_id="evt-b",
-                                               observed=clock()))
-    recovery = support.fact(kind=C.RECOVERY_KIND, event_id="evt-r", farm="farm-a",
-                            plot="plot-1", observed=clock(), producer="g02-durable-scheduler")
-    with pytest.raises(G04Refused) as refused:
-        lifecycle.resolve(other_scope.alert["alert_id"], actor="operator-a", evidence=[recovery])
-    assert refused.value.code == C.RESOLUTION_EVIDENCE_REQUIRED
-
-
 def test_mute_is_independent_of_resolution_and_of_the_alert_state(tmp_path):
-    store, lifecycle, clock = build(tmp_path)
-    admitted = lifecycle.admit(support.fact(observed=clock()))
-    muted = lifecycle.mute(admitted.alert["alert_id"], actor="operator-a", seconds=30)
+    clock = support.FakeClock()
+    g02 = support.provision_g02(tmp_path / "g02", moment=clock())
+    store, lifecycle, clock = build(tmp_path, clock=clock, g02_root=g02["root"])
+    lifecycle.admit_g02(g02["root"])
+    alert = next(alert for alert in store.alerts()
+                 if alert["fact_kind"] == "g02_terminal_failure")
+    muted = lifecycle.mute(alert["alert_id"], actor="operator-a", seconds=30)
     assert muted["state"] == C.STATE_ACTIVE
     assert muted["muted_until_utc"] is not None
     assert muted["resolved_utc"] is None
-    resolved = lifecycle.resolve(
-        admitted.alert["alert_id"], actor="operator-a",
-        evidence=[support.fact(kind=C.RECOVERY_KIND, event_id="evt-r", observed=clock(),
-                               producer="g02-durable-scheduler")])
+    resolved = lifecycle.resolve(alert["alert_id"], actor="operator-a")
     assert resolved["muted_until_utc"] is None
     assert store.audit_chain()["intact"] is True
 
@@ -169,11 +161,25 @@ def test_stale_unavailable_and_unknown_facts_are_refused_by_reason(tmp_path):
     assert store.alerts() == []
 
 
+def test_a_future_fact_is_refused(tmp_path):
+    _, lifecycle, clock = build(tmp_path)
+    with pytest.raises(G04Refused) as refused:
+        lifecycle.admit(support.fact(observed=clock() + timedelta(hours=2)))
+    assert refused.value.code == C.FACT_FUTURE_REFUSED
+
+
 def test_a_fact_without_a_farm_is_refused_rather_than_defaulted(tmp_path):
     _, lifecycle, clock = build(tmp_path)
     with pytest.raises(G04Refused) as refused:
         lifecycle.admit(support.fact(farm="", observed=clock()))
     assert refused.value.code == C.SCOPE_UNAVAILABLE
+
+
+def test_a_fact_from_an_unknown_producer_is_refused(tmp_path):
+    _, lifecycle, clock = build(tmp_path)
+    with pytest.raises(G04Refused) as refused:
+        lifecycle.admit(support.fact(observed=clock(), producer="somebody-else"))
+    assert refused.value.code == C.PRODUCER_NOT_AUTHORIZED
 
 
 def test_recipients_are_scoped_and_cross_scope_delivery_is_not_enqueued(tmp_path):
@@ -204,7 +210,7 @@ def test_a_storm_is_suppressed_without_losing_the_first_cause(tmp_path):
     store, lifecycle, clock = build(tmp_path)
     admitted = [lifecycle.admit(support.fact(event_id=f"evt-{index}", observed=clock()))
                 for index in range(C.STORM_LIMIT + 3)]
-    assert len(store.alerts()) == C.STORM_LIMIT + 3        # nothing invented, nothing dropped
+    assert len(store.alerts()) == C.STORM_LIMIT + 3
     suppressed = [admission for admission in admitted if admission.suppressed]
     assert suppressed, "past the storm limit further admissions must be marked suppressed"
     assert all(not admission.notifications for admission in suppressed)
@@ -238,19 +244,17 @@ def test_a_tampered_audit_row_breaks_the_chain_detectably(tmp_path):
 
 def test_open_alerts_and_audit_are_readable_after_concurrent_writers(tmp_path):
     """Two lifecycles on one store: serialised by BEGIN IMMEDIATE, not by luck."""
-    import threading
-
     clock = support.FakeClock()
     store = G04Store(str(tmp_path / "g04"), clock=clock)
     store.install()
-    lifecycle = AlertLifecycle(store, allocation=support.allocation_scope(), clock=clock)
+    lifecycle = support.lifecycle(store, clock=clock)
     lifecycle.register_recipient(recipient_id="rcp-a", principal_id="operator-a",
                                  farm_id="farm-a", plot_id="plot-1", actor="owner-a")
     errors: list[Exception] = []
 
     def worker(index: int) -> None:
         own_store = G04Store(str(tmp_path / "g04"), clock=clock)
-        own = AlertLifecycle(own_store, allocation=support.allocation_scope(), clock=clock)
+        own = support.lifecycle(own_store, clock=clock)
         try:
             for event in range(4):
                 own.admit(support.fact(event_id=f"evt-{index}-{event}", observed=clock()))

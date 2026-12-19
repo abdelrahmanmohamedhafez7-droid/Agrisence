@@ -21,12 +21,23 @@ OP_G04_STATE_WRITE = "g04-state-write"
 OP_G04_STATE_READ = "g04-state-read"
 
 #: Delegated, read-only operations on producer-owned stores. G04 is a consumer; it never writes
-#: another component's database, and these opens are declared so they cannot hide.
+#: another component's database, and these opens are declared so they cannot hide. A delegated read
+#: is attributed to the id the *owner's* accepted instrumentation emits -- G04 does not get to
+#: rename an open it did not make, or the census would reconcile a label against itself.
 OP_G02_HANDOFF_READ = "g04-g02-handoff-read"
-OP_G03_PROJECTION_READ = "g04-g03-projection-read"
+OP_G03_STATE_READ = "g03-state-read"
+
+#: The evidence label G04 writes when it reads G03's durable store. It is *not* an operation id: the
+#: G03 store instruments that open as `OP_G03_STATE_READ` and R1.4 removed the phantom declaration
+#: that had G04 declaring an open the accepted producer actually performs.
+OP_G03_PROJECTION_EVIDENCE = "g04-g03-projection-evidence"
+
+#: Operations G04 opens *its own* database with. Fenced separately from the delegated class so a
+#: producer's op id can never be used to open (or be counted as) a G04-owned connection.
+G04_OWN_OPERATIONS = (OP_G04_STATE_WRITE, OP_G04_STATE_READ)
 
 DECLARED_OPERATIONS = (OP_G04_STATE_WRITE, OP_G04_STATE_READ, OP_G02_HANDOFF_READ,
-                       OP_G03_PROJECTION_READ)
+                       OP_G03_STATE_READ)
 
 # --------------------------------------------------------------------------- #
 # Severity and lifecycle state
@@ -162,6 +173,42 @@ PROVIDER_UNAVAILABLE = "PROVIDER_UNAVAILABLE"
 INDICATOR_EVIDENCE_INSUFFICIENT = "INDICATOR_EVIDENCE_INSUFFICIENT"
 UNDECLARED_OPERATION = "UNDECLARED_OPERATION"
 P7_REUSE_UNAVAILABLE = "P7_REUSE_UNAVAILABLE"
+
+# --------------------------------------------------------------------------- #
+# R1 (GC-G04-S01-R1) -- evidence authenticity, indicator truth, authority, fencing
+# --------------------------------------------------------------------------- #
+#: A timestamp further in the future than this is not "now-ish": it is a refusal.
+CLOCK_SKEW_TOLERANCE_S = 60
+
+#: The complete health evidence a node needs before G04 will say "green". One available fact is
+#: not health: absence of a measurement is absence of evidence, and the remaining kinds are what
+#: the node would have to report for the claim to be true.
+REQUIRED_HEALTH_KINDS = ("tank_ok", "flow_ok", "reading_fresh", "device_online")
+
+#: The accepted G02 durability contract G04 will accept recovery evidence under.
+RECOVERY_EVIDENCE_VERSION = "g02-p7-handoff/1"
+#: A recovery older than this cannot resolve a *current* incident.
+RECOVERY_MAX_AGE_S = 900
+
+#: Authorities that may emit producer facts, by provenance label. Anything else is refused.
+DEFAULT_PRODUCERS = ("f01-sensor-gateway", "f02c-liveness-monitor", "f02c-freshness-monitor",
+                     "g02-durable-scheduler", "g03-camera-lifecycle")
+
+AUTHORITY_UNAVAILABLE = "AUTHORITY_UNAVAILABLE"
+AUTHORITY_SYNTHETIC_NOT_OPERATIONAL = "AUTHORITY_SYNTHETIC_NOT_OPERATIONAL"
+PRODUCER_NOT_AUTHORIZED = "PRODUCER_NOT_AUTHORIZED"
+STATE_CONFLICT = "STATE_CONFLICT"
+DELIVERY_LEASE_EXPIRED = "DELIVERY_LEASE_EXPIRED"
+DELIVERY_TOKEN_MISMATCH = "DELIVERY_TOKEN_MISMATCH"
+EVIDENCE_NOT_DURABLE = "EVIDENCE_NOT_DURABLE"
+RECOVERY_NOT_CAUSAL = "RECOVERY_NOT_CAUSAL"
+RECOVERY_STALE = "RECOVERY_STALE"
+RECOVERY_SCOPE_MISMATCH = "RECOVERY_SCOPE_MISMATCH"
+RECOVERY_EVENT_UNVERIFIED = "RECOVERY_EVENT_UNVERIFIED"
+RECOVERY_UNRELATED_SOURCE = "RECOVERY_UNRELATED_SOURCE"
+RECEIPT_SCOPE_MISMATCH = "RECEIPT_SCOPE_MISMATCH"
+FACT_FUTURE_REFUSED = "FACT_FUTURE_REFUSED"
+HEALTH_EVIDENCE_INCOMPLETE = "HEALTH_EVIDENCE_INCOMPLETE"
 
 #: Statuses this candidate may report. It never reports a delivery as delivered without a
 #: provider outcome that says so.

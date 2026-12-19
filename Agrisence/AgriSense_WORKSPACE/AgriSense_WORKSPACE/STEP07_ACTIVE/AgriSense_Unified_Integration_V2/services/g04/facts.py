@@ -121,14 +121,17 @@ def g02_handoff_events(allocation_root: str, *, opener=None) -> dict:
     path = os.path.join(os.path.abspath(str(allocation_root)), "g02_scheduler.sqlite3")
     if not os.path.isfile(path):
         return {"available": False, "reason": "SCHEDULER_STORE_ABSENT", "events": []}
+    if opener is None:
+        # R1.4: there is no uninstrumented operational producer read. A caller that cannot supply
+        # the accepted managed opener does not get an untracked authoritative open instead.
+        raise G04Refused(C.EVIDENCE_NOT_DURABLE,
+                         "reading G02's durable handoffs requires the accepted managed opener; "
+                         "G04 will not open a producer store outside A6 instrumentation")
     stack = contextlib.ExitStack()
     try:
-        if opener is not None:
-            connection = stack.enter_context(opener.managed_connection(
-                path, operation_id=C.OP_G02_HANDOFF_READ, isolation_level=None,
-                commit_on_success=False))
-        else:
-            connection = stack.enter_context(contextlib.closing(sqlite3.connect(path)))
+        connection = stack.enter_context(opener.managed_connection(
+            path, operation_id=C.OP_G02_HANDOFF_READ, isolation_level=None,
+            commit_on_success=False))
         connection.row_factory = sqlite3.Row
         try:
             connection.execute("PRAGMA query_only=ON")
@@ -187,6 +190,179 @@ def g02_facts(allocation_root: str, *, opener=None,
                         "handoff_version": event.get("handoff_version"),
                         "p7_target": (event.get("provenance") or {}).get("p7_target")}))
     return facts
+
+
+# --------------------------------------------------------------------------- #
+# Durable recovery evidence -- R1.1
+# --------------------------------------------------------------------------- #
+def _source_job(event: dict) -> dict:
+    """The producer's own source fields, in the shape G02's identity function expects."""
+    source = event.get("source") or {}
+    return {"job_id": source.get("job_id"), "attempt_count": source.get("attempt"),
+            "fence": source.get("fence"), "outcome_code": source.get("outcome_code"),
+            "effect_state": source.get("effect_state"), "state": source.get("state")}
+
+
+def recomputed_event_id(event: dict) -> str | None:
+    """Recompute the producer's event identity with the producer's own function."""
+    from services.g02 import handoff as g02_handoff
+
+    job = _source_job(event)
+    if not job.get("job_id"):
+        return None
+    try:
+        return g02_handoff.event_id(job, str(event.get("kind")))
+    except Exception:                                 # noqa: BLE001 - unverifiable is a refusal
+        return None
+
+
+def durable_recovery_evidence(*, allocation_root: str, opener, source_job_id: str,
+                              farm: str, plot: str, occurred_after_utc: str,
+                              now: datetime | None = None) -> dict:
+    """Read G02's own durable audit and return the recovery that actually recovers this job.
+
+    R1.1. A caller-constructed `ProducerFact` is not evidence, and neither is a producer label
+    typed into a provenance field. This function is the only way G04 obtains recovery evidence:
+
+    * the row must exist in G02's durable audit as a ``handoff.event`` -- read, not asserted;
+    * the handoff version must be the accepted contract;
+    * the event identity must equal the identity the producer's own function recomputes from the
+      source fields, so a hand-edited or foreign row fails;
+    * the source job must be *this* incident's source job -- a recovery for an unrelated job in the
+      same plot recovers nothing here;
+    * the authority scope must equal the alert's, exactly;
+    * the causal order must hold: recorded after the fault, not in the future beyond tolerance, and
+      not older than the recovery freshness bound.
+    """
+    now = now or utc_now()
+    if not source_job_id:
+        raise G04Refused(C.RECOVERY_UNRELATED_SOURCE,
+                         "the alert does not name the producer job a recovery would have to "
+                         "recover, so no recovery can be attributed to it")
+    result = g02_handoff_events(allocation_root, opener=opener)
+    if not result.get("available"):
+        raise G04Refused(C.EVIDENCE_NOT_DURABLE,
+                         f"G02's durable state is unavailable ({result.get('reason')}); a "
+                         f"resolution without durable readback is refused")
+    fault_at = parse_utc(occurred_after_utc)
+    checked, rejected = [], []
+    for event in result.get("events") or []:
+        if event.get("kind") != "recovery":
+            continue
+        version = event.get("handoff_version")
+        source = _source_job(event)
+        recorded = parse_utc(event.get("recorded_at_utc"))
+        occurred = parse_utc(event.get("occurred_at_utc")) or recorded
+        scope = event.get("authority_scope") or {}
+        detail = {"event_id": event.get("event_id"), "job_id": source.get("job_id")}
+        if version != C.RECOVERY_EVIDENCE_VERSION:
+            rejected.append({**detail, "reason": C.RECOVERY_EVENT_UNVERIFIED,
+                             "detail": f"handoff version {version!r}"})
+            continue
+        expected_identity = recomputed_event_id(event)
+        if not expected_identity or expected_identity != event.get("event_id"):
+            rejected.append({**detail, "reason": C.RECOVERY_EVENT_UNVERIFIED,
+                             "detail": "event identity does not match the producer's own "
+                                       "recomputation"})
+            continue
+        if str(source.get("job_id") or "") != str(source_job_id):
+            rejected.append({**detail, "reason": C.RECOVERY_UNRELATED_SOURCE,
+                             "detail": f"recovery is for job {source.get('job_id')!r}, the alert "
+                                       f"is for {source_job_id!r}"})
+            continue
+        if str(scope.get("farm") or "") != str(farm) or str(scope.get("plot") or "") != str(plot):
+            rejected.append({**detail, "reason": C.RECOVERY_SCOPE_MISMATCH,
+                             "detail": f"recovery scope {scope.get('farm')!r}/{scope.get('plot')!r}"
+                                       f" does not match {farm!r}/{plot!r}"})
+            continue
+        if recorded is None:
+            rejected.append({**detail, "reason": C.RECOVERY_NOT_CAUSAL,
+                             "detail": "no readable recording time"})
+            continue
+        if fault_at is not None and recorded < fault_at:
+            rejected.append({**detail, "reason": C.RECOVERY_NOT_CAUSAL,
+                             "detail": f"recovery recorded {iso(recorded)} before the fault "
+                                       f"{iso(fault_at)}"})
+            continue
+        if occurred is not None and (occurred - now).total_seconds() > C.CLOCK_SKEW_TOLERANCE_S:
+            rejected.append({**detail, "reason": C.RECOVERY_NOT_CAUSAL,
+                             "detail": f"recovery occurs in the future ({iso(occurred)})"})
+            continue
+        if (now - recorded).total_seconds() > C.RECOVERY_MAX_AGE_S:
+            rejected.append({**detail, "reason": C.RECOVERY_STALE,
+                             "detail": f"recovery is {(now - recorded).total_seconds():.0f}s old; "
+                                       f"the bound is {C.RECOVERY_MAX_AGE_S}s"})
+            continue
+        checked.append({"event_id": event.get("event_id"), "job_id": source.get("job_id"),
+                        "recorded_at_utc": event.get("recorded_at_utc"),
+                        "occurred_at_utc": event.get("occurred_at_utc"),
+                        "producer": (event.get("provenance") or {}).get("producer"),
+                        "source": source, "authority_scope": scope})
+    if not checked:
+        reasons = sorted({item["reason"] for item in rejected}) or ["NO_RECOVERY_EVENT"]
+        raise G04Refused(reasons[0],
+                         f"no durable recovery event for job {source_job_id!r} satisfies the "
+                         f"contract; rejected: {rejected[:4]}")
+    checked.sort(key=lambda item: item["recorded_at_utc"])
+    return {"authority": "g02-durable-audit", "version": C.RECOVERY_EVIDENCE_VERSION,
+            "recovery": checked[-1], "candidates": len(checked), "rejected": rejected,
+            "durable_read": True}
+
+
+# --------------------------------------------------------------------------- #
+# Health evidence -- R1.2
+# --------------------------------------------------------------------------- #
+def health_evidence(facts: list[ProducerFact], *, allocation: AllocationScope | None,
+                    farm_id: str | None, plot_id: str | None,
+                    now: datetime | None = None) -> dict:
+    """Complete, fresh, authoritative, scope-corresponding health evidence -- or a refusal.
+
+    R1.2. `green` is a claim about a node, so it needs every applicable condition to be present,
+    available, recent enough, attributable to a configured producer, and in the node's own scope.
+    A single available fact -- or one observed two days ago -- is not that claim.
+    """
+    now = now or utc_now()
+    required = list(C.REQUIRED_HEALTH_KINDS)
+    present: dict[str, dict] = {}
+    missing, stale, future, foreign, unavailable, unattributed = [], [], [], [], [], []
+    for fact in facts or []:
+        observed = parse_utc(fact.observed_at_utc)
+        label = {"kind": fact.kind, "observed_at_utc": fact.observed_at_utc,
+                 "producer": (fact.provenance or {}).get("producer")}
+        if fact.kind not in required:
+            continue
+        if not (fact.provenance or {}).get("producer"):
+            unattributed.append(label)
+            continue
+        if farm_id is not None and (fact.farm != farm_id or
+                                    (plot_id is not None and fact.plot != plot_id)):
+            foreign.append(label)
+            continue
+        if fact.availability == C.FACT_UNAVAILABLE:
+            unavailable.append(label)
+            continue
+        if observed is None:
+            stale.append({**label, "reason": "UNKNOWN_TIMESTAMP"})
+            continue
+        age = (now - observed).total_seconds()
+        if age > C.FACT_FRESHNESS_S:
+            stale.append({**label, "age_s": round(age, 3)})
+            continue
+        if -age > C.CLOCK_SKEW_TOLERANCE_S:
+            future.append({**label, "skew_s": round(-age, 3)})
+            continue
+        if fact.availability != C.FACT_AVAILABLE:
+            unavailable.append(label)
+            continue
+        present[fact.kind] = label
+    missing = [kind for kind in required if kind not in present]
+    healthy = not (missing or stale or future or foreign or unavailable or unattributed
+                   or not facts)
+    return {"healthy": healthy, "required": required, "present": sorted(present),
+            "missing": missing, "stale": stale, "future": future, "foreign": foreign,
+            "unavailable": unavailable, "unattributed": unattributed,
+            "evidence_count": len(present), "evaluated_at_utc": iso(now),
+            "standard": "complete+fresh+attributed+in-scope"}
 
 
 # --------------------------------------------------------------------------- #
@@ -261,7 +437,8 @@ def g03_capture_evidence(g03_state_root: str, capture_id: str, *, opener=None) -
                      "scope": identity.get("scope") or {}}
                     if receipt else None),
         "derived_from": ["g03_capture", "g03_receipt"],
-        "read_operation": C.OP_G03_PROJECTION_READ,
+        "read_operation": C.OP_G03_STATE_READ,        # the id G03's own opener emits
+        "read_attribution": "G03 (delegated)",
         "source": "g03-durable-store",
         "projection_module_imported": False,
         "mutates_g02_state": False,
@@ -369,6 +546,7 @@ def receipt_window_expired(receipt_at_utc: str | None, moment: datetime) -> bool
 
 
 __all__ = ["AllocationScope", "ProducerFact", "g02_handoff_events", "g02_facts",
+           "durable_recovery_evidence", "recomputed_event_id", "health_evidence",
            "g03_capture_evidence", "g03_facts", "g03_degraded_reason", "stage_of",
            "JOB_STATE_STAGE", "STAGES", "verified_receipt", "verify_receipt_claim",
            "yellow_eligible", "green_conditions", "receipt_window_expired", "iso", "parse_utc",

@@ -1,17 +1,24 @@
 """The G04 lifecycle: admission, dedup, suppression, ack, evidence-gated resolution, outbox fan-out.
 
-The correspondence that makes this component an alerting system rather than a table of rows:
+GC-G04-S01-R1 tightened four things Central reproduced as product defects, and the rules below are
+the corrections rather than restatements of the old intent:
 
-* **the dedup key comes from P7's pinned candidate identity** (source identity, state excluded),
-  so the same producer event cannot become two alerts by replaying it with a different state;
-* **an acknowledgement is not a resolution** -- `acknowledge` records who saw what and leaves the
-  incident open; only `resolve`, with recovery evidence that came from a producer, closes it;
-* **a resolution needs evidence that G04 did not author**: a `g02_recovery` fact read out of G02's
-  durable audit, whose scope matches the alert's. There is no API to resolve an alert by saying so;
-* **suppression never hides**: a suppressed admission increments a counter and writes audit, and
-  the alert stays in its state. Mute silences the buzzer, not the alert;
-* **mute is independent of resolution** and vice versa: muting an open alert leaves it open,
-  resolving it clears the mute.
+* **resolution evidence is read, not accepted** (R1.1). `resolve()` takes no caller evidence at
+  all. It reads G02's durable audit through the accepted managed opener and requires a recovery
+  event whose identity the producer's own function recomputes, whose source job is *this* incident's
+  job, whose scope is the alert's, and whose timing is causally after the fault. An unrelated
+  recovery in the same plot resolves nothing; a provenance label typed by a caller is not evidence.
+* **the indicator tells the truth about its scope** (R1.2). Green needs the complete applicable set
+  of fresh, attributed, in-scope health facts. Yellow needs a verified durable G03 receipt read
+  back by G04 itself, in the node's scope, inside an absolute two-second window that starts at the
+  receipt and never extends. Muting one critical incident does not silence another.
+* **authority is required for operational actions and revalidated at dispatch** (R1.3). A missing
+  authority is a refusal; a synthetic fixture authority must declare itself; a queued or leased
+  intent is re-checked against recipient registration and current authority immediately before it
+  is dispatched.
+* **duplicate admission and state transitions are transactional** (R1.3). The UNIQUE dedup key is
+  the arbiter of a duplicate race, occurrence accounting increments in SQL, and every transition is
+  guarded by the state version the caller observed.
 """
 from __future__ import annotations
 
@@ -23,12 +30,23 @@ from datetime import datetime, timedelta
 
 from services.g04 import constants as C
 from services.g04 import p7_adoption
+from services.g04.authority import G04Authority, ProducerContract, as_actor
 from services.g04.errors import G04Refused
-from services.g04.facts import (AllocationScope, ProducerFact, green_conditions, iso, parse_utc,
-                                receipt_window_expired, utc_now, yellow_eligible)
+from services.g04.facts import (AllocationScope, ProducerFact, durable_recovery_evidence,
+                                g03_capture_evidence, g03_facts, health_evidence, iso,
+                                parse_utc, utc_now, verified_receipt, verify_receipt_claim,
+                                yellow_eligible)
 
 INCIDENT_PREFIX = "inc-"
 ALERT_PREFIX = "alr-"
+
+
+def actor_label(actor) -> str:
+    """The durable label for an actor: a verified actor is its user id, never its session."""
+    if actor is None:
+        return ""
+    user = getattr(actor, "user_id", None)
+    return str(user) if user else str(actor)
 
 
 def _canonical(value) -> str:
@@ -57,31 +75,50 @@ class Admission:
 class AlertLifecycle:
     """One allocation's alert lifecycle. Holds no cached state: the store is the state."""
 
-    def __init__(self, store, *, allocation: AllocationScope, authority=None, clock=None) -> None:
+    def __init__(self, store, *, allocation: AllocationScope, authority=None, clock=None,
+                 g02_root: str | None = None, g03_root: str | None = None,
+                 producers=None, opener=None) -> None:
         self.store = store
         self.allocation = allocation
-        self.authority = authority
         self._clock = clock or store.clock
+        self.g02_root = g02_root
+        self.g03_root = g03_root
+        # R1.4: every producer read goes through the accepted managed instrumentation. If the
+        # caller supplies one, it is used; otherwise the store's own (already accepted) opener is
+        # shared, so G04 never opens a producer store outside A6 accounting.
+        self.opener = opener if opener is not None else getattr(store, "opener", None)
+        self.producers = producers if isinstance(producers, ProducerContract) else \
+            ProducerContract(producers or C.DEFAULT_PRODUCERS)
+        if authority is None or isinstance(authority, G04Authority):
+            self.authority = authority
+        else:
+            # a raw authority handed in without a mode declaration is treated as operational:
+            # only an explicitly synthetic wrapper may claim fixture status
+            self.authority = G04Authority(authority)
 
     # -- authority --------------------------------------------------------- #
-    def _require(self, actor, permission: str, scope: dict) -> None:
+    @property
+    def authority_mode(self) -> str:
+        return self.authority.mode if self.authority is not None else "absent"
+
+    def _operational(self, actor, permission: str, scope: dict) -> None:
+        """Operational authority is required. There is no unguarded path through this method."""
         if self.authority is None:
-            return
-        try:
-            self.authority.require(actor, permission, farm=scope.get("farm_id"),
-                                   plot=scope.get("plot_id"))
-        except Exception as exc:                       # noqa: BLE001 - translated, not masked
-            code = (C.AUTHORITY_NOT_HELD if "revok" not in str(exc).lower()
-                    else "AUTHORITY_REVOKED")
-            raise G04Refused(code, f"{permission} at {scope.get('farm_id')}/"
-                                   f"{scope.get('plot_id')}: {exc}") from exc
+            raise G04Refused(C.AUTHORITY_UNAVAILABLE,
+                             "this operation requires an authority; G04 does not perform "
+                             "operational actions without one")
+        # the mode travels with the audit row of the action itself, so a synthetic fixture
+        # authority cannot leave an operational-looking trail
+        self.authority.require(actor, permission, farm=scope.get("farm_id"),
+                               plot=scope.get("plot_id"))
 
     # -- admission ---------------------------------------------------------- #
-    def admit(self, fact: ProducerFact, *, actor: str = "g04-producer") -> Admission:
+    def admit(self, fact: ProducerFact, *, actor: str = "producer") -> Admission:
         """Admit one producer fact. Refuses rather than guesses where evidence is missing."""
         if fact.kind not in C.FACT_SEVERITY:
             raise G04Refused(C.UNKNOWN_FACT_KIND,
                              f"{fact.kind!r} is not a fact G04 accepts as an alert cause")
+        producer = self.producers.require(fact)
         if fact.availability == C.FACT_UNAVAILABLE:
             raise G04Refused(C.FACT_UNAVAILABLE_REFUSED,
                              "an unavailable producer fact is not an event; it is not an alert")
@@ -94,11 +131,14 @@ class AlertLifecycle:
             raise G04Refused(C.FACT_STALE_REFUSED,
                              f"the fact is {age:.0f}s old; the freshness bound is "
                              f"{C.FACT_FRESHNESS_S}s")
+        if -age > C.CLOCK_SKEW_TOLERANCE_S:
+            raise G04Refused(C.FACT_FUTURE_REFUSED,
+                             f"the fact is observed {-age:.0f}s in the future; a future fact is "
+                             f"not a live cause")
         if fact.availability == C.FACT_STALE:
             raise G04Refused(C.FACT_STALE_REFUSED, "a stale producer fact is not a live cause")
 
         scope = fact.scope(self.allocation)
-        self._require(actor, C.PERMISSION_ACT, scope)
         try:
             candidate = p7_adoption.build_candidate(
                 scope, source_family=fact.source_family, record_id=fact.source_record_id,
@@ -108,8 +148,6 @@ class AlertLifecycle:
                 C.FACT_VOCABULARY_MISMATCH,
                 f"the pinned P7 adapter rejected this fact for {fact.source_family!r}: {exc}"
             ) from exc
-        # P7's deterministic candidate identity: scope + producer-owned source identity, state
-        # deliberately excluded, so a conflicting replay cannot masquerade as a new event
         dedup_key = candidate.candidate_id
         severity = C.FACT_SEVERITY[fact.kind]
         fingerprint = _evidence_digest({"severity": severity, "state": fact.source_state,
@@ -118,22 +156,11 @@ class AlertLifecycle:
 
         existing = self.store.alert_by_dedup(dedup_key)
         if existing is not None:
-            suppressed = existing["state"] not in C.OPEN_STATES
-            updated = self.store.record_repeat(
-                alert_id=existing["alert_id"], at_utc=iso(moment),
-                occurrences=int(existing["occurrences"]) + 1, severity=severity,
-                fingerprint=fingerprint, actor=actor, suppressed=suppressed)
-            return Admission(alert=updated, duplicate=True, suppressed=suppressed,
-                             notifications=[])
+            return self._join(existing, moment=moment, severity=severity,
+                              fingerprint=fingerprint, actor=actor)
 
         window_start = moment - timedelta(seconds=C.DEDUP_WINDOW_S)
         stormed = self.store.admissions_since(scope, iso(window_start)) >= C.STORM_LIMIT
-        if stormed:
-            # storm policy: the admission still becomes an alert (so the fact is not lost) but it
-            # is marked suppressed and owes no notifications -- amplification is what a storm
-            # policy must prevent, and silence would lose the first cause of the storm
-            pass
-
         alert_id = f"{ALERT_PREFIX}{uuid.uuid4().hex[:20]}"
         incident_id = f"{INCIDENT_PREFIX}{uuid.uuid4().hex[:20]}"
         recipients = [] if stormed else self.eligible_recipients(scope)
@@ -154,8 +181,26 @@ class AlertLifecycle:
                     "dedup_key": dedup_key, "opened_utc": iso(moment)}
         stored = self.store.admit_alert(alert=alert, incident=incident,
                                         notifications=notifications, actor=actor)
+        if stored is None:
+            # R1.3: a concurrent admission won the dedup key. Join it inside a fresh transaction
+            # rather than surfacing a uniqueness error or minting a second notification intent.
+            winner = self.store.alert_by_dedup(dedup_key)
+            if winner is None:
+                raise G04Refused(C.STATE_CONFLICT,
+                                 "the dedup key was taken and released without an alert; refusing "
+                                 "to guess which admission holds it")
+            return self._join(winner, moment=moment, severity=severity,
+                              fingerprint=fingerprint, actor=actor)
         return Admission(alert=stored, duplicate=False, suppressed=stormed,
                          notifications=[n["notification_id"] for n in notifications])
+
+    def _join(self, existing: dict, *, moment: datetime, severity: str, fingerprint: str,
+              actor: str) -> Admission:
+        suppressed = existing["state"] not in C.OPEN_STATES
+        updated = self.store.record_repeat(alert_id=existing["alert_id"], at_utc=iso(moment),
+                                           severity=severity, fingerprint=fingerprint,
+                                           actor=actor, suppressed=suppressed)
+        return Admission(alert=updated, duplicate=True, suppressed=suppressed, notifications=[])
 
     def _notification_row(self, alert_id: str, recipient: dict, moment: datetime) -> dict:
         return {"notification_id": f"ntf-{uuid.uuid4().hex[:20]}", "recipient_id":
@@ -167,26 +212,34 @@ class AlertLifecycle:
         """Active, registered, permission-holding recipients in exactly this scope."""
         eligible = []
         for recipient in self.store.recipients_for(scope):
-            if self.authority is not None:
-                try:
-                    self.authority.require(recipient["principal_id"], recipient["permission"],
-                                           farm=scope["farm_id"], plot=scope["plot_id"])
-                except Exception:                      # noqa: BLE001 - a revoked authority is
-                    continue                           # a refusal to notify, not an error
+            if self.authority is None:
+                continue
+            try:
+                self.authority.require(
+                    as_actor(recipient["principal_id"], recipient.get("session_id"),
+                             synthetic=self.authority.synthetic),
+                    recipient["permission"], farm=scope["farm_id"], plot=scope["plot_id"])
+            except Exception:                      # noqa: BLE001 - a revoked authority is
+                continue                           # a refusal to notify, not an error
             eligible.append(recipient)
         return eligible
 
     # -- producer integration ---------------------------------------------- #
-    def admit_g02(self, allocation_root: str, *, opener=None, actor: str = "g02-scheduler"):
+    def admit_g02(self, allocation_root: str | None = None, *, opener=None,
+                  actor: str = "g02-scheduler"):
         """Admit every alert-worthy G02 handoff that is not yet an alert. Recovery stays recovery."""
         from services.g04.facts import g02_handoff_events, g02_facts
 
-        read = g02_handoff_events(allocation_root, opener=opener)
+        root = allocation_root or self.g02_root
+        if not root:
+            raise G04Refused(C.EVIDENCE_NOT_DURABLE,
+                             "no G02 allocation root is configured; G04 does not invent handoffs")
+        read = g02_handoff_events(root, opener=opener or self.opener)
         if not read.get("available"):
             return {"available": False, "reason": read.get("reason"),
                     "availability": C.FACT_UNAVAILABLE, "admitted": [], "skipped": []}
         admitted, skipped = [], []
-        for fact in g02_facts(allocation_root, opener=opener, moment=self._clock()):
+        for fact in g02_facts(root, opener=opener or self.opener, moment=self._clock()):
             if fact.is_recovery:
                 skipped.append({"event_id": fact.source_event_id, "reason": "recovery_evidence"})
                 continue
@@ -201,8 +254,6 @@ class AlertLifecycle:
     def admit_g03(self, evidence: dict | None, *, capture_id: str | None = None,
                   actor: str = "g03-camera-lifecycle"):
         """Admit G03-derived facts from durable capture evidence supplied by the read boundary."""
-        from services.g04.facts import g03_facts
-
         admitted, skipped = [], []
         for fact in g03_facts(evidence, allocation=self.allocation, moment=self._clock()):
             try:
@@ -211,92 +262,160 @@ class AlertLifecycle:
                 skipped.append({"capture_id": capture_id, "reason": exc.code})
         return {"admitted": admitted, "skipped": skipped}
 
+    def capture_evidence(self, capture_id: str, *, opener=None) -> dict | None:
+        """Read G03's durable capture evidence through G03's own store, on ours/the caller's ledger."""
+        if not self.g03_root:
+            raise G04Refused(C.EVIDENCE_NOT_DURABLE,
+                             "no G03 state root is configured; G04 does not accept a caller-shaped "
+                             "projection in its place")
+        return g03_capture_evidence(self.g03_root, capture_id, opener=opener or self.opener)
+
     # -- operator actions --------------------------------------------------- #
-    def acknowledge(self, alert_id: str, *, actor: str) -> dict:
+    def acknowledge(self, alert_id: str, *, actor: str,
+                    expected_version: int | None = None) -> dict:
         alert = self.store.alert(alert_id)
         if alert is None:
             raise G04Refused(C.ALERT_NOT_FOUND, f"no alert {alert_id!r}")
-        if alert["state"] != C.STATE_ACTIVE:
-            raise G04Refused(C.ALERT_NOT_OPEN, f"alert {alert_id!r} is {alert['state']}")
-        self._require(actor, C.PERMISSION_ACT, alert)
-        return self.store.acknowledge(alert_id=alert_id, actor=actor, at_utc=iso(self._clock()))
+        self._operational(actor, C.PERMISSION_ACT, alert)
+        return self.store.acknowledge(alert_id=alert_id, actor=actor_label(actor),
+                                      at_utc=iso(self._clock()),
+                                      expected_version=expected_version,
+                                      authority_mode=self.authority_mode)
 
-    def resolve(self, alert_id: str, *, actor: str, evidence: list[ProducerFact]) -> dict:
-        """Close an incident, but only on recovery evidence a producer actually emitted."""
+    def resolve(self, alert_id: str, *, actor: str, expected_version: int | None = None,
+                opener=None) -> dict:
+        """Close an incident on durable producer evidence -- which the caller cannot supply.
+
+        R1.1: there is no `evidence=` parameter. G04 reads G02's own audit, verifies the recovery's
+        identity with the producer's own function, requires the recovery's source job to be this
+        incident's source job, requires the alert's exact scope, and requires the recording to be
+        causally after the fault and still current. If G02's contract cannot prove that, resolution
+        is refused and the dependency stays open.
+        """
         alert = self.store.alert(alert_id)
         if alert is None:
             raise G04Refused(C.ALERT_NOT_FOUND, f"no alert {alert_id!r}")
         if alert["state"] == C.STATE_RESOLVED:
             raise G04Refused(C.ALERT_NOT_OPEN, f"alert {alert_id!r} is already resolved")
-        self._require(actor, C.PERMISSION_ACT, alert)
-        matches = [fact for fact in evidence or []
-                   if fact.is_recovery and fact.availability == C.FACT_AVAILABLE
-                   and fact.farm == alert["farm_id"] and (fact.plot or "plot-unspecified")
-                   == alert["plot_id"]
-                   and (fact.provenance or {}).get("producer")]
-        if not matches:
-            raise G04Refused(
-                C.RESOLUTION_EVIDENCE_REQUIRED,
-                "resolution requires a producer-emitted recovery fact for this scope; an operator "
-                "statement or an acknowledgement is not recovery evidence")
-        fact = matches[0]
+        self._operational(actor, C.PERMISSION_ACT, alert)
+        if not self.g02_root:
+            raise G04Refused(C.EVIDENCE_NOT_DURABLE,
+                             "resolution requires durable G02 readback and no G02 allocation root "
+                             "is configured; the dependency is G04-DEP-12")
+        proof = durable_recovery_evidence(
+            allocation_root=self.g02_root, opener=opener or self.opener,
+            source_job_id=str(alert["source_record_id"] or ""),
+            farm=str(alert["farm_id"]), plot=str(alert["plot_id"]),
+            occurred_after_utc=str(alert["first_seen_utc"]), now=self._clock())
+        recovery = proof["recovery"]
         payload = {"alert_id": alert_id, "incident_id": alert["incident_id"],
-                   "recovery_event_id": fact.source_event_id,
-                   "recovery_producer": fact.provenance.get("producer"),
-                   "observed_at_utc": fact.observed_at_utc, "actor": actor}
+                   "recovery_event_id": recovery["event_id"],
+                   "recovery_job_id": recovery["job_id"],
+                   "recovery_recorded_at_utc": recovery["recorded_at_utc"],
+                   "evidence_authority": proof["authority"],
+                   "evidence_version": proof["version"],
+                   "actor": actor_label(actor), "authority_mode": self.authority_mode}
         evidence_row = {"evidence_id": f"ev-{_evidence_digest(payload)[:20]}",
                         "evidence_sha256": _evidence_digest(payload),
-                        "recovery_event_id": fact.source_event_id,
-                        "recovery_producer": fact.provenance.get("producer")}
+                        "recovery_event_id": recovery["event_id"],
+                        "recovery_job_id": recovery["job_id"],
+                        "evidence_authority": proof["authority"],
+                        "evidence_version": proof["version"],
+                        "durable_read": True,
+                        "authority_mode": self.authority_mode}
         return self.store.resolve(alert_id=alert_id, incident_id=alert["incident_id"],
-                                  actor=actor, at_utc=iso(self._clock()), evidence=evidence_row)
+                                  actor=actor_label(actor), at_utc=iso(self._clock()),
+                                  evidence=evidence_row,
+                                  expected_version=expected_version,
+                                  authority_mode=self.authority_mode)
 
-    def mute(self, alert_id: str, *, actor: str, seconds: int) -> dict:
+    def mute(self, alert_id: str, *, actor: str, seconds: int,
+             expected_version: int | None = None) -> dict:
         """Silence the buzzer for one alert without touching its state or its resolution."""
         alert = self.store.alert(alert_id)
         if alert is None:
             raise G04Refused(C.ALERT_NOT_FOUND, f"no alert {alert_id!r}")
-        self._require(actor, C.PERMISSION_ACT, alert)
+        self._operational(actor, C.PERMISSION_ACT, alert)
         moment = self._clock()
-        return self.store.mute(alert_id=alert_id, actor=actor,
+        return self.store.mute(alert_id=alert_id, actor=actor_label(actor),
                                until_utc=iso(moment + timedelta(seconds=int(seconds))),
-                               at_utc=iso(moment))
+                               at_utc=iso(moment), expected_version=expected_version,
+                               authority_mode=self.authority_mode)
 
     # -- recipients --------------------------------------------------------- #
     def register_recipient(self, *, recipient_id: str, principal_id: str, farm_id: str,
-                           plot_id: str, actor: str,
-                           channel: str = "fcm") -> dict:
+                           plot_id: str, actor, channel: str = "fcm",
+                           principal_session: str | None = None) -> dict:
         scope = {"farm_id": farm_id, "plot_id": plot_id}
-        self._require(actor, C.PERMISSION_ACT, scope)
+        self._operational(actor, C.PERMISSION_ACT, scope)
+        synthetic = bool(self.authority and self.authority.synthetic)
+        self.authority.require(as_actor(principal_id, principal_session, synthetic=synthetic),
+                               C.PERMISSION_READ, farm=farm_id, plot=plot_id)
         return self.store.register_recipient(recipient={
             "recipient_id": recipient_id, "principal_id": principal_id,
             "tenant_id": self.allocation.tenant_id, "farm_id": farm_id, "plot_id": plot_id,
             "permission": C.PERMISSION_READ, "registered_utc": iso(self._clock()),
-            "channel": channel})
+            "channel": channel, "authority_mode": self.authority_mode,
+            "session_id": principal_session})
 
     def revoke_recipient(self, *, recipient_id: str, actor: str) -> dict:
         recipient = self.store.recipient(recipient_id)
         if recipient is None:
             raise G04Refused(C.RECIPIENT_NOT_REGISTERED, f"no recipient {recipient_id!r}")
-        self._require(actor, C.PERMISSION_ACT, recipient)
-        return self.store.revoke_recipient(recipient_id=recipient_id, actor=actor,
-                                           at_utc=iso(self._clock()))
+        self._operational(actor, C.PERMISSION_ACT, recipient)
+        return self.store.revoke_recipient(recipient_id=recipient_id, actor=actor_label(actor),
+                                           at_utc=iso(self._clock()),
+                                           authority_mode=self.authority_mode)
 
     # -- outbox worker ------------------------------------------------------ #
+    def _dispatch_permitted(self, notification: dict) -> tuple[bool, str]:
+        """Revalidate registration *and* current authority for this very intent (R1.3)."""
+        recipient = self.store.recipient(notification["recipient_id"])
+        if recipient is None:
+            return False, C.RECIPIENT_NOT_REGISTERED
+        if recipient["state"] != "ACTIVE":
+            return False, C.RECIPIENT_REVOKED
+        if owner_scope_mismatch(recipient, notification):
+            return False, C.SCOPE_MISMATCH
+        if self.authority is None:
+            return False, C.AUTHORITY_UNAVAILABLE
+        try:
+            self.authority.require(
+                as_actor(recipient["principal_id"], recipient.get("session_id"),
+                         synthetic=self.authority.synthetic),
+                recipient["permission"], farm=notification["farm_id"],
+                plot=notification["plot_id"])
+        except G04Refused as exc:
+            return False, exc.code
+        return True, ""
+
     def worker_pass(self, *, worker_id: str, dispatcher=None, limit: int = 16) -> dict:
-        """Claim due notifications and report honest per-item status; never fabricate delivery."""
+        """Claim due notifications, revalidate each, and report honest per-item status."""
         moment = self._clock()
         recovered = self.store.expire_leases(moment=moment)
         claimed = self.store.claim_due(moment=moment, worker_id=worker_id,
                                        lease_s=C.DELIVERY_LEASE_S, limit=limit)
-        results = []
+        results, refused = [], []
         for notification in claimed:
+            permitted, reason = self._dispatch_permitted(notification)
+            if not permitted:
+                settled = self.store.record_attempt(
+                    notification_id=notification["notification_id"], worker_id=worker_id,
+                    outcome=C.PROVIDER_ERROR, moment=moment,
+                    lease_token=notification.get("lease_token"),
+                    lease_epoch=notification.get("lease_epoch"),
+                    detail={"error": reason, "dispatch_refused": True,
+                            "attempts_not_counted_against_provider": True})
+                refused.append({"notification_id": notification["notification_id"],
+                                "reason": reason})
+                results.append(settled)
+                continue
             if dispatcher is None:
-                # no provider configured is a *provider-unavailable* outcome, and it is recorded
-                # as one: it is neither a delivery nor a silently abandoned lease
                 results.append(self.store.record_attempt(
                     notification_id=notification["notification_id"], worker_id=worker_id,
                     outcome=C.PROVIDER_UNAVAILABLE, moment=moment,
+                    lease_token=notification.get("lease_token"),
+                    lease_epoch=notification.get("lease_epoch"),
                     detail={"error": "no dispatcher configured for this allocation"}))
                 continue
             try:
@@ -308,76 +427,121 @@ class AlertLifecycle:
             results.append(self.store.record_attempt(
                 notification_id=notification["notification_id"], worker_id=worker_id,
                 outcome=outcome.get("outcome", C.PROVIDER_UNAVAILABLE), moment=moment,
+                lease_token=notification.get("lease_token"),
+                lease_epoch=notification.get("lease_epoch"),
                 provider_ref=outcome.get("provider_ref"),
                 detail=outcome.get("detail") or {}))
         return {"worker_id": worker_id, "recovered_leases": recovered,
-                "claimed": len(claimed), "results": results}
+                "claimed": len(claimed), "results": results, "refused": refused}
 
     # -- indicator intent --------------------------------------------------- #
     def indicator_intent(self, *, node_id: str, facts: list[ProducerFact],
-                         projection: dict | None = None, moment: datetime | None = None,
+                         capture_id: str | None = None, moment: datetime | None = None,
                          farm_id: str | None = None, plot_id: str | None = None) -> dict:
         """Decide what the node *would* be told. Software intent only: no GPIO, no firmware.
 
-        red    -- an open S1 alert in this allocation;
-        yellow -- a verified durable upload receipt whose inference has not completed, for the
-                  two-second window that starts at the receipt;
-        green  -- required conditions healthy and fresh, with at least one producer fact standing
-                  behind that claim;
-        unknown-- otherwise. Absence of evidence is never green, and an inference completion is
-                  never the trigger for yellow.
+        red    -- an open S1 alert in the node's scope whose mute has expired;
+        yellow -- a **durable G03 receipt** in the node's scope, inside the absolute two-second
+                  window that starts at the receipt, with inference not completed;
+        green  -- the complete applicable set of fresh, attributed, in-scope health facts and no
+                  open alert in scope;
+        unknown-- otherwise. Absence of evidence is never green, and a caller-shaped projection is
+                  never a receipt.
         """
         if not isinstance(node_id, str) or not node_id.strip():
             raise G04Refused(C.SCOPE_UNAVAILABLE,
                              "an indicator intent must name the node it is intended for")
         moment = moment or self._clock()
-        # the node's own scope, when the caller names one: an alert on another plot must not
-        # turn this node red, and a node with no stated scope is only ever bound by its tenant
         open_alerts = [alert for alert in self.store.alerts(states=C.OPEN_STATES)
                        if alert["tenant_id"] == self.allocation.tenant_id
                        and (farm_id is None or alert["farm_id"] == farm_id)
                        and (plot_id is None or alert["plot_id"] == plot_id)]
         critical = [alert for alert in open_alerts if alert["severity"] == C.SEVERITY_S1]
-        muted = any(alert.get("muted_until_utc")
-                    and (parse_utc(alert["muted_until_utc"]) or moment) > moment
-                    for alert in critical)
-        health = green_conditions(facts, allocation=self.allocation, moment=moment)
-        receipt = (projection or {}).get("receipt") or {}
-        receipt_at = receipt.get("receipt_at_utc")
-        yellow = (yellow_eligible(projection) and bool(receipt)
-                  and not receipt_window_expired(receipt_at, moment))
+        unmuted_critical = [alert for alert in critical if not _muted(alert, moment)]
+        health = health_evidence(facts, allocation=self.allocation, farm_id=farm_id,
+                                 plot_id=plot_id, now=moment)
+
+        receipt, receipt_detail = self._verified_receipt(capture_id, farm_id=farm_id,
+                                                         plot_id=plot_id, moment=moment)
+        yellow = bool(receipt) and yellow_eligible(receipt) and _inside_window(receipt, moment)
+
         if critical:
             colour, reason, alert_id = C.COLOUR_RED, "OPEN_S1_ALERT", critical[0]["alert_id"]
         elif yellow:
-            colour, reason, alert_id = (C.COLOUR_YELLOW, "DURABLE_RECEIPT_AWAITING_INFERENCE",
-                                        None)
-        elif health["healthy"] and not open_alerts:
-            colour, reason, alert_id = C.COLOUR_GREEN, "CONDITIONS_HEALTHY_AND_FRESH", None
+            colour, reason, alert_id = (C.COLOUR_YELLOW,
+                                        "DURABLE_RECEIPT_AWAITING_INFERENCE", None)
         elif open_alerts:
             colour, reason, alert_id = C.COLOUR_RED, "OPEN_ALERT", open_alerts[0]["alert_id"]
+        elif health["healthy"]:
+            colour, reason, alert_id = C.COLOUR_GREEN, "CONDITIONS_HEALTHY_AND_FRESH", None
         else:
-            colour, reason, alert_id = (C.COLOUR_UNKNOWN, "INSUFFICIENT_EVIDENCE", None)
-        buzzer = C.BUZZER_SILENT
-        if critical and not muted:
-            buzzer = C.BUZZER_CRITICAL
+            colour, reason, alert_id = C.COLOUR_UNKNOWN, "INSUFFICIENT_EVIDENCE", None
+
+        buzzer = C.BUZZER_CRITICAL if unmuted_critical else C.BUZZER_SILENT
         intent = {"intent_id": f"ind-{uuid.uuid4().hex[:20]}", "node_id": node_id,
                   "colour": colour, "buzzer": buzzer, "reason": reason, "alert_id": alert_id,
                   "created_utc": iso(moment),
-                  "expires_utc": (iso(moment + timedelta(seconds=C.YELLOW_DURATION_SECONDS))
-                                  if colour == C.COLOUR_YELLOW else None),
+                  "expires_utc": (_receipt_window_end(receipt) if colour == C.COLOUR_YELLOW
+                                  else None),
                   "muted_until_utc": (critical[0].get("muted_until_utc") if critical else None),
                   "detail": {"health": health,
+                             "receipt": receipt_detail,
                              "receipt_verified": bool(receipt),
-                             "receipt_at_utc": receipt_at,
-                             "inference_started": not yellow_eligible(projection),
+                             "receipt_at_utc": (receipt or {}).get("receipt_at_utc"),
+                             "inference_started": not yellow_eligible(receipt),
+                             "buzzer_source": ("unmuted-criticals:" +
+                                               ",".join(sorted(alert["alert_id"]
+                                                               for alert in unmuted_critical))
+                                               if unmuted_critical else "none"),
                              "mute_is_a_resolution": False,
+                             "node_scope": {"farm": farm_id, "plot": plot_id},
                              "physical_actuation_performed": False}}
         return self.store.record_indicator(intent=intent)
+
+    def _verified_receipt(self, capture_id: str | None, *, farm_id: str | None,
+                          plot_id: str | None, moment: datetime) -> tuple[dict, dict]:
+        """Read the durable receipt ourselves and check it belongs to this node (R1.2)."""
+        detail = {"capture_id": capture_id, "source": None, "verified": False, "reason": None}
+        if not capture_id:
+            detail["reason"] = "NO_CAPTURE_REFERENCED"
+            return {}, detail
+        try:
+            evidence = self.capture_evidence(capture_id)
+        except G04Refused as exc:
+            detail["reason"] = exc.code
+            return {}, detail
+        if not evidence:
+            detail["reason"] = "NO_DURABLE_EVIDENCE"
+            return {}, detail
+        try:
+            receipt = verified_receipt(evidence)
+            verify_receipt_claim(evidence, {"capture_id": capture_id})
+        except G04Refused as exc:
+            detail["reason"] = exc.code
+            return {}, detail
+        scope = receipt.get("scope") or {}
+        if farm_id is not None and str(scope.get("farm") or "") != str(farm_id):
+            detail["reason"] = C.RECEIPT_SCOPE_MISMATCH
+            return {}, detail
+        if plot_id is not None and str(scope.get("plot") or "") != str(plot_id):
+            detail["reason"] = C.RECEIPT_SCOPE_MISMATCH
+            return {}, detail
+        if receipt.get("receipt_at_utc") is None:
+            detail["reason"] = "RECEIPT_TIMESTAMP_UNKNOWN"
+            return {}, detail
+        detail.update({"source": receipt.get("authority"), "verified": True,
+                       "scope": scope, "receipt_id": receipt.get("receipt_id"),
+                       "bytes_sha256": receipt.get("bytes_sha256"),
+                       "stage": receipt.get("stage")})
+        receipt = {**receipt, "stage": evidence.get("stage"),
+                   "job_state": evidence.get("job_state")}
+        return receipt, detail
 
     # -- reporting ---------------------------------------------------------- #
     def summary(self) -> dict:
         reconciliation = self.store.reconcile(moment=self._clock())
         return {"allocation": self.allocation.tenant_id, **reconciliation,
+                "authority_mode": self.authority_mode,
                 "open_by_severity": self._counts(self.store.alerts(states=C.OPEN_STATES),
                                                 "severity"),
                 "delivery_states": self._counts(self.store.notifications(), "state")}
@@ -390,4 +554,30 @@ class AlertLifecycle:
         return dict(sorted(counts.items()))
 
 
-__all__ = ["AlertLifecycle", "Admission", "utc_now"]
+def owner_scope_mismatch(recipient: dict, notification: dict) -> bool:
+    """A recipient outside the intent's scope may not receive it, whatever the queue says."""
+    return (recipient["tenant_id"] != notification["tenant_id"]
+            or recipient["farm_id"] != notification["farm_id"]
+            or recipient["plot_id"] != notification["plot_id"])
+
+
+def _muted(alert: dict, moment: datetime) -> bool:
+    until = parse_utc(alert.get("muted_until_utc"))
+    return bool(until and until > moment)
+
+
+def _receipt_window_end(receipt: dict) -> str | None:
+    at = parse_utc(receipt.get("receipt_at_utc"))
+    if at is None:
+        return None
+    return iso(at + timedelta(seconds=C.YELLOW_DURATION_SECONDS))
+
+
+def _inside_window(receipt: dict, moment: datetime) -> bool:
+    at = parse_utc(receipt.get("receipt_at_utc"))
+    if at is None:
+        return False
+    return at <= moment <= at + timedelta(seconds=C.YELLOW_DURATION_SECONDS)
+
+
+__all__ = ["AlertLifecycle", "Admission", "owner_scope_mismatch", "utc_now"]

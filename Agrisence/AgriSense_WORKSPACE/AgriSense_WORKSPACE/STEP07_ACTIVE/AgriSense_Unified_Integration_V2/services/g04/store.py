@@ -19,6 +19,7 @@ import hashlib
 import json
 import os
 import sqlite3
+import uuid
 from datetime import datetime, timedelta
 
 from services.g04 import constants as C
@@ -48,7 +49,10 @@ SCHEMA = (
         acked_utc TEXT, acked_by TEXT,
         resolved_utc TEXT, resolved_by TEXT, resolution_evidence_id TEXT,
         muted_until_utc TEXT, muted_by TEXT,
-        suppressed_admissions INTEGER NOT NULL DEFAULT 0)""",
+        suppressed_admissions INTEGER NOT NULL DEFAULT 0,
+        -- R1.3: every transition bumps this, so a stale concurrent writer is refused rath
+        -- than overwriting a state it never observed
+        state_version INTEGER NOT NULL DEFAULT 0)""",
     """CREATE TABLE IF NOT EXISTS g04_incident (
         incident_id TEXT PRIMARY KEY, alert_id TEXT NOT NULL,
         dedup_key TEXT NOT NULL, state TEXT NOT NULL,
@@ -58,6 +62,9 @@ SCHEMA = (
         recipient_id TEXT PRIMARY KEY, principal_id TEXT NOT NULL,
         tenant_id TEXT NOT NULL, farm_id TEXT NOT NULL, plot_id TEXT NOT NULL,
         permission TEXT NOT NULL, state TEXT NOT NULL,
+        -- a reference to the verified session the recipient registered under; dispatch
+        -- re-derivation re-reads authority state from it (R1.3)
+        session_id TEXT,
         registered_utc TEXT NOT NULL, revoked_utc TEXT)""",
     """CREATE TABLE IF NOT EXISTS g04_outbox (
         notification_id TEXT PRIMARY KEY,
@@ -66,6 +73,9 @@ SCHEMA = (
         channel TEXT NOT NULL, state TEXT NOT NULL, attempt_count INTEGER NOT NULL DEFAULT 0,
         -- nullable: a delivered or terminally failed intent owes no further attempt
         next_attempt_utc TEXT, lease_until_utc TEXT, lease_owner TEXT,
+        -- R1.3 fencing: a claim is identified by (token, epoch); a completion that does not
+        -- carry the claim's own identity is a stale completion and is refused
+        lease_token TEXT, lease_epoch INTEGER NOT NULL DEFAULT 0,
         last_outcome TEXT, last_error TEXT, terminal_reason TEXT,
         created_utc TEXT NOT NULL, updated_utc TEXT NOT NULL,
         dedup_key TEXT NOT NULL UNIQUE)""",
@@ -114,10 +124,17 @@ class G04Store:
         return self._clock()
 
     def _ledger(self):
+        """The one accepted opener this store uses; cached so every open is reconciled by it."""
         if self._opener is not None:
             return self._opener
         from services.g01.sqlite_open_reconciliation import ManagedSqliteOpener
-        return ManagedSqliteOpener(campaign_id=self._campaign_id)
+
+        self._opener = ManagedSqliteOpener(campaign_id=self._campaign_id)
+        return self._opener
+
+    @property
+    def opener(self):
+        return self._ledger()
 
     def install(self) -> str:
         os.makedirs(self.root, mode=0o700, exist_ok=True)
@@ -126,9 +143,26 @@ class G04Store:
             connection.execute("PRAGMA journal_mode=WAL")
             for statement in SCHEMA:
                 connection.execute(statement)
+            columns = {row[1] for row in connection.execute(
+                "PRAGMA table_info(g04_alert)").fetchall()}
+            if "state_version" not in columns:
+                connection.execute("ALTER TABLE g04_alert ADD COLUMN state_version INTEGER "
+                                   "NOT NULL DEFAULT 0")
+            columns = {row[1] for row in connection.execute(
+                "PRAGMA table_info(g04_outbox)").fetchall()}
+            if "lease_token" not in columns:
+                connection.execute("ALTER TABLE g04_outbox ADD COLUMN lease_token TEXT")
+            if "lease_epoch" not in columns:
+                connection.execute("ALTER TABLE g04_outbox ADD COLUMN lease_epoch INTEGER "
+                                   "NOT NULL DEFAULT 0")
+            columns = {row[1] for row in connection.execute(
+                "PRAGMA table_info(g04_recipient)").fetchall()}
+            if "session_id" not in columns:
+                connection.execute("ALTER TABLE g04_recipient ADD COLUMN session_id TEXT")
             connection.execute(
                 "INSERT INTO g04_meta (component, schema_version, installed_at_utc, environment)"
-                " VALUES ('g04',?,?,?) ON CONFLICT(component) DO NOTHING",
+                " VALUES ('g04',?,?,?) ON CONFLICT(component) DO UPDATE SET"
+                " schema_version=excluded.schema_version",
                 (C.SCHEMA_VERSION, iso(self.clock()), self.environment))
         finally:
             stack.close()
@@ -138,7 +172,7 @@ class G04Store:
         return os.path.isfile(self.db_path)
 
     def _open(self, operation: str, *, query_only: bool):
-        if operation not in C.DECLARED_OPERATIONS:
+        if operation not in C.G04_OWN_OPERATIONS:
             raise G04Refused(C.UNDECLARED_OPERATION,
                              f"{operation!r} is not a declared G04 operation")
         stack = contextlib.ExitStack()
@@ -260,8 +294,24 @@ class G04Store:
         return int(row["n"]) if row else 0
 
     def admit_alert(self, *, alert: dict, incident: dict, notifications: list[dict],
-                    actor: str) -> dict:
-        """One transaction: the alert, its incident, the notifications it owes, and the audit."""
+                    actor: str) -> dict | None:
+        """One transaction: alert, incident, owed notifications, audit.
+
+        R1.3: two concurrent admissions of the same producer event race on `dedup_key`. The loser
+        must not surface a uniqueness error, must not double-count, and must not mint a second
+        notification: it returns ``None`` and the caller joins the winner's alert inside a fresh
+        transaction. The UNIQUE constraint is the arbiter, not a read-then-write check.
+        """
+        try:
+            return self._admit_alert(alert=alert, incident=incident,
+                                     notifications=notifications, actor=actor)
+        except sqlite3.IntegrityError as exc:
+            if "dedup_key" not in str(exc) and "UNIQUE" not in str(exc).upper():
+                raise
+            return None
+
+    def _admit_alert(self, *, alert: dict, incident: dict, notifications: list[dict],
+                     actor: str) -> dict:
         with self._write() as connection:
             connection.execute(
                 "INSERT INTO g04_alert (alert_id, incident_id, dedup_key, fingerprint,"
@@ -301,51 +351,99 @@ class G04Store:
                                        "recipients": [n["recipient_id"] for n in notifications]})
         return self.alert(alert["alert_id"]) or alert
 
-    def record_repeat(self, *, alert_id: str, at_utc: str, occurrences: int, severity: str,
-                      fingerprint: str, actor: str, suppressed: bool) -> dict:
+    def record_repeat(self, *, alert_id: str, at_utc: str, severity: str, fingerprint: str,
+                      actor: str, suppressed: bool = False) -> dict:
+        """Atomic occurrence accounting: the increment happens in SQL, in one transaction."""
         with self._write() as connection:
-            connection.execute(
-                "UPDATE g04_alert SET occurrences=?, last_seen_utc=?, severity=?, fingerprint=?,"
-                " suppressed_admissions=suppressed_admissions+? WHERE alert_id=?",
-                (occurrences, at_utc, severity, fingerprint, 1 if suppressed else 0, alert_id))
+            row = connection.execute(
+                "UPDATE g04_alert SET occurrences = occurrences + 1, last_seen_utc=?,"
+                " severity=?, fingerprint=?, suppressed_admissions = suppressed_admissions + ?"
+                " WHERE alert_id=? RETURNING occurrences, suppressed_admissions",
+                (at_utc, severity, fingerprint, 1 if suppressed else 0, alert_id)).fetchone()
+            if row is None:
+                raise G04Refused(C.ALERT_NOT_FOUND,
+                                 f"alert {alert_id!r} disappeared during occurrence accounting")
             self._append_audit(connection, at_utc=at_utc,
                                kind="alert.suppressed" if suppressed else "alert.repeated",
                                actor=actor, alert_id=alert_id,
-                               detail={"occurrences": occurrences, "severity": severity})
+                               detail={"occurrences": int(row["occurrences"]),
+                                       "severity": severity})
         return self.alert(alert_id) or {}
 
-    def acknowledge(self, *, alert_id: str, actor: str, at_utc: str) -> dict:
+    def acknowledge(self, *, alert_id: str, actor: str, at_utc: str,
+                    expected_version: int | None = None,
+                    authority_mode: str = "absent") -> dict:
+        """Conditional transition: a writer that did not observe the current state is refused."""
         with self._write() as connection:
+            row = connection.execute(
+                "SELECT state, state_version FROM g04_alert WHERE alert_id=?",
+                (alert_id,)).fetchone()
+            if row is None:
+                raise G04Refused(C.ALERT_NOT_FOUND, f"no alert {alert_id!r}")
+            if expected_version is not None and int(row["state_version"]) != int(expected_version):
+                raise G04Refused(C.STATE_CONFLICT,
+                                 f"alert {alert_id!r} is at version {row['state_version']}, the "
+                                 f"caller observed {expected_version}")
+            if row["state"] != C.STATE_ACTIVE:
+                raise G04Refused(C.ALERT_NOT_OPEN, f"alert {alert_id!r} is {row['state']}")
             connection.execute(
-                "UPDATE g04_alert SET state=?, acked_utc=?, acked_by=? WHERE alert_id=?",
+                "UPDATE g04_alert SET state=?, acked_utc=?, acked_by=?,"
+                " state_version = state_version + 1 WHERE alert_id=?",
                 (C.STATE_ACKNOWLEDGED, at_utc, actor, alert_id))
             self._append_audit(connection, at_utc=at_utc, kind="alert.acknowledged", actor=actor,
-                               alert_id=alert_id, detail={"resolution_effect": False})
+                               alert_id=alert_id, detail={"resolution_effect": False,
+                                                          "authority_mode": authority_mode})
         return self.alert(alert_id) or {}
 
     def resolve(self, *, alert_id: str, incident_id: str, actor: str, at_utc: str,
-                evidence: dict) -> dict:
+                evidence: dict, expected_version: int | None = None,
+                authority_mode: str = "absent") -> dict:
         digest = evidence["evidence_sha256"]
         with self._write() as connection:
+            row = connection.execute(
+                "SELECT state, state_version FROM g04_alert WHERE alert_id=?",
+                (alert_id,)).fetchone()
+            if row is None:
+                raise G04Refused(C.ALERT_NOT_FOUND, f"no alert {alert_id!r}")
+            if expected_version is not None and int(row["state_version"]) != int(expected_version):
+                raise G04Refused(C.STATE_CONFLICT,
+                                 f"alert {alert_id!r} is at version {row['state_version']}, the "
+                                 f"caller observed {expected_version}")
+            if row["state"] == C.STATE_RESOLVED:
+                raise G04Refused(C.ALERT_NOT_OPEN, f"alert {alert_id!r} is already resolved")
             connection.execute(
                 "UPDATE g04_alert SET state=?, resolved_utc=?, resolved_by=?,"
-                " resolution_evidence_id=?, muted_until_utc=NULL WHERE alert_id=?",
+                " resolution_evidence_id=?, muted_until_utc=NULL,"
+                " state_version = state_version + 1 WHERE alert_id=?",
                 (C.STATE_RESOLVED, at_utc, actor, evidence["evidence_id"], alert_id))
             connection.execute(
                 "UPDATE g04_incident SET state=?, closed_utc=?, resolution_evidence_sha256=?"
                 " WHERE incident_id=?", (C.STATE_RESOLVED, at_utc, digest, incident_id))
             self._append_audit(connection, at_utc=at_utc, kind="incident.resolved", actor=actor,
-                               alert_id=alert_id, incident_id=incident_id, detail=evidence)
+                               alert_id=alert_id, incident_id=incident_id,
+                               detail={**evidence, "authority_mode": authority_mode})
         return self.alert(alert_id) or {}
 
-    def mute(self, *, alert_id: str, actor: str, until_utc: str, at_utc: str) -> dict:
+    def mute(self, *, alert_id: str, actor: str, until_utc: str, at_utc: str,
+             expected_version: int | None = None, authority_mode: str = "absent") -> dict:
         with self._write() as connection:
+            row = connection.execute(
+                "SELECT state, state_version FROM g04_alert WHERE alert_id=?",
+                (alert_id,)).fetchone()
+            if row is None:
+                raise G04Refused(C.ALERT_NOT_FOUND, f"no alert {alert_id!r}")
+            if expected_version is not None and int(row["state_version"]) != int(expected_version):
+                raise G04Refused(C.STATE_CONFLICT,
+                                 f"alert {alert_id!r} is at version {row['state_version']}, the "
+                                 f"caller observed {expected_version}")
             connection.execute(
-                "UPDATE g04_alert SET muted_until_utc=?, muted_by=? WHERE alert_id=?",
+                "UPDATE g04_alert SET muted_until_utc=?, muted_by=?,"
+                " state_version = state_version + 1 WHERE alert_id=?",
                 (until_utc, actor, alert_id))
             self._append_audit(connection, at_utc=at_utc, kind="alert.muted", actor=actor,
                                alert_id=alert_id, detail={"muted_until_utc": until_utc,
-                                                          "resolution_effect": False})
+                                                          "resolution_effect": False,
+                                                          "authority_mode": authority_mode})
         return self.alert(alert_id) or {}
 
     # -- recipients -------------------------------------------------------- #
@@ -353,30 +451,37 @@ class G04Store:
         with self._write() as connection:
             connection.execute(
                 "INSERT INTO g04_recipient (recipient_id, principal_id, tenant_id, farm_id,"
-                " plot_id, permission, state, registered_utc) VALUES (?,?,?,?,?,?,?,?)"
+                " plot_id, permission, state, session_id, registered_utc)"
+                " VALUES (?,?,?,?,?,?,?,?,?)"
                 " ON CONFLICT(recipient_id) DO UPDATE SET state='ACTIVE', revoked_utc=NULL,"
-                " permission=excluded.permission",
+                " permission=excluded.permission, session_id=excluded.session_id",
                 (recipient["recipient_id"], recipient["principal_id"], recipient["tenant_id"],
                  recipient["farm_id"], recipient["plot_id"], recipient["permission"],
-                 "ACTIVE", recipient["registered_utc"]))
+                 "ACTIVE", recipient.get("session_id"), recipient["registered_utc"]))
             self._append_audit(connection, at_utc=recipient["registered_utc"],
                                kind="recipient.registered", actor=recipient["principal_id"],
                                detail={"recipient_id": recipient["recipient_id"],
                                        "farm_id": recipient["farm_id"],
-                                       "plot_id": recipient["plot_id"]})
+                                       "plot_id": recipient["plot_id"],
+                                       "authority_mode": recipient.get("authority_mode",
+                                                                       "absent")})
         return self.recipient(recipient["recipient_id"]) or {}
 
-    def revoke_recipient(self, *, recipient_id: str, actor: str, at_utc: str) -> dict:
+    def revoke_recipient(self, *, recipient_id: str, actor: str, at_utc: str,
+                         authority_mode: str = "absent") -> dict:
         with self._write() as connection:
             connection.execute(
                 "UPDATE g04_recipient SET state='REVOKED', revoked_utc=? WHERE recipient_id=?",
                 (at_utc, recipient_id))
             connection.execute(
                 "UPDATE g04_outbox SET state=?, terminal_reason='RECIPIENT_REVOKED',"
-                " updated_utc=? WHERE recipient_id=? AND state IN ('PENDING','RETRY_WAIT')",
+                " lease_owner=NULL, lease_until_utc=NULL, lease_token=NULL, updated_utc=?"
+                " WHERE recipient_id=? AND state IN ('PENDING','RETRY_WAIT','UNAVAILABLE',"
+                "'LEASED')",
                 (C.DELIVERY_TERMINAL_FAILED, at_utc, recipient_id))
             self._append_audit(connection, at_utc=at_utc, kind="recipient.revoked", actor=actor,
-                               detail={"recipient_id": recipient_id})
+                               detail={"recipient_id": recipient_id,
+                                       "authority_mode": authority_mode})
         return self.recipient(recipient_id) or {}
 
     def recipient(self, recipient_id: str) -> dict | None:
@@ -421,11 +526,13 @@ class G04Store:
                 " AND next_attempt_utc <= ? ORDER BY next_attempt_utc, notification_id LIMIT ?",
                 (stamp, limit)).fetchall()
             for row in rows:
+                token = f"lease-{uuid.uuid4().hex[:24]}"
                 updated = connection.execute(
                     "UPDATE g04_outbox SET state=?, lease_owner=?, lease_until_utc=?,"
-                    " updated_utc=? WHERE notification_id=?"
+                    " lease_token=?, lease_epoch = lease_epoch + 1, updated_utc=?"
+                    " WHERE notification_id=?"
                     " AND state IN ('PENDING','RETRY_WAIT','UNAVAILABLE')",
-                    (C.DELIVERY_LEASED, worker_id, lease_until, stamp,
+                    (C.DELIVERY_LEASED, worker_id, lease_until, token, stamp,
                      row["notification_id"]))
                 if updated.rowcount:
                     claimed.append(dict(connection.execute(
@@ -439,8 +546,15 @@ class G04Store:
         return claimed
 
     def record_attempt(self, *, notification_id: str, worker_id: str, outcome: str,
-                       moment: datetime, provider_ref: str | None = None,
+                       moment: datetime, lease_token: str | None = None,
+                       lease_epoch: int | None = None, provider_ref: str | None = None,
                        detail: dict | None = None) -> dict:
+        """Record one delivery outcome, fenced by the claim's own identity and deadline.
+
+        R1.3: a worker identifier is not a fence -- the same worker can reclaim its own work after
+        a lease expiry, and a completion from the earlier claim must not be accepted. The token
+        identifies the claim; the epoch orders claims; the deadline bounds them.
+        """
         stamp = iso(moment)
         detail = detail or {}
         with self._write() as connection:
@@ -452,6 +566,19 @@ class G04Store:
             if current["state"] != C.DELIVERY_LEASED or current["lease_owner"] != worker_id:
                 raise G04Refused(C.DELIVERY_NOT_LEASED,
                                  "a delivery outcome may only come from the lease holder")
+            if lease_token is not None and current.get("lease_token") != lease_token:
+                raise G04Refused(C.DELIVERY_TOKEN_MISMATCH,
+                                 "this completion does not belong to the current claim "
+                                 f"(token {lease_token!r}, current {current.get('lease_token')!r})")
+            if lease_epoch is not None and int(current.get("lease_epoch") or 0) != int(lease_epoch):
+                raise G04Refused(C.DELIVERY_TOKEN_MISMATCH,
+                                 f"stale claim: epoch {lease_epoch} is not the current "
+                                 f"{current.get('lease_epoch')}")
+            deadline = parse_utc(current.get("lease_until_utc"))
+            if deadline is not None and moment > deadline:
+                raise G04Refused(C.DELIVERY_LEASE_EXPIRED,
+                                 f"the claim expired at {iso(deadline)}; a stale completion is "
+                                 f"not an outcome")
             if current["state"] in (C.DELIVERY_DELIVERED, C.DELIVERY_TERMINAL_FAILED):
                 raise G04Refused(C.DELIVERY_TERMINAL, "the delivery is already terminal")
             attempt_no = current["attempt_count"] + 1
@@ -481,8 +608,8 @@ class G04Store:
                                  f"{outcome!r} is not a provider outcome")
             connection.execute(
                 "UPDATE g04_outbox SET state=?, attempt_count=?, next_attempt_utc=?,"
-                " lease_owner=NULL, lease_until_utc=NULL, last_outcome=?, last_error=?,"
-                " terminal_reason=?, updated_utc=? WHERE notification_id=?",
+                " lease_owner=NULL, lease_until_utc=NULL, lease_token=NULL, last_outcome=?,"
+                " last_error=?, terminal_reason=?, updated_utc=? WHERE notification_id=?",
                 (state, attempt_no, next_attempt, outcome, last_error, terminal, stamp,
                  notification_id))
             self._append_audit(connection, at_utc=stamp, kind="outbox.attempt", actor=worker_id,
@@ -497,7 +624,7 @@ class G04Store:
         with self._write() as connection:
             updated = connection.execute(
                 "UPDATE g04_outbox SET state=?, lease_owner=NULL, lease_until_utc=NULL,"
-                " updated_utc=? WHERE state=? AND lease_until_utc IS NOT NULL"
+                " lease_token=NULL, updated_utc=? WHERE state=? AND lease_until_utc IS NOT NULL"
                 " AND lease_until_utc <= ?", (C.DELIVERY_RETRY_WAIT, stamp, C.DELIVERY_LEASED,
                                               stamp))
             changed = updated.rowcount or 0

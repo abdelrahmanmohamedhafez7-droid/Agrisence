@@ -95,7 +95,11 @@ def test_only_declared_operations_can_be_opened(tmp_path):
     assert refused.value.code == C.UNDECLARED_OPERATION
     assert set(C.DECLARED_OPERATIONS) == {
         C.OP_G04_STATE_WRITE, C.OP_G04_STATE_READ, C.OP_G02_HANDOFF_READ,
-        C.OP_G03_PROJECTION_READ}
+        C.OP_G03_STATE_READ}
+    # a delegated operation id is not a licence to open G04's own database
+    with pytest.raises(G04Refused) as delegated:
+        store._open(C.OP_G03_STATE_READ, query_only=True)
+    assert delegated.value.code == C.UNDECLARED_OPERATION
 
 
 def test_every_accepted_fact_kind_has_a_declared_severity():

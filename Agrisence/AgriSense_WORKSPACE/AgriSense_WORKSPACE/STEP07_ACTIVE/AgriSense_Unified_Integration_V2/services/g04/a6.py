@@ -20,7 +20,8 @@ import os
 
 from services.g01.sqlite_open_reconciliation import ManagedSqliteOpener, qualify_campaign
 from services.g04 import constants as C
-from services.g04.facts import AllocationScope, ProducerFact, iso, utc_now
+from services.g04.facts import (AllocationScope, ProducerFact, g03_capture_evidence,
+                                iso, parse_utc, utc_now, yellow_eligible)
 from services.g04.lifecycle import AlertLifecycle
 from services.g04.store import G04Store
 
@@ -32,7 +33,7 @@ G04_STORE_PLAN = {
 #: Producer stores G04 reads. Declared so they are visible; reconciled by their owners.
 G04_DELEGATED_PLAN = {
     C.OP_G02_HANDOFF_READ: "G02",
-    "g03-state-read": "G03",
+    C.OP_G03_STATE_READ: "G03",
 }
 
 G04_CLASSES = ("g04_store_reconciled", "producer_store_delegated")
@@ -41,10 +42,11 @@ G04_CAMPAIGN = "g04-alerts-a6"
 
 #: Measured on a scratch allocation from the scripted sequence below, then pinned. The campaign
 #: asserts the count, so a drift in control flow fails the verdict instead of quietly changing what
-#: was reconciled. (48 = 33 G04 state opens + 15 delegated: 12 G02 handoff reads, 3 G03 durable
-#: reads. It was 49 before G04 stopped importing G03's internal projection module and began reading
-#: G03's durable rows through G03's own store -- one fewer open, and the reconciliation says so.)
-G04_CAMPAIGN_OPENS = 48
+#: was reconciled. (53 = 33 G04 state opens + 20 delegated: 14 G02 handoff reads, 6 G03 durable
+#: reads. S01 pinned 48; R1 raised it because resolution now re-reads G02's durable audit itself
+#: and the indicator re-reads G03's receipt rather than trusting a caller-supplied projection --
+#: the reconciliation reports the increase instead of hiding it.)
+G04_CAMPAIGN_OPENS = 53
 
 
 def g04_population_sources() -> dict:
@@ -77,13 +79,13 @@ class MemoryDispatcher:
 
 
 def run_g04_campaign(*, g04_root: str, g02_root: str, g03_root: str, capture_id: str,
-                     allocation: AllocationScope, campaign_id: str | None = None,
-                     clock=None) -> dict:
+                     allocation: AllocationScope, authority, actor, recipient: dict,
+                     campaign_id: str | None = None, clock=None) -> dict:
     """Execute the operational sequence on one shared ledger, then reconcile it.
 
-    The sequence is the one an allocation actually performs: install, admit a local fault,
-    consume G02's handoffs, read G03's projection, acknowledge, resolve on producer recovery
-    evidence, mute, derive an indicator intent, drain the outbox, and report.
+    R1: the sequence now runs under a *real* G01 authority with a real actor, resolves an incident
+    on durable producer evidence that the caller cannot supply, and derives the indicator intent
+    from a durable G03 receipt rather than from a projection handed to it.
     """
     clock = clock or utc_now
     campaign = campaign_id or f"{G04_CAMPAIGN}:{os.getpid()}"
@@ -96,7 +98,8 @@ def run_g04_campaign(*, g04_root: str, g02_root: str, g03_root: str, capture_id:
     store = G04Store(g04_root, opener=ledger, clock=clock)
     store.install()
     stages.append("install")
-    lifecycle = AlertLifecycle(store, allocation=allocation, clock=clock)
+    lifecycle = AlertLifecycle(store, allocation=allocation, clock=clock, authority=authority,
+                               g02_root=g02_root, g03_root=g03_root, opener=ledger)
 
     moment = clock()
     # a producer fact, in the producer's own vocabulary: `f02c.liveness` is validated against
@@ -108,39 +111,34 @@ def run_g04_campaign(*, g04_root: str, g02_root: str, g03_root: str, capture_id:
         provenance={"producer": "f02c-liveness-monitor"})
     admitted = lifecycle.admit(fault)
     stages.append("admit-local-fault")
-    recipient = lifecycle.register_recipient(
-        recipient_id="rcp-operator-1", principal_id="operator-1", farm_id="farm-a",
-        plot_id="plot-1", actor="owner-1")
+    registered = lifecycle.register_recipient(
+        recipient_id=recipient["recipient_id"], principal_id=recipient["principal_id"],
+        farm_id=recipient["farm"], plot_id=recipient["plot"], actor=actor,
+        principal_session=recipient.get("session"))
     stages.append("register-recipient")
     repeated = lifecycle.admit(fault)          # dedup: same identity, no second alert
     stages.append("admit-duplicate")
     g02 = lifecycle.admit_g02(g02_root, opener=ledger)
     stages.append("admit-g02")
-    from services.g04.facts import g02_facts, g03_capture_evidence, yellow_eligible
-
     # G03 is read through G03's own store, on this ledger: the delegated class is real, not
     # asserted. The internal projection module stays where G03 put it.
     projection = g03_capture_evidence(g03_root, capture_id, opener=ledger)
     stages.append("project-g03")
-    acknowledged = lifecycle.acknowledge(admitted.alert["alert_id"], actor="operator-1")
+    alert = next(item for item in store.alerts()
+                 if item["fact_kind"] == "g02_terminal_failure")
+    acknowledged = lifecycle.acknowledge(alert["alert_id"], actor=actor)
     stages.append("acknowledge")
-    recovery = [fact for fact in g02_facts(g02_root, opener=ledger, moment=clock())
-                if fact.is_recovery]
-    resolved = lifecycle.resolve(admitted.alert["alert_id"], actor="operator-1",
-                                 evidence=recovery)
-    stages.append("resolve-on-recovery-evidence")
-    muted = lifecycle.mute(admitted.alert["alert_id"], actor="operator-1", seconds=60)
+    # R1.1: resolution reads G02's durable recovery itself; the caller supplies no evidence
+    resolved = lifecycle.resolve(alert["alert_id"], actor=actor, opener=ledger)
+    stages.append("resolve-on-durable-recovery")
+    muted = lifecycle.mute(alert["alert_id"], actor=actor, seconds=60)
     stages.append("mute")
     intent = lifecycle.indicator_intent(
-        node_id="node-1",
-        facts=[ProducerFact(kind="reading_stale", farm="farm-a", plot="plot-1",
-                            source_family="f02c.freshness", source_record_id="rec-fresh-1",
-                            source_event_id="evt-fresh-1", source_state="STALE",
-                            observed_at_utc=iso(clock()),
-                            provenance={"producer": "f02c-freshness-monitor"})],
-        projection=projection)
+        node_id="node-1", facts=[], capture_id=capture_id, farm_id="farm-a", plot_id="plot-1",
+        moment=parse_utc(projection["receipt"]["receipt_at_utc"]) if projection else moment)
     stages.append("indicator-intent")
-    worker = lifecycle.worker_pass(worker_id="g04-worker-1", dispatcher=MemoryDispatcher())
+    dispatched = MemoryDispatcher()
+    worker = lifecycle.worker_pass(worker_id="g04-worker-1", dispatcher=dispatched)
     stages.append("drain-outbox")
     summary = lifecycle.summary()
     stages.append("summary")
@@ -174,6 +172,7 @@ def run_g04_campaign(*, g04_root: str, g02_root: str, g03_root: str, capture_id:
                      for f in ledger.failures],
         "stage_failures": [dict(item) for item in ledger.stage_failures],
         "anchor_issuer": ledger.anchor().issuer,
+        "authority_mode": lifecycle.authority_mode,
         "admission": admitted.as_json(),
         "duplicate_admission": repeated.as_json(),
         "g02_consumption": g02,
@@ -182,17 +181,23 @@ def run_g04_campaign(*, g04_root: str, g02_root: str, g03_root: str, capture_id:
         "g03_yellow_eligible": yellow_eligible(projection),
         "acknowledged_state": acknowledged.get("state"),
         "resolved_state": resolved.get("state"),
+        "resolved_evidence_id": resolved.get("resolution_evidence_id"),
         "muted_state": muted.get("state"),
         "indicator": {"colour": intent["colour"], "buzzer": intent["buzzer"],
-                      "reason": intent["reason"], "expires_utc": intent.get("expires_utc")},
+                      "reason": intent["reason"], "expires_utc": intent.get("expires_utc"),
+                      "receipt_verified": intent["detail"].get("receipt_verified"),
+                      "receipt_source": (intent["detail"].get("receipt") or {}).get("source")},
+        "dispatched": len(dispatched.calls),
         "delivery": {"worker": worker["worker_id"], "claimed": worker["claimed"],
-                     "results": [r.get("state") for r in worker["results"]]},
-        "recipient": recipient.get("recipient_id"),
+                     "results": [r.get("state") for r in worker["results"]],
+                     "refused": worker["refused"]},
+        "recipient": registered.get("recipient_id"),
         "summary": {"counts": summary["counts"], "audit_intact": summary["audit"]["intact"],
                     "orphan_notifications": summary["orphan_notifications"],
                     "orphan_incidents": summary["orphan_incidents"],
                     "resolved_without_evidence": summary["resolved_without_evidence"],
-                    "delivery_states": summary["delivery_states"]},
+                    "delivery_states": summary["delivery_states"],
+                    "authority_mode": summary["authority_mode"]},
         "status": "HOST_TESTED",
     }
 
