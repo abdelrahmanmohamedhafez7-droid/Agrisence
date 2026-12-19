@@ -1,0 +1,155 @@
+{
+  "artifact_version": "g04-publication-receipt/1",
+  "authenticated_readback": {
+    "command": "git ls-remote origin refs/heads/arena/92fe256e-agrisense",
+    "matches_local_head": true,
+    "value": "bf4e2e7fec49240f0966ad4b2e102ace697bbd2d"
+  },
+  "branch": "arena/92fe256e-agrisense",
+  "campaign": "GC-G04-S01",
+  "deleted_files": [],
+  "entry_commit": "8be39c39aebe0829fd9029713045479f3506a01f",
+  "fast_forward": {
+    "forced": false,
+    "from": "8be39c39aebe0829fd9029713045479f3506a01f",
+    "merge": false,
+    "to": "bf4e2e7fec49240f0966ad4b2e102ace697bbd2d"
+  },
+  "files_added": {
+    "docs/M3/central_integration/evidence/g04/G04_CONTROLS.json": {
+      "bytes": 21998,
+      "sha256": "95433b4eeb65ef3347bbf06536560aa30aba089d55595ce4c74989c48f74bcef"
+    },
+    "docs/M3/central_integration/evidence/g04/G04_CP06_QUALIFICATION.md": {
+      "bytes": 6558,
+      "sha256": "c2a811c4063f3d3d7b93488e7a6b6d2c8a32e4019d0cbf1cc73af38f9e1f2ce0"
+    },
+    "docs/M3/central_integration/evidence/g04/G04_QUALIFICATION.json": {
+      "bytes": 8050,
+      "sha256": "a8de2f173d029e6e839ebfd05dd5b7f163c30014be2fdf94f899460e2b26d328"
+    },
+    "docs/M3/central_integration/evidence/g04/G04_REQUIREMENT_LEDGER.json": {
+      "bytes": 25900,
+      "sha256": "125e947639c999f8fcd424c3361320a5ed6d1014313d8e0d2aaff29ced4959e6"
+    },
+    "docs/M3/central_integration/evidence/g04/G04_REQUIREMENT_LEDGER.md": {
+      "bytes": 9272,
+      "sha256": "7fd17288b64974a14fbb3ac616391874bf3f621613dd0c3059e3ecc48848229a"
+    },
+    "docs/M3/central_integration/evidence/g04/JUNIT_G04_CONTROLS.xml": {
+      "bytes": 9216,
+      "sha256": "a09eacc78f7937f4798cbd34d9d222bff4ac130d75a030100c6e362ace84df82"
+    },
+    "docs/M3/central_integration/evidence/g04/build_g04_ledger.py": {
+      "bytes": 14795,
+      "sha256": "224a9828c5db18d6f3c8052a741c194e2df3a6fa3cf0471a4ff9c7f1bf115d71"
+    },
+    "docs/M3/central_integration/evidence/g04/run_g04_controls.py": {
+      "bytes": 20804,
+      "sha256": "8fa84b02aa8928393f18620c3392ad6e85ed266d73bc17dfb446fa2e46fedae3"
+    },
+    "services/g04/__init__.py": {
+      "bytes": 545,
+      "sha256": "ff2196c7b87c38643c5a8df252efcd8c4c077cc7c543a6a9af777bd233a7d68d"
+    },
+    "services/g04/a6.py": {
+      "bytes": 10437,
+      "sha256": "c4f136eb7a960865f35fe31deaeb249914209ceb4e6d0ccd8c6799b999305f03"
+    },
+    "services/g04/constants.py": {
+      "bytes": 7979,
+      "sha256": "8985ef3f83e551e34036185906a185cb66dfbd5081452c65b7dd9639784a9dfb"
+    },
+    "services/g04/errors.py": {
+      "bytes": 578,
+      "sha256": "60252382464466ee52a8a8d1b3b886f46b953a72545e8b07ef4360a3f1c269d8"
+    },
+    "services/g04/facts.py": {
+      "bytes": 17165,
+      "sha256": "33ff012ff0c0a15e421f907a601c0d79e9a6f2c3164390d8484f9daa07d6b4c9"
+    },
+    "services/g04/lifecycle.py": {
+      "bytes": 22491,
+      "sha256": "895b0d60cd20557f6ea93eea149c3a181a19df11fdf1f5b0c4c65f3f16b843bb"
+    },
+    "services/g04/p7_adoption.py": {
+      "bytes": 8406,
+      "sha256": "2c7c653b6f760f30265376e0a1fdb12ef331966aae56d946cc827ee047b19f9e"
+    },
+    "services/g04/store.py": {
+      "bytes": 31387,
+      "sha256": "c823f06486ff8e244c049a584a3902f6edb636aa8197454eccd27dda247d14e6"
+    },
+    "tests/g04/_support.py": {
+      "bytes": 5788,
+      "sha256": "46668e5cb7606ea993de2493f85473e224c511e2e8fec0e1580503bb6eb16303"
+    },
+    "tests/g04/test_g04_a6.py": {
+      "bytes": 5684,
+      "sha256": "83ab8500fb4277a9922ab5b3e85a9f613e7f7e147285828b8b58b2c44e387a93"
+    },
+    "tests/g04/test_g04_consumers.py": {
+      "bytes": 9566,
+      "sha256": "08173d4fee0883d97989b55759034ad4290f6e47cb521a1ad45f8bed138159a5"
+    },
+    "tests/g04/test_g04_contracts.py": {
+      "bytes": 7499,
+      "sha256": "451061a362e4c33152fdd18078796bcf8c67d2363d282798df38c421c872e6ce"
+    },
+    "tests/g04/test_g04_indicators.py": {
+      "bytes": 7973,
+      "sha256": "e2efa14d9c6651a620d73c8ddcb1ed109a5e4a77c1b984024d25055b038104b2"
+    },
+    "tests/g04/test_g04_lifecycle.py": {
+      "bytes": 13392,
+      "sha256": "dc478c126922e28a9068bbfac2d1fbc4692e04fd41a4d6ebd2cfff9d80e020e8"
+    },
+    "tests/g04/test_g04_outbox.py": {
+      "bytes": 9766,
+      "sha256": "d6afe9dab74d81521ad00c0a1fa9340da4157880b23f6dd359bbfb671c2af052"
+    }
+  },
+  "files_added_count": 23,
+  "honest_tiers": {
+    "canonical_runtime_claimed": false,
+    "model_qualification_claimed": false,
+    "physical_capture_claimed": false,
+    "real_push_delivery_claimed": false
+  },
+  "only_authorized_paths": true,
+  "producer_edits": [],
+  "protected_refs": {
+    "at_publication": {
+      "main": "d80f903eb4d980c8e21d64447c31fc904f860a86",
+      "parallel/central-integration": "41db190a46bd7427c0077035df8d13c0ceb34a22",
+      "parallel/p1-runtime-recovery": "ad830a796473485dc0ca9c15db4dd8ba842e5fb4",
+      "parallel/p7-g04-alerts-notifications": "dbad70eb21ea8e12644b78b600b69e34ee35cf97"
+    },
+    "entry_values": {
+      "main": "d80f903e",
+      "parallel/central-integration": "41db190a",
+      "parallel/p1-runtime-recovery": "ad830a79",
+      "parallel/p7-g04-alerts-notifications": "dbad70eb"
+    }
+  },
+  "protected_state_preserved": {
+    "G01_ACCEPTED": true,
+    "G02_ACCEPTED_BOUNDED": true,
+    "G03_ACCEPTED": "FALSE_PENDING_CANONICAL_QUALIFICATION",
+    "G03_CANONICAL_A06": "OPEN_ENVIRONMENT_BLOCKED",
+    "G04_ACCEPTED": "FALSE_PENDING_CENTRAL_REVIEW",
+    "G05_STARTED": false,
+    "G06_STARTED": false,
+    "GATE_FULL_ACCEPTED": false,
+    "GATE_SW_ACCEPTED": false,
+    "PHYSICAL_ENABLEMENT": false,
+    "TERM1_ACCEPTED": false
+  },
+  "regression": {
+    "command": "pytest tests/g03 tests/g04",
+    "g03_suite_unchanged": true,
+    "result": "184 passed"
+  },
+  "tested_commit": "bf4e2e7fec49240f0966ad4b2e102ace697bbd2d",
+  "tested_tree": "c2e264fa1e3622800c9849ae36b3c35fad77d232"
+}
