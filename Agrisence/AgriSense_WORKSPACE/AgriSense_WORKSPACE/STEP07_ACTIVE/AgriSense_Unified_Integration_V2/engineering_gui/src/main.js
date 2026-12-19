@@ -399,6 +399,8 @@ function render({ announce = false } = {}) {
     snapshot,
     profileId: state.profile,
     profileDefinition: definition,
+    // Pages state why a profile cannot be chosen instead of inventing their own copy.
+    unavailableReason: (name) => profile.unavailableReason(name),
     availability,
     capabilities: CAPABILITIES,
     actionLog,

@@ -139,6 +139,45 @@ test.describe("Engineering Studio against the actual backend", () => {
     expect(errors).toEqual([]);
   });
 
+  test("each page states which of its controls reach the backend", async ({ page }) => {
+    await gotoStudio(page);
+    await enterSimulation(page);
+    for (const p of PAGES) {
+      await page.click(`a[data-page-link="${p}"]`);
+      const card = page.locator(`[data-capability-page="${p}"]`);
+      await expect(card, `${p} has no capability disclosure`).toHaveCount(1);
+      const text = await card.innerText();
+      expect(text).toMatch(/nothing else on this page leaves the browser/);
+      // Every declared boundary is either a concrete route or a stated reason.
+      expect(text).not.toMatch(/coming soon|TBD|TODO/);
+      expect(text).toMatch(/\/api\/v1\//);
+    }
+  });
+
+  test("Arabic and dark mode survive the profile-aware rewrites on every page", async ({ page }) => {
+    const errors = [];
+    page.on("pageerror", (error) => errors.push(error.message));
+    await gotoStudio(page);
+    await enterSimulation(page);
+    await page.click("#theme-toggle");
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+    await page.click("#locale-toggle");
+    await expect(page.locator("html")).toHaveAttribute("lang", "ar");
+    await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
+    for (const p of PAGES) {
+      await page.click(`a[data-page-link="${p}"]`);
+      await page.waitForTimeout(200);
+      const text = await page.locator("#main-content").innerText();
+      expect(text.length, `${p} rendered nothing in Arabic`).toBeGreaterThan(80);
+      // The Arabic chrome is a translation of the shell, not a transliteration of it.
+      expect(/[\u0600-\u06FF]/.test(text), `${p} shows no Arabic chrome`).toBe(true);
+      await expect(page.locator(`[data-capability-page="${p}"]`)).toHaveCount(1);
+    }
+    expect(errors).toEqual([]);
+    // And the profile banner stays in the unmistakable SIMULATION wording, in Arabic too.
+    await expect(page.locator("#profile-banner")).toBeVisible();
+  });
+
   test("J1–J6 execute through the real workflow service and report their provenance", async ({ page }) => {
     await gotoStudio(page, "/journeys");
     await enterSimulation(page);

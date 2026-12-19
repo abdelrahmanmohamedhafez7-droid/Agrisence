@@ -3,7 +3,8 @@
  * Pages use these helpers so every destination states its data source in the
  * same place and the same words.
  */
-import { el, callout } from "../components/status.js";
+import { el, callout, table, badge } from "../components/status.js";
+import { capabilitiesFor, STATUS } from "../api/capabilities.js";
 
 
 export function section(title, subtitle = null) {
@@ -65,7 +66,48 @@ export function dataSourceLine(source, profile) {
   } else if (profile === "HARDWARE_MONITORING") {
     line.textContent = "Data source: the actual integrated backend, read-only. Requires genuine enrolled hardware and live device data.";
   } else {
-    line.textContent = "Data source: private loopback test backend (disabled in this build).";
+    line.textContent = "Data source: no profile is selected, so this view refuses to present any value.";
   }
   return line;
+}
+
+/**
+ * Every page states, in the page itself, which of its controls reach the backend and
+ * which do not. The list comes from the capability catalogue rather than from the page,
+ * so a control cannot be added without a declared boundary, and a declared boundary
+ * cannot exist without an entry here.
+ */
+export function capabilityDisclosure(pageId) {
+  const items = capabilitiesFor(pageId);
+  const card = section("Backend actions on this page",
+    `${items.length} declared ${items.length === 1 ? "capability" : "capabilities"} · nothing else on this page leaves the browser`);
+  card.dataset.capabilityPage = pageId;
+
+  const implemented = items.filter((item) => item.status === STATUS.IMPLEMENTED);
+  const unavailable = items.filter((item) => item.status !== STATUS.IMPLEMENTED);
+  const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+  card.appendChild(el("p", "small muted",
+    `${plural(implemented.length, "capability reaches", "capabilities reach")} the service when the profile allows it; ${plural(unavailable.length, "is", "are")} unavailable here with a stated reason. Read-only views never write, and nothing is claimed without a boundary behind it.`));
+
+  card.appendChild(table(["Capability", "State", "Boundary or reason"], items.map((item) => {
+    const state = item.status !== STATUS.IMPLEMENTED ? item.status
+      : item.route?.path?.includes("/__gui/") ? "local" : item.route ? "live" : "browser-only";
+    const boundary = item.route
+      ? `${item.route.method} ${item.route.path}${item.reason ? ` — ${item.reason}` : ""}`
+      : item.reason ?? "generated in this browser from the values on screen; no request is made";
+    return [item.label, state, boundary];
+  })));
+
+  if (unavailable.length) {
+    const reasons = document.createElement("ul");
+    reasons.className = "stack small";
+    for (const item of unavailable) {
+      const li = document.createElement("li");
+      li.textContent = `${item.label}: ${item.reason}`;
+      li.dataset.capabilityId = item.id;
+      reasons.appendChild(li);
+    }
+    card.appendChild(reasons);
+  }
+  return card;
 }

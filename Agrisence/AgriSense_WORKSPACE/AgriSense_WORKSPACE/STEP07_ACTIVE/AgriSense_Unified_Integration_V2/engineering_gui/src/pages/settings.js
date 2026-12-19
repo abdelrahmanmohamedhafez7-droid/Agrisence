@@ -5,7 +5,7 @@ import { THEMES } from "../theme.js";
 import { PROFILES, describeProfile } from "../api/profile.js";
 import { READ_ONLY_ENDPOINT_COUNT, RESPONSE_CONTRACTS } from "../api/readOnlyAdapter.js";
 import { buildExportPayload, exportFile } from "../export.js";
-import { pageHeader, provenanceFooter } from "./common.js";
+import { pageHeader, provenanceFooter, dataSourceLine, capabilityDisclosure } from "./common.js";
 
 export function renderSettings(container, ctx) {
   container.appendChild(pageHeader(ctx.t("page.settings.title"),
@@ -16,14 +16,22 @@ export function renderSettings(container, ctx) {
   const body = document.createElement("div");
   body.className = "page__body";
 
+  body.appendChild(dataSourceLine(ctx.snapshot?.source, ctx.profileId));
+
   const profileSection = document.createElement("section");
   profileSection.className = "card";
   profileSection.appendChild(el("h2", "card__title", ctx.t("control.profile")));
-  profileSection.appendChild(table(["Profile", "Status", "Network", "Synthetic", "Default"], [
-    ["MOCK", "enabled", "none", "yes", "yes"],
-    ["READ_ONLY_BACKEND", "disabled", "loopback only", "no", "no"]
-  ]));
-  profileSection.appendChild(callout("unavailable", ctx.t("profile.unavailable.reason"), null));
+  profileSection.appendChild(table(["Profile", "Status", "Network", "Synthetic", "Persistent", "Default"],
+    ["MOCK", "SIMULATION", "HARDWARE_MONITORING"].map((name) => {
+      const profile = PROFILES[name];
+      const availability = ctx.profileId === name ? "active"
+        : ctx.unavailableReason?.(name) ?? "selectable";
+      return [name, availability, profile.network ? "this machine's backend" : "none",
+        profile.synthetic ? "yes" : "no", profile.persistent ? "yes" : "no",
+        name === "MOCK" ? "yes" : "no"];
+    })));
+  profileSection.appendChild(callout("unavailable",
+    `HARDWARE_MONITORING is read-only and stays unavailable until genuine enrolled hardware reports: ${ctx.unavailableReason?.("HARDWARE_MONITORING") ?? "no hardware is enrolled in this allocation"}.`, null));
   body.appendChild(profileSection);
 
   const localeSection = document.createElement("section");
@@ -65,10 +73,10 @@ export function renderSettings(container, ctx) {
   limits.className = "card";
   limits.appendChild(el("h2", "card__title", "Known limitations"));
   limits.appendChild(table(["Limitation", "Effect"], [
-    ["No browser engine in this environment", "No real-browser, visual or assistive-technology acceptance is claimed."],
-    ["Read-only profile disabled", "No backend request is made; the adapter is present but inert."],
+    ["No physical hardware in this prototype", "Readings are synthetic, positions and levels are unconfirmed, and no actuator feedback exists."],
+    ["Hardware monitoring unavailable", "The read-only profile needs genuine enrolled hardware; without it the profile is refused with a reason, never simulated."],
     ["Arabic chrome only", "Navigation, labels and state messages are translated; long-form prose and fixture data remain English."],
-    ["Fixture-only data", "No scientific, agronomic or safety conclusion may be drawn."]
+    ["No agronomic decision authority", "The studio displays service results; it draws no scientific, agronomic or safety conclusion of its own."]
   ]));
   body.appendChild(limits);
 
@@ -93,7 +101,7 @@ export function renderSettings(container, ctx) {
   compatibility.appendChild(el("h2", "card__title", "Compatibility and adapter availability"));
   compatibility.appendChild(table(["Item", "State", "Note"], [
     ["Model compatibility verdict", "not asserted", "No explicit verdict is exposed by the pinned source."],
-    ["Read-only adapter", "present but disabled", "Inert unless both authorization and isolation are established."],
+    ["Backend adapter", ctx.profileId === "MOCK" ? "not used in MOCK" : "in use", "Requests go to this machine's backend through the studio proxy, under the operator's own session."],
     ["Pinned response contracts", `${Object.keys(RESPONSE_CONTRACTS).length} of ${READ_ONLY_ENDPOINT_COUNT} templates`, "Only contracted endpoints could ever execute; none is reachable from MOCK."],
     ["Proposed templates", `${READ_ONLY_ENDPOINT_COUNT}`, "Proposal inventory, not runtime-verified routes."]
   ]));
@@ -185,6 +193,8 @@ export function renderSettings(container, ctx) {
   body.appendChild(docs);
 
   container.appendChild(body);
+  container.appendChild(capabilityDisclosure("settings"));
+
   container.appendChild(provenanceFooter(ctx.snapshot));
 }
 

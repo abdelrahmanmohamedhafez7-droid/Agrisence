@@ -4,7 +4,7 @@ import { JOURNEY_IDS, getJourney } from "../domain/journeys.js";
 import { contractFor } from "../domain/journeyContract.js";
 import { resolveFixtureMatch } from "../viewState.js";
 import { orderTimeline } from "../state/timeline.js";
-import { pageHeader, provenanceFooter, dataSourceLine, section } from "./common.js";
+import { pageHeader, provenanceFooter, dataSourceLine, section, capabilityDisclosure } from "./common.js";
 
 export function renderJourneys(container, ctx) {
   const live = (ctx.profileId ?? "MOCK") === "SIMULATION";
@@ -174,6 +174,8 @@ export function renderJourneys(container, ctx) {
   body.appendChild(limitation);
 
   container.appendChild(body);
+  container.appendChild(capabilityDisclosure("journeys"));
+
   container.appendChild(provenanceFooter(ctx.snapshot));
 }
 

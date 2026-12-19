@@ -1,7 +1,7 @@
 /** Camera: identity, heartbeat, capture, receipt, inference and diagnosis stay separate. */
 import { badge, callout, table } from "../components/status.js";
 import { CAMERA_STAGES, CAMERA_STAGE_LABELS, CAMERA_BUFFER_KINDS } from "../domain/states.js";
-import { pageHeader, provenanceFooter, dataSourceLine, section } from "./common.js";
+import { pageHeader, provenanceFooter, dataSourceLine, section, capabilityDisclosure } from "./common.js";
 
 const STAGE_BADGE = Object.freeze({
   identity: ["healthy", "Known"],
@@ -132,5 +132,7 @@ export function renderCamera(container, ctx) {
   body.appendChild(inference);
 
   container.appendChild(body);
+  container.appendChild(capabilityDisclosure("camera"));
+
   container.appendChild(provenanceFooter(ctx.snapshot));
 }

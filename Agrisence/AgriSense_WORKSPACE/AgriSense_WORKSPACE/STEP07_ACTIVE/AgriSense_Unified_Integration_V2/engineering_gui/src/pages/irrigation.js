@@ -1,7 +1,7 @@
 /** Irrigation: lifecycle, identities and three-way water accounting. */
 import { badge, callout, metric, table, timelineList } from "../components/status.js";
 import { IRRIGATION_STATES, IRRIGATION_LABELS, WATER_ACCOUNTING } from "../domain/states.js";
-import { pageHeader, provenanceFooter, dataSourceLine, section } from "./common.js";
+import { pageHeader, provenanceFooter, dataSourceLine, section, capabilityDisclosure } from "./common.js";
 
 const STATE_BADGE = Object.freeze({
   desired: ["unknown", "Desired"],
@@ -125,6 +125,8 @@ export function renderIrrigation(container, ctx) {
   body.appendChild(guard);
 
   container.appendChild(body);
+  container.appendChild(capabilityDisclosure("irrigation"));
+
   container.appendChild(provenanceFooter(ctx.snapshot));
 }
 

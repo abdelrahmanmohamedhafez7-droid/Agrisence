@@ -4,7 +4,7 @@ import { CHANNEL_IDS, CHANNEL_DEFINITIONS, QUALITY, PROVENANCE } from "../domain
 import { applySensorOverrides, readingsForScenario, scenarioNoteFor, SENSOR_SCENARIOS } from "../domain/sensorState.js";
 import { freshnessOf, seriesFor } from "../fixtures/channels.js";
 
-import { pageHeader, provenanceFooter, dataSourceLine, section } from "./common.js";
+import { pageHeader, provenanceFooter, dataSourceLine, section, capabilityDisclosure } from "./common.js";
 
 // Re-exported so existing page-level imports keep one vocabulary source.
 export { SENSOR_SCENARIOS, readingsForScenario };
@@ -42,7 +42,7 @@ export function renderSensors(container, ctx) {
 
   const body = document.createElement("div");
   body.className = "page__body";
-  body.appendChild(dataSourceLine(snapshot.source, snapshot.source));
+  body.appendChild(dataSourceLine(snapshot.source, ctx.profileId));
 
   const scenarioId = SENSOR_SCENARIOS.some((entry) => entry.id === ctx.sensorScenario) ? ctx.sensorScenario : "nominal";
   const readings = applySensorOverrides(readingsForScenario(snapshot, scenarioId), ctx.overrides);
@@ -279,5 +279,7 @@ export function renderSensors(container, ctx) {
   ]));
   body.appendChild(caveat);
   container.appendChild(body);
+  container.appendChild(capabilityDisclosure("sensors"));
+
   container.appendChild(provenanceFooter(snapshot));
 }

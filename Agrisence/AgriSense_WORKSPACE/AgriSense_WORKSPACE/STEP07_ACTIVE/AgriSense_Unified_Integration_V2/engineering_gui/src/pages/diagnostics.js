@@ -2,7 +2,7 @@
 import { badge, callout, table, el } from "../components/status.js";
 import { READ_ONLY_ENDPOINT_COUNT, RESPONSE_CONTRACTS } from "../api/readOnlyAdapter.js";
 import { JOURNEY_IDS } from "../domain/journeys.js";
-import { pageHeader, provenanceFooter, dataSourceLine, section } from "./common.js";
+import { pageHeader, provenanceFooter, dataSourceLine, section, capabilityDisclosure } from "./common.js";
 
 export function renderDiagnostics(container, ctx) {
   const snapshot = ctx.snapshot;
@@ -13,7 +13,7 @@ export function renderDiagnostics(container, ctx) {
 
   const body = document.createElement("div");
   body.className = "page__body";
-  body.appendChild(dataSourceLine(snapshot?.source ?? "MOCK", snapshot?.source ?? "MOCK"));
+  body.appendChild(dataSourceLine(snapshot?.source ?? "MOCK", ctx.profileId ?? "MOCK"));
 
   if (!snapshot) {
     body.appendChild(callout("unavailable", ctx.t("state.unavailable"), "The fixture bundle is not loaded."));
@@ -94,8 +94,7 @@ export function renderDiagnostics(container, ctx) {
   const readOnly = section("Read-only endpoint inventory", "proposed templates, not runtime-verified routes");
   const roText = document.createElement("p");
   roText.className = "small";
-  roText.textContent = `Of the ${READ_ONLY_ENDPOINT_COUNT} proposed GET templates, ${Object.keys(RESPONSE_CONTRACTS).length} have a pinned response contract and are executable only when a private isolated backend is configured and verified; the remainder stay proposed and non-executable. None is exposed in this shell while the profile is disabled.`;
-  roText.textContent = `The allowlist proposes ${READ_ONLY_ENDPOINT_COUNT} GET templates. They are not ${READ_ONLY_ENDPOINT_COUNT} runtime-verified routes, and the nineteen read-only-eligible feature records refer to a smaller set of distinct templates. None is exposed in this shell while the profile is disabled.`;
+  roText.textContent = `The allowlist proposes ${READ_ONLY_ENDPOINT_COUNT} GET templates. They are not ${READ_ONLY_ENDPOINT_COUNT} runtime-verified routes, and the nineteen read-only-eligible feature records refer to a smaller set of distinct templates. The studio exposes them only through its own declared capabilities, and only when a configured, authenticated backend is measured.`;
   readOnly.appendChild(roText);
   body.appendChild(readOnly);
 
@@ -109,5 +108,7 @@ export function renderDiagnostics(container, ctx) {
   body.appendChild(blocked);
 
   container.appendChild(body);
+  container.appendChild(capabilityDisclosure("diagnostics"));
+
   container.appendChild(provenanceFooter(snapshot));
 }

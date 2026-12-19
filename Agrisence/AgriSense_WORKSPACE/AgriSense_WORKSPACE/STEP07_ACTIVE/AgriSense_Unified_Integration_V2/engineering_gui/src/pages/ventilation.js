@@ -2,7 +2,7 @@
 import { badge, callout, table, el } from "../components/status.js";
 import { VENT_WINDOW_STATES, VENT_WINDOW_LABELS } from "../domain/states.js";
 import { summariseWindowPair } from "../fixtures/operations.js";
-import { pageHeader, provenanceFooter, dataSourceLine, section } from "./common.js";
+import { pageHeader, provenanceFooter, dataSourceLine, section, capabilityDisclosure } from "./common.js";
 
 const OUTCOME_BADGE = Object.freeze({
   success: ["healthy", "Confirmed"],
@@ -94,5 +94,7 @@ export function renderVentilation(container, ctx) {
   body.appendChild(states);
 
   container.appendChild(body);
+  container.appendChild(capabilityDisclosure("ventilation"));
+
   container.appendChild(provenanceFooter(ctx.snapshot));
 }

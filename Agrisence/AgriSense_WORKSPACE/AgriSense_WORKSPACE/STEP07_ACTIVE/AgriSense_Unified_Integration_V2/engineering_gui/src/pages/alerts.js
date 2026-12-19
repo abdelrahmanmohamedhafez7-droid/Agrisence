@@ -3,7 +3,7 @@ import { badge, callout, table, timelineList, el } from "../components/status.js
 import { ALERT_LIFECYCLE, ALERT_LIFECYCLE_LABELS, SEVERITY_SOURCES } from "../domain/states.js";
 import { dedupeAlerts, latestLifecycle, summariseAlertRecords } from "../fixtures/operations.js";
 import { orderTimeline } from "../state/timeline.js";
-import { pageHeader, provenanceFooter, dataSourceLine, section } from "./common.js";
+import { pageHeader, provenanceFooter, dataSourceLine, section, capabilityDisclosure } from "./common.js";
 
 const SEVERITY_BADGE = Object.freeze({
   fault: ["fault", "Fault"],
@@ -209,5 +209,7 @@ export function renderAlerts(container, ctx) {
   body.appendChild(limitation);
 
   container.appendChild(body);
+  container.appendChild(capabilityDisclosure("alerts"));
+
   container.appendChild(provenanceFooter(ctx.snapshot));
 }

@@ -1,6 +1,6 @@
 /** Overview page: what the current profile can and cannot show. */
 import { badge, metric, callout, syntheticBanner, stateCard, kvList, timelineList, el } from "../components/status.js";
-import { pageHeader, provenanceFooter, dataSourceLine, section } from "./common.js";
+import { pageHeader, provenanceFooter, dataSourceLine, section, capabilityDisclosure } from "./common.js";
 
 export function renderOverview(container, ctx) {
   const { snapshot, state } = ctx;
@@ -20,7 +20,7 @@ export function renderOverview(container, ctx) {
   const body = document.createElement("div");
   body.className = "page__body";
   if ((ctx.profileId ?? "MOCK") === "MOCK") body.appendChild(syntheticBanner(ctx.t("profile.mock.note")));
-  body.appendChild(dataSourceLine(snapshot?.source ?? "MOCK", snapshot?.source ?? "MOCK"));
+  body.appendChild(dataSourceLine(snapshot?.source ?? "MOCK", ctx.profileId ?? "MOCK"));
 
   const grid = document.createElement("div");
   grid.className = "overview__grid";
@@ -53,11 +53,11 @@ export function renderOverview(container, ctx) {
   const list = document.createElement("ul");
   list.className = "stack";
   for (const line of [
-    "No measurement is displayed: every reading is a fixture and carries the synthetic marker.",
-    "No scientific rule, model or conversion is reimplemented in JavaScript.",
-    "No inference is executed; diagnosis is never fabricated.",
-    "No device, broker or production endpoint is contacted.",
-    "READ_ONLY_BACKEND is declared but disabled; enabling it is a separate authorization."
+    "No measurement is displayed: fixture values and synthetic inputs carry the synthetic marker, and device readings never appear here.",
+    "No scientific rule, model or conversion is reimplemented in JavaScript; the services compute and the studio displays.",
+    "Inference runs only on an image an operator uploads, through the reviewed boundary, and its verdict is shown unedited — including refusals.",
+    "No device, broker, MQTT topic or production endpoint is contacted; the only remote party is this machine's own backend.",
+    "Hardware monitoring is unavailable until genuine enrolled hardware exists, and it stays read-only even then."
   ]) {
     const item = document.createElement("li");
     item.textContent = line;
@@ -82,6 +82,8 @@ export function renderOverview(container, ctx) {
   body.appendChild(profileCard);
 
   container.appendChild(body);
+  container.appendChild(capabilityDisclosure("overview"));
+
   container.appendChild(provenanceFooter(snapshot));
   if (state === "stale") container.appendChild(callout("warning", ctx.t("state.stale"), "Cached values are shown; freshness is recomputed on reconnect."));
 }
