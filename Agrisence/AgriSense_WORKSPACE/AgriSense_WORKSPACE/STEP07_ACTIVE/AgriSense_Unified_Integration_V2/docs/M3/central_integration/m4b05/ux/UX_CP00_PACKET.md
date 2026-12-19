@@ -429,10 +429,12 @@ because the preserved database exists in this workspace (41/41 in a clean checko
 
 | Item | Value |
 |---|---|
-| Code commit | *(recorded in the publication commit that follows this file)* |
-| Tree | *(likewise)* |
-| Published as | fast-forward of `refs/heads/arena/92fe256e-agrisense` only |
-| Preserved | `refs/heads/arena/92fe256e-agrisence` remains `e36181b0…`, untouched |
+| CP00 commit | `8b01ce6e3dc85c7a3ebb4411706e9be2813206f5` |
+| CP00 tree | `1c171f652cabd3b18bccfbaf6eec0969d460a6cd` |
+| Parent | `db89eeb4c6c95b4fb5f3a6258a4d7b0db70a1211` (the accepted entry) |
+| Browser qualification on that commit | **25 passed** (studio `127.0.0.1:45759`, backend `127.0.0.1:45713`, allocation `/tmp/ux-cp00/state/allocation`, Chromium 131, Playwright 1.49.1) |
+| Published as | fast-forward of `refs/heads/arena/92fe256e-agrisense` only, by explicit refspec, dry-run first |
+| Preserved | `refs/heads/arena/92fe256e-agrisence` remains `e36181b035ab33602974539bb6c0366771024109`, untouched and re-read after the push |
 | Force push / merge / reset / deploy | **none** |
 
 ---
