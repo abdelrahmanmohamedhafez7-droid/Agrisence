@@ -6,8 +6,31 @@
   "content_commit": "701b4f302e1a061b7be8e36d6d119fedd1360b8e",
   "content_tree": "0f70642d76f70d3df47b1879a313e06875cc8f84",
   "parent_commit": "8e7c961a935abc3263fb059ad341812fe345575e",
+  "candidate_commits": {
+    "content_commit": "701b4f302e1a061b7be8e36d6d119fedd1360b8e",
+    "content_tree": "0f70642d76f70d3df47b1879a313e06875cc8f84",
+    "receipt_commit": "502987a1b1f9176c9caf2e5baa57f21175b72c6e",
+    "parent_of_content": "8e7c961a935abc3263fb059ad341812fe345575e"
+  },
   "remote_ref": "refs/heads/arena/92fe256e-agrisense",
-  "change_volume": {"files_changed": 23, "insertions": 2434, "deletions": 74},
+  "remote_readback": {
+    "command": "git ls-remote origin | grep 92fe256e",
+    "refs": {
+      "refs/heads/arena/92fe256e-agrisence": "502987a1b1f9176c9caf2e5baa57f21175b72c6e",
+      "refs/heads/arena/92fe256e-agrisense": "502987a1b1f9176c9caf2e5baa57f21175b72c6e"
+    },
+    "fast_forward": "8e7c961a..502987a1",
+    "force_push_used": false,
+    "refs_deleted": false,
+    "merge_commit_created": false,
+    "commits_discarded": false,
+    "equals_local_head": true
+  },
+  "change_volume": {
+    "files_changed": 23,
+    "insertions": 2434,
+    "deletions": 74
+  },
   "runtime": {
     "interpreter": "/home/user/g03-runtime/venv/bin/python",
     "version": "3.11.2",
@@ -19,10 +42,18 @@
       "finding": "a directly constructed MaintenanceGrant authorized through require_operational",
       "closed_in_candidate": true,
       "mechanism": "issuance identity (module-private issuer + ledger nonce), isolation re-checked at consumption, expiry, operation/target binding, atomic single-use under a lock, abandonment recorded",
-      "refusal_codes": ["MAINTENANCE_GRANT_UNISSUED", "MAINTENANCE_GRANT_INVALID", "MAINTENANCE_GRANT_MISMATCH",
-                        "MAINTENANCE_GRANT_EXPIRED", "MAINTENANCE_GRANT_REUSED", "MAINTENANCE_GRANT_ABANDONED",
-                        "MAINTENANCE_NOT_ENABLED", "MAINTENANCE_REFUSED_ON_PRODUCTION",
-                        "MAINTENANCE_REASON_REQUIRED", "MAINTENANCE_AUDIT_UNAVAILABLE"],
+      "refusal_codes": [
+        "MAINTENANCE_GRANT_UNISSUED",
+        "MAINTENANCE_GRANT_INVALID",
+        "MAINTENANCE_GRANT_MISMATCH",
+        "MAINTENANCE_GRANT_EXPIRED",
+        "MAINTENANCE_GRANT_REUSED",
+        "MAINTENANCE_GRANT_ABANDONED",
+        "MAINTENANCE_NOT_ENABLED",
+        "MAINTENANCE_REFUSED_ON_PRODUCTION",
+        "MAINTENANCE_REASON_REQUIRED",
+        "MAINTENANCE_AUDIT_UNAVAILABLE"
+      ],
       "second_authorization_system_introduced": false,
       "operator_path_unchanged": true,
       "ambient_env_restored_by_context_manager": true
@@ -31,55 +62,128 @@
       "finding": "health_evidence(verified_producers_only=True) trusted allowlist membership; a G03 receipt for one condition could stand as evidence of another",
       "closed_in_candidate": true,
       "mechanism": "verify_health_facts re-derives the complete fact from the producer's durable record (fact_key), keeps producer-subsystem kinds separate, takes node scope from g04_node_assignment, and treats a missing/unreadback producer as unverifiable",
-      "codes": ["PRODUCER_EVIDENCE_MISMATCH", "SENSOR_PRODUCER_UNAVAILABLE", "NODE_NOT_ASSIGNED"],
+      "codes": [
+        "PRODUCER_EVIDENCE_MISMATCH",
+        "SENSOR_PRODUCER_UNAVAILABLE",
+        "NODE_NOT_ASSIGNED"
+      ],
       "fixture_behaviour": "relaxed/synthetic mode is opt-in, reported in the payload, and never the product default"
     }
   },
   "checkpoints": {
-    "cp00": {"artifact": "G06_CP00_CONSOLIDATED_REQUIREMENT_LEDGER.md",
-             "contents": ["inherited requirement inventory vs candidate", "blockers B1-B7",
-                          "closure-register DEP-01..DEP-10 mapping", "non-claims"]},
-    "cp03": {"artifact": "tests/g06/test_g06_cp03_journeys.py", "controls": 15,
-             "entry_point": "POST /api/v1/workflow/evaluate (authenticated, real scope)",
-             "journeys": {"J1": "open_field/plant_selected_crop", "J2": "open_field/recommend_crop",
-                          "J3": "open_field/monitor_existing_crop", "J4": "greenhouse/plant_selected_crop",
-                          "J5": "greenhouse/recommend_crop", "J6": "greenhouse/monitor_existing_crop"},
-             "observed": {"http_200": 6, "rule1_dispatched_through_registry": 6, "rule2_executed": 4,
-                          "rule4_evaluated": 2, "climate_executed": 0, "physical_actuation_claimed": 0,
-                          "real_model_inference": 0, "environment_blocked_branches": 2},
-             "rule1_routing": {"component_key": "team_v1_2_4",
-                               "route": "services.core_component_registry.invoke",
-                               "direct_module_import": false},
-             "finding": "POST /api/v1/workflow/evaluate is unclassified in services.g01.route_policy.POLICY and is reachable anonymously; reported, not fixed"
-            },
-    "cp04": {"artifact": "tests/g06/test_g06_cp04_autonomy.py", "controls": 9,
-             "proven": ["restart recovery via a declared sweep", "lease fencing across recovery",
-                        "idempotency across restarts", "claimed notification recovered after restart",
-                        "no duplicate delivery", "duplicate producer event = one alert",
-                        "revocation mid-flight", "durable producer degradation independent of alerts",
-                        "A6 reconciliation of the campaign"],
-             "campaign": {"verdict_ok": true, "campaign_opens_observed": 59, "failures": 0,
-                          "undeclared_observed": [], "stage_failures": []},
-             "double_declared": "a labelled dispatcher double was used where no provider exists"
-            },
-    "cp05": {"artifacts": ["G06_CP05_CONSOLIDATED_PACKET.md", "G06_S02_QUALIFICATION_RUNBOOK.md"]}
+    "cp00": {
+      "artifact": "G06_CP00_CONSOLIDATED_REQUIREMENT_LEDGER.md",
+      "contents": [
+        "inherited requirement inventory vs candidate",
+        "blockers B1-B7",
+        "closure-register DEP-01..DEP-10 mapping",
+        "non-claims"
+      ]
+    },
+    "cp03": {
+      "artifact": "tests/g06/test_g06_cp03_journeys.py",
+      "controls": 15,
+      "entry_point": "POST /api/v1/workflow/evaluate (authenticated, real scope)",
+      "journeys": {
+        "J1": "open_field/plant_selected_crop",
+        "J2": "open_field/recommend_crop",
+        "J3": "open_field/monitor_existing_crop",
+        "J4": "greenhouse/plant_selected_crop",
+        "J5": "greenhouse/recommend_crop",
+        "J6": "greenhouse/monitor_existing_crop"
+      },
+      "observed": {
+        "http_200": 6,
+        "rule1_dispatched_through_registry": 6,
+        "rule2_executed": 4,
+        "rule4_evaluated": 2,
+        "climate_executed": 0,
+        "physical_actuation_claimed": 0,
+        "real_model_inference": 0,
+        "environment_blocked_branches": 2
+      },
+      "rule1_routing": {
+        "component_key": "team_v1_2_4",
+        "route": "services.core_component_registry.invoke",
+        "direct_module_import": false
+      },
+      "finding": "POST /api/v1/workflow/evaluate is unclassified in services.g01.route_policy.POLICY and is reachable anonymously; reported, not fixed"
+    },
+    "cp04": {
+      "artifact": "tests/g06/test_g06_cp04_autonomy.py",
+      "controls": 9,
+      "proven": [
+        "restart recovery via a declared sweep",
+        "lease fencing across recovery",
+        "idempotency across restarts",
+        "claimed notification recovered after restart",
+        "no duplicate delivery",
+        "duplicate producer event = one alert",
+        "revocation mid-flight",
+        "durable producer degradation independent of alerts",
+        "A6 reconciliation of the campaign"
+      ],
+      "campaign": {
+        "verdict_ok": true,
+        "campaign_opens_observed": 59,
+        "failures": 0,
+        "undeclared_observed": [],
+        "stage_failures": []
+      },
+      "double_declared": "a labelled dispatcher double was used where no provider exists"
+    },
+    "cp05": {
+      "artifacts": [
+        "G06_CP05_CONSOLIDATED_PACKET.md",
+        "G06_S02_QUALIFICATION_RUNBOOK.md"
+      ]
+    }
   },
   "test_evidence": {
     "command": "PYTHONPATH=\"$LANE:$LANE/tests\" python -B -m pytest -p no:cacheprovider -q tests/g01 tests/g02 tests/g04 tests/g05 tests/g06 tests/test_core_lifecycle_unified.py tests/test_unified_workflow_phase3.py tests/test_m3_c_workflow.py tests/test_api_smoke.py",
-    "combined": {"passed": 830, "skipped": 26, "failed": 0, "exit_code": 0, "duration_s": 143.43},
-    "cp02_baseline": {"passed": 768, "skipped": 26},
-    "delta": {"passed": 62, "skipped": 0,
-              "composition": "35 R1 + 15 CP03 + 9 CP04 + 3 CP02/R1-era cases"},
-    "tests_g06": {"passed": 103,
-                  "per_file": {"test_g06_cp01_authority.py": 14, "test_g06_cp01_r1_capability.py": 14,
-                               "test_g06_cp01_routing.py": 7, "test_g06_cp02_alerts.py": 23,
-                               "test_g06_cp02_r1_correspondence.py": 21,
-                               "test_g06_cp03_journeys.py": 15, "test_g06_cp04_autonomy.py": 9}},
-    "tests_g03": {"failed": 14, "passed": 102,
-                  "classification": "pre-existing and environment-caused (torch/numpy/ultralytics/cv2 absent); unchanged by this candidate"},
-    "root_collection_errors": {"count": 9,
-                               "missing_modules": ["jsonschema", "numpy", "torch", "database_isolation"],
-                               "classification": "pre-existing"},
+    "combined": {
+      "passed": 830,
+      "skipped": 26,
+      "failed": 0,
+      "exit_code": 0,
+      "duration_s": 143.43
+    },
+    "cp02_baseline": {
+      "passed": 768,
+      "skipped": 26
+    },
+    "delta": {
+      "passed": 62,
+      "skipped": 0,
+      "composition": "35 R1 + 15 CP03 + 9 CP04 + 3 CP02/R1-era cases"
+    },
+    "tests_g06": {
+      "passed": 103,
+      "per_file": {
+        "test_g06_cp01_authority.py": 14,
+        "test_g06_cp01_r1_capability.py": 14,
+        "test_g06_cp01_routing.py": 7,
+        "test_g06_cp02_alerts.py": 23,
+        "test_g06_cp02_r1_correspondence.py": 21,
+        "test_g06_cp03_journeys.py": 15,
+        "test_g06_cp04_autonomy.py": 9
+      }
+    },
+    "tests_g03": {
+      "failed": 14,
+      "passed": 102,
+      "classification": "pre-existing and environment-caused (torch/numpy/ultralytics/cv2 absent); unchanged by this candidate"
+    },
+    "root_collection_errors": {
+      "count": 9,
+      "missing_modules": [
+        "jsonschema",
+        "numpy",
+        "torch",
+        "database_isolation"
+      ],
+      "classification": "pre-existing"
+    },
     "skips_added": 0,
     "xfails_added": 0,
     "failures_concealed": 0
@@ -91,12 +195,22 @@
     "present_in_published_checkpoints": false
   },
   "blockers": {
-    "B1_canonical_runtime_absent": {"torch": "absent", "numpy": "absent", "ultralytics": "absent", "cv2": "absent", "jsonschema": "absent"},
-    "B2_canonical_a06_payload_absent": {"p1s17_runtime": "absent", "p1s17_broker": "absent", "python3.12": "absent",
-                                        "recovery_machinery_in_checkout": false,
-                                        "free_bytes": 18925228032,
-                                        "free_gib": 17.63,
-                                        "space_gate_15gib_met": true},
+    "B1_canonical_runtime_absent": {
+      "torch": "absent",
+      "numpy": "absent",
+      "ultralytics": "absent",
+      "cv2": "absent",
+      "jsonschema": "absent"
+    },
+    "B2_canonical_a06_payload_absent": {
+      "p1s17_runtime": "absent",
+      "p1s17_broker": "absent",
+      "python3.12": "absent",
+      "recovery_machinery_in_checkout": false,
+      "free_bytes": 18925228032,
+      "free_gib": 17.63,
+      "space_gate_15gib_met": true
+    },
     "B3_push_provider": "no authorized APNs/FCM credential",
     "B4_camera_hardware": "none",
     "B5_trusted_adapter_token": "not provisioned; POST /api/v1/readings refuses user sessions",
