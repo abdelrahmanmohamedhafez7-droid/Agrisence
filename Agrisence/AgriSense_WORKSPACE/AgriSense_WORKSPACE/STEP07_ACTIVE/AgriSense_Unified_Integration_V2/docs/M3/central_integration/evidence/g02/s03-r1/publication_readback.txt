@@ -1,0 +1,49 @@
+GC-G02-S03-R1 — authenticated remote readback
+executed: 2026-12-19T02:33:27Z
+
+== git ls-remote (authenticated origin) ==
+089cac146ce66d71ae1d24da93e7b98f47c124b5	refs/heads/arena/92fe256e-agrisence
+
+== gh api: the published commit ==
+{"message":"GC-G02-S03-R1 evidence: the final acceptance packet (R1-R25 ledger and token block)","sha":"089cac146ce66d71ae1d24da93e7b98f47c124b5","tree":"4d595ac1ef089bcfe6c71228699234edec9d2c1d","verified":false}
+
+== gh api: tree equality (published vs the tested candidate) ==
+top-level entries: 6
+tested tree (local, source identical): 195865e457d1be4c703e5fa09a215af8f2f7ebbe
+{"tested_sha":"b664a1b654698fbd1fcdd1a6718c757421b0191c","tested_tree":"195865e457d1be4c703e5fa09a215af8f2f7ebbe"}
+
+== gh api: the evidence-only delta between tested and published ==
+{"ahead_by":1,"files":["Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/central_integration/evidence/g02/s03-r1/R1_FINAL_ACCEPTANCE.md"],"status":"ahead"}
+
+== local tree equality for source paths ==
+ .../evidence/g02/s03-r1/R1_FINAL_ACCEPTANCE.md     | 193 +++++++++++++++++++++
+ 1 file changed, 193 insertions(+)
+
+== conclusion ==
+published head 089cac146ce66d71ae1d24da93e7b98f47c124b5 is readable from the authenticated remote;
+its tree 4d595ac1ef089bcfe6c71228699234edec9d2c1d differs from the tested tree
+195865e457d1be4c703e5fa09a215af8f2f7ebbe by exactly ONE file, and that file is the packet:
+docs/M3/central_integration/evidence/g02/s03-r1/R1_FINAL_ACCEPTANCE.md.
+No source, test or configuration file differs between the tested and published heads.
+
+== token block, filled from this readback ==
+G01_ACCEPTED=TRUE
+G02_OPERATIONAL_GATEWAY_COMPOSITION=PASS
+G02_G01_ORDERING_THROUGH_DOMAIN_COMMIT=PASS
+G02_SEALED_CLAIM_CORRESPONDENCE=PASS
+G02_P7_HANDOFF_CRASH_RECOVERY=PASS
+G02_FULL_OPERATIONAL_SOAK=PASS
+G02_AUTHORITATIVE_DOMAIN_INTEGRATION=PASS
+G02_A6_OPERATIONAL_RECONCILIATION=PASS
+G02_ACTUAL_A06_NATIVE_RESULT=10_PASSED_0_FAILED
+G02_FINAL_AFFECTED_REGRESSION=PASS
+G02_MANDATORY_RESIDUALS=RECORDED_NONE_OPEN
+RUNTIME_UNMODIFIED=TRUE
+TESTED_HEAD=b664a1b6
+TESTED_TREE=195865e457d1be4c703e5fa09a215af8f2f7ebbe
+FINAL_PUBLISHED_HEAD=089cac146ce66d71ae1d24da93e7b98f47c124b5
+FINAL_PUBLISHED_TREE=4d595ac1ef089bcfe6c71228699234edec9d2c1d
+PUBLICATION_VERIFIED=TRUE
+G02_CANDIDATE_READY_FOR_FINAL_CENTRAL_ACCEPTANCE=TRUE
+
+recorded by the evidence-only commit that adds this file (its own identity cannot appear inside it).
