@@ -123,9 +123,39 @@ npm test
 
 - الصفحة الافتراضية "Overview" بتقول بوضوح إن كل الأرقام هتظهر معبرة عن
   "fixture" وليس قياس فعلي. لا ينبغي استخدام أي قيمة هنا في قرار زراعي.
-- زر تبديل المصدر بيوجد في الشريط العلوي، وقسم "READ_ONLY_BACKEND" معطل
-  عمدًا؛ لو حدّا محاولت فتحه، هتظهر رسالة بيان إن الشبكة معطلة، ولاأ يغيّر حاجة.
+- زر تبديل المصدر بيوجد في الشريط العلوي وفيه ثلاث حالات: **MOCK** (قوالب
+  تاريخية، مفيش أي اتصال بالشبكة)، **SIMULATION** (الباك-إند الحقيقي في تخصيص
+  معزول، والمدخلات معلنة إنها صناعية، ومفيش أي أمر فيزيائي)، و
+  **REAL HARDWARE MONITORING** (قراءة فقط، ومش متاحة غير لما يكون فيه
+  هاردوير مسجّل فعلاً — وهنا بتظهر معطلة مع سببها المكتوب). مفيش تحويل تلقائي
+  بين الحالات، ولو الباك-إند وقع بتظهر رسالة الخطأ وانت اللي تختار.
 - التبديل بين الإنجليزية والعربية بيتم زر بجانب زر الثيم؛ الاتجاه بيتغير
   للاتجاه الصحيح مع الحفاظ على ترتيب الأرقام كما هي.
 - لو حدث خطأ في الصفحة، زر "Retry" بيعيد تحميل القوالب نفسها؛
   مفيش أي حاجة لفتح خادم خارجي.
+
+## M4-B05 integration (wave after the P3 shell)
+
+The shell is no longer fixture-only. It now runs against the actual integrated backend
+through a same-origin proxy, in three profiles:
+
+| Profile | Source | Writes |
+|---|---|---|
+| `MOCK` | historical fixtures | none |
+| `SIMULATION` | the real backend, isolated allocation, declared synthetic inputs | journeys, ingestion, upload inference, readings-buffer reset |
+| `REAL HARDWARE MONITORING` | the real backend, read-only | refused before the request; unavailable without enrolled hardware |
+
+Start everything with one command:
+
+```bash
+npm run qualify     # provisions a local operator account (0600, outside Git), starts backend + studio
+npm test            # 193 unit/DOM cases
+npm run test:browser   # 24 real-browser cases (needs tests/browser dependencies)
+```
+
+Documents:
+
+- `docs/M3/central_integration/m4b05/OWNER_LOCAL_VERIFICATION.md` — prerequisites, start/stop, walkthrough, troubleshooting.
+- `docs/M3/central_integration/m4b05/CP04_INTEGRATED_QUALIFICATION.md` — requirement → test map and the findings.
+- `docs/M3/central_integration/m4b05/M4_B05_S01_RECORD.md` — checkpoint ledger, capability reconciliation, deviations.
+- `tests/browser/README.md` — how the browser qualification runs, including offline Chromium.

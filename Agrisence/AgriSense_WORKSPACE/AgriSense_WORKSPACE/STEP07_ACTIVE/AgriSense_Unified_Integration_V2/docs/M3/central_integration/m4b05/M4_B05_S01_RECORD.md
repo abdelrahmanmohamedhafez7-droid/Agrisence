@@ -1,0 +1,66 @@
+# GC-M4-B05-S01 — Engineering GUI Term-1 functional prototype: checkpoint record
+
+Branch `arena/92fe256e-agrisence`. Entry head `ebb1d9c4`. Adopted P3 shell
+(`parallel/p3-engineering-gui` @ `e155d5a2`) under `engineering_gui/`. Flutter and
+physical hardware were not prerequisites and were not used.
+
+## 1. Checkpoints
+
+| CP | Requirement | Outcome | Evidence |
+|---|---|---|---|
+| CP00 | Entry/ancestry/clean tree; read G01–G06 ledger and P3 artefacts; verify manifest; adopt the shell; reconcile the channel catalogue and capabilities against real routes/schemas/HW V3.1 | **Done.** Manifest verified against `e155d5a2` (0 problems); shell adopted with `git checkout origin/parallel/p3-engineering-gui -- engineering_gui` (75 files); channel/capability reconciliation recorded in `src/api/capabilities.js` | `engineering_gui/tests/canonicalContract.test.mjs`, `tests/contracts/*` |
+| CP01 | Authenticated connection through supported boundaries; three unmistakable profiles; no auto-fallback; no credentials in the browser; no authority bypass; no direct DB access; no physical commands | **Done.** Proxy holds the session server-side; adapter probes identity mandatorily; MOCK has no network path; HARDWARE_MONITORING refuses every write | `tests/backendAdapter.test.mjs`, browser case 3 |
+| CP02 | Nine pages integrated with real backend actions and explicit disabled reasons; EN/AR + light/dark preserved; no second rule engine/scheduler/authz/persistence/model registry | **Done.** `capabilityDisclosure(page)` on every page; profile-aware `dataSourceLine`; stale "not implemented" copy removed | `tests/pageDisclosure.test.mjs`, browser cases 4–6 |
+| CP03 | Executable J1–J6; R1–R5 provenance; editable synthetic inputs; monitoring not polled; scoped automation; camera lifecycle; alert ack/resolve ≠ notification status; fault/disconnect/reconnect/restart; sim-only reset + evidence export | **Done.** Each item is either a real boundary or a refusal with a reason | `tests/ruleProvenance.test.mjs`, browser cases 7–19, 20–24 |
+| CP04 | Integrated qualification: real browser E2E, positive/negative auth & scope, journey↔backend correspondence, inference controls, cross-profile isolation, no silent fixture fallback, verified sim-only mutation/reset, A6 reconciliation, focused regression | **Done.** 193 unit/DOM cases and 24 browser cases, both 0 failures / 0 skipped | `CP04_INTEGRATED_QUALIFICATION.md`, `evidence/m4b05/cp04/` |
+| CP05 | Owner local verification: prerequisites, start/stop, one launcher, safe account provisioning, walkthrough, evidence export, troubleshooting, simulated-vs-physical clarity, runtime/test/publication evidence | **Done.** | `OWNER_LOCAL_VERIFICATION.md` |
+
+## 2. Capability reconciliation (21 implemented / 1 unavailable / 12 external)
+
+Implemented routes actually called by the studio (21): `health`, `config`,
+`integration-status`, `workflow-plan`, `workflow-dependencies`, `sensor-registry`,
+`synthetic-readings`, `readings-buffer`, `journeys` (`/workflow/evaluate`),
+`journey-monitor`, `model-registry`, `components`, `rule5-guidance`, `pump-operations`,
+`irrigation-state`, `vent-state`, `disease-inference`, `audit-timeline`, `scope-identity`,
+`reset` (`DELETE /readings`), `evidence-export` (browser-only).
+
+Unavailable by absence of a boundary (1): `alerts-store` — the G04 lifecycle exists in
+the backend services, but this application mounts no HTTP route for it, so acknowledge
+and resolve are offered as disabled controls carrying that reason.
+
+External dependency (12): `mqtt-transport`, `co2-ppm`, `ppfd`, `tank-percent`,
+`device-telemetry`, `scheduler-status`, `actuator-position`, `physical-delivery`,
+`window-position`, `capture-receipt`, `notification-delivery`, `scheduler-management`.
+The first nine are Hardware V3.1 absences; the scheduler rows quote the backend's own
+`503 G02_BINDING_MISMATCH`; notification delivery sits behind the unmounted G04 boundary.
+
+`assertNoUnbackedClaim()` fails the build if an entry claims "implemented" without a
+route, or a non-implemented status without a reason.
+
+## 3. Deliberate deviations (with reasons)
+
+| Decision | Reason |
+|---|---|
+| Browser binary from `@sparticuz/chromium` instead of Playwright's own download | Playwright's CDN is blocked in this sandbox; the packaged Chromium 131 is equivalent for DOM/HTTP verification. A normal environment uses `npx playwright install chromium`, and the suite documents both. |
+| `jsdom` installed next to the tests, not in the root package | `tests/packageIntegrity.test.mjs` pins a dependency-free runtime; dev tooling stays beside the suites and is gitignored. |
+| `serve.mjs` serves source with `no-store` | A 60-second module cache let a browser run execute stale code during qualification. Caching a source file is exactly the failure this build refuses. |
+| Three adopted copy assertions were rewritten (profile defaults, diagnostics wording, alerts reason) | They pinned text that CP01–CP03 made false. Each was replaced with the invariant it protected, not dropped. See the commit messages for the before/after. |
+
+## 4. Not claimed
+
+`GATE_SW_ACCEPTED=FALSE`, `GATE_FULL_ACCEPTED=FALSE`, `TERM1_ACCEPTED=FALSE`,
+`PHYSICAL_ENABLEMENT=FALSE`. `FRQ-SOAK-1..4` remain open obligations and no run in this
+milestone is a soak result. No G01–G06 evidence was reopened or re-run.
+
+## 5. Publication
+
+Cumulative on `arena/92fe256e-agrisence`:
+
+| Commit | Content |
+|---|---|
+| `71e8a8d9` | CP01–CP03: profiles, adapter, capabilities, journeys, qualification harness |
+| `95b578fa` | CP02: per-page boundary disclosure and stale-copy removal |
+| `fd2eeac5` | CP03: R1–R5 provenance read live |
+| `000e1bc2` | CP03: editable inputs, honest boundaries, evidence export |
+| `9bcbfaf1` | CP04: explicit retry beside the adopted MOCK recovery |
+| _this commit_ | CP04 evidence, CP05 runbook, this record |

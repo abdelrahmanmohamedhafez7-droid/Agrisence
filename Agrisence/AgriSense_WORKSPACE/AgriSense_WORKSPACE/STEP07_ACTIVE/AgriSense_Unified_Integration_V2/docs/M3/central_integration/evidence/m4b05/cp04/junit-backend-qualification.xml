@@ -1,0 +1,52 @@
+<testsuites id="" name="" tests="24" failures="0" skipped="0" errors="0" time="75.86785100000002">
+<testsuite name="backend.spec.mjs" timestamp="2026-12-19T18:24:11.671Z" hostname="" tests="24" failures="0" skipped="0" time="75.034" errors="0">
+<testcase name="Engineering Studio against the actual backend › MOCK is the default profile and makes no backend request" classname="backend.spec.mjs" time="11.347">
+</testcase>
+<testcase name="Engineering Studio against the actual backend › availability is measured: SIMULATION is offered, monitoring is refused with its reason" classname="backend.spec.mjs" time="0.165">
+</testcase>
+<testcase name="Engineering Studio against the actual backend › SIMULATION is served by the actual backend through the verified session" classname="backend.spec.mjs" time="0.338">
+</testcase>
+<testcase name="Engineering Studio against the actual backend › all nine pages render in SIMULATION without a page error" classname="backend.spec.mjs" time="9.163">
+</testcase>
+<testcase name="Engineering Studio against the actual backend › each page states which of its controls reach the backend" classname="backend.spec.mjs" time="4.032">
+</testcase>
+<testcase name="Engineering Studio against the actual backend › Arabic and dark mode survive the profile-aware rewrites on every page" classname="backend.spec.mjs" time="12.889">
+</testcase>
+<testcase name="Engineering Studio against the actual backend › J1–J6 execute through the real workflow service and report their provenance" classname="backend.spec.mjs" time="0.908">
+</testcase>
+<testcase name="Engineering Studio against the actual backend › the synthetic six-reading window is accepted by the backend" classname="backend.spec.mjs" time="1.123">
+</testcase>
+<testcase name="Engineering Studio against the actual backend › approved inference runs on a real upload and refuses a contentless frame" classname="backend.spec.mjs" time="0.812">
+</testcase>
+<testcase name="Engineering Studio against the actual backend › an anonymous caller is refused by the backend itself" classname="backend.spec.mjs" time="0.012">
+</testcase>
+<testcase name="Engineering Studio against the actual backend › an unknown simulated operation is a 404 and writes nothing" classname="backend.spec.mjs" time="0.024">
+</testcase>
+<testcase name="Engineering Studio against the actual backend › switching back to MOCK leaves no backend datum behind" classname="backend.spec.mjs" time="0.966">
+</testcase>
+<testcase name="Engineering Studio against the actual backend › synthetic inputs are editable, validated and never silently clamped" classname="backend.spec.mjs" time="3.034">
+</testcase>
+<testcase name="Engineering Studio against the actual backend › R1-R5 provenance is read from the service, not remembered" classname="backend.spec.mjs" time="0.386">
+</testcase>
+<testcase name="Engineering Studio against the actual backend › alert acknowledgement and notification delivery are absent, not faked" classname="backend.spec.mjs" time="1.213">
+</testcase>
+<testcase name="Engineering Studio against the actual backend › the camera lifecycle names every stage it cannot serve" classname="backend.spec.mjs" time="0.357">
+</testcase>
+<testcase name="Engineering Studio against the actual backend › session evidence downloads with a digest and no credential" classname="backend.spec.mjs" time="0.775">
+</testcase>
+<testcase name="Engineering Studio against the actual backend › a transport failure surfaces an error and never falls back to fixtures" classname="backend.spec.mjs" time="3.286">
+</testcase>
+<testcase name="Engineering Studio against the actual backend › the studio does not poll: an idle view makes no further requests" classname="backend.spec.mjs" time="8.291">
+</testcase>
+<testcase name="Engineering Studio against the actual backend › scope is the backend&apos;s decision: no client scope claim is ever sent" classname="backend.spec.mjs" time="1.165">
+</testcase>
+<testcase name="Engineering Studio against the actual backend › a device-authority route refuses a caller-supplied device header" classname="backend.spec.mjs" time="0.012">
+</testcase>
+<testcase name="Engineering Studio against the actual backend › the backend reset states its scope and only clears the readings buffer" classname="backend.spec.mjs" time="2.005">
+</testcase>
+<testcase name="Engineering Studio against the actual backend › the studio writes nothing to browser storage" classname="backend.spec.mjs" time="12.417">
+</testcase>
+<testcase name="Engineering Studio against the actual backend › no credential reaches browser code or browser storage" classname="backend.spec.mjs" time="0.314">
+</testcase>
+</testsuite>
+</testsuites>

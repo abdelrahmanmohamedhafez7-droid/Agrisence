@@ -1,0 +1,204 @@
+<?xml version="1.0" encoding="utf-8"?>
+<testsuites>
+	<testcase name="a snapshot is assembled from the backend and carries its provenance" time="0.003079" classname="test"/>
+	<testcase name="a backend failure is an error in this profile, never a fixture fallback" time="0.001698" classname="test"/>
+	<testcase name="an unreachable backend is named as such" time="0.000205" classname="test"/>
+	<testcase name="the read-only profile refuses every write before it is sent" time="0.000742" classname="test"/>
+	<testcase name="the synthetic window is six readings of the ten trained features, all labelled" time="0.000868" classname="test"/>
+	<testcase name="sensor readings never invent a value for an unmeasurable channel" time="0.000234" classname="test"/>
+	<testcase name="the journey view carries no fixture record to mistake for a result" time="0.000258" classname="test"/>
+	<testcase name="the adapter exposes no credential in anything it returns" time="0.000825" classname="test"/>
+	<testcase name="an evaluate call posts the canonical request and reports the refusal verbatim" time="0.000466" classname="test"/>
+	<testcase name="the canonical inventory lists all twenty-five WorkflowRequest fields" time="0.001468" classname="test"/>
+	<testcase name="required, optional and conditional distinctions are explicit" time="0.000302" classname="test"/>
+	<testcase name="all six canonical journeys are documented with sequences" time="0.000186" classname="test"/>
+	<testcase name="the canonical source pin is reproducible and immutable" time="0.000166" classname="test"/>
+	<testcase name="the machine-readable record matches the module and both shipped copies" time="0.021423" classname="test"/>
+	<testcase name="provenance distinctions separate schema, domain and execution claims" time="0.000306" classname="test"/>
+	<testcase name="the contract documents no actuation or fabricated inference" time="0.000445" classname="test"/>
+	<testcase name="fixture matching semantics are unchanged" time="0.004942" classname="test"/>
+	<testcase name="the journeys page renders the canonical source pin" time="0.121865" classname="test"/>
+	<testcase name="every capability status is one of the three declared states" time="0.001693" classname="test"/>
+	<testcase name="an implemented capability always names a real backend boundary" time="0.000356" classname="test"/>
+	<testcase name="an unavailable or external capability always states why" time="0.000136" classname="test"/>
+	<testcase name="the catalogue refuses a fabricated claim" time="0.000428" classname="test"/>
+	<testcase name="all nine studio pages carry a reconciled capability statement" time="0.000261" classname="test"/>
+	<testcase name="the Hardware V3.1 prohibitions are recorded as external, not simulated" time="0.000136" classname="test"/>
+	<testcase name="the alerts store is declared unavailable rather than faked" time="0.000233" classname="test"/>
+	<testcase name="no capability claims actuation or a physical command" time="0.007696" classname="test"/>
+	<testcase name="page contracts cover exactly the nine rendered pages" time="0.001398" classname="test"/>
+	<testcase name="every page contract names a renderer that exists" time="0.000153" classname="test"/>
+	<testcase name="fixture contract journey mapping matches the implemented scenarios" time="0.000213" classname="test"/>
+	<testcase name="fixture contract quality coverage is realised by the fixtures" time="0.000462" classname="test"/>
+	<testcase name="fixture contract domain coverage matches the fixtures" time="0.000334" classname="test"/>
+	<testcase name="the channel vocabulary has exactly the fifteen documented channels" time="0.000994" classname="test"/>
+	<testcase name="channel units and kinds match the repository vocabulary" time="0.000172" classname="test"/>
+	<testcase name="missing readings carry no value and never become zero" time="0.000519" classname="test"/>
+	<testcase name="invalid and conflicting readings keep their value for inspection" time="0.000129" classname="test"/>
+	<testcase name="synthetic provenance is explicit and defaults to true for fixtures" time="0.000169" classname="test"/>
+	<testcase name="unknown channels are rejected" time="0.000113" classname="test"/>
+	<testcase name="exactly six canonical journeys exist and parse" time="0.000241" classname="test"/>
+	<testcase name="the four refused conversions are refused, not approximated" time="0.000270" classname="test"/>
+	<testcase name="domain vocabularies are closed" time="0.000857" classname="test"/>
+	<testcase name="timeline ordering preserves ties and states its limitation" time="0.000670" classname="test"/>
+	<testcase name="the application download regression executes with pinned jsdom" time="1.679658" classname="test"/>
+	<testcase name="a cleared override projects as missing, never as good-quality null" time="0.000376" classname="test"/>
+	<testcase name="the shared projection keeps null, zero and false distinct" time="0.000188" classname="test"/>
+	<testcase name="every scenario keeps all fifteen channels and keeps absence explicit" time="0.000334" classname="test"/>
+	<testcase name="the current-view snapshot reads the supplied readings, not journey fixtures" time="0.000297" classname="test"/>
+	<testcase name="the Download handler supplies the selected scenario readings" time="0.000313" classname="test"/>
+	<testcase name="a negative numeric reading stays numeric rather than becoming formula text" time="0.000213" classname="test"/>
+	<testcase name="the payload carries identity, view state and synthetic markers" time="0.002566" classname="test"/>
+	<testcase name="an unmatched crop never exports a matching outcome" time="0.000392" classname="test"/>
+	<testcase name="a missing required crop is reported as missing, not as matched" time="0.000288" classname="test"/>
+	<testcase name="the payload excludes credentials, tokens, private paths and free-text notes" time="0.000489" classname="test"/>
+	<testcase name="null, zero and false survive serialization as distinct values" time="0.000871" classname="test"/>
+	<testcase name="a local sensor edit never turns the fixture baseline into an evaluation" time="0.000226" classname="test"/>
+	<testcase name="CSV quoting survives commas, quotation marks and line breaks" time="0.003453" classname="test"/>
+	<testcase name="formula-like text is neutralised, including leading whitespace and control characters" time="0.002508" classname="test"/>
+	<testcase name="flattenExport is deterministic and keeps keys stable" time="0.001462" classname="test"/>
+	<testcase name="variant selections export their actual selected records" time="0.000588" classname="test"/>
+	<testcase name="exportFile names and media types are explicit" time="0.001945" classname="test"/>
+	<testcase name="view state distinguishes baseline reference from matching outcome" time="0.000376" classname="test"/>
+	<testcase name="the nominal sensor scenario exports all fifteen channel records" time="0.001148" classname="test"/>
+	<testcase name="missing, stale, invalid and conflicting readings stay distinct" time="0.000873" classname="test"/>
+	<testcase name="a local override keeps the baseline visible" time="0.000246" classname="test"/>
+	<testcase name="irrigation exports lifecycle history, stop correlation and duplicate acknowledgements" time="0.000290" classname="test"/>
+	<testcase name="camera exports the complete displayed stage history" time="0.000587" classname="test"/>
+	<testcase name="the alert bundle records the selected variant, filters and full record set" time="0.000229" classname="test"/>
+	<testcase name="JSON and CSV serialize the same leaf set" time="0.003333" classname="test"/>
+	<testcase name="formula protection covers leading operators and whitespace without mangling numbers" time="0.000212" classname="test"/>
+	<testcase name="reset defaults re-export a missing-input state without inventing a crop" time="0.000322" classname="test"/>
+	<testcase name="ventilation A/B exports independent outcomes and never an aggregate verdict" time="0.000400" classname="test"/>
+	<testcase name="camera exports stage identifiers, unavailable stages and non-image buffers" time="0.000227" classname="test"/>
+	<testcase name="the alert bundle distinguishes the full selected bundle from the filtered record list" time="0.000175" classname="test"/>
+	<testcase name="irrigation exports keep delivery, acknowledgement and stop correlation separate" time="0.000129" classname="test"/>
+	<testcase name="all six journeys have exactly one fixture scenario" time="0.001738" classname="test"/>
+	<testcase name="every scenario states that it issues no request" time="0.000209" classname="test"/>
+	<testcase name="nominal fixtures cover all fifteen channels with values" time="0.000199" classname="test"/>
+	<testcase name="edge-case fixtures exercise missing, stale, invalid and conflicting data" time="0.000390" classname="test"/>
+	<testcase name="missing channels are reported as missing rather than zero" time="0.000751" classname="test"/>
+	<testcase name="the irrigation fixtures cover every lifecycle state" time="0.000207" classname="test"/>
+	<testcase name="water accounting never collapses reserved, delivered and uncertain" time="0.000971" classname="test"/>
+	<testcase name="window outcomes stay independent and never aggregate to success" time="0.000235" classname="test"/>
+	<testcase name="camera fixtures distinguish image, non-image buffer and unavailable capture" time="0.000305" classname="test"/>
+	<testcase name="alerts cover every lifecycle state including duplicate and unknown/offline" time="0.000371" classname="test"/>
+	<testcase name="duplicate alert records are counted, not merged" time="0.000491" classname="test"/>
+	<testcase name="severity provenance is explicit for every alert" time="0.000089" classname="test"/>
+	<testcase name="recovery never invents values on reconnect" time="0.000124" classname="test"/>
+	<testcase name="positive controls serve the real application assets" time="0.087709" classname="test"/>
+	<testcase name="a dotfile that exists inside the root is still not served" time="0.066558" classname="test"/>
+	<testcase name="raw traversal segments are refused" time="0.064680" classname="test"/>
+	<testcase name="encoded traversal is refused before normalisation" time="0.124795" classname="test"/>
+	<testcase name="malformed encoding, null bytes and separators are refused with 4xx" time="0.118314" classname="test"/>
+	<testcase name="symlink aliases cannot smuggle in outside, hidden, private or non-servable content" time="0.117697" classname="test"/>
+	<testcase name="the allowlist excludes repository files that are not part of the UI" time="0.065621" classname="test"/>
+	<testcase name="only GET and HEAD are accepted" time="0.116435" classname="test"/>
+	<testcase name="error responses do not leak filesystem paths" time="0.063633" classname="test"/>
+	<testcase name="a non-loopback binding is refused, including with the former opt-in" time="0.092957" classname="test"/>
+	<testcase name="the sensor filter keeps a stable focus key and a controlled value" time="0.282546" classname="test"/>
+	<testcase name="the sensor table distinguishes missing from zero and false" time="0.000439" classname="test"/>
+	<testcase name="sensor scenarios are selectable and keep every channel identity" time="0.000269" classname="test"/>
+	<testcase name="local edit feedback survives a rerender" time="0.000212" classname="test"/>
+	<testcase name="channel selection is keyboard-operable and reports its pressed state" time="0.000301" classname="test"/>
+	<testcase name="the renderer restores focus and caret after a rebuild" time="0.000207" classname="test"/>
+	<testcase name="a disabled profile exposes an explicit recovery path" time="0.000232" classname="test"/>
+	<testcase name="locale and theme pressed states are synchronized with the active value" time="0.000179" classname="test"/>
+	<testcase name="the read-only adapter refuses prototype-inherited endpoint names" time="0.000450" classname="test"/>
+	<testcase name="the static server defaults to loopback and rejects dotfiles" time="0.000383" classname="test"/>
+	<testcase name="sensor filtering and selection survive a rebuild" time="0.177969" classname="test"/>
+	<testcase name="journey selection and sensor scenario switching render their contracts" time="0.174423" classname="test"/>
+	<testcase name="the six presets are exactly the six canonical journeys" time="0.006723" classname="test"/>
+	<testcase name="each preset builds the request the backend actually accepts" time="0.000755" classname="test"/>
+	<testcase name="a preset that requires a crop refuses to run without one" time="0.000575" classname="test"/>
+	<testcase name="an unknown greenhouse field is refused before it reaches the backend" time="0.000220" classname="test"/>
+	<testcase name="CO2 and PPFD are not offered as supported observations" time="0.000249" classname="test"/>
+	<testcase name="a monitoring preset sends only the observations the operator declared" time="0.000193" classname="test"/>
+	<testcase name="the climate cycle is opt-in and never implied" time="0.000139" classname="test"/>
+	<testcase name="presets resolve by id and refuse an unknown journey" time="0.000106" classname="test"/>
+	<testcase name="irrigation fixtures cover the whole lifecycle without inventing delivery" time="0.342668" classname="test"/>
+	<testcase name="each ventilation pair keeps independent identities and never asserts aggregate success" time="0.000534" classname="test"/>
+	<testcase name="camera fixtures keep non-image buffers out of image rendering" time="0.000918" classname="test"/>
+	<testcase name="alert scenarios and lifecycle coverage stay explicit" time="0.000327" classname="test"/>
+	<testcase name="settings exposes local-only reset and real export controls" time="0.000315" classname="test"/>
+	<testcase name="the site never advertises a public bind or a generic response filter" time="0.000232" classname="test"/>
+	<testcase name="operational scenario switching renders independent outcomes" time="0.235200" classname="test"/>
+	<testcase name="the package is private, dependency-free and version-locked" time="0.005883" classname="test"/>
+	<testcase name="the guide documents the twenty-eight required topics" time="0.001104" classname="test"/>
+	<testcase name="the README carries an Egyptian Arabic quick start" time="0.001972" classname="test"/>
+	<testcase name="no source file embeds a machine-specific absolute path" time="0.010778" classname="test"/>
+	<testcase name="runtime modules use only relative imports" time="0.007631" classname="test"/>
+	<testcase name="the browser suite stays outside the dependency-free runtime" time="0.001154" classname="test"/>
+	<testcase name="journey backend metadata cites the pinned allowlist, not a fixture" time="0.001044" classname="test"/>
+	<testcase name="the DOM tooling package is pinned and separately locked" time="0.001420" classname="test"/>
+	<testcase name="every page renders a backend-action disclosure with a stated boundary" time="0.110846" classname="test"/>
+	<testcase name="no page still describes the retired disabled placeholder profile" time="0.000667" classname="test"/>
+	<testcase name="each page declares its own data source per profile" time="0.000527" classname="test"/>
+	<testcase name="MOCK is the default profile and the only one enabled without a measured backend" time="0.001241" classname="test"/>
+	<testcase name="a profile switch invalidates outstanding requests" time="0.000215" classname="test"/>
+	<testcase name="unknown profiles are rejected" time="0.000129" classname="test"/>
+	<testcase name="profile descriptions expose the safety properties" time="0.000151" classname="test"/>
+	<testcase name="state transitions are explicit and stale values keep provenance" time="0.000515" classname="test"/>
+	<testcase name="locale switching changes direction and translates chrome" time="0.000301" classname="test"/>
+	<testcase name="translation coverage is reported rather than implied" time="0.000219" classname="test"/>
+	<testcase name="theme application persists and reports state" time="0.000307" classname="test"/>
+	<testcase name="inherited object names are never accepted as profiles" time="0.000482" classname="test"/>
+	<testcase name="a backend profile cannot be selected without a measured backend, and monitoring needs hardware" time="0.000642" classname="test"/>
+	<testcase name="a rejected selection issues no request and leaves state untouched" time="0.000752" classname="test"/>
+	<testcase name="the adapter exposes eighteen symbolic GET templates" time="0.001411" classname="test"/>
+	<testcase name="symbolic identifiers are encoded, never interpolated raw" time="0.000591" classname="test"/>
+	<testcase name="traversal and URL-substitution identifiers are refused" time="0.000378" classname="test"/>
+	<testcase name="only loopback origins without credentials are accepted" time="0.000217" classname="test"/>
+	<testcase name="query parameters are restricted to the endpoint allowlist" time="0.000343" classname="test"/>
+	<testcase name="only six endpoints have a pinned response contract" time="0.000493" classname="test"/>
+	<testcase name="unpinned endpoints are proposed but non-executable" time="0.000549" classname="test"/>
+	<testcase name="explicit projections keep only the named fields and validate first" time="0.000555" classname="test"/>
+	<testcase name="invalid isolation records never enable a request" time="0.000450" classname="test"/>
+	<testcase name="backend access requires both authorization and isolation (truth table)" time="0.000423" classname="test"/>
+	<testcase name="the adapter performs a GET with redirects and credentials refused" time="0.001573" classname="test"/>
+	<testcase name="HTTP failures surface as typed errors with no fallback" time="0.000452" classname="test"/>
+	<testcase name="network failures and aborts are distinguishable" time="0.000485" classname="test"/>
+	<testcase name="invalid JSON, wrong payload types and missing fields are rejected" time="0.001526" classname="test"/>
+	<testcase name="nested water accounting is validated field by field" time="0.000185" classname="test"/>
+	<testcase name="response body consumption honours cancellation and the timeout" time="0.020199" classname="test"/>
+	<testcase name="createReadOnlyAdapter forwards the authorization and isolation options" time="0.000217" classname="test"/>
+	<testcase name="the root hash resolves to Overview and known hashes resolve to their page" time="0.000755" classname="test"/>
+	<testcase name="syncFromLocation restores Overview when the hash returns to root" time="0.000250" classname="test"/>
+	<testcase name="an unrelated fragment does not displace the current page" time="0.000107" classname="test"/>
+	<testcase name="every engine is reported with the identity and version the backend sent" time="0.001340" classname="test"/>
+	<testcase name="a missing registry is not reported, and no identity is invented" time="0.000181" classname="test"/>
+	<testcase name="a partially reported registry says 'not reported' instead of guessing" time="0.000340" classname="test"/>
+	<testcase name="the engine catalogue carries no thresholds or rule logic" time="0.001213" classname="test"/>
+	<testcase name="provenance is a frozen view of backend data" time="0.000210" classname="test"/>
+	<testcase name="the shell exposes nine navigable page containers" time="0.002374" classname="test"/>
+	<testcase name="the document uses semantic landmarks and a skip link" time="0.000332" classname="test"/>
+	<testcase name="no form submission, inline handler or external asset exists" time="0.000636" classname="test"/>
+	<testcase name="stylesheets declare the semantic tokens the design system requires" time="0.000338" classname="test"/>
+	<testcase name="layout uses logical properties and responsive breakpoints" time="0.000199" classname="test"/>
+	<testcase name="status is never conveyed by colour alone" time="0.000514" classname="test"/>
+	<testcase name="network access is confined to the backend adapter and always same-origin" time="0.005014" classname="test"/>
+	<testcase name="the package declares no runtime dependencies" time="0.000198" classname="test"/>
+	<testcase name="the server refuses traversal, hides dotfiles and binds to loopback by default" time="0.000437" classname="test"/>
+	<testcase name="the backend adapter can only reach the same-origin proxy, and the mock adapter never reaches anything" time="0.000557" classname="test"/>
+	<testcase name="no credential literal is embedded in any served source file" time="0.002930" classname="test"/>
+	<testcase name="package.json and SHELL_VERSION are one identity" time="0.000721" classname="test"/>
+	<testcase name="the version does not imply production readiness or a released backend" time="0.000204" classname="test"/>
+	<testcase name="every channel has a deterministic synthetic series with preserved gaps" time="0.001032" classname="test"/>
+	<testcase name="series gaps are missing, never zero" time="0.000188" classname="test"/>
+	<testcase name="every sensor scenario keeps all fifteen channel identities" time="0.000616" classname="test"/>
+	<testcase name="value formatting preserves zero and false without inventing a value" time="0.000169" classname="test"/>
+	<testcase name="each journey declares a source-backed contract" time="0.000558" classname="test"/>
+	<testcase name="the mock registry exposes R1–R5 as descriptions, not executions" time="0.000205" classname="test"/>
+	<testcase name="the sensor studio exposes local synthetic input and series charts" time="0.000341" classname="test"/>
+	<testcase name="journey editing cannot fabricate a fixture result" time="0.000215" classname="test"/>
+	<testcase name="diagnostics distinguish configured from loaded and executed" time="0.000418" classname="test"/>
+	<testcase name="the overview reports the selected journey and its operation records" time="0.000419" classname="test"/>
+	<!-- tests 193 -->
+	<!-- suites 0 -->
+	<!-- pass 193 -->
+	<!-- fail 0 -->
+	<!-- cancelled 0 -->
+	<!-- skipped 0 -->
+	<!-- todo 0 -->
+	<!-- duration_ms 12366.309218 -->
+</testsuites>
