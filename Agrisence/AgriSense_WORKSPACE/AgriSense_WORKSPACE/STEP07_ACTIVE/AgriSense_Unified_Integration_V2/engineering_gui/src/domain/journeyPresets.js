@@ -139,7 +139,12 @@ export function buildJourneyRequest(journeyId, inputs = {}) {
   }
 
   const body = { environment: preset.environment, scenario: preset.scenario };
-  if (crop) body.crop = crop;
+  // A recommendation journey must NOT carry a selected crop: the service refuses the
+  // pair with 422 `recommend_crop must not supply a selected crop`, because a chosen
+  // crop would turn an advisory ranking into a foregone conclusion. The crop input is
+  // still thread through for the four journeys that need it; `requiresCrop` is the
+  // single source of that decision, so the builder cannot disagree with the contract.
+  if (preset.requiresCrop) body.crop = crop;
   if (typeof inputs.farm === "string" && inputs.farm.trim()) body.farm = inputs.farm.trim();
   if (typeof inputs.plot === "string" && inputs.plot.trim()) body.plot = inputs.plot.trim();
   if (typeof inputs.stage === "string" && inputs.stage.trim()) body.stage = inputs.stage.trim();

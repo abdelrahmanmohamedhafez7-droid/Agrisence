@@ -1,0 +1,51 @@
+# F-02 — durable capture crop/model binding: what the contract can and cannot express
+# 2026-12-19T22:53:16Z   allocation /tmp/ux-cp00/state/allocation (isolated, disposable)
+
+## 1. The registry pins two crops; both are active
+  active: {"cucumber": "v1", "tomato": "v1"}
+    cucumber  cucumber-model-v1.0.0            classes=6 status=development_only_external_validation_pending
+    tomato    tomato-model-v1.0.0-integration  classes=10 status=validation_blocked_development_only
+
+## 2. G03's operational pin: load_approved_pin() has no crop argument at the call site
+  load_approved_pin(repo_root)        -> crop='cucumber' version='cucumber-model-v1.0.0' classes=6
+    class vocabulary: ('Anthracnose', 'Bacterial_Wilt', 'Downy_Mildew', 'Healthy', 'Powdery_Mildew', 'Gummy_Stem_Blight')
+  load_approved_pin(repo_root, tomato)-> crop='tomato' version='tomato-model-v1.0.0-integration' classes=10
+    class vocabulary: ('Tomato___Bacterial_spot', 'Tomato___Early_blight', 'Tomato___Late_blight', 'Tomato___Leaf_Mold', 'Tomato___Septoria_leaf_spot') ...
+  call sites (grep ApprovedModelRuntime / load_approved_pin outside model.py):
+    services/g03/lifecycle.py:503:                self.pin = load_approved_pin(self.repo_root)
+    services/g03/lifecycle.py:512:                self._approved_runtime = ApprovedModelRuntime.open(self.repo_root)
+    services/g03/qualification_cp02.py:140:        pin = load_approved_pin(repo_root)
+
+## 3. The pinned P6 binding has exactly five fields and none of them is a crop
+  39:CAPTURE_BINDING_FIELDS = ("capture_id", "resource_scope", "job_id", "lease_id", "expires_at")
+  interface: IF-G02-01 pinned at d14cd7a4b8fb on parallel/p6-g03-camera-inference
+  fields   : ('capture_id', 'resource_scope', 'job_id', 'lease_id', 'expires_at')
+  derived  : {'capture_id': 'capture:job-x', 'resource_scope': '<scope>', 'job_id': 'job-x', 'lease_id': 'lease:job-x:1', 'expires_at': '2026-12-19T23:00:00Z'}
+
+## 4. The durable plane's own request/receipt pair (real upload, this allocation)
+  request : {"request_id": "cam-1ff08721a2434fd35050", "state": "pending_consumer", "consumer_state": "UNAVAILABLE", "scope": {"farm": "Riverside", "plot": "p1"}}
+  fields  : ['capture_identity', 'consumer_state', 'job_id', 'request_id', 'requested_at_utc', 'scope', 'state']
+  receipt capture projection: {"capture_id": "capture:job-52645fcf99f83c60cbd7fedc", "job_id": "infjob-7735abf33187b6758456a2540a4ad31a", "receipt_id": "rcpt-5e646874364abc7ea852f3d6", "inference_state": "UNAVAILABLE_OR_DEGRADED", "attempt": 1, "state": "unavailable", "label": null, "confidence": null, "reason": "MODEL_RUNTIME_UNAVAILABLE"}
+  receipt scope             : {"farm": "Riverside", "plot": "p1"}
+  any model/crop key in the projection: none
+
+## 5. The direct disease route, by contrast, selects the crop explicitly
+  64-    """Known unavailable disease model, distinct from contract/internal errors."""
+  65-
+  66-
+  67-@app.post('/api/v1/disease/predict')
+  68-async def disease_predict(
+  69-    file: UploadFile = File(...),
+  70:    crop_type: str = Form(...),
+  owner observation (not re-run here): tomato-model-v1.0.0-integration, Tomato___Late_blight 0.999955
+
+## 6. G04's attribution of the same capture is a different literal
+  175:def _allocation_scope(crop_id: str | None, device_id: str | None):
+  176-    from services.g04.facts import AllocationScope
+  177-
+  178-    return AllocationScope(tenant_id=_tenant(),
+  179-                           crop_id=(crop_id or os.environ.get("AGRISENSE_CAPTURE_CROP")
+  180-                                    or "tomato").strip(),
+  181-                           device_id=(device_id or "studio-upload").strip())
+  182-
+  183-

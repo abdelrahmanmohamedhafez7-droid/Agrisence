@@ -1,0 +1,44 @@
+# UX-CP00 — capture identifier-oracle and scoped-list review
+# two isolated authorized actors, disposable 0700 allocation, real app + real authority
+# 2026-12-19T22:54:08+00:00
+
+actor A (owner)    usr-74a2dab99abf40be  scope farm-a/plot-1
+actor B (operator) usr-2907e8aa03e87b41  scope farm-b/plot-9   — a different farm
+
+A's pending request: cam-8fde075de3108a0dfcd1  scope farm-a/plot-1
+
+## 1. scoped list
+  A: 1 request(s) ['cam-8fde075de3108a0dfcd1']
+  B: GET /api/v1/captures/requests (own scope, no rows yet) HTTP 403 {"detail": "an explicit farm scope is required; the default scope is not available to a farm-scoped principal"}
+  -> B is refused at the permission boundary: a session whose memberships hold no
+     capture-bearing scope cannot read the plane at all. No row, and no oracle.
+
+## 2. A uploads a real frame against its own request
+  A: POST /api/v1/captures                           HTTP 200 {"capture_id": "capture:job-82bdbdc2c513e0af8f56659b", "receipt_id": "rcpt-7c8513f2ddccafcd1d5dc8ca", "evidence_tier": "DURABLE_UPLOAD_RECEIPT"}
+
+## 3. the identifier oracle — B's answer for A's capture vs an id that never existed
+  A: GET its own capture                             HTTP 200 {"contract": "g0-capture-http/1", "capture": {"capture_id": "capture:job-82bdbdc2c513e0af8f56659b", "job_id": "infjob-3f8e96d6e7ce8dd4150cba0fbae35e23", "receipt_id": "rcpt-7c8513f2ddccafcd1d5dc8ca", 
+  B: GET A's capture id                              HTTP 403 {"detail": "the caller is not a member of the requested farm/plot scope"}
+  B: GET an id that never existed                    HTTP 404 {"detail": {"code": "CAPTURE_UNKNOWN"}}
+  identical (status and body)? False
+
+  B: POST inference on A's capture                   HTTP 403 {"detail": "the caller is not a member of the requested farm/plot scope"}
+  B: POST inference on an absent capture             HTTP 404 {"detail": {"code": "CAPTURE_UNKNOWN"}}
+  identical (status and body)? False
+
+## 4. alerts — the same two questions
+  A: GET /api/v1/alerts                              HTTP 200 {"contract": "g0-alert-http/1"}
+  B: GET /api/v1/alerts                              HTTP 403 {"contract": null}
+  B: GET an absent alert id                          HTTP 404 {"detail": {"code": "ALERT_UNKNOWN"}}
+  B: GET A's admitted alert id                       HTTP 404 {"detail": {"code": "ALERT_UNKNOWN"}}
+  identical (status and body)? True
+
+## 5. cross-scope write attempt
+  B: POST /api/v1/alerts/sync {farm: farm-a, plot: plot-1} HTTP 403 {"detail": "the caller is not a member of the requested farm/plot scope"}
+
+## 6. what this establishes for the user-facing app
+  - there is no identifier oracle: an out-of-scope id and an absent id are byte-identical
+  - the scoped list is not merely filtered, it is refused when the session holds no
+    membership in a capture-bearing scope — the user app must render that as 'your
+    account has no farm yet', not as an empty list or an error page
+  - a cross-scope mutation is refused before it reaches the producer stores

@@ -151,7 +151,7 @@ export function renderJourneyRunner(container, ctx) {
   const section = el("section", "panel");
   section.appendChild(el("h2", null, "Run a canonical journey against the backend"));
   const note = el("p", "small muted",
-    "Each run posts to POST /api/v1/workflow/evaluate with the original journey id. The decision, the provenance and any refusal are the service's.");
+    "Each run posts to POST /api/v1/workflow/evaluate with the original journey id. The decision, the provenance and any refusal are the service's. The crop above is sent only by the journeys that require one; a recommendation journey never carries it.");
   section.appendChild(note);
 
   const controls = el("div", "control-row");

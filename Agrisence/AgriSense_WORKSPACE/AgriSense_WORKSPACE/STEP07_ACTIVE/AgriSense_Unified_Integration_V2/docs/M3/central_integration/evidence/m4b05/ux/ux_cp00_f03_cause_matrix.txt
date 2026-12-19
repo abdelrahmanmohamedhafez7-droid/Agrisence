@@ -1,0 +1,59 @@
+# F-03 — G02-to-G04 fact admission: the exact exception behind FACT_VOCABULARY_MISMATCH
+# 2026-12-19T22:53:31Z   allocation /tmp/ux-cp00/state/allocation
+
+## 1. The pinned P7 objects are all present and digest-matching in this clone
+  adapter.py         3eb90d1ff577ab87  matches_pin=True  bytes=8757
+  cp02_lifecycle.py  8a215cdbb954a890  matches_pin=True  bytes=97539
+  cp03_outbox.py     c808190891ce564f  matches_pin=True  bytes=144302
+  cp04_indicators.py 010316de81d16bd9  matches_pin=True  bytes=154430
+  P7_REF: dbad70eb21ea8e12644b78b600b69e34ee35cf97
+  reachability: the pin lives on refs/heads/parallel/p7-g04-alerts-notifications and on no
+  other branch, so a --depth/--single-branch clone of the arena branch does not contain it.
+
+## 2. The single site that reports FACT_VOCABULARY_MISMATCH (services/g04/lifecycle.py:150-160)
+  
+          scope = fact.scope(self.allocation)
+          try:
+              candidate = p7_adoption.build_candidate(
+                  scope, source_family=fact.source_family, record_id=fact.source_record_id,
+                  event_id=fact.source_event_id, state=fact.source_state)
+          except Exception as exc:                       # noqa: BLE001 - P7's own vocabulary
+              raise G04Refused(                          # refusal, translated at the boundary
+                  C.FACT_VOCABULARY_MISMATCH,
+                  f"the pinned P7 adapter rejected this fact for {fact.source_family!r}: {exc}"
+              ) from exc
+
+## 3. Every exception that site can receive (controlled, one real durable fact)
+  the real fact : {'kind': 'g02_blocked_dependency', 'source_family': 'g02.handoff', 'source_record_id': 'job-52645fcf99f83c60cbd7fedc', 'source_event_id': 'g02-handoff-8a8e691794a87e051ed507f7', 'source_state': 'blocked'}
+  its scope     : {'tenant_id': 'local-tenant', 'farm_id': 'Riverside', 'plot_id': 'p1', 'crop_id': 'tomato', 'device_id': 'studio-upload'}
+  A real fact (positive control)               OK   p7e-ac1d4264eb...
+  B blank source_state                         EvidenceError: source_state must be nonempty text
+  C blank source_record_id                     EvidenceError: source_record_id must be nonempty text
+  D blank crop_id in scope                     ScopeUnavailable: scope dimension 'crop_id' is missing or blank
+  E f02c.liveness, non-vocabulary state        EvidenceError: f02c.liveness state is outside the existing F02-C vocabulary
+  F pinned P7 object unavailable               G04Refused: P7_REUSE_UNAVAILABLE: could not read the pinned P7 reference: fatal: not a tree object
+
+## 4. How each surfaces through AlertLifecycle.admit (the wrap)
+  pinned P7 present (positive)       admitted alr-1c4dcead66204f868abe duplicate=True
+  pinned P7 object absent            code=FACT_VOCABULARY_MISMATCH
+     detail: the pinned P7 adapter rejected this fact for 'g02.handoff': P7_REUSE_UNAVAILABLE: could not read the pinned P7 reference: fatal: not a tree object
+
+## 5. Conclusion
+  - Environment class (reproduces the owner's report exactly): with the pinned P7 commit
+    unavailable every G02 fact is refused as FACT_VOCABULARY_MISMATCH whose detail reads
+    "... P7_REUSE_UNAVAILABLE: could not read the pinned P7 reference: fatal: not a tree"
+    "object". Two events -> two skips, zero admissions, HTTP 200.
+  - Producer class: a durable current-version G02 event cannot carry a blank source_state
+    or job_id (the writer refuses), and G04 cannot produce a blank scope dimension
+    (AllocationScope refuses first with SCOPE_UNAVAILABLE), so a bare
+    FACT_VOCABULARY_MISMATCH is not reachable from current-version producer evidence.
+  - Integration defect (genuine): except Exception collapses pinned-object absence,
+    envelope-blank, scope-blank and true vocabulary violations into one code, so an
+    environment defect is reported as a producer defect.
+
+## 6. The owner's read-only discriminator (no writes, no allocation touched)
+  cd <lane> && <venv>/bin/python -c "import sys;sys.path.insert(0,'.');
+    from services.g04 import p7_adoption as p;
+    [print(n, p.blob_facts(n)['sha256'][:16], p.blob_facts(n)['matches_pin']) for n in p.PINNED]"
+  Four readable lines, matches_pin=True -> producer/mapping cause, not the clone.
+  Any P7_REUSE_UNAVAILABLE          -> the clone lacks the pinned P7 commit.

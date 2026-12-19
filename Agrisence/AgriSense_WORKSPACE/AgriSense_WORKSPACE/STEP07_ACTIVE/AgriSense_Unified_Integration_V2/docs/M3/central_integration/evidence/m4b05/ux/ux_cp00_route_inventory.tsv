@@ -1,0 +1,91 @@
+path	method	class	policy_reason	handler_module	handler
+/	GET	PUBLIC_EXPLICIT	service banner; no data	api.app	root
+/api/v1/alerts	GET	HUMAN_AUTHENTICATED	G04 alerts, filtered to the caller's own scope from the authority	api.g0_lifecycle	list_alerts
+/api/v1/alerts/summary	GET	HUMAN_AUTHENTICATED	G04 counts and audit head, filtered to the caller's own scope	api.g0_lifecycle	alerts_summary
+/api/v1/alerts/sync	POST	HUMAN_PERMISSION_ENFORCED	admitting producer facts writes durable alert and incident rows	api.g0_lifecycle	sync_alerts
+/api/v1/alerts/{alert_id}	GET	HUMAN_AUTHENTICATED	one alert; an id outside the caller's scope answers exactly like an unknown id	api.g0_lifecycle	read_alert
+/api/v1/alerts/{alert_id}/acknowledge	POST	HUMAN_PERMISSION_ENFORCED	acknowledgement is an operational act	api.g0_lifecycle	acknowledge_alert
+/api/v1/alerts/{alert_id}/resolve	POST	HUMAN_PERMISSION_ENFORCED	resolution is an operational act with evidence	api.g0_lifecycle	resolve_alert
+/api/v1/captures	POST	HUMAN_PERMISSION_ENFORCED	an upload is the capture effect: it writes a durable receipt inside the allocation	api.g0_lifecycle	upload_capture
+/api/v1/captures/requests	GET	HUMAN_AUTHENTICATED	pending capture requests, filtered to the caller's own scope	api.g0_lifecycle	list_capture_requests
+/api/v1/captures/{capture_id}	GET	HUMAN_AUTHENTICATED	durable capture receipt and inference status, bound to the receipt's own scope	api.g0_lifecycle	capture_status
+/api/v1/captures/{capture_id}/inference	POST	HUMAN_PERMISSION_ENFORCED	running the registered inference job spends an execution on a durable capture	api.g0_lifecycle	run_capture_inference
+/api/v1/components	GET	HUMAN_AUTHENTICATED	component inventory	api.app	unified_component_status
+/api/v1/config	GET	HUMAN_AUTHENTICATED	runtime configuration	api.app	config
+/api/v1/cycle	POST	HUMAN_AUTHENTICATED	monitoring cycle	api.app	run_cycle
+/api/v1/disease/predict	POST	HUMAN_AUTHENTICATED	model inference	agrisense.api	disease_predict
+/api/v1/g01/audit	GET	HUMAN_AUTHENTICATED	owner-only via dependency	services.g01.api_scope	audit
+/api/v1/g01/crops/sessions	GET	HUMAN_PERMISSION_ENFORCED	crop session: scope bound in the handler	services.g01.api_scope	list_crop_sessions
+/api/v1/g01/crops/sessions	POST	HUMAN_PERMISSION_ENFORCED	crop session: scope bound in the handler	services.g01.api_scope	create_crop_session
+/api/v1/g01/crops/sessions/{crop_session_id}	GET	HUMAN_PERMISSION_ENFORCED	crop session: scope bound in the handler	services.g01.api_scope	read_crop_session
+/api/v1/g01/crops/sessions/{crop_session_id}/close	POST	HUMAN_PERMISSION_ENFORCED	crop session: scope bound in the handler	services.g01.api_scope	close_crop_session
+/api/v1/g01/devices	POST	HUMAN_AUTHENTICATED	owner-only via dependency	services.g01.api_scope	register_device
+/api/v1/g01/devices/bindings	POST	HUMAN_AUTHENTICATED	owner-only via dependency; binds an existing device identity, mints nothing	services.g01.api_scope	bind_device
+/api/v1/g01/devices/bindings/{binding_id}/revoke	POST	HUMAN_AUTHENTICATED	owner-only via dependency	services.g01.api_scope	unbind_device
+/api/v1/g01/me	GET	HUMAN_AUTHENTICATED	own principal only	services.g01.api_scope	me
+/api/v1/g01/memberships	POST	HUMAN_AUTHENTICATED	owner-only via dependency; scope from the membership:manage grant on the farm	services.g01.api_scope	assign_membership
+/api/v1/g01/memberships/{membership_id}/revoke	POST	HUMAN_AUTHENTICATED	owner-only via dependency	services.g01.api_scope	revoke_membership
+/api/v1/g01/memberships/{membership_id}/role	POST	HUMAN_AUTHENTICATED	owner-only via dependency; target scope read from the stored membership	services.g01.api_scope	change_membership_role
+/api/v1/g01/sessions	POST	PUBLIC_EXPLICIT	login endpoint; it is the only way to obtain a session	services.g01.api_scope	login
+/api/v1/g01/sessions/current	DELETE	HUMAN_AUTHENTICATED	own session only	services.g01.api_scope	logout
+/api/v1/g01/users	POST	HUMAN_AUTHENTICATED	owner-only via dependency	services.g01.api_scope	enroll
+/api/v1/g02/scheduler/schedules	POST	HUMAN_AUTHENTICATED	schedule definition creation/revision; the family/mode permission is admitted per scope in the handler, against the existing identity when one exists	api.app	g02_upsert_schedule
+/api/v1/g02/scheduler/schedules/{schedule_id}/enabled	POST	HUMAN_AUTHENTICATED	schedule enablement; the identity's own family/mode permission is admitted per scope in the handler	api.app	g02_set_schedule_enabled
+/api/v1/g02/scheduler/status	GET	HUMAN_AUTHENTICATED	durable scheduler state, filtered to the caller's own scope	api.app	g02_scheduler_status
+/api/v1/guidance/coverage	GET	HUMAN_AUTHENTICATED	coverage inventory	agrisense.api	coverage
+/api/v1/health	GET	PUBLIC_EXPLICIT	liveness probe; no data	api.app	health
+/api/v1/image-guidance/{crop_type}	GET	HUMAN_AUTHENTICATED	guidance text	agrisense.api	get_image_guidance
+/api/v1/integration/status	GET	HUMAN_AUTHENTICATED	integration status	api.app	unified_integration_status
+/api/v1/iot/contracts	GET	HUMAN_AUTHENTICATED	device contracts	api.app	iot_contracts
+/api/v1/iot/status	GET	HUMAN_AUTHENTICATED	device status	api.app	iot_status
+/api/v1/irrigation/confirmed-dose	POST	DEVICE_AUTHORITY	trusted adapter shared secret; device domain under D04	api.app	record_confirmed_irrigation
+/api/v1/irrigation/state	GET	HUMAN_AUTHENTICATED	irrigation history	api.app	get_irrigation_state
+/api/v1/irrigation/state	PUT	DEVICE_AUTHORITY	trusted adapter shared secret; device domain under D04	api.app	put_irrigation_state
+/api/v1/models	GET	HUMAN_AUTHENTICATED	model inventory	agrisense.api	models
+/api/v1/models/crops	GET	HUMAN_AUTHENTICATED	crop model routing	api.app	get_crop_model_registry
+/api/v1/models/crops/{crop_id}	DELETE	HUMAN_PERMISSION_ENFORCED	global asset mutation	api.app	delete_crop_model
+/api/v1/models/crops/{crop_id}	PUT	HUMAN_PERMISSION_ENFORCED	global asset mutation	api.app	upsert_crop_model
+/api/v1/models/registry	GET	HUMAN_AUTHENTICATED	model registry	api.app	get_model_registry
+/api/v1/models/reload	POST	HUMAN_PERMISSION_ENFORCED	global asset mutation	api.app	reload_crop_models
+/api/v1/notifications	GET	HUMAN_PERMISSION_ENFORCED	the notification outbox is administrative state	api.g0_lifecycle	list_notifications
+/api/v1/pre-planting/evaluate	POST	HUMAN_AUTHENTICATED	rule evaluation	api.app	evaluate_pre_planting
+/api/v1/profiles/crops	GET	HUMAN_AUTHENTICATED	crop profiles	api.app	list_crops
+/api/v1/profiles/crops/{crop_id}	DELETE	HUMAN_PERMISSION_ENFORCED	global asset mutation	api.app	delete_crop
+/api/v1/profiles/crops/{crop_id}	GET	HUMAN_AUTHENTICATED	crop profile	api.app	get_crop
+/api/v1/profiles/crops/{crop_id}	PUT	HUMAN_PERMISSION_ENFORCED	global asset mutation	api.app	upsert_crop
+/api/v1/profiles/reload	POST	HUMAN_PERMISSION_ENFORCED	global asset mutation	api.app	reload_profiles
+/api/v1/providers	GET	HUMAN_AUTHENTICATED	provider inventory	api.app	get_api_providers
+/api/v1/pump-simulation/accounting	GET	HUMAN_RESOURCE_SCOPED	resource read: farm/plot membership enforced	api.app	get_pump_simulation_accounting
+/api/v1/pump-simulation/operations	GET	HUMAN_AUTHENTICATED	operational history	api.app	list_pump_simulation_operations
+/api/v1/pump-simulation/operations	POST	HUMAN_PERMISSION_ENFORCED	resource mutation: scope bound in the handler	api.app	create_pump_simulation_operation
+/api/v1/pump-simulation/operations/{operation_id}	GET	HUMAN_AUTHENTICATED	operational history	api.app	get_pump_simulation_operation
+/api/v1/pump-simulation/operations/{operation_id}/transitions	POST	HUMAN_PERMISSION_ENFORCED	resource mutation: scope bound in the handler	api.app	record_pump_simulation_transition
+/api/v1/readings	DELETE	TRUSTED_INTERNAL_ENFORCED	buffer reset via trusted internal adapter	api.app	clear_readings
+/api/v1/readings	POST	TRUSTED_INTERNAL_ENFORCED	sensor ingestion via trusted internal adapter; no device principal claimed	api.app	add_reading
+/api/v1/readings/batch	POST	TRUSTED_INTERNAL_ENFORCED	batch ingestion via trusted internal adapter	api.app	add_readings_batch
+/api/v1/rules/5/evaluate	POST	HUMAN_AUTHENTICATED	rule evaluation	api.app	evaluate_disease_rule_only
+/api/v1/sensors/mapping	GET	HUMAN_AUTHENTICATED	sensor mapping	api.app	get_feature_mapping
+/api/v1/sensors/registry	GET	HUMAN_AUTHENTICATED	sensor registry	api.app	get_sensor_registry
+/api/v1/sensors/registry/{sensor_id}	DELETE	HUMAN_PERMISSION_ENFORCED	global asset mutation	api.app	delete_sensor
+/api/v1/sensors/registry/{sensor_id}	PUT	HUMAN_PERMISSION_ENFORCED	global asset mutation	api.app	upsert_sensor
+/api/v1/sensors/reload	POST	HUMAN_PERMISSION_ENFORCED	global asset mutation	api.app	reload_sensor_configuration
+/api/v1/vent-simulation/evaluate	POST	HUMAN_PERMISSION_ENFORCED	resource mutation: scope bound in the handler	api.app	evaluate_vent_simulation
+/api/v1/vent-simulation/initialize	POST	HUMAN_PERMISSION_ENFORCED	resource mutation: scope bound in the handler	api.app	initialize_vent_simulation
+/api/v1/vent-simulation/operations	POST	HUMAN_PERMISSION_ENFORCED	resource mutation: scope bound in the handler	api.app	create_vent_simulation_operation
+/api/v1/vent-simulation/operations/{operation_id}	GET	HUMAN_RESOURCE_SCOPED	resource read: farm/plot membership enforced	api.app	get_vent_simulation_operation
+/api/v1/vent-simulation/operations/{operation_id}/safety	POST	HUMAN_PERMISSION_ENFORCED	resource mutation: scope bound in the handler	api.app	observe_vent_operation_safety
+/api/v1/vent-simulation/operations/{operation_id}/transitions	POST	HUMAN_PERMISSION_ENFORCED	resource mutation: scope bound in the handler	api.app	transition_vent_simulation_operation
+/api/v1/vent-simulation/overrides	GET	HUMAN_RESOURCE_SCOPED	resource read: farm/plot membership enforced	api.app	list_vent_overrides
+/api/v1/vent-simulation/overrides	POST	HUMAN_PERMISSION_ENFORCED	resource mutation: scope bound in the handler	api.app	activate_vent_override
+/api/v1/vent-simulation/overrides/{override_id}	GET	HUMAN_RESOURCE_SCOPED	resource read: farm/plot membership enforced	api.app	get_vent_override
+/api/v1/vent-simulation/overrides/{override_id}/release	POST	HUMAN_PERMISSION_ENFORCED	resource mutation: scope bound in the handler	api.app	release_vent_override
+/api/v1/vent-simulation/state	GET	HUMAN_RESOURCE_SCOPED	resource read: farm/plot membership enforced	api.app	get_vent_simulation_state
+/api/v1/workflow/dependencies	GET	HUMAN_AUTHENTICATED	workflow metadata	api.app	workflow_active_dependencies
+/api/v1/workflow/evaluate	POST	HUMAN_PERMISSION_ENFORCED	workflow evaluation writes durable scope state	api.unified_workflow	evaluate_workflow
+/api/v1/workflow/monitor	POST	HUMAN_PERMISSION_ENFORCED	workflow evaluation writes durable scope state	api.unified_workflow	monitor_with_optional_image
+/api/v1/workflow/plan	GET	HUMAN_AUTHENTICATED	workflow metadata	api.app	read_workflow_plan
+/docs	GET	PUBLIC_EXPLICIT	API schema	fastapi.applications	swagger_ui_html
+/docs/oauth2-redirect	GET	PUBLIC_EXPLICIT	API schema helper	fastapi.applications	swagger_ui_redirect
+/health	GET	PUBLIC_EXPLICIT	liveness probe; no data	api.app	legacy_disease_health
+/openapi.json	GET	PUBLIC_EXPLICIT	API schema	fastapi.applications	openapi
+/redoc	GET	PUBLIC_EXPLICIT	API schema	fastapi.applications	redoc_html

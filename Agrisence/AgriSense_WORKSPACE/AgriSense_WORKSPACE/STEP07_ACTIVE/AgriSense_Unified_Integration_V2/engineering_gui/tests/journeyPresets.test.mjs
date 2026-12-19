@@ -51,6 +51,39 @@ test("a preset that requires a crop refuses to run without one", () => {
   assert.doesNotThrow(() => buildJourneyRequest("open_field:recommend_crop", {}));
 });
 
+/**
+ * F-01 (UX-CP00). The observed defect: the runner supplies a crop for every journey, and
+ * the builder attached it unconditionally, so J2 and J5 were refused by the evidence
+ * validator with 422 `recommend_crop must not supply a selected crop`. The crop is now
+ * attached when and only when `requiresCrop` is true — one rule, both directions.
+ */
+test("the crop is attached when and only when the journey requires one", () => {
+  for (const preset of JOURNEY_PRESETS) {
+    const body = buildJourneyRequest(preset.id, { crop: "tomato", farm: "Riverside", plot: "p1" });
+    assert.equal("crop" in body, preset.requiresCrop,
+      `${preset.id}: crop must be ${preset.requiresCrop ? "present" : "absent"}`);
+  }
+});
+
+test("a recommendation journey never carries a selected crop, even when one is supplied", () => {
+  for (const id of ["open_field:recommend_crop", "greenhouse:recommend_crop"]) {
+    assert.equal(presetFor(id).requiresCrop, false);
+    for (const crop of ["tomato", "cucumber"]) {
+      const body = buildJourneyRequest(id, { crop, farm: "Riverside", plot: "p1" });
+      assert.equal("crop" in body, false, `${id} must not carry a crop`);
+      assert.equal(body.scenario, "recommend_crop");
+    }
+  }
+});
+
+test("a crop-requiring journey still carries the selected crop", () => {
+  const requiring = JOURNEY_PRESETS.filter((preset) => preset.requiresCrop);
+  assert.equal(requiring.length, 4);
+  for (const preset of requiring) {
+    assert.equal(buildJourneyRequest(preset.id, { crop: "cucumber" }).crop, "cucumber");
+  }
+});
+
 test("an unknown greenhouse field is refused before it reaches the backend", () => {
   assert.throws(
     () => buildJourneyRequest("greenhouse:plant_selected_crop",

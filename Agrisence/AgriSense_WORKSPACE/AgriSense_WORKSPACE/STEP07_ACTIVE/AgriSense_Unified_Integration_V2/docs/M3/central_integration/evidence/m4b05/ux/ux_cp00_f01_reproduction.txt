@@ -1,0 +1,35 @@
+# F-01 — recommendation request construction: reproduction, correction, controls
+# 2026-12-19T22:53:11Z   commit db89eeb4 (+ working tree of UX-CP00)
+# studio http://127.0.0.1:45759 -> backend http://127.0.0.1:45713, allocation /tmp/ux-cp00/state/allocation
+
+## 1. The pre-fix body the builder emitted for J2 and J5 (crop attached unconditionally)
+  POST /api/v1/workflow/evaluate open_field recommend_crop crop=tomato
+  -> HTTP 422
+   detail: Value error, recommend_crop must not supply a selected crop
+  POST /api/v1/workflow/evaluate greenhouse recommend_crop crop=tomato
+  -> HTTP 422
+   detail: Value error, recommend_crop must not supply a selected crop
+
+## 2. The corrected builder (crop omitted unless requiresCrop) — same journeys, real backend
+  open_field:plant_selected_crop           HTTP 200  crop-in-request= yes  response-crop-field= "tomato"
+  open_field:recommend_crop                HTTP 200  crop-in-request= no  response-crop-field= null
+  open_field:monitor_existing_crop         HTTP 200  crop-in-request= yes  response-crop-field= "tomato"
+  greenhouse:plant_selected_crop           HTTP 200  crop-in-request= yes  response-crop-field= "tomato"
+  greenhouse:recommend_crop                HTTP 200  crop-in-request= no  response-crop-field= null
+  greenhouse:monitor_existing_crop         HTTP 200  crop-in-request= yes  response-crop-field= "tomato"
+
+## 3. Negative controls — nothing was weakened
+## 3a: the backend still refuses a selected crop on a recommendation journey
+  HTTP 422  Value error, recommend_crop must not supply a selected crop
+## 3b: the backend still requires a crop for a selected-crop journey
+  HTTP 422  Value error, A crop is required for the selected/monitoring scenarios
+## 3c: the builder still refuses a missing required crop (no request is made)
+  open_field:plant_selected_crop -> refuses: open_field:plant_selected_crop requires a crop
+  open_field:monitor_existing_crop -> refuses: open_field:monitor_existing_crop requires a crop
+  greenhouse:plant_selected_crop -> refuses: greenhouse:plant_selected_crop requires a crop
+  greenhouse:monitor_existing_crop -> refuses: greenhouse:monitor_existing_crop requires a crop
+
+## 4. Recommendation is still advisory: the response carries crop=null
+  crop -> null
+  safety -> {"actuator_execution_performed": false, "pump_command_sent": false, "automatic_treatment": false, "hardware_connected": false}
+  ranked recommendation keys -> ['recommendation_limit', 'actual_crop_recommendations', 'recommendation_policy', 'recommendation_contract', 'no_final_crop_recommendation']
