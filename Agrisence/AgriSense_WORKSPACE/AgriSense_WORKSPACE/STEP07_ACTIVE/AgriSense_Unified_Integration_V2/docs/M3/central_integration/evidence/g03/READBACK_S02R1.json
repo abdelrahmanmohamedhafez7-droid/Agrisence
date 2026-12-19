@@ -1,0 +1,32 @@
+{
+  "branch": "arena/92fe256e-agrisense",
+  "claimed": {
+    "acceptance": false,
+    "canonical_a06": false,
+    "model_qualification": false,
+    "physical_capture": false
+  },
+  "cp01_cp02_evidence_unchanged_at_origin": true,
+  "force_push_used": false,
+  "local_head": "1108ed3c8ea2fbbeb415e0032876dbd67cd36689",
+  "origin_tip": "1108ed3c8ea2fbbeb415e0032876dbd67cd36689",
+  "origin_tree": "d8c4516521274dcc5e5eb8fdd3ca93ad297a1751",
+  "protected_refs": {
+    "main": "d80f903eb4d980c8e21d64447c31fc904f860a86",
+    "parallel/central-integration": "41db190a46bd7427c0077035df8d13c0ceb34a22",
+    "parallel/p1-runtime-recovery": "ad830a796473485dc0ca9c15db4dd8ba842e5fb4"
+  },
+  "protocol": "g03-readback/1.0",
+  "protocol_subject": "GC-G03-S02-R1",
+  "publication_mode": "fast_forward_only",
+  "readback_tree_matches": true,
+  "receipt_sha256_at_origin": "9603be2b0f97e9195a806886ba691d677b1dd527523e2bafe217eb55460f2913",
+  "receipt_sha256_local": "9603be2b0f97e9195a806886ba691d677b1dd527523e2bafe217eb55460f2913",
+  "status": {
+    "G01_ACCEPTED": true,
+    "G02_ACCEPTED": "TRUE_BOUNDED",
+    "G03_ACCEPTED": "FALSE_PENDING_CENTRAL_REVIEW",
+    "G04_STARTED": false
+  },
+  "verified_utc": "2026-12-19T11:42:31Z"
+}
