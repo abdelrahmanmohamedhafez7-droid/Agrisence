@@ -48,6 +48,7 @@ def node_view(root: str, environment: str, *, tenant_id: str, farm: str | None,
     """The accepted node view: liveness, channels, freshness, provenance."""
     from iot.f02c_read import ReadScope, ScopeRefused, node_view as read_node_view
     from services.g01.sqlite_open_reconciliation import ManagedSqliteOpener
+    from services.g02.store import OP_VENT_READ
 
     path = f02_database(root)
     if path is None:
@@ -60,7 +61,7 @@ def node_view(root: str, environment: str, *, tenant_id: str, farm: str | None,
                       farm_key=farm, plot_key=plot, node_scope=True)
     ledger = opener or ManagedSqliteOpener(campaign_id="g02-sensor-read")
     try:
-        with ledger.managed_connection(path, operation_id="g02-scheduler-vent-read",
+        with ledger.managed_connection(path, operation_id=OP_VENT_READ,
                                        isolation_level=None,
                                        commit_on_success=False) as connection:
             return read_node_view(connection, scope=scope, node_id=node_id)

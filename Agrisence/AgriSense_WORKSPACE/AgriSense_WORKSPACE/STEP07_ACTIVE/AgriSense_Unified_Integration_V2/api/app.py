@@ -3106,7 +3106,17 @@ def g02_set_schedule_enabled(schedule_id: str, item: G02ScheduleEnabledIn,
         raise HTTPException(status_code=404, detail={"code": "G02_UNKNOWN_SCHEDULE"})
     # the permission is the identity's own family in its own mode, on its own scope
     permission = _g02_permission(rows[0]["job_family"], rows[0]["mode"])
-    _rs.admit_scope(permission, rows[0].get("farm"), rows[0].get("plot"), actor=actor)
+    try:
+        _rs.admit_scope(permission, rows[0].get("farm"), rows[0].get("plot"), actor=actor)
+    except HTTPException as refusal:
+        # CWE-639 (CP06): an id that exists outside the caller's authority must be
+        # indistinguishable from an id that does not exist, or this route becomes an
+        # existence oracle over other tenants' schedule ids. The authority refusal still
+        # happens -- it is simply not reported in a way that leaks what it refused.
+        if refusal.status_code != 403:
+            raise
+        raise HTTPException(status_code=404,
+                            detail={"code": "G02_UNKNOWN_SCHEDULE"}) from refusal
     try:
         store.set_schedule_enabled(schedule_id, enabled=item.enabled)
     except SchedulerError as exc:

@@ -511,11 +511,95 @@ G02_PLAN: dict[str, tuple[str, str | None]] = {
     "g02-scheduler-handoff": (ROLE_PARENT, None),
 }
 
+#: GC-G02 S03 / CP06: the operations that open another owner's store. They are declared as
+#: delegates rather than population members, because the store being opened is F02's and
+#: G01's: whoever owns the store reconciles its opens. Naming them here is what keeps them
+#: from being invisible -- in S02 both existed as bare string literals, so no census could
+#: have noticed them.
+G02_DELEGATED_PLAN: dict[str, tuple[str, str]] = {
+    "g02-scheduler-vent-read": ("delegated", "F02"),
+    "g02-authority-binding-read": ("delegated", "G01"),
+}
+
+#: The complete declared G02 population, in three named classes. ``G02_PLAN`` is the
+#: reconciled class (this component's own store); ``G02_DELEGATED_PLAN`` is the delegated
+#: class. A literal operation id in ``services/g02`` that is in neither class is a census
+#: failure, not a silent gap.
+G02_CLASSES = ("scheduler_store_reconciled", "owner_store_delegated")
+
 #: The campaign script opens the store a fixed number of times. Declared before it runs,
 #: so the reconciled root count is a real expectation rather than a post-hoc count.
 G02_CAMPAIGN_OPENS = 17
 
 G02_CAMPAIGN = "g02-scheduler-a6"
+
+
+def g02_operation_census(sources: dict[str, str] | None = None) -> dict:
+    """Statically classify every authoritative operation id used by ``services/g02``.
+
+    A06's whole point is that the *declared* population and the *observed* population are the
+    same set. A reconciliation campaign can only observe the opens it drives, so anything the
+    product opens behind its back is invisible to it -- which is how S02 left the vent-store
+    read and the authority-binding read unclassified. This census closes that hole at the
+    source level: every literal operation id must be in ``G02_PLAN`` or in
+    ``G02_DELEGATED_PLAN``, and every ``OPERATIONS`` member must be declared.
+
+    ``sources`` lets a control feed synthetic source text in, so "the census actually fails
+    on an undeclared id" is provable rather than asserted.
+    """
+    import re
+    from services.g02 import store as g02_store
+
+    if sources is None:
+        directory = Path(__file__).resolve().parents[1] / "g02"
+        sources = {path.name: path.read_text(encoding="utf-8")
+                   for path in sorted(directory.glob("*.py"))}
+
+    def resolve(token: str) -> str | None:
+        """An operation id is a literal or a ``store.OP_*`` constant, never a campaign name."""
+        token = token.strip()
+        if token.startswith(("'", '"')):
+            return token.strip("'\"")
+        match = re.fullmatch(r"store\.(OP_[A-Z_]+)", token)
+        if match:
+            return getattr(g02_store, match.group(1), None)
+        if re.fullmatch(r"OP_[A-Z_]+", token):
+            return getattr(g02_store, token, None)
+        return None
+
+    #: An operation id is whatever is passed as ``operation_id=`` to a managed open, plus
+    #: every ``OP_*`` constant handed to this store's own ``_connection``. Campaign names and
+    #: actor strings are not operation ids and are not counted.
+    patterns = (
+        re.compile(r"operation_id\s*=\s*([A-Za-z_][A-Za-z0-9_.]*|'[^']*'|\"[^\"]*\")"),
+        re.compile(r"_connection\(\s*([A-Za-z_][A-Za-z0-9_.]*)"),
+    )
+    used: dict[str, list[str]] = {}
+    for name, text in sources.items():
+        for pattern in patterns:
+            for match in pattern.finditer(text):
+                identifier = resolve(match.group(1))
+                if not identifier:
+                    continue
+                used.setdefault(identifier, []).append(
+                    f"{name}:{text[:match.start()].count(chr(10)) + 1}")
+    declared = set(G02_PLAN)
+    delegated = set(G02_DELEGATED_PLAN)
+    operation_constants = set(g02_store.OPERATIONS)
+    undeclared = sorted(set(used) - declared - delegated)
+    return {
+        "used": {identifier: sorted(sites) for identifier, sites in sorted(used.items())},
+        "declared": sorted(declared),
+        "delegated": sorted(delegated),
+        "undeclared": undeclared,
+        "declared_but_unused": sorted(declared - set(used)),
+        "delegated_but_unused": sorted(delegated - set(used)),
+        "operations_not_in_plan": sorted(operation_constants - declared),
+        "plan_not_in_operations": sorted(declared - operation_constants),
+        "delegated_not_in_operations": sorted(delegated & operation_constants),
+        "ok": not undeclared and not (declared - set(used)) and not (delegated - set(used))
+              and operation_constants == declared and not (delegated & operation_constants),
+    }
 
 
 def run_g02_campaign(root: str | Path, *, campaign_id: str | None = None) -> dict:

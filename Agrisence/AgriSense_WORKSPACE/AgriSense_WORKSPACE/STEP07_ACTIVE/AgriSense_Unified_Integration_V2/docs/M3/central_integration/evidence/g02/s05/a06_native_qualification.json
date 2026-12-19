@@ -1,0 +1,146 @@
+{
+  "allocation": "/tmp/g02-s03-native-8vl6",
+  "classification": {
+    "call_sites": {
+      "g02-authority-binding-read": [
+        "authz.py:283"
+      ],
+      "g02-scheduler-camera": [
+        "store.py:1034"
+      ],
+      "g02-scheduler-claim": [
+        "store.py:550",
+        "store.py:736"
+      ],
+      "g02-scheduler-complete": [
+        "store.py:649",
+        "store.py:686"
+      ],
+      "g02-scheduler-effect-guard": [
+        "effects.py:99"
+      ],
+      "g02-scheduler-effect-probe": [
+        "handlers.py:436",
+        "handlers.py:455",
+        "handlers.py:471",
+        "handlers.py:486",
+        "handlers.py:497"
+      ],
+      "g02-scheduler-enqueue": [
+        "store.py:383"
+      ],
+      "g02-scheduler-handoff": [
+        "store.py:1100"
+      ],
+      "g02-scheduler-heartbeat": [
+        "store.py:607",
+        "store.py:902",
+        "store.py:925",
+        "store.py:952",
+        "store.py:969"
+      ],
+      "g02-scheduler-install": [
+        "store.py:196"
+      ],
+      "g02-scheduler-materialize": [
+        "store.py:457"
+      ],
+      "g02-scheduler-read": [
+        "store.py:1074",
+        "store.py:1136",
+        "store.py:1155",
+        "store.py:1166",
+        "store.py:1176",
+        "store.py:212",
+        "store.py:218",
+        "store.py:300",
+        "store.py:309",
+        "store.py:627",
+        "store.py:995"
+      ],
+      "g02-scheduler-reconcile": [
+        "store.py:787",
+        "store.py:822"
+      ],
+      "g02-scheduler-schedule": [
+        "store.py:246",
+        "store.py:330",
+        "store.py:350"
+      ],
+      "g02-scheduler-vent-read": [
+        "sensors.py:64"
+      ]
+    },
+    "class_counts": {
+      "owner_store_delegated": 2,
+      "scheduler_store_reconciled": 13
+    },
+    "classes": {
+      "owner_store_delegated": [
+        "g02-authority-binding-read",
+        "g02-scheduler-vent-read"
+      ],
+      "scheduler_store_reconciled": [
+        "g02-scheduler-camera",
+        "g02-scheduler-claim",
+        "g02-scheduler-complete",
+        "g02-scheduler-effect-guard",
+        "g02-scheduler-effect-probe",
+        "g02-scheduler-enqueue",
+        "g02-scheduler-handoff",
+        "g02-scheduler-heartbeat",
+        "g02-scheduler-install",
+        "g02-scheduler-materialize",
+        "g02-scheduler-read",
+        "g02-scheduler-reconcile",
+        "g02-scheduler-schedule"
+      ]
+    },
+    "declared_but_unused": [],
+    "delegated_but_unused": [],
+    "delegated_not_in_operations": [],
+    "ok": true,
+    "operations_not_in_plan": [],
+    "plan_not_in_operations": [],
+    "undeclared": []
+  },
+  "reconciliation": {
+    "campaign_id": "g02-scheduler-a6:1797643430",
+    "declared_plan_size": 13,
+    "declared_root_opens": 17,
+    "facts": {
+      "approved_negative_controls": 0,
+      "approved_negative_observations": [],
+      "attestations": 17,
+      "campaign_id": "g02-scheduler-a6:1797643430",
+      "children": 0,
+      "expected_operations": 13,
+      "failures": 0,
+      "observations": 17,
+      "observed_operations": 13,
+      "roots": 17
+    },
+    "job_effect_state": "EFFECT_COMMITTED",
+    "job_state": "completed",
+    "stages": [
+      "install",
+      "schedule",
+      "materialize",
+      "claim",
+      "heartbeat",
+      "reconcile",
+      "reclaim",
+      "complete",
+      "enqueue",
+      "reclaim-camera",
+      "camera",
+      "effect-guard",
+      "handoff",
+      "read"
+    ],
+    "verdict_errors": [],
+    "verdict_ok": true
+  },
+  "suite": "g02-s03-a06-native",
+  "verdict_ok": true
+}

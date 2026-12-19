@@ -50,6 +50,19 @@ OP_EFFECT_GUARD = "g02-scheduler-effect-guard"
 #: state, so it is an authoritative open of this store and is declared like every other.
 OP_HANDOFF = "g02-scheduler-handoff"
 
+#: GC-G02 S03 / CP06: operations that open *another owner's* store. They are authoritative
+#: opens and must be named, but they cannot join this component's reconciled population:
+#: declaring them here would count F02's and G01's opens as G02's and make the reconciliation
+#: a fiction. They are therefore classified as *delegated* to their owner lanes, are opened
+#: only through the accepted owner opener (``ManagedSqliteOpener``), and are named here so a
+#: literal can never again escape the census (S02 left both of these as bare strings, which
+#: is exactly the gap CP06 closes).
+OP_VENT_READ = "g02-scheduler-vent-read"
+OP_BINDING_READ = "g02-authority-binding-read"
+
+#: Owner-store (delegated) operations, with the lane that owns the store they open.
+DELEGATED_OPERATIONS = {OP_VENT_READ: "F02", OP_BINDING_READ: "G01"}
+
 #: Operations the scheduler may open. Every one of them is instrumented.
 OPERATIONS = (OP_INSTALL, OP_SCHEDULE, OP_ENQUEUE, OP_CLAIM, OP_COMPLETE,
               OP_HEARTBEAT, OP_RECONCILE, OP_CAMERA, OP_READ, OP_MATERIALIZE, OP_PROBE,

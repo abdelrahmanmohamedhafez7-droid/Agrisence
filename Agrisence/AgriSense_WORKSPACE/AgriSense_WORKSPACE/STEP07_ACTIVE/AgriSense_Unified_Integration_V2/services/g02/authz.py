@@ -277,9 +277,10 @@ class OperationalAuthority:
             # allocation's authority store — no second registry, no implicit database.
             from services.g01 import device_authority
             from services.g01.sqlite_open_reconciliation import ManagedSqliteOpener
+            from services.g02.store import OP_BINDING_READ
             opener = ManagedSqliteOpener(campaign_id="g02-authority-binding")
             with opener.managed_connection(authority.db_path,
-                                           operation_id="g02-authority-binding-read",
+                                           operation_id=OP_BINDING_READ,
                                            isolation_level=None,
                                            commit_on_success=False) as connection:
                 return device_authority.binding_for(node_id, connection=connection)
