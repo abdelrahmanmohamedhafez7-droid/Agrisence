@@ -108,6 +108,7 @@ SCHEMA = (
   lease_id TEXT,
   lease_expires_at_utc TEXT,
   attempts_exhausted INTEGER NOT NULL DEFAULT 0,
+  last_reason TEXT,
   created_at_utc TEXT NOT NULL,
   updated_at_utc TEXT NOT NULL
 )""",
@@ -165,7 +166,7 @@ class G03Store:
         self._campaign_id = campaign_id or f"g03-camera-lifecycle:{os.getpid()}"
 
     # -- lifecycle --------------------------------------------------------- #
-    def install(self) -> str:
+    def install(self) -> str:  # noqa: D401 - see _ensure_columns for the additive part
         os.makedirs(self.root, mode=0o700, exist_ok=True)
         # journal mode is a database property, not a transaction: set it on an autocommit
         # connection before any transaction exists, then create the schema.
@@ -174,6 +175,11 @@ class G03Store:
             connection.execute("PRAGMA journal_mode=WAL")
             for statement in SCHEMA:
                 connection.execute(statement)
+            # additive only: a store created before a column existed is widened, never rebuilt
+            columns = {row[1] for row in connection.execute(
+                "PRAGMA table_info(g03_inference_job)").fetchall()}
+            if "last_reason" not in columns:
+                connection.execute("ALTER TABLE g03_inference_job ADD COLUMN last_reason TEXT")
         finally:
             stack.close()
         return self.db_path
@@ -511,8 +517,8 @@ class G03Store:
                 expires_at = moment + timedelta(seconds=float(lease_s))
                 connection.execute(
                     "UPDATE g03_inference_job SET state=?, attempt=?, fencing_token=?,"
-                    " worker_id=?, lease_id=?, lease_expires_at_utc=?, updated_at_utc=?"
-                    " WHERE job_id=?",
+                    " worker_id=?, lease_id=?, lease_expires_at_utc=?, updated_at_utc=?,"
+                    " last_reason=NULL WHERE job_id=?",
                     (STATE_CLAIMED, attempt, token, worker_id, lease_id, _iso(expires_at),
                      _iso(moment), job_id))
                 connection.execute(
@@ -571,7 +577,11 @@ class G03Store:
                  moment: datetime) -> dict:
         """Publish the job's single terminal result, or record an honest unavailability."""
         if state in (STATE_UNAVAILABLE, STATE_RETRY):
-            return self._settle_retryable(job_id, attempt=attempt, state=state, moment=moment)
+            reason = (payload or {}).get("unavailable_reason") or (
+                (payload or {}).get("retry_reason"))
+            detail = (payload or {}).get("unavailable_detail")
+            return self._settle_retryable(job_id, attempt=attempt, state=state,
+                                          moment=moment, reason=reason, detail=detail)
         if state not in TERMINAL_STATES:
             raise G03Refused(JOB_NOT_CLAIMABLE,
                              f"{state!r} is not a terminal or retryable outcome")
@@ -610,8 +620,8 @@ class G03Store:
         digest = result_digest(payload)
         connection.execute(
             "UPDATE g03_inference_job SET state=?, worker_id=NULL, lease_id=NULL,"
-            " lease_expires_at_utc=NULL, updated_at_utc=? WHERE job_id=?",
-            (STATE_TERMINAL_FAILURE, _iso(moment), job_id))
+            " lease_expires_at_utc=NULL, updated_at_utc=?, last_reason=? WHERE job_id=?",
+            (STATE_TERMINAL_FAILURE, _iso(moment), ATTEMPTS_EXHAUSTED, job_id))
         # GC-G03-S02: this INSERT was written against a result schema that no longer exists and
         # raised on the first real exhaustion. The control that found it is the control that
         # matters: exhaustion had no disposition, it had a crash.
@@ -626,7 +636,8 @@ class G03Store:
             (_iso(moment), ATTEMPTS_EXHAUSTED, job_id, int(row["attempt"])))
 
     def _settle_retryable(self, job_id: str, *, attempt: dict, state: str,
-                          moment: datetime) -> dict:
+                          moment: datetime, reason: str | None = None,
+                          detail: str | None = None) -> dict:
         with self._write() as connection:
             row = self._assert_current(connection, job_id, attempt, moment,
                                        allow_retryable=True)
@@ -634,14 +645,15 @@ class G03Store:
                 raise G03Refused(ALREADY_TERMINAL, f"job is already {row['state']}")
             connection.execute(
                 "UPDATE g03_inference_job SET state=?, worker_id=NULL, lease_id=NULL,"
-                " lease_expires_at_utc=NULL, updated_at_utc=? WHERE job_id=?",
-                (state, _iso(moment), job_id))
+                " lease_expires_at_utc=NULL, updated_at_utc=?, last_reason=? WHERE job_id=?",
+                (state, _iso(moment),
+                 f"{reason}: {detail}" if reason and detail else reason, job_id))
             connection.execute(
                 "UPDATE g03_inference_attempt SET finished_at_utc=?, outcome=?"
                 " WHERE job_id=? AND attempt=?",
                 (_iso(moment), state, job_id, attempt["attempt"]))
         return {"job_id": job_id, "state": state, "result_digest": None,
-                "execution_class": None}
+                "execution_class": None, "reason": reason}
 
     def recover_expired(self, *, moment: datetime) -> list[dict]:
         """Return every expired live lease to RETRY_PENDING. Never fabricates an outcome.
@@ -760,13 +772,15 @@ class G03Store:
                     "execution_class": result["execution_class"],
                     "result_digest": result["result_digest"], "diagnosis_confirmed": False}
         if job["state"] == STATE_UNAVAILABLE:
+            # GC-G03-S02: the reason the model could not run was computed and then dropped, so
+            # an unavailable result reported a generic code. It is now durable on the job.
             return {**base, "state": STATUS_UNAVAILABLE, "label": None, "confidence": None,
                     "reason": (result or {}).get("payload", {}).get("unavailable_reason")
-                    or "MODEL_OR_DEPENDENCY_UNAVAILABLE"}
+                    or job.get("last_reason") or "MODEL_OR_DEPENDENCY_UNAVAILABLE"}
         if job["state"] == STATE_TERMINAL_FAILURE:
             return {**base, "state": STATUS_FAILED, "label": None, "confidence": None,
                     "reason": (result or {}).get("payload", {}).get("failure_code")
-                    or "TERMINAL_FAILURE"}
+                    or job.get("last_reason") or "TERMINAL_FAILURE"}
         return {**base, "state": STATUS_PENDING, "label": None, "confidence": None}
 
     def reconcile(self, *, byte_store, moment: datetime) -> dict:
