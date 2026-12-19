@@ -1,0 +1,41 @@
+{
+  "disposition_line": "P6_FINAL_GATE_PASS_BY_RECONCILED_ISOLATED_SUITE_EVIDENCE",
+  "handoff_disclaims_integrated_g03": true,
+  "handoff_disclaims_physical_capture": true,
+  "manifest": {
+    "bytes": 1004515,
+    "present": true
+  },
+  "matrix": {
+    "has_model_lifecycle_row": true,
+    "rows": 13
+  },
+  "pin": "d14cd7a4b8fbd6537912ef7c57d79a3f92d53de1",
+  "pin_present": true,
+  "published_rows": 10,
+  "register": {
+    "binding_fields_present": true,
+    "declares_g02_owns_scheduler": true,
+    "declares_if_g02_01": true,
+    "status_proposed_non_deployable": true
+  },
+  "source_checkpoint": "6c2a2f08c0ce3faae68980ea1feb47029a1f804d",
+  "source_checkpoint_present": false,
+  "sources": [
+    {
+      "bytes": 56573,
+      "matches_published": true,
+      "path": "p6_camera_lifecycle.py",
+      "published_sha256": "d71a9611034b5816d0c4dad65ccd4b504236aebef608ee0e1a654a25e843c505",
+      "sha256": "d71a9611034b5816d0c4dad65ccd4b504236aebef608ee0e1a654a25e843c505"
+    },
+    {
+      "bytes": 19932,
+      "matches_published": true,
+      "path": "p6_cp04_events.py",
+      "published_sha256": "82617f4d989e1640b91fbf7e35bdbac13d74a336d5a9f1d9041680c146e6d429",
+      "sha256": "82617f4d989e1640b91fbf7e35bdbac13d74a336d5a9f1d9041680c146e6d429"
+    }
+  ],
+  "verdict": "P6_AUDIT_CLEAN"
+}

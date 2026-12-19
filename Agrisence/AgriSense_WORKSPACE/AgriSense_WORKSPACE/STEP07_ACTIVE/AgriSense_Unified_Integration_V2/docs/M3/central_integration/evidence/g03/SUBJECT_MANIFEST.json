@@ -1,0 +1,141 @@
+{
+  "contract_test_pins": [
+    "# Isolated offline contract verification; not production or ML runtime requirements.",
+    "pytest==9.2.0",
+    "rfc8785==0.1.4",
+    "jsonschema==4.25.1",
+    "openapi-spec-validator==0.7.2"
+  ],
+  "file_count": 21,
+  "files": [
+    {
+      "bytes": 4073,
+      "git_blob": null,
+      "path": "scripts/g03/build_evidence_packet.py",
+      "sha256": "c97b81de94fcf86b1c4ffe03f1d4cf2e0f1e9ea7198ecb43e471dce8f41fab73"
+    },
+    {
+      "bytes": 1602,
+      "git_blob": null,
+      "path": "scripts/g03/run_a06_qualification.py",
+      "sha256": "da26374bd760cc4ef29cad3783278345a73831ed9378fb8f9957e6df1e6f240a"
+    },
+    {
+      "bytes": 1905,
+      "git_blob": null,
+      "path": "services/g03/__init__.py",
+      "sha256": "adca45cde1588d5144ecb6c9ced920c5a1572281a77d8e0a577a79d2f1f71813"
+    },
+    {
+      "bytes": 8201,
+      "git_blob": null,
+      "path": "services/g03/admission.py",
+      "sha256": "5c0dffa05c55a4ebe07f614d11c059f313bd6d846a48afc37b0971f209cb7690"
+    },
+    {
+      "bytes": 8876,
+      "git_blob": null,
+      "path": "services/g03/bytes_store.py",
+      "sha256": "9bfe66dd9c8d599ff1e3eb03fd7cdb37af71f5e2fcd47c7bc56765238b55b905"
+    },
+    {
+      "bytes": 4085,
+      "git_blob": null,
+      "path": "services/g03/census.py",
+      "sha256": "6c807db78622c811b42c8f3bb237b72199ffb61be02397adbedbff8ff486cc8c"
+    },
+    {
+      "bytes": 5441,
+      "git_blob": null,
+      "path": "services/g03/constants.py",
+      "sha256": "c3a7af1aa5ea59e82e050465fcdcc0893fb7cd5b958a6f617cda331e78a04af2"
+    },
+    {
+      "bytes": 1119,
+      "git_blob": null,
+      "path": "services/g03/errors.py",
+      "sha256": "7bd6a3280d21336468851f8caaaec8625370ed526b58921b8d24a2ae60e2cc66"
+    },
+    {
+      "bytes": 5156,
+      "git_blob": null,
+      "path": "services/g03/g02_source.py",
+      "sha256": "4c98ff9b5d9ea9651a9abeb4e0dc9fc1f524920ed91bd459bfb06b547b27ee2d"
+    },
+    {
+      "bytes": 4854,
+      "git_blob": null,
+      "path": "services/g03/jpeg.py",
+      "sha256": "fc85d59f7e54eeb4f7d73a06d4107c82de2c22e196bf6bfadaba4b32b78fb231"
+    },
+    {
+      "bytes": 16744,
+      "git_blob": null,
+      "path": "services/g03/lifecycle.py",
+      "sha256": "47392a93b24e0958c6cf987ca2711261787231ce915d53d0518e4fd79f8ae451"
+    },
+    {
+      "bytes": 8288,
+      "git_blob": null,
+      "path": "services/g03/model.py",
+      "sha256": "45e4aec0ab79f7c4c203a82548379886175f69fc6d19de27d59cd25a42c13000"
+    },
+    {
+      "bytes": 6752,
+      "git_blob": null,
+      "path": "services/g03/p6_audit.py",
+      "sha256": "7f508448767beb5f82fc1e8061b62dd9e6a349e148558f552fb45520dbf84dc7"
+    },
+    {
+      "bytes": 10479,
+      "git_blob": null,
+      "path": "services/g03/qualification.py",
+      "sha256": "54d4d4d6fcd85be703d566ead5b407c5c0a163bd7623bb3f53afdbd00becb3b4"
+    },
+    {
+      "bytes": 31688,
+      "git_blob": null,
+      "path": "services/g03/store.py",
+      "sha256": "a80dbf173e11903f7dbbcbaf7694be47464caadf1b841d6313b3d1d377b77422"
+    },
+    {
+      "bytes": 5605,
+      "git_blob": null,
+      "path": "tests/g03/_support.py",
+      "sha256": "32f769b5888787d28bb711ee33efa71a771f7ee7fee052e82127223c3cb43f44"
+    },
+    {
+      "bytes": 5844,
+      "git_blob": null,
+      "path": "tests/g03/test_g03_s01_admission.py",
+      "sha256": "426e9db2a7aebe5593970faae32ca87863e341bc6e7d525d0108802592165af2"
+    },
+    {
+      "bytes": 7870,
+      "git_blob": null,
+      "path": "tests/g03/test_g03_s01_evidence.py",
+      "sha256": "9de01ac8fb6cfb8de131f7fe494d9afd60bd2ad784391e194f461ab42b2d44c9"
+    },
+    {
+      "bytes": 10641,
+      "git_blob": null,
+      "path": "tests/g03/test_g03_s01_inference.py",
+      "sha256": "48e3314f72cb2be64ad2a5061660ddfa3e075c328c9770997476c1e760461cd7"
+    },
+    {
+      "bytes": 3874,
+      "git_blob": null,
+      "path": "tests/g03/test_g03_s01_p6_audit.py",
+      "sha256": "2b1450fe68efcd91b3c2d3300d05dda6dfddf279afdf53b4f69b5a0ec917763c"
+    },
+    {
+      "bytes": 10309,
+      "git_blob": null,
+      "path": "tests/g03/test_g03_s01_system.py",
+      "sha256": "7ae4dbc1c846fae94541699fbe51fc145b40687816d7e0348b48a3286c3f7920"
+    }
+  ],
+  "manifest_digest": "889c3c2451ed3683c44f46c23983c42e7940db16cb8ff523ce4c3e19d62bbf87",
+  "protocol": "g03-subject-manifest/1.0",
+  "total_bytes": 163406
+}

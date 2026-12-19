@@ -1,0 +1,196 @@
+{
+  "approved_model_executed": false,
+  "evidence_tier": "DURABLE_UPLOAD_RECEIPT",
+  "findings": [],
+  "finished_utc": "2026-12-19T07:42:48Z",
+  "host": {
+    "cwd": "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2",
+    "filesystem_free_bytes": 19723255808,
+    "filesystem_total_bytes": 21834924032,
+    "hostname": "e2b.local",
+    "machine": "x86_64",
+    "monotonic_utc": "2026-12-19T07:42:35Z",
+    "processor_count": 2,
+    "python": "3.11.2",
+    "release": "6.1.158+",
+    "sqlite": "3.40.1",
+    "system": "Linux"
+  },
+  "lifecycle": {
+    "capture_id": "capture:job-1d884e67ed935324bedc0674",
+    "census": {
+      "campaign_id": "g03-a06-native",
+      "observed_operation_count": 34,
+      "operations": {
+        "g03-g02-camera-request-read": 6,
+        "g03-protected-object-read": 3,
+        "g03-protected-object-scan": 1,
+        "g03-protected-object-write": 1,
+        "g03-state-read": 18,
+        "g03-state-write": 5
+      },
+      "paths": [
+        "77a63949295cf36a4b20672d582a0913a5ff3184356d4f71c2a6adbf149ebb12.jpg",
+        "g02_scheduler.sqlite3",
+        "g03.sqlite3",
+        "protected"
+      ],
+      "undeclared_operations": [],
+      "verdict": "CENSUS_CLEAN"
+    },
+    "drain_reason": "MODEL_OR_DEPENDENCY_UNAVAILABLE",
+    "drain_state": "UNAVAILABLE_OR_DEGRADED",
+    "inference_job_id": "infjob-3f971cea6ceaa0a37831e62ccb93ebb5",
+    "object_key": "objects/farm-a/plot-1/77/77a63949295cf36a4b20672d582a0913a5ff3184356d4f71c2a6adbf149ebb12.jpg",
+    "qualification": {
+      "campaign_id": "g03-a06-native",
+      "declared_operations": [
+        "g03-g02-camera-request-read",
+        "g03-state-read",
+        "g03-state-write",
+        "g03-protected-object-write",
+        "g03-protected-object-read",
+        "g03-protected-object-scan"
+      ],
+      "observed_operation_count": 34,
+      "operations": {
+        "g03-g02-camera-request-read": 6,
+        "g03-protected-object-read": 3,
+        "g03-protected-object-scan": 1,
+        "g03-protected-object-write": 1,
+        "g03-state-read": 18,
+        "g03-state-write": 5
+      },
+      "paths": [
+        "77a63949295cf36a4b20672d582a0913a5ff3184356d4f71c2a6adbf149ebb12.jpg",
+        "g02_scheduler.sqlite3",
+        "g03.sqlite3",
+        "protected"
+      ],
+      "undeclared_operations": [],
+      "verdict": "CENSUS_CLEAN"
+    },
+    "receipt_id": "rcpt-cc43cd3d22e19c3066cb5108",
+    "reconcile": {
+      "corrupt_objects": [],
+      "missing_objects": [],
+      "objects_present": 1,
+      "orphan_objects": [],
+      "receipts": 1,
+      "results": 0,
+      "rows_with_objects": 1
+    },
+    "status_reason": "MODEL_OR_DEPENDENCY_UNAVAILABLE",
+    "status_state": "unavailable"
+  },
+  "physical_capture_claimed": false,
+  "protocol": "g03-a06-native/1.0",
+  "runtime_identity": {
+    "approved_model_executable": false,
+    "decoder": "13.0.0",
+    "dependency_rfc8785": true,
+    "executable_basename": "python",
+    "identity_digest": "ee024157c10c0ef1b115e5a6ae7ce1a9d29dba98a611c00505cb3c0bee7dd0f5",
+    "implementation": "CPython",
+    "machine": "x86_64",
+    "model_runtime": {
+      "torch": null,
+      "ultralytics": null
+    },
+    "packages": {
+      "PIL": "13.0.0",
+      "pytest": "9.2.0",
+      "rfc8785": "0.1.4"
+    },
+    "platform": "Linux-6.1.158+-x86_64-with-glibc2.36",
+    "python": "3.11.2",
+    "registry_sha256": "293a96280fc05aacbd3383640ad7ff40878654a10c75a8c222a1ef42f6b2bab8"
+  },
+  "started_utc": "2026-12-19T07:42:35Z",
+  "suites": {
+    "g02_store_contract": {
+      "errors": 0,
+      "exit_code": 0,
+      "failures": 0,
+      "junit_sha256": "863410e4a18f2262fb127b8d66b9e3a240a051ee2046d4a2bfb7c3e867aa5f1d",
+      "passed": true,
+      "seconds": 0.562,
+      "selector": "tests/g02/test_g02_store.py",
+      "skipped": 0,
+      "tail": "17 passed in 0.56s",
+      "tests": 17
+    },
+    "g03_cp01_admission": {
+      "errors": 0,
+      "exit_code": 0,
+      "failures": 0,
+      "junit_sha256": "3d9b3018c057b79be004775c3f7cc0b1ce2237ba6b4ca678716556bfa47d72cd",
+      "passed": true,
+      "seconds": 2.858,
+      "selector": "tests/g03/test_g03_s01_admission.py",
+      "skipped": 0,
+      "tail": "14 passed in 2.86s",
+      "tests": 14
+    },
+    "g03_cp01_evidence": {
+      "errors": 0,
+      "exit_code": 0,
+      "failures": 0,
+      "junit_sha256": "7d40f1a5328bc57297a31f05e0789386cc542c6639029cf0e5fb2fc6e381bec9",
+      "passed": true,
+      "seconds": 2.994,
+      "selector": "tests/g03/test_g03_s01_evidence.py",
+      "skipped": 0,
+      "tail": "14 passed in 2.99s",
+      "tests": 14
+    },
+    "g03_cp01_inference": {
+      "errors": 0,
+      "exit_code": 0,
+      "failures": 0,
+      "junit_sha256": "dafb19dae790b277d2958cc98b12199f1eaf0e7b14c4ca07e5544bb2954b2164",
+      "passed": true,
+      "seconds": 2.605,
+      "selector": "tests/g03/test_g03_s01_inference.py",
+      "skipped": 0,
+      "tail": "14 passed in 2.60s",
+      "tests": 14
+    },
+    "g03_cp01_p6_audit": {
+      "errors": 0,
+      "exit_code": 0,
+      "failures": 0,
+      "junit_sha256": "4c54d054a856ec820d3b981ca60fd833b77002f6557b48fbe7f5c2b0af916cdb",
+      "passed": true,
+      "seconds": 0.094,
+      "selector": "tests/g03/test_g03_s01_p6_audit.py",
+      "skipped": 0,
+      "tail": "10 passed in 0.09s",
+      "tests": 10
+    },
+    "g03_cp01_system": {
+      "errors": 0,
+      "exit_code": 0,
+      "failures": 0,
+      "junit_sha256": "050539977328d20a9b70c70f61828153349461a1cdb668c3435e76c124607e38",
+      "passed": true,
+      "seconds": 1.665,
+      "selector": "tests/g03/test_g03_s01_system.py",
+      "skipped": 0,
+      "tail": "9 passed in 1.66s",
+      "tests": 9
+    }
+  },
+  "totals": {
+    "errors": 0,
+    "failures": 0,
+    "skipped": 0,
+    "tests": 78
+  },
+  "unavailable_g02_suites": {
+    "tests/g02/test_g02_s03_camera_handoff.py": "handler dispatch imports services/g01/api_scope.py, which requires fastapi; the archived P1 runtime owned that dependency and is gone",
+    "tests/g02/test_g02_s03_r2_boundaries.py": "same fastapi requirement through the G01 scope boundary",
+    "tests/g02/test_g02_s03_r2_native.py": "same fastapi requirement through the G01 scope boundary"
+  },
+  "verdict": "A06_NATIVE_QUALIFIED"
+}

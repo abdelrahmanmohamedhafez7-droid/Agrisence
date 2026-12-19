@@ -1,0 +1,662 @@
+"""G03's durable state: captures, receipts, conflicts, inference jobs and results.
+
+One SQLite file, ``g03.sqlite3``, ``synchronous=FULL``, every write inside ``BEGIN IMMEDIATE``.
+The three guarantees this store owns are:
+
+* **one receipt per capture** — the receipt identity policy decides; a retry of the same
+  identity returns the same receipt, and any divergence is a ``CAPTURE_CONFLICT`` with an audit
+  row naming the field that disagreed;
+* **one terminal result per inference job** — the terminal flip and the result insert share a
+  transaction, so a second publication is ``ALREADY_PUBLISHED`` rather than an overwrite;
+* **recoverable leases** — a job whose lease expired is returned to ``RETRY_PENDING`` by
+  ``recover_expired``, and a stale fencing token can never complete a job.
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import sqlite3
+from datetime import datetime, timedelta, timezone
+
+from services.g03.constants import (
+    ALREADY_PUBLISHED,
+    ALREADY_TERMINAL,
+    ATTEMPTS_EXHAUSTED,
+    CAPTURE_CONFLICT,
+    CLAIMABLE_STATES,
+    CONTRACT_VERSION,
+    FENCED_OUT,
+    JOB_NOT_CLAIMABLE,
+    LEASE_EXPIRED_FENCED_OUT,
+    LEASE_HELD,
+    OP_G03_STATE_READ,
+    OP_G03_STATE_WRITE,
+    RECEIPT_IDENTITY_FIELDS,
+    RECEIPT_IDENTITY_MISMATCH,
+    RECEIPT_IDENTITY_POLICY,
+    STATE_CLAIMED,
+    STATE_INCONCLUSIVE,
+    STATE_PENDING,
+    STATE_RETRY,
+    STATE_SUCCEEDED,
+    STATE_TERMINAL_FAILURE,
+    STATE_UNAVAILABLE,
+    STATUS_AVAILABLE,
+    STATUS_FAILED,
+    STATUS_INCONCLUSIVE,
+    STATUS_PENDING,
+    STATUS_UNAVAILABLE,
+    STORED_BYTES_MISSING,
+    TERMINAL_STATES,
+)
+from services.g03.errors import G03Refused, G03Unavailable
+
+DB_NAME = "g03.sqlite3"
+
+SCHEMA = (
+    """CREATE TABLE IF NOT EXISTS g03_capture (
+  capture_id TEXT PRIMARY KEY,
+  request_id TEXT NOT NULL,
+  job_id TEXT NOT NULL,
+  scope_json TEXT NOT NULL,
+  binding_json TEXT NOT NULL,
+  binding_digest TEXT NOT NULL,
+  request_contract_version TEXT,
+  admitted_at_utc TEXT NOT NULL
+)""",
+    """CREATE TABLE IF NOT EXISTS g03_image (
+  capture_id TEXT PRIMARY KEY,
+  media_type TEXT NOT NULL,
+  byte_length INTEGER NOT NULL,
+  bytes_sha256 TEXT NOT NULL,
+  object_key TEXT NOT NULL,
+  width INTEGER NOT NULL,
+  height INTEGER NOT NULL,
+  decoder TEXT NOT NULL,
+  stored_at_utc TEXT NOT NULL,
+  FOREIGN KEY(capture_id) REFERENCES g03_capture(capture_id)
+)""",
+    """CREATE TABLE IF NOT EXISTS g03_receipt (
+  receipt_id TEXT PRIMARY KEY,
+  capture_id TEXT NOT NULL UNIQUE,
+  identity_json TEXT NOT NULL,
+  identity_digest TEXT NOT NULL,
+  identity_policy TEXT NOT NULL,
+  receipt_at_utc TEXT NOT NULL,
+  state TEXT NOT NULL DEFAULT 'DURABLE_UPLOAD_RECEIPT'
+)""",
+    """CREATE TABLE IF NOT EXISTS g03_receipt_conflict (
+  conflict_id INTEGER PRIMARY KEY AUTOINCREMENT,
+  capture_id TEXT NOT NULL,
+  mismatch_field TEXT NOT NULL,
+  attempted_identity_json TEXT NOT NULL,
+  recorded_at_utc TEXT NOT NULL
+)""",
+    """CREATE TABLE IF NOT EXISTS g03_inference_job (
+  job_id TEXT PRIMARY KEY,
+  capture_id TEXT NOT NULL,
+  receipt_id TEXT NOT NULL,
+  state TEXT NOT NULL,
+  attempt INTEGER NOT NULL DEFAULT 0,
+  fencing_token INTEGER NOT NULL DEFAULT 0,
+  worker_id TEXT,
+  lease_id TEXT,
+  lease_expires_at_utc TEXT,
+  attempts_exhausted INTEGER NOT NULL DEFAULT 0,
+  created_at_utc TEXT NOT NULL,
+  updated_at_utc TEXT NOT NULL
+)""",
+    """CREATE TABLE IF NOT EXISTS g03_inference_attempt (
+  job_id TEXT NOT NULL,
+  attempt INTEGER NOT NULL,
+  fencing_token INTEGER NOT NULL,
+  worker_id TEXT NOT NULL,
+  lease_id TEXT NOT NULL,
+  started_at_utc TEXT NOT NULL,
+  finished_at_utc TEXT,
+  outcome TEXT,
+  PRIMARY KEY (job_id, attempt)
+)""",
+    """CREATE TABLE IF NOT EXISTS g03_inference_result (
+  job_id TEXT PRIMARY KEY,
+  result_digest TEXT NOT NULL,
+  execution_class TEXT NOT NULL,
+  payload_json TEXT NOT NULL,
+  published_at_utc TEXT NOT NULL
+)""",
+)
+WRITE_STATEMENTS = ("INSERT", "UPDATE", "DELETE", "CREATE", "DROP", "ALTER", "REPLACE")
+
+
+def _iso(moment: datetime) -> str:
+    return moment.astimezone(timezone.utc).isoformat()
+
+
+def _parse(text: str) -> datetime:
+    return datetime.fromisoformat(str(text).replace("Z", "+00:00")).astimezone(timezone.utc)
+
+
+def result_digest(payload: dict) -> str:
+    """The digest of a result payload, computed over the payload minus its own digest."""
+    material = {key: value for key, value in payload.items() if key != "result_digest"}
+    import rfc8785
+
+    return hashlib.sha256(rfc8785.dumps(material)).hexdigest()
+
+
+class G03Store:
+    """The durable side of G03. One connection per operation, never shared across threads."""
+
+    def __init__(self, root: str, *, environment: str = "broker", observer=None):
+        self.root = os.path.abspath(str(root))
+        self.environment = environment
+        self.db_path = os.path.join(self.root, DB_NAME)
+        self._observer = observer
+
+    # -- lifecycle --------------------------------------------------------- #
+    def install(self) -> str:
+        os.makedirs(self.root, mode=0o700, exist_ok=True)
+        with self._write() as connection:
+            for statement in SCHEMA:
+                connection.execute(statement)
+        return self.db_path
+
+    def installed(self) -> bool:
+        return os.path.isfile(self.db_path)
+
+    # -- connections ------------------------------------------------------- #
+    def _connect(self, operation: str) -> sqlite3.Connection:
+        if self._observer is not None:
+            self._observer(operation, self.db_path)
+        connection = sqlite3.connect(self.db_path, timeout=30.0, isolation_level=None)
+        connection.row_factory = sqlite3.Row
+        connection.execute("PRAGMA journal_mode=WAL")
+        connection.execute("PRAGMA synchronous=FULL")
+        connection.execute("PRAGMA foreign_keys=ON")
+        return connection
+
+    class _Write:
+        def __init__(self, store):
+            self.store = store
+            self.connection = None
+
+        def __enter__(self) -> sqlite3.Connection:
+            self.connection = self.store._connect(OP_G03_STATE_WRITE)
+            self.connection.execute("BEGIN IMMEDIATE")
+            return self.connection
+
+        def __exit__(self, typ, value, tb):
+            connection = self.connection
+            try:
+                if typ is None:
+                    connection.execute("COMMIT")
+                else:
+                    connection.execute("ROLLBACK")
+            finally:
+                connection.close()
+            return False
+
+    def _write(self) -> "G03Store._Write":
+        return G03Store._Write(self)
+
+    def _read(self) -> sqlite3.Connection:
+        return self._connect(OP_G03_STATE_READ)
+
+    # -- capture admission record ------------------------------------------ #
+    def record_capture(self, admission, *, moment: datetime) -> None:
+        with self._write() as connection:
+            connection.execute(
+                "INSERT INTO g03_capture (capture_id, request_id, job_id, scope_json,"
+                " binding_json, binding_digest, request_contract_version, admitted_at_utc)"
+                " VALUES (?,?,?,?,?,?,?,?) ON CONFLICT(capture_id) DO NOTHING",
+                (admission.capture_id, admission.request_id, admission.job_id,
+                 json.dumps(admission.scope, sort_keys=True),
+                 json.dumps(admission.binding, sort_keys=True), admission.binding_digest,
+                 admission.request_contract_version, _iso(moment)))
+
+    def capture(self, capture_id: str) -> dict | None:
+        connection = self._read()
+        try:
+            row = connection.execute("SELECT * FROM g03_capture WHERE capture_id=?",
+                                     (capture_id,)).fetchone()
+            if row is None:
+                return None
+            image = connection.execute("SELECT * FROM g03_image WHERE capture_id=?",
+                                       (capture_id,)).fetchone()
+            receipt = connection.execute("SELECT * FROM g03_receipt WHERE capture_id=?",
+                                         (capture_id,)).fetchone()
+            job = connection.execute("SELECT * FROM g03_inference_job WHERE capture_id=?",
+                                     (capture_id,)).fetchone()
+        finally:
+            connection.close()
+        return {"capture_id": row["capture_id"], "request_id": row["request_id"],
+                "job_id": row["job_id"], "scope": json.loads(row["scope_json"]),
+                "binding": json.loads(row["binding_json"]),
+                "binding_digest": row["binding_digest"], "admitted_at_utc": row["admitted_at_utc"],
+                "image": _row(image) if image else None,
+                "receipt": _row(receipt) if receipt else None,
+                "inference": _row(job) if job else None}
+
+    # -- durable receipt --------------------------------------------------- #
+    def receipt_identity(self, *, admission, evidence, object_key: str) -> dict:
+        return {
+            "capture_id": admission.capture_id,
+            "job_id": admission.job_id,
+            "request_id": admission.request_id,
+            "scope": admission.scope,
+            "media_type": "image/jpeg",
+            "byte_length": evidence.byte_length,
+            "bytes_sha256": evidence.bytes_sha256,
+            "storage_object_key": object_key,
+            "binding_digest": admission.binding_digest,
+            "contract_version": CONTRACT_VERSION,
+            "request_contract_version": admission.request_contract_version,
+            "capture_identity": admission.capture_id,
+        }
+
+    def commit_receipt(self, *, admission, evidence, object_key: str, moment: datetime,
+                       precommit=None) -> dict:
+        """Commit the image row and the receipt, or return the receipt that already exists.
+
+        A conflict is durable *and* non-destructive: the audit row is committed in its own
+        transaction after the receipt transaction rolls back, so the refusal cannot erase the
+        evidence that it happened, and the original receipt is never touched.
+        """
+        identity = self.receipt_identity(admission=admission, evidence=evidence,
+                                         object_key=object_key)
+        digest = hashlib.sha256(json.dumps(identity, sort_keys=True).encode()).hexdigest()
+        existing = self._existing_receipt(admission.capture_id)
+        mismatch = _first_difference(existing["identity"], identity) if existing else None
+        if existing is not None and mismatch is None:
+            return {"receipt_id": existing["receipt_id"], "idempotent": True,
+                    "conflict_recorded": False, "identity": existing["identity"],
+                    "receipt_at_utc": existing["receipt_at_utc"], "state": existing["state"]}
+        if existing is not None:
+            self._record_conflict(admission.capture_id, mismatch, identity, moment)
+            raise G03Refused(CAPTURE_CONFLICT,
+                             f"the capture already has a receipt; {mismatch!r} disagrees")
+        try:
+            receipt_id = "rcpt-" + digest[:24]
+            with self._write() as connection:
+                if precommit is not None:
+                    # the final admission revalidation runs INSIDE this transaction
+                    precommit(connection)
+                raced = connection.execute(
+                    "SELECT * FROM g03_receipt WHERE capture_id=?",
+                    (admission.capture_id,)).fetchone()
+                if raced is not None:
+                    recorded = json.loads(raced["identity_json"])
+                    field = _first_difference(recorded, identity)
+                    if field is None:
+                        return {"receipt_id": raced["receipt_id"], "idempotent": True,
+                                "conflict_recorded": False, "identity": recorded,
+                                "receipt_at_utc": raced["receipt_at_utc"],
+                                "state": raced["state"]}
+                    raise _Conflict(field)
+                connection.execute(
+                    "INSERT INTO g03_capture (capture_id, request_id, job_id, scope_json,"
+                    " binding_json, binding_digest, request_contract_version, admitted_at_utc)"
+                    " VALUES (?,?,?,?,?,?,?,?) ON CONFLICT(capture_id) DO NOTHING",
+                    (admission.capture_id, admission.request_id, admission.job_id,
+                     json.dumps(admission.scope, sort_keys=True),
+                     json.dumps(admission.binding, sort_keys=True), admission.binding_digest,
+                     admission.request_contract_version, _iso(moment)))
+                connection.execute(
+                    "INSERT INTO g03_image (capture_id, media_type, byte_length, bytes_sha256,"
+                    " object_key, width, height, decoder, stored_at_utc)"
+                    " VALUES (?,?,?,?,?,?,?,?,?)",
+                    (admission.capture_id, "image/jpeg", evidence.byte_length,
+                     evidence.bytes_sha256, object_key, evidence.width, evidence.height,
+                     evidence.decoder, _iso(moment)))
+                connection.execute(
+                    "INSERT INTO g03_receipt (receipt_id, capture_id, identity_json,"
+                    " identity_digest, identity_policy, receipt_at_utc) VALUES (?,?,?,?,?,?)",
+                    (receipt_id, admission.capture_id, json.dumps(identity, sort_keys=True),
+                     digest, RECEIPT_IDENTITY_POLICY, _iso(moment)))
+        except _Conflict as conflict:
+            self._record_conflict(admission.capture_id, str(conflict), identity, moment)
+            raise G03Refused(CAPTURE_CONFLICT,
+                             f"the capture already has a receipt; {conflict} disagrees") from None
+        return {"receipt_id": receipt_id, "idempotent": False, "conflict_recorded": False,
+                "identity": identity, "receipt_at_utc": _iso(moment),
+                "state": "DURABLE_UPLOAD_RECEIPT"}
+
+    def _existing_receipt(self, capture_id: str) -> dict | None:
+        connection = self._read()
+        try:
+            row = connection.execute("SELECT * FROM g03_receipt WHERE capture_id=?",
+                                     (capture_id,)).fetchone()
+        finally:
+            connection.close()
+        if row is None:
+            return None
+        return {**_row(row), "identity": json.loads(row["identity_json"])}
+
+    def _record_conflict(self, capture_id: str, field: str, identity: dict,
+                         moment: datetime) -> None:
+        with self._write() as connection:
+            connection.execute(
+                "INSERT INTO g03_receipt_conflict (capture_id, mismatch_field,"
+                " attempted_identity_json, recorded_at_utc) VALUES (?,?,?,?)",
+                (capture_id, str(field), json.dumps(identity, sort_keys=True), _iso(moment)))
+
+    def receipt(self, capture_id: str) -> dict | None:
+        connection = self._read()
+        try:
+            row = connection.execute("SELECT * FROM g03_receipt WHERE capture_id=?",
+                                     (capture_id,)).fetchone()
+        finally:
+            connection.close()
+        if row is None:
+            return None
+        return {**_row(row), "identity": json.loads(row["identity_json"])}
+
+    def conflicts(self, capture_id: str | None = None) -> list[dict]:
+        connection = self._read()
+        try:
+            if capture_id is None:
+                rows = connection.execute(
+                    "SELECT * FROM g03_receipt_conflict ORDER BY conflict_id").fetchall()
+            else:
+                rows = connection.execute(
+                    "SELECT * FROM g03_receipt_conflict WHERE capture_id=? ORDER BY conflict_id",
+                    (capture_id,)).fetchall()
+        finally:
+            connection.close()
+        return [_row(row) for row in rows]
+
+    # -- inference jobs ----------------------------------------------------- #
+    def enqueue_inference(self, *, capture_id: str, receipt_id: str, job_id: str,
+                          moment: datetime) -> dict:
+        with self._write() as connection:
+            connection.execute(
+                "INSERT INTO g03_inference_job (job_id, capture_id, receipt_id, state,"
+                " created_at_utc, updated_at_utc) VALUES (?,?,?,?,?,?)"
+                " ON CONFLICT(job_id) DO NOTHING",
+                (job_id, capture_id, receipt_id, STATE_PENDING, _iso(moment), _iso(moment)))
+            row = connection.execute("SELECT * FROM g03_inference_job WHERE job_id=?",
+                                     (job_id,)).fetchone()
+        return _row(row)
+
+    def job(self, job_id: str) -> dict | None:
+        connection = self._read()
+        try:
+            row = connection.execute("SELECT * FROM g03_inference_job WHERE job_id=?",
+                                     (job_id,)).fetchone()
+        finally:
+            connection.close()
+        return _row(row) if row else None
+
+    def jobs(self, *, state: str | None = None) -> list[dict]:
+        connection = self._read()
+        try:
+            if state is None:
+                rows = connection.execute(
+                    "SELECT * FROM g03_inference_job ORDER BY created_at_utc, job_id").fetchall()
+            else:
+                rows = connection.execute(
+                    "SELECT * FROM g03_inference_job WHERE state=? ORDER BY created_at_utc",
+                    (state,)).fetchall()
+        finally:
+            connection.close()
+        return [_row(row) for row in rows]
+
+    def claim(self, job_id: str, *, worker_id: str, lease_s: float, moment: datetime,
+              max_attempts: int = 3) -> dict:
+        """Take the job's lease: monotonic fencing token, one attempt, one owner."""
+        lease_id = f"lease:{job_id}:{worker_id}:{_iso(moment)}"
+        with self._write() as connection:
+            row = connection.execute("SELECT * FROM g03_inference_job WHERE job_id=?",
+                                     (job_id,)).fetchone()
+            if row is None:
+                raise G03Refused(JOB_NOT_CLAIMABLE, f"no inference job {job_id!r}")
+            if row["state"] in TERMINAL_STATES:
+                raise G03Refused(ALREADY_TERMINAL, f"job is {row['state']}")
+            if row["state"] not in CLAIMABLE_STATES:
+                if row["state"] == STATE_CLAIMED:
+                    expires = row["lease_expires_at_utc"]
+                    if expires and _parse(expires) > moment:
+                        raise G03Refused(LEASE_HELD,
+                                         f"worker {row['worker_id']!r} holds the lease until "
+                                         f"{expires}")
+                else:
+                    raise G03Refused(JOB_NOT_CLAIMABLE, f"job is {row['state']}")
+            if int(row["attempt"]) >= int(max_attempts):
+                raise G03Refused(ATTEMPTS_EXHAUSTED,
+                                 f"{row['attempt']} attempts reached max {max_attempts}")
+            attempt = int(row["attempt"]) + 1
+            token = int(row["fencing_token"]) + 1
+            expires_at = moment + timedelta(seconds=float(lease_s))
+            connection.execute(
+                "UPDATE g03_inference_job SET state=?, attempt=?, fencing_token=?, worker_id=?,"
+                " lease_id=?, lease_expires_at_utc=?, updated_at_utc=? WHERE job_id=?",
+                (STATE_CLAIMED, attempt, token, worker_id, lease_id, _iso(expires_at),
+                 _iso(moment), job_id))
+            connection.execute(
+                "INSERT INTO g03_inference_attempt (job_id, attempt, fencing_token, worker_id,"
+                " lease_id, started_at_utc) VALUES (?,?,?,?,?,?)",
+                (job_id, attempt, token, worker_id, lease_id, _iso(moment)))
+        return {"job_id": job_id, "attempt": attempt, "fencing_token": token,
+                "worker_id": worker_id, "lease_id": lease_id,
+                "lease_expires_at_utc": _iso(expires_at)}
+
+    def complete(self, job_id: str, *, attempt: dict, state: str, payload: dict | None,
+                 moment: datetime) -> dict:
+        """Publish the job's single terminal result, or record an honest unavailability."""
+        if state in (STATE_UNAVAILABLE, STATE_RETRY):
+            return self._settle_retryable(job_id, attempt=attempt, state=state, moment=moment)
+        if state not in TERMINAL_STATES:
+            raise G03Refused(JOB_NOT_CLAIMABLE,
+                             f"{state!r} is not a terminal or retryable outcome")
+        with self._write() as connection:
+            row = connection.execute("SELECT * FROM g03_inference_job WHERE job_id=?",
+                                     (job_id,)).fetchone()
+            if row is None:
+                raise G03Refused(JOB_NOT_CLAIMABLE, f"no inference job {job_id!r}")
+            if int(row["fencing_token"]) != int(attempt["fencing_token"]):
+                raise G03Refused(FENCED_OUT,
+                                 f"attempt holds fence {attempt['fencing_token']}, job is at "
+                                 f"{row['fencing_token']}")
+            if row["lease_expires_at_utc"] and _parse(row["lease_expires_at_utc"]) < moment:
+                raise G03Refused(LEASE_EXPIRED_FENCED_OUT, "the lease expired before completion")
+            if row["state"] in TERMINAL_STATES:
+                raise G03Refused(ALREADY_PUBLISHED, f"job is already {row['state']}")
+            published = connection.execute(
+                "SELECT job_id FROM g03_inference_result WHERE job_id=?", (job_id,)).fetchone()
+            if published is not None:
+                raise G03Refused(ALREADY_PUBLISHED, "a result is already published")
+            body = dict(payload or {})
+            digest = result_digest(body)
+            body["result_digest"] = digest
+            connection.execute(
+                "INSERT INTO g03_inference_result (job_id, result_digest, execution_class,"
+                " payload_json, published_at_utc) VALUES (?,?,?,?,?)",
+                (job_id, digest, body.get("execution_class", "UNSPECIFIED"),
+                 json.dumps(body, sort_keys=True), _iso(moment)))
+            connection.execute(
+                "UPDATE g03_inference_job SET state=?, updated_at_utc=? WHERE job_id=?",
+                (state, _iso(moment), job_id))
+            connection.execute(
+                "UPDATE g03_inference_attempt SET finished_at_utc=?, outcome=?"
+                " WHERE job_id=? AND attempt=?",
+                (_iso(moment), state, job_id, attempt["attempt"]))
+        return {"job_id": job_id, "state": state, "result_digest": digest,
+                "execution_class": body.get("execution_class")}
+
+    def _settle_retryable(self, job_id: str, *, attempt: dict, state: str,
+                          moment: datetime) -> dict:
+        with self._write() as connection:
+            row = connection.execute("SELECT * FROM g03_inference_job WHERE job_id=?",
+                                     (job_id,)).fetchone()
+            if row is None:
+                raise G03Refused(JOB_NOT_CLAIMABLE, f"no inference job {job_id!r}")
+            if int(row["fencing_token"]) != int(attempt["fencing_token"]):
+                raise G03Refused(FENCED_OUT, "this attempt no longer holds the fence")
+            if row["state"] in TERMINAL_STATES:
+                raise G03Refused(ALREADY_TERMINAL, f"job is already {row['state']}")
+            connection.execute(
+                "UPDATE g03_inference_job SET state=?, worker_id=NULL, lease_id=NULL,"
+                " lease_expires_at_utc=NULL, updated_at_utc=? WHERE job_id=?",
+                (state, _iso(moment), job_id))
+            connection.execute(
+                "UPDATE g03_inference_attempt SET finished_at_utc=?, outcome=?"
+                " WHERE job_id=? AND attempt=?",
+                (_iso(moment), state, job_id, attempt["attempt"]))
+        return {"job_id": job_id, "state": state, "result_digest": None,
+                "execution_class": None}
+
+    def recover_expired(self, *, moment: datetime) -> list[dict]:
+        """Return every expired live lease to RETRY_PENDING. Never fabricates an outcome."""
+        recovered = []
+        connection = self._read()
+        try:
+            rows = connection.execute(
+                "SELECT job_id, lease_expires_at_utc, attempt FROM g03_inference_job"
+                " WHERE state=?", (STATE_CLAIMED,)).fetchall()
+        finally:
+            connection.close()
+        for row in rows:
+            expires = row["lease_expires_at_utc"]
+            if expires and _parse(expires) > moment:
+                continue
+            with self._write() as connection:
+                connection.execute(
+                    "UPDATE g03_inference_job SET state=?, worker_id=NULL, lease_id=NULL,"
+                    " lease_expires_at_utc=NULL, updated_at_utc=? WHERE job_id=? AND state=?",
+                    (STATE_RETRY, _iso(moment), row["job_id"], STATE_CLAIMED))
+                connection.execute(
+                    "UPDATE g03_inference_attempt SET finished_at_utc=?, outcome=?"
+                    " WHERE job_id=? AND attempt=?",
+                    (_iso(moment), STATE_RETRY, row["job_id"], row["attempt"]))
+            recovered.append({"job_id": row["job_id"], "state": STATE_RETRY})
+        return recovered
+
+    def result(self, job_id: str) -> dict | None:
+        connection = self._read()
+        try:
+            row = connection.execute("SELECT * FROM g03_inference_result WHERE job_id=?",
+                                     (job_id,)).fetchone()
+        finally:
+            connection.close()
+        if row is None:
+            return None
+        return {**_row(row), "payload": json.loads(row["payload_json"])}
+
+    # -- reporting ---------------------------------------------------------- #
+    def status(self, capture_id: str) -> dict:
+        """The status DTO: an explicit state, never a collapsed "done"."""
+        capture = self.capture(capture_id)
+        if capture is None:
+            return {"capture_id": capture_id, "state": STATUS_PENDING,
+                    "reason": "NO_ADMITTED_CAPTURE", "label": None, "confidence": None}
+        job = capture["inference"]
+        if job is None:
+            return {"capture_id": capture_id, "state": STATUS_PENDING,
+                    "reason": "INFERENCE_JOB_NOT_REGISTERED", "label": None,
+                    "confidence": None, "receipt_id": (capture["receipt"] or {}).get(
+                        "receipt_id")}
+        result = self.result(job["job_id"])
+        base = {"capture_id": capture_id, "job_id": job["job_id"],
+                "receipt_id": job["receipt_id"], "inference_state": job["state"],
+                "attempt": job["attempt"]}
+        if job["state"] == STATE_SUCCEEDED and result is not None:
+            prediction = result["payload"].get("prediction") or {}
+            return {**base, "state": STATUS_AVAILABLE, "label": prediction.get("label"),
+                    "confidence": prediction.get("confidence"),
+                    "execution_class": result["execution_class"],
+                    "result_digest": result["result_digest"], "diagnosis_confirmed": False}
+        if job["state"] == STATE_INCONCLUSIVE and result is not None:
+            return {**base, "state": STATUS_INCONCLUSIVE, "label": None, "confidence": 0.0,
+                    "execution_class": result["execution_class"],
+                    "result_digest": result["result_digest"], "diagnosis_confirmed": False}
+        if job["state"] == STATE_UNAVAILABLE:
+            return {**base, "state": STATUS_UNAVAILABLE, "label": None, "confidence": None,
+                    "reason": (result or {}).get("payload", {}).get("unavailable_reason")
+                    or "MODEL_OR_DEPENDENCY_UNAVAILABLE"}
+        if job["state"] == STATE_TERMINAL_FAILURE:
+            return {**base, "state": STATUS_FAILED, "label": None, "confidence": None,
+                    "reason": (result or {}).get("payload", {}).get("failure_code")
+                    or "TERMINAL_FAILURE"}
+        return {**base, "state": STATUS_PENDING, "label": None, "confidence": None}
+
+    def reconcile(self, *, byte_store, moment: datetime) -> dict:
+        """Compare what the store says with what exists: no row is trusted on its own."""
+        present = set(byte_store.scan())
+        connection = self._read()
+        try:
+            images = connection.execute(
+                "SELECT capture_id, object_key, bytes_sha256 FROM g03_image").fetchall()
+        finally:
+            connection.close()
+        missing, corrupt = [], []
+        recorded = set()
+        for row in images:
+            recorded.add(row["object_key"])
+            try:
+                data = byte_store.read(row["object_key"])
+            except G03Refused:
+                missing.append({"capture_id": row["capture_id"],
+                                "object_key": row["object_key"]})
+                continue
+            if hashlib.sha256(data).hexdigest() != row["bytes_sha256"]:
+                corrupt.append({"capture_id": row["capture_id"],
+                                "object_key": row["object_key"]})
+        recovered = self.recover_expired(moment=moment)
+        return {"objects_present": len(present), "rows_with_objects": len(recorded),
+                "orphan_objects": sorted(present - recorded),
+                "missing_objects": missing, "corrupt_objects": corrupt,
+                "recovered_jobs": recovered,
+                "receipts": self._count("g03_receipt"),
+                "jobs": {state: self._count("g03_inference_job", state)
+                         for state in ("PENDING", "CLAIMED_OR_RUNNING", "RETRY_PENDING",
+                                       "SUCCEEDED", "INCONCLUSIVE", "UNAVAILABLE_OR_DEGRADED",
+                                       "TERMINAL_FAILURE")},
+                "results": self._count("g03_inference_result")}
+
+    def _count(self, table: str, state: str | None = None) -> int:
+        connection = self._read()
+        try:
+            if state is None:
+                return int(connection.execute(f"SELECT count(*) FROM {table}").fetchone()[0])
+            return int(connection.execute(
+                f"SELECT count(*) FROM {table} WHERE state=?", (state,)).fetchone()[0])
+        finally:
+            connection.close()
+
+
+class _Conflict(Exception):
+    """Internal: a receipt identity divergence detected inside the write transaction."""
+
+
+def _row(row: sqlite3.Row) -> dict:
+    return {key: row[key] for key in row.keys()}
+
+
+def _first_difference(recorded: dict, attempted: dict) -> str | None:
+    for name in RECEIPT_IDENTITY_FIELDS:
+        if recorded.get(name) != attempted.get(name):
+            return name
+    return None
+
+
+def require_identity_fields(identity: dict) -> None:
+    missing = [name for name in RECEIPT_IDENTITY_FIELDS if name not in identity]
+    if missing:
+        raise G03Refused(RECEIPT_IDENTITY_MISMATCH,
+                         f"the receipt identity is missing {sorted(missing)}")
+
+
+def verify_stored(receipt: dict, *, byte_store) -> bytes:
+    """Re-read the durable bytes: a receipt row alone is not durability."""
+    key = receipt["identity"]["storage_object_key"]
+    data = byte_store.read(key)
+    if hashlib.sha256(data).hexdigest() != receipt["identity"]["bytes_sha256"]:
+        raise G03Refused("STORED_BYTES_CORRUPT", f"the object at {key!r} is not the receipt's bytes")
+    if len(data) != receipt["identity"]["byte_length"]:
+        raise G03Refused(STORED_BYTES_MISSING,
+                         "the object length disagrees with the receipt")
+    return data
+
+
+__all__ = ["DB_NAME", "G03Store", "require_identity_fields", "result_digest", "verify_stored"]
