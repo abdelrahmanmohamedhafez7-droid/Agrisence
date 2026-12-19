@@ -459,3 +459,18 @@ substance of the requirement is nevertheless satisfied and was verified:
 
 If a future checkpoint must run on the literal ref name, it needs an environment that can rename
 the session branch; that is a platform change, not a repository one.
+
+### 12.2 Post-push readback
+
+Observed immediately after publishing `9a2b067e` (fast-forward from `db89eeb4`, explicit
+refspec, no force):
+
+```text
+e36181b035ab33602974539bb6c0366771024109	refs/heads/arena/92fe256e-agrisence   ← preserved, unmoved
+9a2b067ed12c7bf1b968fd13881b8ffdfe48157f	refs/heads/arena/92fe256e-agrisense   ← authorized, advanced
+```
+
+The authorized ref therefore carries, in order: `db89eeb4` (accepted entry) → `8b01ce6e` (CP00
+code and documents, tree `1c171f652cabd3b18bccfbaf6eec0969d460a6cd`) → `9a2b067e` (§12.1). This
+paragraph is itself part of the publication commit that follows `9a2b067e`; that commit's identity
+is reported in the checkpoint's return message rather than inside its own file.
