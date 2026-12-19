@@ -25,6 +25,7 @@ import numpy as np
 import pytest
 from PIL import Image
 from tests.g01_test_support import authenticated_client as TestClient  # GC-S06: real session, private allocation
+from tests import trusted_adapter_support
 from config.settings import SELECTED_FEATURES
 
 
@@ -52,7 +53,7 @@ _TOMATO_ROWS = [
 
 
 def _synthetic_image(fmt="JPEG", size=(1400, 900)):
-    img = Image.new("RGB", size, (70, 135, 70))
+    img = _capture_like(size)
     buff = io.BytesIO()
     img.save(buff, format=fmt)
     return buff.getvalue()
@@ -65,6 +66,28 @@ def _image_file(fmt="JPEG"):
 # ---------------------------------------------------------------------------
 # 1. Tomato climate pipeline — REAL load + REAL inference (GRU + CatBoost)
 # ---------------------------------------------------------------------------
+
+
+def _capture_like(size=(1400, 900)):
+    """A deterministic, contentful frame that stands in for a capture (not a photograph).
+
+    Solid-colour frames are refused by the reviewed input-safety guard before inference, so a
+    fixture that is meant to exercise the model must carry actual image content.
+    """
+    from PIL import Image
+
+    image = Image.new("RGB", size, (70, 135, 70))
+    pixels = []
+    span = max(1, size[0] - 1)
+    for y in range(size[1]):
+        for x in range(size[0]):
+            shift = (x * 110) // span
+            ripple = 20 if ((x // 40) + (y // 40)) % 2 else -14
+            pixels.append((max(0, min(255, 70 + shift + ripple)),
+                           max(0, min(255, 135 + shift // 2)),
+                           max(0, min(255, 70 + ripple))))
+    image.putdata(pixels)
+    return image
 
 def test_tomato_climate_real_pipeline_loads_and_predicts():
     """Real CatBoost + real GRUCERAS artifact; full pipeline path."""
@@ -180,7 +203,7 @@ def test_tomato_disease_real_inference_real_weights():
     from agrisense.adapters import predict as disease_predict
     from PIL import Image
 
-    result = disease_predict("tomato", Image.new("RGB", (1400, 900), (70, 135, 70)))
+    result = disease_predict("tomato", _capture_like((1400, 900)))
 
     assert result["status"] == "classified"
     assert result["crop_type"] == "tomato"
@@ -194,7 +217,7 @@ def test_cucumber_disease_real_inference_real_weights():
     from agrisense.adapters import predict as disease_predict
     from PIL import Image
 
-    result = disease_predict("cucumber", Image.new("RGB", (1400, 900), (70, 135, 70)))
+    result = disease_predict("cucumber", _capture_like((1400, 900)))
 
     assert result["status"] == "classified"
     assert result["crop_type"] == "cucumber"
@@ -277,7 +300,8 @@ def test_rule3_climate_cycle_real_models_via_api(monkeypatch):
     monkeypatch.setattr(api_module, "predictor", None)
     monkeypatch.setattr(api_module, "models_loaded", False)
     monkeypatch.setattr(api_module, "crop_router", None)
-    client = TestClient(api_module.app)
+    client = TestClient(api_module.app,
+                        headers=trusted_adapter_support.adapter_headers(monkeypatch))
 
     start = datetime.now(timezone.utc) - timedelta(minutes=25)
     for index in range(6):
@@ -328,7 +352,8 @@ def test_farm_plot_isolation_climate_buffer(monkeypatch):
 
     monkeypatch.setattr(api_module, "predictor", None)
     monkeypatch.setattr(api_module, "models_loaded", False)
-    client = TestClient(api_module.app)
+    client = TestClient(api_module.app,
+                        headers=trusted_adapter_support.adapter_headers(monkeypatch))
 
     start = datetime.now(timezone.utc) - timedelta(minutes=25)
 

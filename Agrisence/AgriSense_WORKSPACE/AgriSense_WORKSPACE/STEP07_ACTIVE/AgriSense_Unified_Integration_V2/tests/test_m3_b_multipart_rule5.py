@@ -17,6 +17,17 @@ from api.app import app
 
 def _png_bytes(w=1400, h=900, color=(34, 120, 40)):
     img = Image.new("RGB", (w, h), color)
+    # A contentful frame: uniform frames are refused by the reviewed input-safety guard, which
+    # is a different control from the multipart contract these tests are about.
+    pixels = []
+    for y in range(h):
+        for x in range(w):
+            shift = (x * 110) // max(1, w - 1)
+            ripple = 22 if ((x // 40) + (y // 40)) % 2 else -15
+            pixels.append((max(0, min(255, color[0] + shift + ripple)),
+                           max(0, min(255, color[1] + shift // 2)),
+                           max(0, min(255, color[2] + ripple))))
+    img.putdata(pixels)
     buf = io.BytesIO()
     img.save(buf, format="JPEG")
     return buf.getvalue()

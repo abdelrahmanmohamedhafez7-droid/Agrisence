@@ -1,0 +1,32 @@
+{
+  "actual_bytes": 552848,
+  "actual_sha256": "3e3201fe4d46e0d15d7ff9fafc94a605da9eb82d2c5b9837f0368acb325481f1",
+  "archive_status": "HASH_AND_SIZE_VERIFIED",
+  "archive_unpacked_bytes": 1882920,
+  "compatible_tags": [
+    "cp312-cp312-manylinux1_x86_64",
+    "cp312-cp312-manylinux_2_28_x86_64",
+    "cp312-cp312-manylinux_2_5_x86_64"
+  ],
+  "declared_bytes": 552848,
+  "dist_info": "httptools-0.9.0.dist-info",
+  "download_attempts": 1,
+  "expected_bytes": null,
+  "expected_bytes_source": null,
+  "expected_sha256": "3e3201fe4d46e0d15d7ff9fafc94a605da9eb82d2c5b9837f0368acb325481f1",
+  "filename": "httptools-0.9.0-cp312-cp312-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl",
+  "final_url": "https://files.pythonhosted.org/packages/85/3f/642113e9882f53158ecddf58003d25f18ded2c210ed23bf6eb663d4d51c3/httptools-0.9.0-cp312-cp312-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl",
+  "metadata_name": "httptools",
+  "metadata_version": "0.9.0",
+  "pin": "httptools==0.9.0",
+  "redirect_chain": [],
+  "size_source": "HTTPS_Content-Length",
+  "source_url": "https://files.pythonhosted.org/packages/85/3f/642113e9882f53158ecddf58003d25f18ded2c210ed23bf6eb663d4d51c3/httptools-0.9.0-cp312-cp312-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl",
+  "status": "PASS",
+  "wheel_index": 28,
+  "wheel_tags": [
+    "cp312-cp312-manylinux1_x86_64",
+    "cp312-cp312-manylinux_2_28_x86_64",
+    "cp312-cp312-manylinux_2_5_x86_64"
+  ]
+}

@@ -1,0 +1,85 @@
+{
+  "archive_bytes": 40713933,
+  "archive_payload_sha256": "402d25988ebcdc415acb37dbcb3540bff2e070e964417fb6b1e2b8952e9a3440",
+  "archive_record_sha256": "9b2a6c0b382c9b48d19bc5cad3757fd25a690f1542e3a19b02ad5f9effb8c944",
+  "archive_seq": 127,
+  "archive_sha256": "13a74f429e23b921c1109976abefacc69835f2f433ebd323d3946e11d804e47b",
+  "filename": "nvidia_nvjitlink-13.0.88-py3-none-manylinux2010_x86_64.manylinux_2_12_x86_64.whl",
+  "install_command_result": {
+    "auth_material_persisted": false,
+    "console_tail_substituted": false,
+    "install_arguments": [
+      "/tmp/p1-runtime2.BQRYcsVB/venv/bin/python",
+      "-IB",
+      "-m",
+      "pip",
+      "--isolated",
+      "install",
+      "--disable-pip-version-check",
+      "--no-cache-dir",
+      "--no-index",
+      "--no-deps",
+      "--require-hashes",
+      "--only-binary=:all:",
+      "--retries",
+      "1",
+      "--timeout",
+      "60",
+      "--find-links",
+      "/tmp/p1-runtime2.BQRYcsVB/.p1-wheel-install-8zuvbq3k/wheelhouse",
+      "-r",
+      "/tmp/p1-runtime2.BQRYcsVB/.p1-wheel-install-8zuvbq3k/requirements.txt"
+    ],
+    "pip_exit_code": 0,
+    "pip_output_bytes": 423,
+    "pip_output_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+    "pip_output_decoded_with_replacement": false,
+    "pip_output_redacted": false,
+    "pip_output_sha256": "7ab7cb9a01c1b14e89a3a507b2c3a5b9f84b5878eb1374b1e1be8cda80d442f7",
+    "pip_output_truncated": false,
+    "pip_policy": {
+      "direct_url_or_wheel_path_requirements": false,
+      "isolated": true,
+      "named_pins_only": true,
+      "no_deps": true,
+      "no_index": true,
+      "only_binary": true,
+      "private_find_links": true,
+      "require_hashes": true
+    },
+    "pre_install_space_check": {
+      "expansion_reserve_multiplier": 2,
+      "free_bytes": 12514676736,
+      "installation_expansion_reserve_bytes": 197771430,
+      "reserved_free_bytes": 1003077798
+    },
+    "requirement_lines": [
+      "nvidia-nvjitlink==13.0.88 --hash=sha256:13a74f429e23b921c1109976abefacc69835f2f433ebd323d3946e11d804e47b"
+    ],
+    "requirements_sha256": "918d0042b33bb30aacefe8f94d9921c5a5edd7c6ea22c5b4342e049eb29eb38b",
+    "wheelhouse_removed_after_install": true
+  },
+  "install_verification": {
+    "install_source": "verified private --find-links wheelhouse",
+    "installed_pins": [
+      {
+        "direct_url_json_present": false,
+        "installed_name": "nvidia-nvjitlink",
+        "installed_version": "13.0.88",
+        "pin": "nvidia-nvjitlink==13.0.88"
+      }
+    ],
+    "target_interpreter": {
+      "compatible_tag_count": 987,
+      "implementation": "cpython",
+      "version": [
+        3,
+        12,
+        12
+      ]
+    }
+  },
+  "pin": "nvidia-nvjitlink==13.0.88",
+  "status": "PASS",
+  "wheel_index": 64
+}

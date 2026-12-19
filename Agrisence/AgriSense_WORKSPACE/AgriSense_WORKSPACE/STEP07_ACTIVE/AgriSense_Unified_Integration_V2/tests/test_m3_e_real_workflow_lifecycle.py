@@ -10,6 +10,7 @@ from types import SimpleNamespace
 
 import pytest
 from tests.g01_test_support import authenticated_client as TestClient  # GC-S06: real session, private allocation
+from tests import trusted_adapter_support
 import api.app as api_module
 from services.persistence import GreenhouseStore
 from services.vent_simulation import VentSimulation
@@ -42,7 +43,8 @@ def env(tmp_path, monkeypatch):
     monkeypatch.setattr(api_module, "crop_router", None)
     monkeypatch.setattr(api_module, "models_loaded", False)
     api_module._clear_all_buffers()
-    with TestClient(api_module.app) as client:
+    with TestClient(api_module.app,
+                    headers=trusted_adapter_support.adapter_headers(monkeypatch)) as client:
         yield SimpleNamespace(client=client, store=store, clock=clock, monkeypatch=monkeypatch)
     api_module._clear_all_buffers()
 

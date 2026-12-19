@@ -158,13 +158,14 @@ def provision_g02(root, *, moment: datetime | None = None, recovery: bool = True
             "other": other, "recovery": recovered}
 
 
-def provision_g03(tmp_path, *, name: str = "g03", ingest: bool = True) -> dict:
+def provision_g03(tmp_path, *, name: str = "g03", ingest: bool = True, predictor=None) -> dict:
     """A real G03 allocation, capture and durable upload receipt, built by G03's own lifecycle."""
     from tests.g03 import _support as g03_support
 
     os.makedirs(str(tmp_path), mode=0o700, exist_ok=True)
     world = g03_support.provision(tmp_path, name="allocation")
-    lifecycle = g03_support.lifecycle(world, tmp_path, require_actual=False, name=name)
+    lifecycle = g03_support.lifecycle(world, tmp_path, require_actual=False,
+                                      predictor=predictor, name=name)
     captured = lifecycle.ingest(binding=world["binding"],
                                 raw_bytes=g03_support.jpeg_bytes()) if ingest else None
     # G03's own layout: <g03_root>/state holds the state database, <g03_root>/protected the bytes

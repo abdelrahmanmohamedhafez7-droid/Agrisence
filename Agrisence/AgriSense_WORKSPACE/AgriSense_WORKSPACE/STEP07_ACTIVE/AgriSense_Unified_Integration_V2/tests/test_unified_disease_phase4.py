@@ -20,7 +20,11 @@ CLIENT = TestClient(app)
 
 
 def _image_bytes(fmt: str = "PNG") -> bytes:
+    # A contentful stand-in for a capture: a uniform frame is refused by the reviewed
+    # input-safety guard before inference (G06-S02-R1 CP04).
     img = Image.new("RGB", (320, 256), (55, 130, 46))
+    img.putdata([(55 + (x * 90) // 319, 130 + (x * 40) // 319, 46 + ((x + y) % 40))
+                 for y in range(256) for x in range(320)])
     buff = io.BytesIO()
     img.save(buff, format=fmt)
     return buff.getvalue()

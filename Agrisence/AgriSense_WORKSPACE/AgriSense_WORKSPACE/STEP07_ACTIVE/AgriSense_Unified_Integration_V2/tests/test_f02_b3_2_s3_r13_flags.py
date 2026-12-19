@@ -86,7 +86,7 @@ def test_valid_feedback_flags_forward_without_coercion(tmp_path,monkeypatch,mode
 @pytest.mark.parametrize('bad',INVALID)
 def test_pump_rest_schema_rejects_invalid_flags_without_mutation(tmp_path,monkeypatch,bad):
     import api.app as app
-    from fastapi.testclient import TestClient
+    from tests.g01_test_support import authenticated_client as TestClient  # GC-S06
     from services.persistence import GreenhouseStore
     from services.pump_simulation import PumpSimulation
     from test_m3_d_api_integration import _create_body
@@ -101,7 +101,7 @@ def test_pump_rest_schema_rejects_invalid_flags_without_mutation(tmp_path,monkey
 def test_pump_rest_valid_nullable_flag_forwarding(tmp_path,monkeypatch,mode):
     import api.app as app
     import services.pump_simulation as pump
-    from fastapi.testclient import TestClient
+    from tests.g01_test_support import authenticated_client as TestClient  # GC-S06
     from services.persistence import GreenhouseStore
     from test_m3_d_api_integration import _create_body
     store=GreenhouseStore(tmp_path/'db');monkeypatch.setattr(app,'store',store);monkeypatch.setattr(app,'pump_sim',pump.PumpSimulation(store));seen=[]

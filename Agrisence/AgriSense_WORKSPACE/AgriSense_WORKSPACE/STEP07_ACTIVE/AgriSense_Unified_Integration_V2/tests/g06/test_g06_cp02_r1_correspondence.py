@@ -23,6 +23,9 @@ operational mode refuses a fixture node map outright.
 """
 from __future__ import annotations
 
+import os
+import pathlib
+
 import pytest
 
 from services.g04 import constants as C
@@ -108,11 +111,16 @@ def test_a_real_capture_reference_does_not_turn_a_sensor_fact_into_health(tmp_pa
 def durable_g03_degradation(tmp_path) -> tuple[dict, list]:
     """A degradation G03 *durably recorded*, by driving G03's own worker.
 
-    The model runtime is absent on this host, so G03's worker records a real terminal/degraded
-    outcome rather than an inference. That is exactly the evidence G04 is allowed to read: the
-    producer's own durable record, not a stage a caller asserted.
+    The approved runtime is **deliberately withheld** for this allocation (the supported
+    ``G03Unavailable`` boundary), so G03's worker records its own terminal/degraded outcome
+    rather than an inference. That is exactly the evidence G04 is allowed to read: the
+    producer's own durable record, not a stage a caller asserted. Withholding it explicitly
+    keeps the control about degradation instead of about whether this host has torch.
     """
-    world = support4.provision_g03(tmp_path / "g03root")
+    from tests.g03 import _support as g03_support
+
+    world = support4.provision_g03(tmp_path / "g03root",
+                                   predictor=g03_support.unavailable_predictor())
     world["lifecycle"].worker_pass(worker_id="g03-worker-1")
     evidence = g03_capture_evidence(world["root"], world["capture_id"])
     assert evidence["stage"] in {"UNAVAILABLE_OR_DEGRADED", "TERMINAL_FAILURE"}
@@ -301,3 +309,30 @@ def test_the_synthetic_mode_is_requested_by_name_and_still_works(tmp_path):
     assert intent["colour"] in {C.COLOUR_GREEN, C.COLOUR_UNKNOWN}
     if intent["colour"] == C.COLOUR_GREEN:
         assert lifecycle.strict_provenance is False
+
+def test_the_same_boundary_publishes_a_real_result_when_the_qualified_runtime_is_present(tmp_path):
+    """The positive counterpart: with the approved runtime actually available, G03 publishes.
+
+    Skipped only when the qualified runtime is genuinely absent — never because it is present.
+    A synthetic predictor is refused here on purpose (``require_actual=True``), so a pass means
+    the approved package really executed.
+    """
+    from services.g03.model import load_approved_pin
+    from tests.g03 import _support as g03_support
+
+    repo_root = str(pathlib.Path(__file__).resolve().parents[2])
+    try:
+        pin = load_approved_pin(repo_root)
+    except Exception:                                    # noqa: BLE001 - no pin, no claim
+        pytest.skip("approved model pin unavailable in this checkout")
+    if not pin.runtime_available:
+        pytest.skip("qualified runtime absent (measured, not assumed)")
+
+    os.makedirs(str(tmp_path), mode=0o700, exist_ok=True)
+    world = g03_support.provision(tmp_path, name="allocation")
+    lifecycle = g03_support.lifecycle(world, tmp_path, require_actual=True, name="g03-real")
+    captured = lifecycle.ingest(binding=world["binding"], raw_bytes=g03_support.jpeg_bytes())
+    lifecycle.worker_pass(worker_id="g03-worker-real")
+    evidence = g03_capture_evidence(os.path.join(str(tmp_path), "g03-real", "state"),
+                                    captured["capture_id"])
+    assert evidence["stage"] == "RESULT_AVAILABLE", evidence

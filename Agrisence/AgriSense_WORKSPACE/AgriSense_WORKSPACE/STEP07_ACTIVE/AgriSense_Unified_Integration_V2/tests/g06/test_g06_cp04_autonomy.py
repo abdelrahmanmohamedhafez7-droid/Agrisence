@@ -239,8 +239,15 @@ def test_a_revoked_operator_session_stops_the_lifecycle_mid_flight(tmp_path, mon
 # G03 camera degradation is independent of the alert plane
 # --------------------------------------------------------------------------- #
 def test_camera_degradation_is_durable_and_does_not_depend_on_the_alert_store(tmp_path):
-    """The capture plane can degrade while the alert plane keeps working -- and says so."""
-    world = support4.provision_g03(tmp_path / "g03root")
+    """The capture plane can degrade while the alert plane keeps working -- and says so.
+
+    Degradation is *produced deliberately* (the supported ``G03Unavailable`` boundary), not
+    borrowed from a host that happens to lack torch.
+    """
+    from tests.g03 import _support as g03_support
+
+    world = support4.provision_g03(tmp_path / "g03root",
+                                   predictor=g03_support.unavailable_predictor())
     world["lifecycle"].worker_pass(worker_id="g03-worker-1")
     evidence = g03_capture_evidence(world["root"], world["capture_id"])
     assert evidence["stage"] in {"UNAVAILABLE_OR_DEGRADED", "TERMINAL_FAILURE"}

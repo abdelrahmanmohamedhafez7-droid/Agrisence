@@ -1,0 +1,85 @@
+{
+  "archive_bytes": 348210,
+  "archive_payload_sha256": "b1c962add89d0bda13ec65f1d354fc1ca0a60561a37e4227a3fa9613d5d92eb9",
+  "archive_record_sha256": "1528bb22a462e999bfa48beb9da330277b1ea4c0041e3e34ebd3e57bba0e8e27",
+  "archive_seq": 219,
+  "archive_sha256": "0a10eec6e13ef16b627fabed9a5f2ba61a62b1c67f327305f4e7e412a70b4aec",
+  "filename": "tzdata-2026.6-py2.py3-none-any.whl",
+  "install_command_result": {
+    "auth_material_persisted": false,
+    "console_tail_substituted": false,
+    "install_arguments": [
+      "/tmp/p1-runtime2.BQRYcsVB/venv/bin/python",
+      "-IB",
+      "-m",
+      "pip",
+      "--isolated",
+      "install",
+      "--disable-pip-version-check",
+      "--no-cache-dir",
+      "--no-index",
+      "--no-deps",
+      "--require-hashes",
+      "--only-binary=:all:",
+      "--retries",
+      "1",
+      "--timeout",
+      "60",
+      "--find-links",
+      "/tmp/p1-runtime2.BQRYcsVB/.p1-wheel-install-y_5b11m4/wheelhouse",
+      "-r",
+      "/tmp/p1-runtime2.BQRYcsVB/.p1-wheel-install-y_5b11m4/requirements.txt"
+    ],
+    "pip_exit_code": 0,
+    "pip_output_bytes": 356,
+    "pip_output_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+    "pip_output_decoded_with_replacement": false,
+    "pip_output_redacted": false,
+    "pip_output_sha256": "48fff3986f28879bbedd1f2a956f2545b63938cfe9f70665fad5a1245f7fce51",
+    "pip_output_truncated": false,
+    "pip_policy": {
+      "direct_url_or_wheel_path_requirements": false,
+      "isolated": true,
+      "named_pins_only": true,
+      "no_deps": true,
+      "no_index": true,
+      "only_binary": true,
+      "private_find_links": true,
+      "require_hashes": true
+    },
+    "pre_install_space_check": {
+      "expansion_reserve_multiplier": 2,
+      "free_bytes": 7580344320,
+      "installation_expansion_reserve_bytes": 1164876,
+      "reserved_free_bytes": 806471244
+    },
+    "requirement_lines": [
+      "tzdata==2026.6 --hash=sha256:0a10eec6e13ef16b627fabed9a5f2ba61a62b1c67f327305f4e7e412a70b4aec"
+    ],
+    "requirements_sha256": "f0e5813affe34a3872badf69b782d15578df5d1919f51afe7dae60da6a4d3daa",
+    "wheelhouse_removed_after_install": true
+  },
+  "install_verification": {
+    "install_source": "verified private --find-links wheelhouse",
+    "installed_pins": [
+      {
+        "direct_url_json_present": false,
+        "installed_name": "tzdata",
+        "installed_version": "2026.6",
+        "pin": "tzdata==2026.6"
+      }
+    ],
+    "target_interpreter": {
+      "compatible_tag_count": 987,
+      "implementation": "cpython",
+      "version": [
+        3,
+        12,
+        12
+      ]
+    }
+  },
+  "pin": "tzdata==2026.6",
+  "status": "PASS",
+  "wheel_index": 110
+}

@@ -1,0 +1,85 @@
+{
+  "archive_bytes": 552848,
+  "archive_payload_sha256": "87f71ced754a315c50172abbebdb11452dd1809fbe14431a66cd7fe354498fd2",
+  "archive_record_sha256": "0b5ece4ae65bdd0e5a77f50d4c4dd66ffcf5b17b3d4802d47bbdd0f8f7a13fb8",
+  "archive_seq": 55,
+  "archive_sha256": "3e3201fe4d46e0d15d7ff9fafc94a605da9eb82d2c5b9837f0368acb325481f1",
+  "filename": "httptools-0.9.0-cp312-cp312-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl",
+  "install_command_result": {
+    "auth_material_persisted": false,
+    "console_tail_substituted": false,
+    "install_arguments": [
+      "/tmp/p1-runtime2.BQRYcsVB/venv/bin/python",
+      "-IB",
+      "-m",
+      "pip",
+      "--isolated",
+      "install",
+      "--disable-pip-version-check",
+      "--no-cache-dir",
+      "--no-index",
+      "--no-deps",
+      "--require-hashes",
+      "--only-binary=:all:",
+      "--retries",
+      "1",
+      "--timeout",
+      "60",
+      "--find-links",
+      "/tmp/p1-runtime2.BQRYcsVB/.p1-wheel-install-6yjpcae0/wheelhouse",
+      "-r",
+      "/tmp/p1-runtime2.BQRYcsVB/.p1-wheel-install-6yjpcae0/requirements.txt"
+    ],
+    "pip_exit_code": 0,
+    "pip_output_bytes": 419,
+    "pip_output_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+    "pip_output_decoded_with_replacement": false,
+    "pip_output_redacted": false,
+    "pip_output_sha256": "838d1c8b6d30a3d28beee8dcaa0666b7cd259feb1b98d0e3284bcfcb4df6ba86",
+    "pip_output_truncated": false,
+    "pip_policy": {
+      "direct_url_or_wheel_path_requirements": false,
+      "isolated": true,
+      "named_pins_only": true,
+      "no_deps": true,
+      "no_index": true,
+      "only_binary": true,
+      "private_find_links": true,
+      "require_hashes": true
+    },
+    "pre_install_space_check": {
+      "expansion_reserve_multiplier": 2,
+      "free_bytes": 15475134464,
+      "installation_expansion_reserve_bytes": 3765840,
+      "reserved_free_bytes": 809072208
+    },
+    "requirement_lines": [
+      "httptools==0.9.0 --hash=sha256:3e3201fe4d46e0d15d7ff9fafc94a605da9eb82d2c5b9837f0368acb325481f1"
+    ],
+    "requirements_sha256": "8c0aef0007819ae26f098cbfabec692e84c7a3703017b9a3a954cc89455f26dc",
+    "wheelhouse_removed_after_install": true
+  },
+  "install_verification": {
+    "install_source": "verified private --find-links wheelhouse",
+    "installed_pins": [
+      {
+        "direct_url_json_present": false,
+        "installed_name": "httptools",
+        "installed_version": "0.9.0",
+        "pin": "httptools==0.9.0"
+      }
+    ],
+    "target_interpreter": {
+      "compatible_tag_count": 987,
+      "implementation": "cpython",
+      "version": [
+        3,
+        12,
+        12
+      ]
+    }
+  },
+  "pin": "httptools==0.9.0",
+  "status": "PASS",
+  "wheel_index": 28
+}

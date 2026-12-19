@@ -370,6 +370,14 @@ class CameraLifecycle:
 
         try:
             prediction = predictor.predict(image_bytes=image_bytes, pin=pin)
+        except G03Refused as exc:
+            # A refusal from the predictor is a refusal of THIS capture (unusable input, an
+            # unapproved model, a boundary violation), not a degraded execution to retry:
+            # publishing a result for it is exactly what must not happen.
+            return self._publish(
+                job=job, attempt=attempt, state=STATE_TERMINAL_FAILURE,
+                payload={"failure_code": exc.code, "failure_detail": exc.detail},
+                caller="g03-inference-refused")
         except G03Unavailable as exc:
             return self._publish(
                 job=job, attempt=attempt, state=STATE_UNAVAILABLE,

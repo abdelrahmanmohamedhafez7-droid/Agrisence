@@ -19,7 +19,8 @@ from datetime import datetime, timezone, timedelta
 
 import numpy as np
 import pytest
-from tests.g01_test_support import authenticated_client as TestClient  # GC-S06: real session, private allocation
+from tests.g01_test_support import authenticated_client as TestClient
+from tests import trusted_adapter_support
 import api.app as api_module
 from services.persistence import GreenhouseStore
 from api.app import app
@@ -61,7 +62,10 @@ def _fresh_client(tmp_path, monkeypatch):
     monkeypatch.setattr(api_module, "models_loaded", False)
     db_path = os.path.join(str(tmp_path), "light.db")
     monkeypatch.setattr(api_module, "store", GreenhouseStore(db_path))
-    return TestClient(app)
+    # POST /api/v1/readings is the TRUSTED_INTERNAL_ENFORCED route: scope is a partition,
+    # the internal adapter proves itself with the deployment-configured secret. A human
+    # session is not that credential (S02-R1 CP03).
+    return TestClient(app, headers=trusted_adapter_support.adapter_headers(monkeypatch))
 
 
 def _assert_scope_and_isolation(result, farm, plot):

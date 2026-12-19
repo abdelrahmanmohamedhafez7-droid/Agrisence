@@ -1,0 +1,85 @@
+{
+  "archive_bytes": 58132,
+  "archive_payload_sha256": "d2ff3be52d684f268ac20b3b68f0a297b6e2b4b7e1f539523bc8744a5f2a23ce",
+  "archive_record_sha256": "a040687e33c1a8c6b884087504fdbf0b4b75f736c9b5317500eb367799f67651",
+  "archive_seq": 121,
+  "archive_sha256": "959bf4adf6fe1308e4bd739e722236b0d1ec8392e2cefad33ff70c311380b9b6",
+  "filename": "nvidia_ml_py-13.615.71-py3-none-any.whl",
+  "install_command_result": {
+    "auth_material_persisted": false,
+    "console_tail_substituted": false,
+    "install_arguments": [
+      "/tmp/p1-runtime2.BQRYcsVB/venv/bin/python",
+      "-IB",
+      "-m",
+      "pip",
+      "--isolated",
+      "install",
+      "--disable-pip-version-check",
+      "--no-cache-dir",
+      "--no-index",
+      "--no-deps",
+      "--require-hashes",
+      "--only-binary=:all:",
+      "--retries",
+      "1",
+      "--timeout",
+      "60",
+      "--find-links",
+      "/tmp/p1-runtime2.BQRYcsVB/.p1-wheel-install-ag5jvph5/wheelhouse",
+      "-r",
+      "/tmp/p1-runtime2.BQRYcsVB/.p1-wheel-install-ag5jvph5/requirements.txt"
+    ],
+    "pip_exit_code": 0,
+    "pip_output_bytes": 376,
+    "pip_output_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+    "pip_output_decoded_with_replacement": false,
+    "pip_output_redacted": false,
+    "pip_output_sha256": "ebbb07a662c39077b6663bd9b2a13d5f247cb6eee0ca0e5618516a775359410b",
+    "pip_output_truncated": false,
+    "pip_policy": {
+      "direct_url_or_wheel_path_requirements": false,
+      "isolated": true,
+      "named_pins_only": true,
+      "no_deps": true,
+      "no_index": true,
+      "only_binary": true,
+      "private_find_links": true,
+      "require_hashes": true
+    },
+    "pre_install_space_check": {
+      "expansion_reserve_multiplier": 2,
+      "free_bytes": 12790112256,
+      "installation_expansion_reserve_bytes": 701234,
+      "reserved_free_bytes": 806007602
+    },
+    "requirement_lines": [
+      "nvidia-ml-py==13.615.71 --hash=sha256:959bf4adf6fe1308e4bd739e722236b0d1ec8392e2cefad33ff70c311380b9b6"
+    ],
+    "requirements_sha256": "7c2d437ee5f5a1613c71fd261c9e731f23a11026918cd9645195375bb4144fc9",
+    "wheelhouse_removed_after_install": true
+  },
+  "install_verification": {
+    "install_source": "verified private --find-links wheelhouse",
+    "installed_pins": [
+      {
+        "direct_url_json_present": false,
+        "installed_name": "nvidia-ml-py",
+        "installed_version": "13.615.71",
+        "pin": "nvidia-ml-py==13.615.71"
+      }
+    ],
+    "target_interpreter": {
+      "compatible_tag_count": 987,
+      "implementation": "cpython",
+      "version": [
+        3,
+        12,
+        12
+      ]
+    }
+  },
+  "pin": "nvidia-ml-py==13.615.71",
+  "status": "PASS",
+  "wheel_index": 61
+}

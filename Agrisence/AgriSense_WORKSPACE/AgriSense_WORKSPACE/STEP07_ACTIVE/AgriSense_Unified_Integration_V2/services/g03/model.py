@@ -324,9 +324,24 @@ class ApprovedModelRuntime:
             raise G03Refused(MODEL_NOT_APPROVED,
                              "the pin changed between admission and execution")
         model = self.model()
+        # Input safety at the G03 boundary, deliberately OUTSIDE the execution guard: a
+        # contentless frame is a refusal (no result is published), not a degraded execution
+        # that could later be retried into a label. The frozen package is untouched and still
+        # returns whatever it returns when called directly (G06-S02-R1 CP04).
+        from agrisense.images import InvalidImage, require_usable_content
+
         try:
             image = Image.open(io.BytesIO(image_bytes))
             image.load()
+        except Exception as exc:  # noqa: BLE001 - an undecodable capture is not a label
+            raise G03Unavailable(
+                "APPROVED_MODEL_EXECUTION_FAILED",
+                f"{type(exc).__name__}: {exc}") from exc
+        try:
+            require_usable_content(image)
+        except InvalidImage as exc:
+            raise G03Refused("UNUSABLE_INPUT", str(exc)) from exc
+        try:
             raw = model.predict(image)
         except Exception as exc:  # noqa: BLE001 - a failed execution is not a label
             raise G03Unavailable(

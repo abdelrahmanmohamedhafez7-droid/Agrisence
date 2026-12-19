@@ -24,15 +24,37 @@ def now() -> datetime:
 
 def jpeg_bytes(width: int = 96, height: int = 96, *, quality: int = 80,
                color=(20, 140, 60), mode: str = "RGB", noise: int = 0,
-               variant: int = 0) -> bytes:
-    """A real, decodable JPEG generated in memory. Not a photograph, and never described as one."""
+               variant: int = 0, pattern: str = "leaf") -> bytes:
+    """A real, decodable JPEG generated in memory. Not a photograph, and never described as one.
+
+    ``pattern="leaf"`` (the default) is a deterministic two-band gradient with tone variation,
+    i.e. a frame that carries actual image content. A *contentless* frame — the unusable input
+    the boundary must refuse — must now be asked for explicitly with ``pattern="solid"``: the
+    G03/public inference boundary refuses uniform frames before any result is published
+    (G06-S02-R1 CP04), so a fixture that stands in for a real capture has to look like one.
+    """
     from PIL import Image
 
-    if noise:
+    if pattern == "solid":
+        image = Image.new(mode, (width, height), color)
+    elif noise:
         pixels = [((x * noise) % 256, (y * noise) % 256, ((x + y) * noise) % 256)
                   for y in range(height) for x in range(width)]
         image = Image.new("RGB", (width, height))
         image.putdata(pixels)
+    elif mode == "RGB":
+        base = Image.new("RGB", (width, height), color)
+        pixels = []
+        span = max(1, width - 1)
+        for y in range(height):
+            for x in range(width):
+                shift = (x * 120) // span
+                ripple = 18 if ((x // 12) + (y // 12)) % 2 else -12
+                pixels.append((max(0, min(255, color[0] + shift + ripple)),
+                               max(0, min(255, color[1] + shift // 2)),
+                               max(0, min(255, color[2] + ripple))))
+        base.putdata(pixels)
+        image = base
     else:
         image = Image.new(mode, (width, height), color)
     if variant == 2:
@@ -168,3 +190,29 @@ def world_at(stash: str) -> dict:
         data = json.load(handle)
     data["auth"] = data["provisioner"]
     return data
+
+
+class UnavailablePredictor:
+    """A deliberately withheld approved-model runtime — the *supported* unavailable boundary.
+
+    G03 records ``UNAVAILABLE_OR_DEGRADED`` when the approved predictor cannot run, and the
+    exact contract for that outcome is ``G03Unavailable`` (see ``services/g03/errors.py``).
+    Injected on purpose so a degradation control exercises the boundary it is about instead of
+    depending on whether this host happens to have torch installed.
+    """
+
+    execution_class = "NOT_EXECUTED"
+
+    def __init__(self, code: str = "MODEL_RUNTIME_UNAVAILABLE",
+                 detail: str = "deliberate control: approved runtime withheld") -> None:
+        self.code = code
+        self.detail = detail
+
+    def predict(self, *, image_bytes, pin):  # noqa: ARG002 - protocol shape
+        from services.g03.errors import G03Unavailable
+
+        raise G03Unavailable(self.code, self.detail)
+
+
+def unavailable_predictor(**kwargs) -> UnavailablePredictor:
+    return UnavailablePredictor(**kwargs)

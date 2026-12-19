@@ -1,0 +1,28 @@
+{
+  "actual_bytes": 67548,
+  "actual_sha256": "c647aa4a12dfbad9333ca4e71fe62ddc36f4e63b2d260a37a8b83d2f043ac309",
+  "archive_status": "HASH_AND_SIZE_VERIFIED",
+  "archive_unpacked_bytes": 233691,
+  "compatible_tags": [
+    "py3-none-any"
+  ],
+  "declared_bytes": 67548,
+  "dist_info": "attrs-26.1.0.dist-info",
+  "download_attempts": 1,
+  "expected_bytes": null,
+  "expected_bytes_source": null,
+  "expected_sha256": "c647aa4a12dfbad9333ca4e71fe62ddc36f4e63b2d260a37a8b83d2f043ac309",
+  "filename": "attrs-26.1.0-py3-none-any.whl",
+  "final_url": "https://files.pythonhosted.org/packages/64/b4/17d4b0b2a2dc85a6df63d1157e028ed19f90d4cd97c36717afef2bc2f395/attrs-26.1.0-py3-none-any.whl",
+  "metadata_name": "attrs",
+  "metadata_version": "26.1.0",
+  "pin": "attrs==26.1.0",
+  "redirect_chain": [],
+  "size_source": "HTTPS_Content-Length",
+  "source_url": "https://files.pythonhosted.org/packages/64/b4/17d4b0b2a2dc85a6df63d1157e028ed19f90d4cd97c36717afef2bc2f395/attrs-26.1.0-py3-none-any.whl",
+  "status": "PASS",
+  "wheel_index": 6,
+  "wheel_tags": [
+    "py3-none-any"
+  ]
+}

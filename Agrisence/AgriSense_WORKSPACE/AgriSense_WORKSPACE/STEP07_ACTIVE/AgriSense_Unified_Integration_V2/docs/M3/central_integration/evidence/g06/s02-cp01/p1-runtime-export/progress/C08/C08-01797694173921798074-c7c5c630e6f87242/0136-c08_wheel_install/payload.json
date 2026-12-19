@@ -1,0 +1,85 @@
+{
+  "archive_bytes": 60335,
+  "archive_payload_sha256": "6d932859d6bbce067cebbe7326762d11956b9baf4c1d9f9b23f17e6ae777e013",
+  "archive_record_sha256": "6e2b0aeb29f86810e7246825dac14cb4afbaf6139f4dd108af451b76eabdaf43",
+  "archive_seq": 135,
+  "archive_sha256": "2cbd737377e710ee740d261c94e93fa0f08e6d037c18f17513cc0a2d94479a34",
+  "filename": "opentelemetry_api-1.45.2-py3-none-any.whl",
+  "install_command_result": {
+    "auth_material_persisted": false,
+    "console_tail_substituted": false,
+    "install_arguments": [
+      "/tmp/p1-runtime2.BQRYcsVB/venv/bin/python",
+      "-IB",
+      "-m",
+      "pip",
+      "--isolated",
+      "install",
+      "--disable-pip-version-check",
+      "--no-cache-dir",
+      "--no-index",
+      "--no-deps",
+      "--require-hashes",
+      "--only-binary=:all:",
+      "--retries",
+      "1",
+      "--timeout",
+      "60",
+      "--find-links",
+      "/tmp/p1-runtime2.BQRYcsVB/.p1-wheel-install-y5d014sj/wheelhouse",
+      "-r",
+      "/tmp/p1-runtime2.BQRYcsVB/.p1-wheel-install-y5d014sj/requirements.txt"
+    ],
+    "pip_exit_code": 0,
+    "pip_output_bytes": 385,
+    "pip_output_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+    "pip_output_decoded_with_replacement": false,
+    "pip_output_redacted": false,
+    "pip_output_sha256": "4bda83b202249c7e6203e177609475d0f1c01d59655b155aa810ef3f380fae9f",
+    "pip_output_truncated": false,
+    "pip_policy": {
+      "direct_url_or_wheel_path_requirements": false,
+      "isolated": true,
+      "named_pins_only": true,
+      "no_deps": true,
+      "no_index": true,
+      "only_binary": true,
+      "private_find_links": true,
+      "require_hashes": true
+    },
+    "pre_install_space_check": {
+      "expansion_reserve_multiplier": 2,
+      "free_bytes": 12073398272,
+      "installation_expansion_reserve_bytes": 393542,
+      "reserved_free_bytes": 805699910
+    },
+    "requirement_lines": [
+      "opentelemetry-api==1.45.2 --hash=sha256:2cbd737377e710ee740d261c94e93fa0f08e6d037c18f17513cc0a2d94479a34"
+    ],
+    "requirements_sha256": "69a8a7bbc4c75b794fcd68708c18935475367c951bb673ca9e92cbecaff00c6f",
+    "wheelhouse_removed_after_install": true
+  },
+  "install_verification": {
+    "install_source": "verified private --find-links wheelhouse",
+    "installed_pins": [
+      {
+        "direct_url_json_present": false,
+        "installed_name": "opentelemetry-api",
+        "installed_version": "1.45.2",
+        "pin": "opentelemetry-api==1.45.2"
+      }
+    ],
+    "target_interpreter": {
+      "compatible_tag_count": 987,
+      "implementation": "cpython",
+      "version": [
+        3,
+        12,
+        12
+      ]
+    }
+  },
+  "pin": "opentelemetry-api==1.45.2",
+  "status": "PASS",
+  "wheel_index": 68
+}

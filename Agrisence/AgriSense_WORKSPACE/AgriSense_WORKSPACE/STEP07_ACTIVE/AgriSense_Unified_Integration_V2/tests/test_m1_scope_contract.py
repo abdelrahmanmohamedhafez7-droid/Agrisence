@@ -5,6 +5,7 @@ from pathlib import Path
 
 import pytest
 from tests.g01_test_support import authenticated_client as TestClient  # GC-S06: real session, private allocation
+from tests import trusted_adapter_support
 import api.app as api_module
 import api.unified_workflow as workflow_module
 from api.app import app
@@ -47,7 +48,8 @@ def _monitor_payload(**overrides):
 def _client(monkeypatch, tmp_path):
     store = GreenhouseStore(tmp_path / "scope.sqlite3")
     monkeypatch.setattr(api_module, "store", store)
-    return TestClient(api_module.app)
+    return TestClient(api_module.app,
+                      headers=trusted_adapter_support.adapter_headers(monkeypatch))
 
 
 def test_identical_scope_in_every_component_accepted(monkeypatch, tmp_path):
@@ -134,7 +136,8 @@ def test_two_farms_six_readings_do_not_mix(monkeypatch, tmp_path):
     """Two farms supplying readings through the scoped endpoints never mix."""
     store = GreenhouseStore(tmp_path / "scope2.sqlite3")
     monkeypatch.setattr(api_module, "store", store)
-    c = TestClient(api_module.app)
+    c = TestClient(api_module.app,
+                   headers=trusted_adapter_support.adapter_headers(monkeypatch))
     # scoped readings for farm-a (1 sample)
     ts = (NOW - timedelta(minutes=25)).isoformat()
     for i in range(6):
@@ -181,6 +184,7 @@ def test_scoped_irrigation_state_is_isolated(monkeypatch, tmp_path):
     adapter = {"x-agrisence-trusted-adapter-token": "test-trust-token"}
     store = GreenhouseStore(tmp_path / "scope4.sqlite3")
     monkeypatch.setattr(api_module, "store", store)
+    # this control supplies its own trusted-adapter token and header explicitly
     c = TestClient(api_module.app)
     ts = NOW - timedelta(hours=2)
     r = c.post("/api/v1/irrigation/confirmed-dose", headers=adapter, json={

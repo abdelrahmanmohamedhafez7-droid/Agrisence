@@ -1,0 +1,85 @@
+{
+  "archive_bytes": 7144542,
+  "archive_payload_sha256": "6c814fdbf1f7812d82a5c40eff34d2e469b76fe2e01ab242ad6b511b482ab8ab",
+  "archive_record_sha256": "d9616862205f56b160390bfe328800786c18e5683e9ca079926dcbd74e26056a",
+  "archive_seq": 147,
+  "archive_sha256": "42d63be3af4f9b951b199b0a9d23365d37ab14687e6d77b74940432c8515c4ca",
+  "filename": "pillow-13.0.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+  "install_command_result": {
+    "auth_material_persisted": false,
+    "console_tail_substituted": false,
+    "install_arguments": [
+      "/tmp/p1-runtime2.BQRYcsVB/venv/bin/python",
+      "-IB",
+      "-m",
+      "pip",
+      "--isolated",
+      "install",
+      "--disable-pip-version-check",
+      "--no-cache-dir",
+      "--no-index",
+      "--no-deps",
+      "--require-hashes",
+      "--only-binary=:all:",
+      "--retries",
+      "1",
+      "--timeout",
+      "60",
+      "--find-links",
+      "/tmp/p1-runtime2.BQRYcsVB/.p1-wheel-install-pujt_hp_/wheelhouse",
+      "-r",
+      "/tmp/p1-runtime2.BQRYcsVB/.p1-wheel-install-pujt_hp_/requirements.txt"
+    ],
+    "pip_exit_code": 0,
+    "pip_output_bytes": 395,
+    "pip_output_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+    "pip_output_decoded_with_replacement": false,
+    "pip_output_redacted": false,
+    "pip_output_sha256": "0fe5c0670c7ab2e7775c579124ca612c7e801af706c47898d59e5fc613c03cae",
+    "pip_output_truncated": false,
+    "pip_policy": {
+      "direct_url_or_wheel_path_requirements": false,
+      "isolated": true,
+      "named_pins_only": true,
+      "no_deps": true,
+      "no_index": true,
+      "only_binary": true,
+      "private_find_links": true,
+      "require_hashes": true
+    },
+    "pre_install_space_check": {
+      "expansion_reserve_multiplier": 2,
+      "free_bytes": 11978985472,
+      "installation_expansion_reserve_bytes": 40818666,
+      "reserved_free_bytes": 846125034
+    },
+    "requirement_lines": [
+      "pillow==13.0.0 --hash=sha256:42d63be3af4f9b951b199b0a9d23365d37ab14687e6d77b74940432c8515c4ca"
+    ],
+    "requirements_sha256": "f119b8c220230a643e7d2b8d324e661afd946a4caa7656357e701dfd05986adc",
+    "wheelhouse_removed_after_install": true
+  },
+  "install_verification": {
+    "install_source": "verified private --find-links wheelhouse",
+    "installed_pins": [
+      {
+        "direct_url_json_present": false,
+        "installed_name": "pillow",
+        "installed_version": "13.0.0",
+        "pin": "pillow==13.0.0"
+      }
+    ],
+    "target_interpreter": {
+      "compatible_tag_count": 987,
+      "implementation": "cpython",
+      "version": [
+        3,
+        12,
+        12
+      ]
+    }
+  },
+  "pin": "pillow==13.0.0",
+  "status": "PASS",
+  "wheel_index": 74
+}

@@ -23,12 +23,22 @@ def provision_owner(tmp_path, *, name="g01-operational"):
     from services.g01.identity import G01Authority
 
     token = "s15-operational-bootstrap-token-0001"
+    # The bootstrap token is needed only while the owner is created. Leaving it in the process
+    # environment is the exact defect the G01 harness control refuses ("nothing is left
+    # behind"), and it silently broke that control in a wider collection (S02-R1 CP05).
+    previous = os.environ.get("AGRISENCE_G01_BOOTSTRAP_TOKEN")
     os.environ["AGRISENCE_G01_BOOTSTRAP_TOKEN"] = token
     root = tmp_path / name
     root.mkdir(mode=0o700, exist_ok=True)
     authority = G01Authority(str(root / "authority.sqlite3"))
-    authority.bootstrap_owner(username="owner", password="owner-strong-password",
-                              authority_token=token)
+    try:
+        authority.bootstrap_owner(username="owner", password="owner-strong-password",
+                                  authority_token=token)
+    finally:
+        if previous is None:
+            os.environ.pop("AGRISENCE_G01_BOOTSTRAP_TOKEN", None)
+        else:
+            os.environ["AGRISENCE_G01_BOOTSTRAP_TOKEN"] = previous
     actor = authority.resolve_session(
         authority.authenticate("owner", "owner-strong-password"))
     return {"root": root, "authority": authority, "actor": actor, "token": token}

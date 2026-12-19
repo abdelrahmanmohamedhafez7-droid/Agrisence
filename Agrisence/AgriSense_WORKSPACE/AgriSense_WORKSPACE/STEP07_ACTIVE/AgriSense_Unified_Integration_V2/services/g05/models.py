@@ -333,9 +333,13 @@ def run_cp01(base) -> dict:
     allocation = Allocation.create(Path(base) / "cp01")
     controls: dict[str, dict] = {}
     # The shipped-runtime control addresses the real lane root on purpose: the artifact bytes are
-    # present there and only the runtime is missing, which is the distinction the directive asks for.
+    # present there, so the probe distinguishes "the runtime cannot execute this artifact" from
+    # "the artifact is missing". The label is DERIVED from the probe, never asserted: on a host
+    # with the qualified runtime the honest record is that the shipped model executed, not that
+    # the environment blocked it (S02-R1 CP02).
+    _shipped = attempt_unavailable_runtime()
     controls["shipped_runtime_unavailable"] = {
-        "result": "environment-blocked", **attempt_unavailable_runtime()}
+        "result": "environment-blocked" if _shipped["refused"] else "executed-passed", **_shipped}
     with allocation.bound():
         before_manifest = manifest(allocation)
         before_active = active_key(allocation)

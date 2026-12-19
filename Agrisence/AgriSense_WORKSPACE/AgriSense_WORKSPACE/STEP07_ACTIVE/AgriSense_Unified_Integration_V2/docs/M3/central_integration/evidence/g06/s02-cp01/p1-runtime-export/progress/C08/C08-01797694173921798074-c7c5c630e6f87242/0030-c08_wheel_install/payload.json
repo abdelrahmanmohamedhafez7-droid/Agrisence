@@ -1,0 +1,85 @@
+{
+  "archive_bytes": 8321,
+  "archive_payload_sha256": "b0377b7b1d11c91b37720febc00c898ed72366d15208aefdc14c542151212ad7",
+  "archive_record_sha256": "25e3250ae7592ee3022cd2c4b0c6f50d00b0048db57bc123c9547b6e49db080b",
+  "archive_seq": 29,
+  "archive_sha256": "85cef7cff222d8644161529808465972e51340599459b8ac3ccbac5a854e0d30",
+  "filename": "cycler-0.12.1-py3-none-any.whl",
+  "install_command_result": {
+    "auth_material_persisted": false,
+    "console_tail_substituted": false,
+    "install_arguments": [
+      "/tmp/p1-runtime2.BQRYcsVB/venv/bin/python",
+      "-IB",
+      "-m",
+      "pip",
+      "--isolated",
+      "install",
+      "--disable-pip-version-check",
+      "--no-cache-dir",
+      "--no-index",
+      "--no-deps",
+      "--require-hashes",
+      "--only-binary=:all:",
+      "--retries",
+      "1",
+      "--timeout",
+      "60",
+      "--find-links",
+      "/tmp/p1-runtime2.BQRYcsVB/.p1-wheel-install-qqpsqnh8/wheelhouse",
+      "-r",
+      "/tmp/p1-runtime2.BQRYcsVB/.p1-wheel-install-qqpsqnh8/requirements.txt"
+    ],
+    "pip_exit_code": 0,
+    "pip_output_bytes": 352,
+    "pip_output_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+    "pip_output_decoded_with_replacement": false,
+    "pip_output_redacted": false,
+    "pip_output_sha256": "f5e0174161d4033fc7b00a7730b6ded48d7987d3230f42170922c7ee91a1f4a1",
+    "pip_output_truncated": false,
+    "pip_policy": {
+      "direct_url_or_wheel_path_requirements": false,
+      "isolated": true,
+      "named_pins_only": true,
+      "no_deps": true,
+      "no_index": true,
+      "only_binary": true,
+      "private_find_links": true,
+      "require_hashes": true
+    },
+    "pre_install_space_check": {
+      "expansion_reserve_multiplier": 2,
+      "free_bytes": 15559356416,
+      "installation_expansion_reserve_bytes": 45228,
+      "reserved_free_bytes": 805351596
+    },
+    "requirement_lines": [
+      "cycler==0.12.1 --hash=sha256:85cef7cff222d8644161529808465972e51340599459b8ac3ccbac5a854e0d30"
+    ],
+    "requirements_sha256": "059664f21fdbb2f9339dc48a3c87ee8f53e181ab16c6fc7e35a5a288dad28770",
+    "wheelhouse_removed_after_install": true
+  },
+  "install_verification": {
+    "install_source": "verified private --find-links wheelhouse",
+    "installed_pins": [
+      {
+        "direct_url_json_present": false,
+        "installed_name": "cycler",
+        "installed_version": "0.12.1",
+        "pin": "cycler==0.12.1"
+      }
+    ],
+    "target_interpreter": {
+      "compatible_tag_count": 987,
+      "implementation": "cpython",
+      "version": [
+        3,
+        12,
+        12
+      ]
+    }
+  },
+  "pin": "cycler==0.12.1",
+  "status": "PASS",
+  "wheel_index": 15
+}

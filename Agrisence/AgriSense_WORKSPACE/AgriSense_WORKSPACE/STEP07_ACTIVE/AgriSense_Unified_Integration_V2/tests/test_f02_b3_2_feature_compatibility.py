@@ -4,6 +4,7 @@ from dataclasses import replace
 
 import pytest
 from tests.g01_test_support import authenticated_client as TestClient  # GC-S06: real session, private allocation
+from tests import trusted_adapter_support
 from iot.f02_registry import _scope_key
 from iot.sensor_math_reference import SourceEvidence, ProfileIdentity, source_result, Quantity
 from iot.f02_measurement_context import SimulationEvidence
@@ -127,7 +128,8 @@ def test_unavailable_climate_does_not_suppress_independent_rule4(tmp_path, monke
     from fastapi import HTTPException
     monkeypatch.setattr(api_module, 'store', GreenhouseStore(tmp_path/'separate.sqlite'))
     farm, plot = 'independent-test', 'plot'
-    with TestClient(api_module.app) as client:
+    with TestClient(api_module.app,
+                        headers=trusted_adapter_support.adapter_headers(monkeypatch)) as client:
         for row in window():
             payload = {k: row[k] for k in ('Tair','Rhair','CO2air','VentLee','Ventwind','timestamp')}
             payload.update(farm=farm, plot=plot, external={k: row[k] for k in ('Tout','Rhout','Windsp','Rain','Iglob')})
@@ -191,7 +193,8 @@ def test_unsupported_crop_model_does_not_block_real_independent_rule4(tmp_path, 
                 'max_run_s':120,'flow_ml_per_min':105},
         'simulation':True,'simulation_confirmed':True,
     }
-    with TestClient(api_module.app) as client:
+    with TestClient(api_module.app,
+                        headers=trusted_adapter_support.adapter_headers(monkeypatch)) as client:
         for row in window():
             data = {k:row[k] for k in ('Tair','Rhair','CO2air','VentLee','Ventwind','timestamp')}
             data['timestamp'] = data['timestamp'].isoformat()
@@ -229,9 +232,14 @@ def test_unavailable_disease_inference_preserves_unrelated_monitoring(tmp_path, 
     def unavailable(*args, **kwargs):
         raise ModelUnavailable('offline test')
     monkeypatch.setattr(disease_api, 'predict', unavailable)  # failure simulation, not model acceptance
-    image = io.BytesIO(); Image.new('RGB', (128, 128), 'green').save(image, format='PNG')
+    # contentful stand-in for a capture (a uniform frame is refused by the input-safety guard)
+    frame = Image.new('RGB', (128, 128), (30, 110, 40))
+    frame.putdata([(30 + (x * 90) // 127, 110 + (x * 40) // 127, 40 + ((x + y) % 40))
+                   for y in range(128) for x in range(128)])
+    image = io.BytesIO(); frame.save(image, format='PNG')
     req = {'environment':'greenhouse','scenario':'monitor_existing_crop','crop':'tomato'}
-    with TestClient(api_module.app) as client:
+    with TestClient(api_module.app,
+                        headers=trusted_adapter_support.adapter_headers(monkeypatch)) as client:
         response = client.post('/api/v1/workflow/monitor', data={'request_json':json.dumps(req)},
                                files={'file':('leaf.png', image.getvalue(), 'image/png')})
     assert response.status_code == 200, response.text
@@ -252,7 +260,8 @@ def test_unsupported_disease_crop_has_no_fallback(tmp_path, monkeypatch):
     from services.persistence import GreenhouseStore
     monkeypatch.setattr(api_module, 'store', GreenhouseStore(tmp_path/'pepper.sqlite'))
     req = {'environment':'greenhouse','scenario':'monitor_existing_crop','crop':'pepper'}
-    with TestClient(api_module.app) as client:
+    with TestClient(api_module.app,
+                        headers=trusted_adapter_support.adapter_headers(monkeypatch)) as client:
         response = client.post('/api/v1/workflow/monitor', data={'request_json':json.dumps(req)},
                                files={'file':('leaf.png', b'not decoded', 'image/png')})
     assert response.status_code == 200, response.text

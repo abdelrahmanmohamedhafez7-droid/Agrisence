@@ -1,0 +1,28 @@
+{
+  "actual_bytes": 9240,
+  "actual_sha256": "520d690b448ecf0703691c76e1a34a24ddcd4fc5bc41d589cb7c58ec651bcd48",
+  "archive_status": "HASH_AND_SIZE_VERIFIED",
+  "archive_unpacked_bytes": 21894,
+  "compatible_tags": [
+    "py3-none-any"
+  ],
+  "declared_bytes": 9240,
+  "dist_info": "rfc8785-0.1.4.dist-info",
+  "download_attempts": 1,
+  "expected_bytes": null,
+  "expected_bytes_source": null,
+  "expected_sha256": "520d690b448ecf0703691c76e1a34a24ddcd4fc5bc41d589cb7c58ec651bcd48",
+  "filename": "rfc8785-0.1.4-py3-none-any.whl",
+  "final_url": "https://files.pythonhosted.org/packages/4d/78/119878110660b2ad709888c8a1614fce7e2fab39080ab960656dc8605bf6/rfc8785-0.1.4-py3-none-any.whl",
+  "metadata_name": "rfc8785",
+  "metadata_version": "0.1.4",
+  "pin": "rfc8785==0.1.4",
+  "redirect_chain": [],
+  "size_source": "HTTPS_Content-Length",
+  "source_url": "https://files.pythonhosted.org/packages/4d/78/119878110660b2ad709888c8a1614fce7e2fab39080ab960656dc8605bf6/rfc8785-0.1.4-py3-none-any.whl",
+  "status": "PASS",
+  "wheel_index": 93,
+  "wheel_tags": [
+    "py3-none-any"
+  ]
+}

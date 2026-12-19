@@ -1,0 +1,85 @@
+{
+  "archive_bytes": 501718,
+  "archive_payload_sha256": "58ec61210b717e260f4b4dcc17de4369e4340f8e0014b197434931be1a46e3f3",
+  "archive_record_sha256": "6ece6c37a31b7903a4b4db9229722859b0607f6c9b36eb23342f1b029c690628",
+  "archive_seq": 93,
+  "archive_sha256": "1c69b3dc30240f6e848c5a673cafc86affa44184ecce721e25b7194663ad10dc",
+  "filename": "narwhals-2.29.0-py3-none-any.whl",
+  "install_command_result": {
+    "auth_material_persisted": false,
+    "console_tail_substituted": false,
+    "install_arguments": [
+      "/tmp/p1-runtime2.BQRYcsVB/venv/bin/python",
+      "-IB",
+      "-m",
+      "pip",
+      "--isolated",
+      "install",
+      "--disable-pip-version-check",
+      "--no-cache-dir",
+      "--no-index",
+      "--no-deps",
+      "--require-hashes",
+      "--only-binary=:all:",
+      "--retries",
+      "1",
+      "--timeout",
+      "60",
+      "--find-links",
+      "/tmp/p1-runtime2.BQRYcsVB/.p1-wheel-install-hpm47xhx/wheelhouse",
+      "-r",
+      "/tmp/p1-runtime2.BQRYcsVB/.p1-wheel-install-hpm47xhx/requirements.txt"
+    ],
+    "pip_exit_code": 0,
+    "pip_output_bytes": 358,
+    "pip_output_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+    "pip_output_decoded_with_replacement": false,
+    "pip_output_redacted": false,
+    "pip_output_sha256": "e8cc9e090a9184ac379fcc742e0722c9e36661bcca9d2575e5848412a11dad03",
+    "pip_output_truncated": false,
+    "pip_policy": {
+      "direct_url_or_wheel_path_requirements": false,
+      "isolated": true,
+      "named_pins_only": true,
+      "no_deps": true,
+      "no_index": true,
+      "only_binary": true,
+      "private_find_links": true,
+      "require_hashes": true
+    },
+    "pre_install_space_check": {
+      "expansion_reserve_multiplier": 2,
+      "free_bytes": 15324356608,
+      "installation_expansion_reserve_bytes": 4242052,
+      "reserved_free_bytes": 809548420
+    },
+    "requirement_lines": [
+      "narwhals==2.29.0 --hash=sha256:1c69b3dc30240f6e848c5a673cafc86affa44184ecce721e25b7194663ad10dc"
+    ],
+    "requirements_sha256": "80fb5ecfa2efff5272e5c7c3a68775dc17e6b3c5d93b0be3476e50635ea094ab",
+    "wheelhouse_removed_after_install": true
+  },
+  "install_verification": {
+    "install_source": "verified private --find-links wheelhouse",
+    "installed_pins": [
+      {
+        "direct_url_json_present": false,
+        "installed_name": "narwhals",
+        "installed_version": "2.29.0",
+        "pin": "narwhals==2.29.0"
+      }
+    ],
+    "target_interpreter": {
+      "compatible_tag_count": 987,
+      "implementation": "cpython",
+      "version": [
+        3,
+        12,
+        12
+      ]
+    }
+  },
+  "pin": "narwhals==2.29.0",
+  "status": "PASS",
+  "wheel_index": 47
+}

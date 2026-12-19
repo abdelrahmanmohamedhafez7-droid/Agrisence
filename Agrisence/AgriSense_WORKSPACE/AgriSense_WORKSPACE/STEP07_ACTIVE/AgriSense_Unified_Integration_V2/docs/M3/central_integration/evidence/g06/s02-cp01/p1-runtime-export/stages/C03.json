@@ -1,0 +1,142 @@
+{
+  "stage": "C03",
+  "attempt_id": "C03-01797693862610828554-f99fcfa149fa2ba8",
+  "contract": "52ac9491aa1e709b891ce701b1f5580450216942e6fc74d306a0109f6d6cc84a",
+  "attempt_started": true,
+  "status": "PASS",
+  "commands": [],
+  "prior_status": null,
+  "free_bytes": 17085681664,
+  "intake": [
+    {
+      "name": "cpython-3.12.12.tar.gz",
+      "url": "https://codeload.github.com/python/cpython/tar.gz/refs/tags/v3.12.12",
+      "version_or_ref": "v3.12.12",
+      "expected_sha256": "75fb57ada69fbd9c95964508a0ebb37aa4086dde48debb22771cd8cc4338226c",
+      "distribution": "https://codeload.github.com/python/cpython",
+      "extraction": "Source tree per recipe",
+      "status": "VERIFIED",
+      "acquisition_exit": 0,
+      "acquisition": "new download",
+      "actual_sha256": "75fb57ada69fbd9c95964508a0ebb37aa4086dde48debb22771cd8cc4338226c",
+      "actual_bytes": 27742753,
+      "license_members": [
+        "cpython-3.12.12/Doc/copyright.rst",
+        "cpython-3.12.12/Doc/license.rst",
+        "cpython-3.12.12/LICENSE"
+      ],
+      "header_file_count": 0,
+      "required_headers": {},
+      "cache_path": "/tmp/p1-runtime2.BQRYcsVB/cpython-3.12.12.tar.gz"
+    },
+    {
+      "name": "bzip.tar.gz",
+      "url": "https://codeload.github.com/libarchive/bzip2/tar.gz/refs/tags/bzip2-1.0.8",
+      "version_or_ref": "bzip2-1.0.8",
+      "expected_sha256": "db106b740252669664fd8f3a1c69fe7f689d5cd4b132f82ba82b9afba27627df",
+      "distribution": "https://codeload.github.com/libarchive/bzip2",
+      "extraction": "Source tree per recipe",
+      "status": "VERIFIED",
+      "acquisition_exit": 0,
+      "acquisition": "new download",
+      "actual_sha256": "db106b740252669664fd8f3a1c69fe7f689d5cd4b132f82ba82b9afba27627df",
+      "actual_bytes": 365300,
+      "license_members": [
+        "bzip2-bzip2-1.0.8/LICENSE"
+      ],
+      "header_file_count": 0,
+      "required_headers": {},
+      "cache_path": "/tmp/p1-runtime2.BQRYcsVB/src/bzip.tar.gz"
+    },
+    {
+      "name": "xz.tar.gz",
+      "url": "https://codeload.github.com/tukaani-project/xz/tar.gz/refs/tags/v5.4.1",
+      "version_or_ref": "v5.4.1",
+      "expected_sha256": "65909aecb4a82556b19cead60ea6b10ae93332162ad2406f9639c10ac62d2ad1",
+      "distribution": "https://codeload.github.com/tukaani-project/xz",
+      "extraction": "Source tree per recipe",
+      "status": "VERIFIED",
+      "acquisition_exit": 0,
+      "acquisition": "new download",
+      "actual_sha256": "65909aecb4a82556b19cead60ea6b10ae93332162ad2406f9639c10ac62d2ad1",
+      "actual_bytes": 1231671,
+      "license_members": [
+        "xz-5.4.1/COPYING",
+        "xz-5.4.1/COPYING.GPLv2",
+        "xz-5.4.1/COPYING.GPLv3",
+        "xz-5.4.1/COPYING.LGPLv2.1"
+      ],
+      "header_file_count": 0,
+      "required_headers": {},
+      "cache_path": "/tmp/p1-runtime2.BQRYcsVB/src/xz.tar.gz"
+    },
+    {
+      "name": "ffi.tar.gz",
+      "url": "https://codeload.github.com/libffi/libffi/tar.gz/refs/tags/v3.4.4",
+      "version_or_ref": "v3.4.4",
+      "expected_sha256": "828639972716ed18833df7b659b32060591fe0eb625a8d34078920d33c2dc867",
+      "distribution": "https://codeload.github.com/libffi/libffi",
+      "extraction": "include/ffi.h.in and src/x86/ffitarget.h",
+      "status": "VERIFIED",
+      "acquisition_exit": 0,
+      "acquisition": "new download",
+      "actual_sha256": "828639972716ed18833df7b659b32060591fe0eb625a8d34078920d33c2dc867",
+      "actual_bytes": 574196,
+      "license_members": [
+        "libffi-3.4.4/LICENSE",
+        "libffi-3.4.4/LICENSE-BUILDTOOLS"
+      ],
+      "header_file_count": 0,
+      "required_headers": {},
+      "cache_path": "/tmp/p1-runtime2.BQRYcsVB/src/ffi.tar.gz"
+    }
+  ],
+  "data": {
+    "archives": [
+      [
+        "src/chromium-net.tar.gz",
+        "CACHE_COPY"
+      ],
+      [
+        "cpython-3.12.12.tar.gz",
+        "ACQUIRED"
+      ],
+      [
+        "src/glvnd.tar.gz",
+        "CACHE_COPY"
+      ],
+      [
+        "src/xorgproto.tar.gz",
+        "CACHE_COPY"
+      ],
+      [
+        "src/zlib.tar.gz",
+        "CACHE_COPY"
+      ],
+      [
+        "src/openssl.tar.gz",
+        "CACHE_COPY"
+      ],
+      [
+        "src/sqlite.tar.gz",
+        "CACHE_COPY"
+      ],
+      [
+        "src/sqlite-header.tar.gz",
+        "CACHE_COPY"
+      ],
+      [
+        "src/bzip.tar.gz",
+        "ACQUIRED"
+      ],
+      [
+        "src/xz.tar.gz",
+        "ACQUIRED"
+      ],
+      [
+        "src/ffi.tar.gz",
+        "ACQUIRED"
+      ]
+    ]
+  }
+}

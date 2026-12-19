@@ -1,0 +1,85 @@
+{
+  "archive_bytes": 188266850,
+  "archive_payload_sha256": "368d88711352b20b6068ba10c052ffe83cb03ba027ce6f48cb2c61d3c0dd5753",
+  "archive_record_sha256": "c0290dda8eb5964b3469ca488944018f6d0c651a3da99cceeb91d548e9c64833",
+  "archive_seq": 213,
+  "archive_sha256": "74caf5e34b66d9f3a429af689c1c7128daba1d8208df60e81106b115c00d6fca",
+  "filename": "triton-3.6.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+  "install_command_result": {
+    "auth_material_persisted": false,
+    "console_tail_substituted": false,
+    "install_arguments": [
+      "/tmp/p1-runtime2.BQRYcsVB/venv/bin/python",
+      "-IB",
+      "-m",
+      "pip",
+      "--isolated",
+      "install",
+      "--disable-pip-version-check",
+      "--no-cache-dir",
+      "--no-index",
+      "--no-deps",
+      "--require-hashes",
+      "--only-binary=:all:",
+      "--retries",
+      "1",
+      "--timeout",
+      "60",
+      "--find-links",
+      "/tmp/p1-runtime2.BQRYcsVB/.p1-wheel-install-4o5a2b3r/wheelhouse",
+      "-r",
+      "/tmp/p1-runtime2.BQRYcsVB/.p1-wheel-install-4o5a2b3r/requirements.txt"
+    ],
+    "pip_exit_code": 0,
+    "pip_output_bytes": 393,
+    "pip_output_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+    "pip_output_decoded_with_replacement": false,
+    "pip_output_redacted": false,
+    "pip_output_sha256": "4a9ab8a80b320430087b3fedd139859644cec999c473c240068e5cefc2ee46ca",
+    "pip_output_truncated": false,
+    "pip_policy": {
+      "direct_url_or_wheel_path_requirements": false,
+      "isolated": true,
+      "named_pins_only": true,
+      "no_deps": true,
+      "no_index": true,
+      "only_binary": true,
+      "private_find_links": true,
+      "require_hashes": true
+    },
+    "pre_install_space_check": {
+      "expansion_reserve_multiplier": 2,
+      "free_bytes": 8064765952,
+      "installation_expansion_reserve_bytes": 1338101390,
+      "reserved_free_bytes": 2143407758
+    },
+    "requirement_lines": [
+      "triton==3.6.0 --hash=sha256:74caf5e34b66d9f3a429af689c1c7128daba1d8208df60e81106b115c00d6fca"
+    ],
+    "requirements_sha256": "049a7bead8283de3707ae18c219523cc7489b0207b63b024a7c94e77fe0ab558",
+    "wheelhouse_removed_after_install": true
+  },
+  "install_verification": {
+    "install_source": "verified private --find-links wheelhouse",
+    "installed_pins": [
+      {
+        "direct_url_json_present": false,
+        "installed_name": "triton",
+        "installed_version": "3.6.0",
+        "pin": "triton==3.6.0"
+      }
+    ],
+    "target_interpreter": {
+      "compatible_tag_count": 987,
+      "implementation": "cpython",
+      "version": [
+        3,
+        12,
+        12
+      ]
+    }
+  },
+  "pin": "triton==3.6.0",
+  "status": "PASS",
+  "wheel_index": 107
+}

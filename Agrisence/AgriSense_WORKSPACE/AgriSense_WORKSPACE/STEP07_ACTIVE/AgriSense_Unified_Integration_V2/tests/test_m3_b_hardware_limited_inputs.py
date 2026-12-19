@@ -12,6 +12,7 @@ from datetime import datetime, timezone, timedelta
 
 import pytest
 from tests.g01_test_support import authenticated_client as TestClient  # GC-S06: real session, private allocation
+from tests import trusted_adapter_support
 from PIL import Image
 
 import api.app as api_module
@@ -33,7 +34,7 @@ def _client(tmp_path, monkeypatch):
     monkeypatch.setattr(api_module, "predictor", None)
     monkeypatch.setattr(api_module, "crop_router", None)
     monkeypatch.setattr(api_module, "models_loaded", False)
-    return TestClient(app)
+    return TestClient(app, headers=trusted_adapter_support.adapter_headers(monkeypatch))
 
 
 def _seq(client, farm="hw-lim", plot="plot", n=6, start=None):
@@ -152,7 +153,18 @@ def test_disease_monitor_works_when_climate_unavailable(tmp_path, monkeypatch):
     be constructed; disease inference still runs (separate scope)."""
     client = _client(tmp_path, monkeypatch)
     # No readings ingested — climate stays unavailable.
+    # A contentful frame: a uniform one is refused by the reviewed input-safety guard before
+    # inference, which is a different control from the one this test is about.
     img = Image.new("RGB", (1400, 900), (34, 120, 40))
+    pixels = []
+    for y in range(900):
+        for x in range(1400):
+            shift = (x * 110) // 1399
+            ripple = 22 if ((x // 40) + (y // 40)) % 2 else -15
+            pixels.append((max(0, min(255, 34 + shift + ripple)),
+                           max(0, min(255, 120 + shift // 2)),
+                           max(0, min(255, 40 + ripple))))
+    img.putdata(pixels)
     buf = io.BytesIO(); img.save(buf, format="JPEG"); img_bytes = buf.getvalue()
     req = {"environment": "greenhouse", "scenario": "monitor_existing_crop",
            "crop": "tomato", "stage": "vegetative",

@@ -1,0 +1,85 @@
+{
+  "archive_bytes": 79247133,
+  "archive_payload_sha256": "2b77dfb6e7e70b101b5df7cd922139f591934d28886505ad55c6a008249db7cf",
+  "archive_record_sha256": "c0270d41ecb2101df14f8382d0b080df4f2055f2794bc8830910b3312f01ce07",
+  "archive_seq": 133,
+  "archive_sha256": "54e3be8acbda657c51227379a657a706a4e88032ce4a070728a8d6531e7c9ffc",
+  "filename": "opencv_python-5.1.0.95-cp37-abi3-manylinux_2_28_x86_64.whl",
+  "install_command_result": {
+    "auth_material_persisted": false,
+    "console_tail_substituted": false,
+    "install_arguments": [
+      "/tmp/p1-runtime2.BQRYcsVB/venv/bin/python",
+      "-IB",
+      "-m",
+      "pip",
+      "--isolated",
+      "install",
+      "--disable-pip-version-check",
+      "--no-cache-dir",
+      "--no-index",
+      "--no-deps",
+      "--require-hashes",
+      "--only-binary=:all:",
+      "--retries",
+      "1",
+      "--timeout",
+      "60",
+      "--find-links",
+      "/tmp/p1-runtime2.BQRYcsVB/.p1-wheel-install-nxo2vaku/wheelhouse",
+      "-r",
+      "/tmp/p1-runtime2.BQRYcsVB/.p1-wheel-install-nxo2vaku/requirements.txt"
+    ],
+    "pip_exit_code": 0,
+    "pip_output_bytes": 396,
+    "pip_output_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+    "pip_output_decoded_with_replacement": false,
+    "pip_output_redacted": false,
+    "pip_output_sha256": "d211e5956c603f8cbea5e0d3ef7889d297ae2516ae02cc60fc295fbc1e3d3119",
+    "pip_output_truncated": false,
+    "pip_policy": {
+      "direct_url_or_wheel_path_requirements": false,
+      "isolated": true,
+      "named_pins_only": true,
+      "no_deps": true,
+      "no_index": true,
+      "only_binary": true,
+      "private_find_links": true,
+      "require_hashes": true
+    },
+    "pre_install_space_check": {
+      "expansion_reserve_multiplier": 2,
+      "free_bytes": 12295507968,
+      "installation_expansion_reserve_bytes": 602021910,
+      "reserved_free_bytes": 1407328278
+    },
+    "requirement_lines": [
+      "opencv-python==5.1.0.95 --hash=sha256:54e3be8acbda657c51227379a657a706a4e88032ce4a070728a8d6531e7c9ffc"
+    ],
+    "requirements_sha256": "895dacebee501667f8b1421d074582ed6deead965381bdc0486a6eb6ef7ec0bc",
+    "wheelhouse_removed_after_install": true
+  },
+  "install_verification": {
+    "install_source": "verified private --find-links wheelhouse",
+    "installed_pins": [
+      {
+        "direct_url_json_present": false,
+        "installed_name": "opencv-python",
+        "installed_version": "5.1.0.95",
+        "pin": "opencv-python==5.1.0.95"
+      }
+    ],
+    "target_interpreter": {
+      "compatible_tag_count": 987,
+      "implementation": "cpython",
+      "version": [
+        3,
+        12,
+        12
+      ]
+    }
+  },
+  "pin": "opencv-python==5.1.0.95",
+  "status": "PASS",
+  "wheel_index": 67
+}

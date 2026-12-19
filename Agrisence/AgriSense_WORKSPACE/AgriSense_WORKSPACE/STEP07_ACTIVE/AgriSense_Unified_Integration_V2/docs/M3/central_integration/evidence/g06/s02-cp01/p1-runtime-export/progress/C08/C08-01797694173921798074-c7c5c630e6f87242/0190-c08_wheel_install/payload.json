@@ -1,0 +1,85 @@
+{
+  "archive_bytes": 371261,
+  "archive_payload_sha256": "2a10fce0e99b42bf18ec6acc06bef5b8122604f80673435fefaebb245959123c",
+  "archive_record_sha256": "ba67450bd3ac890d3a6e221c1058594d3b1198e7c3173c20656671da39089893",
+  "archive_seq": 189,
+  "archive_sha256": "addeda51556dac7c1a2f14cda62db8b621cd12afba3091d03a96c72932387eab",
+  "filename": "rpds_py-2026.9.1-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+  "install_command_result": {
+    "auth_material_persisted": false,
+    "console_tail_substituted": false,
+    "install_arguments": [
+      "/tmp/p1-runtime2.BQRYcsVB/venv/bin/python",
+      "-IB",
+      "-m",
+      "pip",
+      "--isolated",
+      "install",
+      "--disable-pip-version-check",
+      "--no-cache-dir",
+      "--no-index",
+      "--no-deps",
+      "--require-hashes",
+      "--only-binary=:all:",
+      "--retries",
+      "1",
+      "--timeout",
+      "60",
+      "--find-links",
+      "/tmp/p1-runtime2.BQRYcsVB/.p1-wheel-install-5jbldkin/wheelhouse",
+      "-r",
+      "/tmp/p1-runtime2.BQRYcsVB/.p1-wheel-install-5jbldkin/requirements.txt"
+    ],
+    "pip_exit_code": 0,
+    "pip_output_bytes": 401,
+    "pip_output_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+    "pip_output_decoded_with_replacement": false,
+    "pip_output_redacted": false,
+    "pip_output_sha256": "f01c5106c3a4d87fbff59623f3c15f5941d8be9eb0a2f032f724137d5d7db55e",
+    "pip_output_truncated": false,
+    "pip_policy": {
+      "direct_url_or_wheel_path_requirements": false,
+      "isolated": true,
+      "named_pins_only": true,
+      "no_deps": true,
+      "no_index": true,
+      "only_binary": true,
+      "private_find_links": true,
+      "require_hashes": true
+    },
+    "pre_install_space_check": {
+      "expansion_reserve_multiplier": 2,
+      "free_bytes": 11670888448,
+      "installation_expansion_reserve_bytes": 2138088,
+      "reserved_free_bytes": 807444456
+    },
+    "requirement_lines": [
+      "rpds-py==2026.9.1 --hash=sha256:addeda51556dac7c1a2f14cda62db8b621cd12afba3091d03a96c72932387eab"
+    ],
+    "requirements_sha256": "9b1260870aebc928a22f9d0f2d56ab57fdbad78c75de9702bd6de1eee0f8706a",
+    "wheelhouse_removed_after_install": true
+  },
+  "install_verification": {
+    "install_source": "verified private --find-links wheelhouse",
+    "installed_pins": [
+      {
+        "direct_url_json_present": false,
+        "installed_name": "rpds-py",
+        "installed_version": "2026.9.1",
+        "pin": "rpds-py==2026.9.1"
+      }
+    ],
+    "target_interpreter": {
+      "compatible_tag_count": 987,
+      "implementation": "cpython",
+      "version": [
+        3,
+        12,
+        12
+      ]
+    }
+  },
+  "pin": "rpds-py==2026.9.1",
+  "status": "PASS",
+  "wheel_index": 95
+}
