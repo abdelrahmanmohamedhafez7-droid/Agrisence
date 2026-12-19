@@ -1,0 +1,37 @@
+GC-G02-S03-R2 — R1 evidence conservation
+
+ENTRY_HEAD: 6ea326ed87be2b5e2b1d3fefcc33f03ffe25bd5a
+R1 evidence directory: docs/M3/central_integration/evidence/g02/s03-r1 (15 tracked files)
+
+Method: the R1 packet is treated as immutable history. Two independent checks:
+  (1) every blob id below is the id recorded at ENTRY_HEAD, read with git ls-tree HEAD;
+  (2) the working tree diff for the whole directory is empty, so no R2 edit touched a
+      byte of it, and no R2 artifact was written inside it.
+
+check(2) git diff --stat HEAD -- docs/M3/central_integration/evidence/g02/s03-r1:
+  (empty)
+
+check(1) blob ids at ENTRY_HEAD:
+  aac96f4a95415b28401f96d06c498ef66f8ae067  docs/M3/central_integration/evidence/g02/s03-r1/R1_FINAL_ACCEPTANCE.md
+  8246e0f3667ef12f6a2de3196e36a0f0994cea1a  docs/M3/central_integration/evidence/g02/s03-r1/fingerprint-after.json
+  8246e0f3667ef12f6a2de3196e36a0f0994cea1a  docs/M3/central_integration/evidence/g02/s03-r1/fingerprint-before.json
+  13ecbb6803329ad07903dd6f82a49a25d687d2ad  docs/M3/central_integration/evidence/g02/s03-r1/junit-a06-native.xml
+  624e57981ddeec5ac6a8ae760bf375855168aa4c  docs/M3/central_integration/evidence/g02/s03-r1/junit-b07-native.xml
+  3acbb19c33c0273fd32b08d35625892144f8ecbc  docs/M3/central_integration/evidence/g02/s03-r1/junit-f02-native.xml
+  574f8f0f315ffaf80d2bcf9780821d2bdc8bdc25  docs/M3/central_integration/evidence/g02/s03-r1/junit-f02c-api-domain.xml
+  8c6c9a167cf8498784309a26f58646a5efdb2a65  docs/M3/central_integration/evidence/g02/s03-r1/junit-f04-native.xml
+  30628ab5e57d77e84052befa79251923f617dd57  docs/M3/central_integration/evidence/g02/s03-r1/junit-g01-native.xml
+  5073c16b1f804f70cac8d8f645f741cb92403c2d  docs/M3/central_integration/evidence/g02/s03-r1/junit-g02-native.xml
+  7c9932562ecbfbdfaf6a6254ac7976bc228a5247  docs/M3/central_integration/evidence/g02/s03-r1/junit-operational-soak.xml
+  6d41bd359816e9175fefaf16adbc5ca72629647c  docs/M3/central_integration/evidence/g02/s03-r1/measure_fingerprint.py
+  8f8997fcc2276ea4d5494a3acd4db2221836eab3  docs/M3/central_integration/evidence/g02/s03-r1/operational_soak.json
+  c6c1ebbf77e62d902874cd20a5dff720bea50a0d  docs/M3/central_integration/evidence/g02/s03-r1/publication_readback.txt
+  3a0b555954db5124ef22bba92b0cff0a8c90575b  docs/M3/central_integration/evidence/g02/s03-r1/run_regression.sh
+
+R2 artifacts are published only under docs/M3/central_integration/evidence/g02/s03-r2/.
+
+HISTORICAL (R1, not re-executed for R2):
+  - lane G/A/B/C/D/E/F: 1,223 passed, 4 skipped, 0 failed (see ../s03-r1/junit-*.xml)
+  - operational soak: 1 passed, 329.59 s (see ../s03-r1/operational_soak.json)
+  - A06: the literal 10-test S17-R2 selection, 10/10 (see ../s03-r1/junit-a06-native.xml)
+  total R1 accounting: 1,224 passed across seven lanes plus the soak

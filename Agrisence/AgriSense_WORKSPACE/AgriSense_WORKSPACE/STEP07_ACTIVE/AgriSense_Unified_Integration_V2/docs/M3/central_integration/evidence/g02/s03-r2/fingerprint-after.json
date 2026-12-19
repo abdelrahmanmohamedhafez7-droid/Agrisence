@@ -1,0 +1,13 @@
+{
+  "runtime": "/home/user/p1s17-runtime",
+  "broker": "/home/user/p1s17-broker",
+  "entries": 73340,
+  "fingerprint": "2fcde1483f6fc16b88b3dbe15521e4188fe1a294ddc4ad84a95ae408d300f860",
+  "broker_sha": "6a11eb95e7608c483f7dcb0cbec56bace32438074efbee982d179ca2c7e16449",
+  "plugin_sha": "9d3508b7ceab90cf8141f7c44545de1b3c00f807a7582c99a498c4e20b8cf316",
+  "paho_sha": "5a3f0f73b344541828586a90f79a6beecb8e4396d8b81064bc2920c1a853618a",
+  "paho_path": "/home/user/p1s17-broker/client/lib/python3.12/site-packages/paho/mqtt/client.py",
+  "interpreter": "/home/user/p1s17-runtime/venv/bin/python",
+  "prefix": "/home/user/p1s17-runtime/venv",
+  "base_prefix": "/home/user/p1s17-runtime/python312"
+}
