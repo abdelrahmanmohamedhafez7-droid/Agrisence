@@ -1,0 +1,82 @@
+{
+  "receipt": "G06-S02-R1 candidate publication",
+  "generated_utc": "2026-12-19T16:55:00Z",
+  "candidate": {
+    "commit": "1f8ef9b6f6b26c27b0f6efa4d6dd1be8aad5de9e",
+    "tree": "f387c28c879128978cb44c97ce87b52b9a8202b2",
+    "entry_commit": "c9ccaef69345d656193fb7208817292bb27f06ef",
+    "branch": "arena/92fe256e-agrisence"
+  },
+  "runtime": {
+    "prefix": "/tmp/p1-runtime2.BQRYcsVB",
+    "broker": "/tmp/p1-broker2.3Y2A5ydz",
+    "interpreter": "Python 3.12.12",
+    "fingerprint": "655e58005867282d77ee33927606e4fc2a85535b28417d4bceb20704ef309ba8",
+    "entry": "f2b79f4580686f2c9b71614b335bb06bd35d9e1f",
+    "contract": "52ac9491aa1e709b891ce701b1f5580450216942e6fc74d306a0109f6d6cc84a",
+    "persisted_in_git": false,
+    "reconstitution": "recover --cold (13.5 min) + fresh rebinding with its own fingerprint"
+  },
+  "results": {
+    "a06_canonical_selectors": {
+      "passed": 10,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "mandatory_set": {
+      "passed": 1028,
+      "failed": 0,
+      "skipped": 4
+    },
+    "adapter_credential_controls": {
+      "passed": 5
+    },
+    "boundary_safety_controls": {
+      "passed": 7
+    },
+    "cp02_corrected_controls": {
+      "passed": 38
+    },
+    "s02_affected_suite_reconciliation": {
+      "suites": 10,
+      "passed": 395,
+      "failed": 5,
+      "residual_classes": [
+        "R-1 router operation name (4)",
+        "R-2 error message text (1)"
+      ]
+    },
+    "skip_reasons": {
+      "G02_CAMPAIGN_SECONDS": 1,
+      "G02_SOAK_SECONDS": 1,
+      "G02_S03_R1_SOAK_SECONDS": 1,
+      "G02_S03_SOAK_SECONDS": 1
+    }
+  },
+  "not_qualified": [
+    "physical camera commissioning",
+    "hardware actuation",
+    "Flutter target integration",
+    "external push delivery (no provider)"
+  ],
+  "flags": {
+    "GATE_SW_ACCEPTED": false,
+    "GATE_FULL_ACCEPTED": false,
+    "TERM1_ACCEPTED": false,
+    "PHYSICAL_ENABLEMENT": false,
+    "G03_ACCEPTED": false,
+    "G04_ACCEPTED": false,
+    "G05_ACCEPTED": false,
+    "G06_ACCEPTED": false
+  },
+  "publication": {
+    "force_push_used": false,
+    "merge_used": false,
+    "deletions": false,
+    "refs": [
+      "refs/heads/arena/92fe256e-agrisence",
+      "refs/heads/arena/92fe256e-agrisense"
+    ]
+  }
+}
