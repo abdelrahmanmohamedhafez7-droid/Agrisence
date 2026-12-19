@@ -412,7 +412,7 @@ function renderSourceFailure(container, ctx) {
   recovery.type = "button";
   recovery.className = "button button--quiet";
   recovery.id = "return-to-mock";
-  recovery.textContent = "Switch to MOCK fixtures instead";
+  recovery.textContent = "Return to MOCK fixtures";
   recovery.addEventListener("click", () => resetToMock());
   container.appendChild(recovery);
 }

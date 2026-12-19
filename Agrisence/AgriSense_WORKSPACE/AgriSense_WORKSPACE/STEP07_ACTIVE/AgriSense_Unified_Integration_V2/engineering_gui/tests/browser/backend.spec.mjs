@@ -379,6 +379,79 @@ test.describe("Engineering Studio against the actual backend", () => {
     expect(recovered).not.toMatch(/backend unreachable/i);
   });
 
+  test("the studio does not poll: an idle view makes no further requests", async ({ page }) => {
+    await gotoStudio(page);
+    await enterSimulation(page);
+    const after = [];
+    page.on("request", (request) => {
+      if (new URL(request.url()).pathname.startsWith("/api/")) after.push(new URL(request.url()).pathname);
+    });
+    await page.waitForTimeout(8000);
+    // No timer, no interval, no background refresh: monitoring is request/response only.
+    expect(after).toEqual([]);
+  });
+
+  test("scope is the backend's decision: no client scope claim is ever sent", async ({ page }) => {
+    const urls = [];
+    page.on("request", (request) => urls.push(request.url()));
+    await gotoStudio(page);
+    await enterSimulation(page);
+    await page.waitForTimeout(800);
+    // /pump-simulation/operations narrows by the caller's authoritative scope server-side;
+    // sending farm/plot there would be client-side authority.
+    const pumpCalls = urls.filter((url) => url.includes("/pump-simulation/operations"));
+    expect(pumpCalls.length).toBeGreaterThan(0);
+    for (const url of pumpCalls) expect(url).not.toMatch(/[?&](farm|plot|scope)=/);
+    // Irrigagation/window reads do name a scope, and it must be the verified one.
+    const ventCalls = urls.filter((url) => url.includes("/vent-simulation/state"));
+    for (const url of ventCalls) expect(url).toMatch(/farm=Riverside&plot=p1/);
+  });
+
+  test("a device-authority route refuses a caller-supplied device header", async ({ request }) => {
+    const response = await request.post(`${STUDIO}/api/v1/readings`, {
+      data: { timestamp: new Date().toISOString(), features: {} },
+      headers: { "x-agrisense-device-node": "esp32-forged" }
+    });
+    expect([401, 403, 422]).toContain(response.status());
+    const body = await response.text();
+    expect(body).not.toMatch(/accepted/i);
+  });
+
+  test("the backend reset states its scope and only clears the readings buffer", async ({ page, request }) => {
+    await gotoStudio(page);
+    await enterSimulation(page);
+    await page.click('a[data-page-link="settings"]');
+    const panel = page.locator("section.card", { hasText: "Reset simulation state (backend)" });
+    const text = await panel.innerText();
+    expect(text).toMatch(/DELETE \/api\/v1\/readings/);
+    expect(text).toMatch(/not touched/i); // table headers are uppercased by CSS
+    expect(text).toMatch(/identity and authority store/);
+    await page.click("#reset-backend-simulation");
+    await expect(page.locator("#confirm-reset-backend-simulation")).toBeVisible();
+    await page.click("#confirm-reset-backend-simulation");
+    await page.waitForTimeout(1200);
+    const health = await (await request.get(`${STUDIO}/api/v1/health`)).json();
+    expect(health.buffered_readings).toBe(0);
+    // The durable side is untouched: the session still authenticates afterwards.
+    const me = await request.get(`${STUDIO}/api/v1/g01/me`);
+    expect(me.status()).toBe(200);
+  });
+
+  test("the studio writes nothing to browser storage", async ({ page }) => {
+    await gotoStudio(page);
+    await enterSimulation(page);
+    for (const p of PAGES) {
+      await page.click(`a[data-page-link="${p}"]`);
+      await page.waitForTimeout(120);
+    }
+    const storage = await page.evaluate(() => ({ local: { ...localStorage }, session: { ...sessionStorage } }));
+    // A6 reconciliation for this milestone: the studio introduces NO storage of its own.
+    // The only key is the adopted shell's theme preference, which is a display setting.
+    const keys = [...Object.keys(storage.local), ...Object.keys(storage.session)];
+    expect(keys.filter((key) => key !== "agrisense.theme" && !key.startsWith("agrisense.locale"))).toEqual([]);
+    expect(JSON.stringify(storage)).not.toMatch(/ses-|Bearer|token|farm|Riverside/i);
+  });
+
   test("no credential reaches browser code or browser storage", async ({ page }) => {
     await gotoStudio(page);
     await enterSimulation(page);
