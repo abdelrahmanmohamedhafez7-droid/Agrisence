@@ -1,0 +1,178 @@
+{
+  "a6_reconciliation": {
+    "attestations": 36,
+    "byte_store_counted_as_sqlite_open": false,
+    "campaign_opens_declared": 36,
+    "campaign_opens_observed": 36,
+    "observed_by_operation": {
+      "g01-admission-ordering": 4,
+      "g03-g02-camera-request-read": 10,
+      "g03-state-read": 17,
+      "g03-state-write": 5
+    },
+    "verdict_errors": [],
+    "verdict_ok": true
+  },
+  "artifacts": {
+    "A6_G03_RECONCILIATION_S02R1.json": {
+      "bytes": 22651,
+      "sha256": "4a1a1e5d7818fe7eafc394ac6c1f2099ef32e05da1de43f4ff8f6045de206afc"
+    },
+    "G03_S02R1_CHECKPOINT.md": {
+      "bytes": 4166,
+      "sha256": "e097986b414513bf6562c5e86d436b250cc6ac1eaea6ed969add252d60d275bc"
+    },
+    "G03_S02R1_LEDGER.md": {
+      "bytes": 11619,
+      "sha256": "a940f2ebe6eb9722d86d408f48d290c087afe132530f4cbfbba07d827fce7e3e"
+    },
+    "P6_AUDIT_S02R1.json": {
+      "bytes": 1301,
+      "sha256": "890a2685dec5f57eb363947185384e5e2874dd17feb9a9386c87122b335fd6f4"
+    },
+    "SUBJECT_MANIFEST_S02R1.json": {
+      "bytes": 8041,
+      "sha256": "95561b6d3386ee2153c8965f1d25f65dee514ce0a127ee4f8030c5a98635448c"
+    }
+  },
+  "branch": "arena/92fe256e-agrisense",
+  "canonical_a06": {
+    "blocker": {
+      "expected_executable": "/home/user/p1s17-runtime/python312/bin/python3.12",
+      "qualified_broker_present": false,
+      "qualified_runtime_present": false,
+      "recovery_procedure_authorized": false
+    },
+    "claim": "CANONICAL_A06_UNCLAIMED_QUALIFIED_RUNTIME_ABSENT",
+    "failures": 5,
+    "native_evidence_produced": false,
+    "satisfies_required_10_passed": false,
+    "selection": {
+      "f03_cp03_entry_A06_runtime_identity": "tests/test_f03_cp03_entry.py::test_A06_runtime_identity_is_the_qualified_one",
+      "f04_d40_a06_binding": "tests/test_f04_d40_a06_binding.py"
+    },
+    "substituted_or_weakened": false,
+    "tests": 10
+  },
+  "changed_controls": {
+    "g02_s02r1_camera_handoff": {
+      "errors": 0,
+      "failures": 0,
+      "junit_sha256": "d3b26b42d3444b81514f65b49952c8947351f2b51dcba319f6a466b842544956",
+      "tests": 18
+    },
+    "g02_s02r1_scheduler_store": {
+      "errors": 0,
+      "failures": 0,
+      "junit_sha256": "26fe9cce68609ff7e5d07b3e9a98e684a51dedaa65515a63d239cf5cc8ca7cc4",
+      "tests": 17
+    },
+    "g03_s02r1_a6": {
+      "errors": 0,
+      "failures": 0,
+      "junit_sha256": "cb376e68c5e00e2cda1cf570ede84ccafc9ef6088e49afb89aafe764d720a168",
+      "tests": 5
+    },
+    "g03_s02r1_durability": {
+      "errors": 0,
+      "failures": 0,
+      "junit_sha256": "ac2f27795e3ba10dce811065131cc52ce24dd656e143c06f25a133a7c0cb4663",
+      "tests": 10
+    },
+    "g03_s02r1_lifecycle": {
+      "errors": 0,
+      "failures": 0,
+      "junit_sha256": "4f8b67abcaa697a40588ca666555571d79e1821133abd8176c340ba3df157b8e",
+      "tests": 7
+    },
+    "g03_s02r1_projection": {
+      "errors": 0,
+      "failures": 0,
+      "junit_sha256": "34e17234dcff99f82600649821d68f5e71fca3bce186f4e577ac10b5dcaa6fab",
+      "tests": 8
+    }
+  },
+  "changed_controls_total": 65,
+  "claimed": {
+    "canonical_a06_claimed": false,
+    "model_qualification_claimed": false,
+    "physical_capture_claimed": false,
+    "physical_enablement": false
+  },
+  "force_push_used": false,
+  "junit": {
+    "canonical_f03_cp03_entry_A06_runtime_identity.xml": {
+      "sha256": "6b4555da7c29f1a4257aacb6ec31a53862d2a9e1936bd5d1ddd42f7b066b9f2b"
+    },
+    "canonical_f04_d40_a06_binding.xml": {
+      "sha256": "5a5223f357ed5d418cb5a4b741eef288dcb905e5ae6a6f47862cd01405015386"
+    },
+    "g02_s02r1_camera_handoff.xml": {
+      "sha256": "d3b26b42d3444b81514f65b49952c8947351f2b51dcba319f6a466b842544956"
+    },
+    "g02_s02r1_scheduler_store.xml": {
+      "sha256": "26fe9cce68609ff7e5d07b3e9a98e684a51dedaa65515a63d239cf5cc8ca7cc4"
+    },
+    "g03_s02r1_a6.xml": {
+      "sha256": "cb376e68c5e00e2cda1cf570ede84ccafc9ef6088e49afb89aafe764d720a168"
+    },
+    "g03_s02r1_durability.xml": {
+      "sha256": "ac2f27795e3ba10dce811065131cc52ce24dd656e143c06f25a133a7c0cb4663"
+    },
+    "g03_s02r1_lifecycle.xml": {
+      "sha256": "4f8b67abcaa697a40588ca666555571d79e1821133abd8176c340ba3df157b8e"
+    },
+    "g03_s02r1_projection.xml": {
+      "sha256": "34e17234dcff99f82600649821d68f5e71fca3bce186f4e577ac10b5dcaa6fab"
+    }
+  },
+  "preserved_evidence": {
+    "A06_NATIVE_QUALIFICATION.json": "cc52e28e5c2471f424ebeac9d02efaaf5f091f67aa571f819da4eb43c6302861",
+    "A06_NATIVE_QUALIFICATION_CP02.json": "8e4565d32f464b8d71c53127db4460f27535dc660f9dd7e162ec215aaf69ff8b",
+    "G03_S01_A6_QUALIFICATION.json": null,
+    "G03_S02_CHECKPOINT.md": "db06bad7f66026dfda3f16d098e2a9cdac5df72177d6c0aec783c04ab0ed7507",
+    "G03_S02_LEDGER.md": "7f0e882d328f181bdc14e8b26d7c5264622c7245a02b5b14950e50c38b5f6f97",
+    "P6_AUDIT_CP02.json": "890a2685dec5f57eb363947185384e5e2874dd17feb9a9386c87122b335fd6f4",
+    "PUBLICATION_RECEIPT_CP02.json": "c3bf33476af74634cd5ca53e0a0d4a6745ae3afabd4c835305eb0440bee56bad",
+    "SUBJECT_MANIFEST_CP02.json": "1e4b404edd5bee83315a2059d18eccb8f8c3b2874b8948e57ebb4206b7dd0380",
+    "junit_s02": {
+      "g02_s03_camera_handoff.xml": "1f293800d3e501b7eb5d67632fdb887a1846b1b05c975cdbbcec80e581f41c76",
+      "g02_store_contract.xml": "34149bbe19e6589e01309e5fcee4ef69b2086f5691fb81689841c137473272ef",
+      "g03_cp01_admission.xml": "38bd8e752040ca38fd62811db99bce4d19ba98dd33d3773103ec2de6a45dbaa2",
+      "g03_cp01_evidence.xml": "1d1eefffb9fe9b9f00d93358b806a942eccab6c5b9a9f788c9a2b033ffbfee43",
+      "g03_cp01_inference.xml": "73a94c24f3e6f703feaac7ae3b08ef97016a49184959835b73944cf5169dcdb7",
+      "g03_cp01_p6_audit.xml": "0b6836e16afb96f431e86a689767dd3b1de6ca91c76b7de3b3c4bd7113024596",
+      "g03_cp01_system.xml": "597cc74f429f3204273cb8c7a15fd93570a66c53fcd2b8860cb4c45e4396bfc5",
+      "g03_s02_authority_ordering.xml": "885862060be481c2e4325fab4dbddc4eed20d3a9685feb814431133464a80ef3",
+      "g03_s02_durability.xml": "e9b46429612da6aa26725ae31377ffcb000646f37560ba4585f5e74858efbf3a",
+      "g03_s02_model_runtime.xml": "e23c3070d819b6ff5ca79e486d43bf211f7eeeef796a7471f73d1823a04beb4c",
+      "g03_s02_projection.xml": "61974dec77cb1ae04884c8cd8bc37f6f2f778ec9cd48e4dd5e6eed96bb4f04f2",
+      "g03_s02_qualification.xml": "67be1a564a7c12459668b504d3106562b4927cc6f0461b3bf77a1b79e2f4c1b8"
+    }
+  },
+  "preserved_unchanged": true,
+  "previous_published_commit": "9a6c3e52f39bb4e548150390000640b4f0dac443",
+  "previous_published_tree": "ac50db005560555543c5a63bc0e704b857de0bfb",
+  "protocol": "g03-publication-receipt/1.0",
+  "protocol_subject": "GC-G03-S02-R1",
+  "publication_mode": "fast_forward_only",
+  "published_commit": "1da66730b8d3fad81665ea23ec7ddd583fe3d3e1",
+  "published_tree": "88910140b1b193cf14290e4f74735787d54474bd",
+  "readback": {
+    "all_present_at_origin": true,
+    "cp02_evidence_unchanged": true,
+    "method": "git fetch origin <published>:refs/g03/s02r1-published",
+    "readback_commit": "1da66730b8d3fad81665ea23ec7ddd583fe3d3e1",
+    "readback_tree": "88910140b1b193cf14290e4f74735787d54474bd",
+    "readback_tree_matches": true
+  },
+  "receipt_utc": "2026-12-19T11:35:07Z",
+  "status": {
+    "G01_ACCEPTED": true,
+    "G02_ACCEPTED": "TRUE_BOUNDED",
+    "G03_ACCEPTED": "FALSE_PENDING_CENTRAL_REVIEW",
+    "G04_STARTED": false
+  },
+  "tested_code_head": "5d62588e",
+  "tested_code_tree": "e1687c37cb7132c62ccfd97864153c5f795dd00d"
+}
