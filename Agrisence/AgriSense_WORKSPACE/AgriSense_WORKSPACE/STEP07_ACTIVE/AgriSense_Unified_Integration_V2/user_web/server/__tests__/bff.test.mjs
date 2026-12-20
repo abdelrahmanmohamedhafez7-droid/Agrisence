@@ -786,7 +786,11 @@ describe("the proxy carries the session and forwards the scope", () => {
     const body = await response.json();
     assert.equal(body.decision, "evaluated");
     assert.equal(body.provenance, "rule1_team_soil_analysis");
-    assert.deepEqual(body.recommendations, [{ crop: "tomato", score: 0.81 }]);
+    // CP05-D/E: the projection now also carries the name, rank, status and reasons the
+    // report and the journey page print; a farm answer without them yields nulls, not
+    // invented values.
+    assert.deepEqual(body.recommendations, [{ crop: "tomato", score: 0.81, name: null,
+      rank: null, status: null, reasons: [] }]);
     assert.deepEqual(body.refusals, []);
   });
 });
