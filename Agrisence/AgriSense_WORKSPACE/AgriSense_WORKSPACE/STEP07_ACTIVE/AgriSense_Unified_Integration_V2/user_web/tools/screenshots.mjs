@@ -41,7 +41,10 @@ const VIEWPORTS = {
 
 const SHOTS = [
   { name: "login", path: "/login", auth: false },
-  { name: "dashboard", path: "/overview", auth: true },
+  // The dashboard's scope is *selected*, never guessed: a global principal starts with no
+  // concrete farm, so the evidence run performs the same click a grower would.
+  { name: "dashboard", path: "/overview", auth: true, selectFirstPlace: true,
+    fullPage: true },
   { name: "journey-input", path: "/journeys", auth: true },
   { name: "camera", path: "/camera", auth: true },
   { name: "alerts", path: "/alerts", auth: true },
@@ -108,10 +111,18 @@ try {
 
         for (const shot of SHOTS) {
           await page.goto(`${origin}${shot.path}`, { waitUntil: "networkidle" });
+          if (shot.selectFirstPlace) {
+            const chip = page.locator(".chip").first();
+            if (await chip.count()) {
+              await chip.click();
+              await page.waitForLoadState("networkidle");
+              await page.waitForTimeout(600);
+            }
+          }
           // Wait for the shell to settle rather than screenshotting a spinner.
           await page.waitForTimeout(400);
           const file = join(out, `${slug([shot.name, locale, theme, viewportName])}.png`);
-          await page.screenshot({ path: file, fullPage: false });
+          await page.screenshot({ path: file, fullPage: Boolean(shot.fullPage) });
           const dir = await page.evaluate(() => document.documentElement.dir);
           const lang = await page.evaluate(() => document.documentElement.lang);
           note({ file, screen: shot.name, locale, theme, viewport: viewportName,

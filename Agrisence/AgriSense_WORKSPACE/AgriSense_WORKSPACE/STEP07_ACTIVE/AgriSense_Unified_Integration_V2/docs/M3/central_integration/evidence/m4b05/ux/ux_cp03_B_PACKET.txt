@@ -1,0 +1,94 @@
+UX-CP03-B — PROFESSIONAL FIELD DASHBOARD (real data, real states, real gaps)
+DECISION_ID: GC_M4_B05_UX_CP03_AUTHORIZATION_01
+Branch: arena/92fe256e-agrisense
+Basis: UX-CP03-A accepted sensor history (commit 6ba900d4)
+
+WHAT THE SCREEN IS
+The Overview page is now a working dashboard over the accepted-reading ledger, the pump
+simulation's own accounting and the ventilation state machine — read back through the BFF,
+which is the browser's only door. Farm, plot and the active crop are *selected*; the window is
+bounded; every value carries its unit, its source and its age.
+
+CHANGED FILES
+  user_web/src/pages/Overview.tsx            rewritten: selection, metrics, charts, control
+                                             loops, alerts, capture requests, honest absences
+  user_web/src/components/Chart.tsx          NEW gap-aware accessible time-series chart
+  user_web/src/api/contract.ts               Observation* / IrrigationStatusView / VentilationStatusView
+  user_web/src/api/client.ts                 observations(), irrigationStatus(), ventilationStatus()
+  user_web/src/components/ui.tsx             PillTone exported for typed tone maps
+  user_web/src/i18n/catalogue.ts             ~85 dashboard keys, English + Arabic
+  user_web/src/styles/app.css                dashboard, metric, chart, notice, facts styles
+  user_web/src/__tests__/dashboard.test.tsx  NEW 8 controls
+  user_web/server/bff.mjs                    /api/bff/irrigation/status, /api/bff/ventilation/status
+  user_web/server/__tests__/observations.test.mjs  +4 controls (17 total)
+  user_web/tools/screenshots.mjs             dashboard shot is full-page and selects a place
+                                             the way a grower does (no guessed scope)
+  scripts/ux_cp03/demo_feed.py               --reset-demo: removes only synthetic_demo rows and
+                                             clears the cadence buffer through the adapter boundary
+
+WHAT THE DASHBOARD SHOWS, AND HOW IT STAYS HONEST
+- Farm / plot selectors list what the farm itself reports (`GET /api/bff/farms`). The global
+  scope `*` is never rendered as a farm: a principal that holds `*` sees the real farms and
+  picks one. No scope is guessed.
+- Active crop is read from the crop sessions; "No active crop" when there is none.
+- Freshness is computed once, in the BFF, from the farm's own cadence
+  (`cadence.intervalMinutes`, `toleranceSeconds` from the backend's config) and the age of the
+  newest accepted point: FRESH / LATE / STALE / MISSING / UNKNOWN, with the age in words.
+- Every metric shows its unit from the ledger, and its source: a synthetic sample is labelled
+  "Demonstration data (synthetic)" even though its values arrived in the packet's own fields —
+  claiming "field sensor" beside a demonstration value would be the strongest kind of lie.
+- A cadence break is drawn as a break, with a shaded band and a sentence naming the gap in
+  minutes. The line is never joined across it.
+- Soil moisture and chemistry are shown as *absent*, with the reason: this farm reports no soil
+  probe in the accepted reading set. No gauge, no zero, no placeholder.
+- Air/light/CO2 have charts; outside weather is a separate block, labelled as provider data,
+  because it describes the weather and not the inside of the plot.
+- Irrigation reads the pump simulation's accounting (delivered/reserved/uncertain today, cycle
+  status, recorded operations) and says "Simulation only — no pump is commanded from this
+  notebook". Ventilation shows the domain's own words (`uninitialized`, `unknown`,
+  `unavailable`) and states that Window A and Window B are reported separately on the
+  ventilation screen.
+- Alerts and capture requests are read from their own routes; an empty list is said in words.
+
+LIVE READBACK (ux_cp03_B_live.txt, BFF 127.0.0.1:5198 -> farm 127.0.0.1:5197)
+  GET /api/bff/observations?farm=farm-a&plot=plot-1&hours=6
+    state=RECORDED count=64 cadence={6, 5 min, 6 s}
+    freshness={state: LATE, ageSeconds: 391, expectedIntervalSeconds: 300, ageReadings: 1.3}
+    irregular=true largestGapSeconds=2400 (the 40-minute demonstration outage)
+  GET /api/bff/irrigation/status -> recorded=true, simulated=true, physicalPumpCommand=false,
+    actuationEnabled=false, deliveredTodayMl=0, operationCount=0
+  GET /api/bff/ventilation/status -> state=uninitialized, reportedState=unknown,
+    positionTrusted=false, feedbackStatus=unavailable, issues=[]
+  hours=1000 -> 400; farm=*&plot=* -> 400 (refused before the farm is asked)
+
+SCREENSHOTS (real Chromium, real stack, docs/.../ux/screenshots)
+  64 PNG regenerated: 8 screens x {en, ar} x {light, dark} x {desktop 1440x900, mobile 390x844}
+  The dashboard is captured full-page, in both languages, both themes, both viewports:
+    dashboard-{en,ar}-{light,dark}-{desktop,mobile}.png
+  Each shot carries dir/lang and the last console entries in screenshots.json; the only console
+  output is the login screen's own 401 while signing in.
+
+TESTS (all green at this commit)
+  pytest tests/r1 tests/g04 tests/g01/test_route_coverage.py  216 passed
+  node --test server/__tests__/bff.test.mjs                   54 passed
+  node --test server/__tests__/bff_boundary.test.mjs          29 passed
+  node --test server/__tests__/observations.test.mjs          17 passed
+  vitest run                                                  42 passed (6 files)
+  tsc -b / vite build                                         clean / built
+
+FAILURES FOUND AND FIXED (not carried)
+  1. The load effect depended on a freshly-built scope object, so the page re-rendered into
+     "loading" forever. Fixed by memoising the scope on the two names.
+  2. Metric tiles labelled synthetic values "Field sensor" because provenance described the
+     payload path, not the sample's declaration. Fixed: a synthetic row is labelled synthetic.
+  3. A global principal (`*`) had no way to reach a farm from this page. Fixed by listing the
+     farm's own farms and plots as an explicit choice.
+  4. Two seeded demonstration series interleaved into one zig-zag because re-seeding appended a
+     second phase. Fixed in the tool (`--reset-demo`) by removing only `synthetic_demo` rows and
+     clearing the cadence buffer through the trusted adapter boundary — never another origin.
+
+FLAGS (unchanged)
+  TERM1_ACCEPTED=FALSE  GATE_SW_ACCEPTED=FALSE  GATE_FULL_ACCEPTED=FALSE  PHYSICAL_ENABLEMENT=FALSE
+
+NEXT
+  UX-CP03-C: climate / F-04 correction through the real unified workflow branch.

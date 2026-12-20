@@ -277,3 +277,95 @@ export type JourneyDeclaration = {
   greenhouse: GreenhouseAssumptions | null;
   observations: IndoorObservations | null;
 };
+
+/**
+ * UX-CP03-B: the dashboard's readings come from the accepted-reading ledger, through the BFF,
+ * and nowhere else. A point is a measurement the ingestion path accepted; the interface never
+ * fills a gap, smooths a curve or invents an endpoint.
+ */
+export type ObservationOrigin = "field_sensor" | "synthetic_demo" | "unspecified";
+export type FreshnessState = "FRESH" | "LATE" | "STALE" | "MISSING" | "UNKNOWN";
+
+export type ObservationPoint = {
+  observationId: string;
+  observedAtUtc: string;
+  receivedAtUtc: string | null;
+  sequence: number | null;
+  origin: ObservationOrigin;
+  values: Record<string, number>;
+  units: Record<string, string>;
+  /** Per value: `field_sensor` (the packet carried it) or `external_provider`. */
+  provenance: Record<string, string>;
+};
+
+export type ObservationHistoryView = {
+  contract: string | null;
+  scope: FarmScope;
+  window: { startUtc: string; endUtc: string; limit: number | null } | null;
+  state: "RECORDED" | "EMPTY";
+  count: number;
+  cadence: { requiredReadings: number; intervalMinutes: number; toleranceSeconds: number } | null;
+  freshness: {
+    state: FreshnessState;
+    ageSeconds: number | null;
+    expectedIntervalSeconds: number | null;
+    ageReadings: number | null;
+  };
+  irregular: boolean;
+  largestGapSeconds: number | null;
+  points: ObservationPoint[];
+  ledger: { count: number | null; firstObservedAtUtc: string | null; lastObservedAtUtc: string | null } | null;
+};
+
+/** `GET /irrigation/status` — the pump simulation's own accounting, as integers of millilitres. */
+export type IrrigationStatusView = {
+  scope: FarmScope;
+  recorded: boolean;
+  simulated: boolean | null;
+  physicalPumpCommand: boolean | null;
+  actuationEnabled: boolean | null;
+  accounting: {
+    today: string | null;
+    deliveredTodayMl: number | null;
+    reservedTodayMl: number | null;
+    uncertainTodayMl: number | null;
+    deliveredLifetimeMl: number | null;
+    currentCycleStatus: string | null;
+    currentCycleBudgetMl: number | null;
+    currentCycleUsageMl: number | null;
+    note: string | null;
+  } | null;
+  operationCount: number;
+  lastOperation: {
+    operationId: string | null;
+    state: string | null;
+    startedAtUtc: string | null;
+    endedAtUtc: string | null;
+  } | null;
+};
+
+/** `GET /ventilation/status` — the domain's own state words, passed through verbatim. */
+export type VentilationStatusView = {
+  scope: FarmScope;
+  assessedAtUtc: string | null;
+  state: {
+    state: string | null;
+    reportedState: string | null;
+    reportedQuality: string | null;
+    positionTrusted: boolean | null;
+    initializationConfirmed: boolean | null;
+    initializationTimestamp: string | null;
+    desiredState: string | null;
+    stateVersion: number | null;
+    awaitingReconciliation: boolean | null;
+    manualOverride: unknown;
+    activeVentilationReasons: unknown;
+  } | null;
+  fault: {
+    feedbackStatus: string | null;
+    feedbackFreshness: string | null;
+    communicationStatus: string | null;
+    suspectedActuatorJam: string | null;
+    issues: unknown[];
+  } | null;
+};

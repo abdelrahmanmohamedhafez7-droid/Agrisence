@@ -26,6 +26,7 @@ import math
 import os
 import sys
 import urllib.error
+import urllib.parse
 import urllib.request
 from datetime import datetime, timedelta, timezone
 
@@ -76,6 +77,45 @@ def series(hours: int, *, now: datetime, seed: int = 7) -> list[dict]:
     return readings
 
 
+def reset_demo_rows(farm: str, plot: str) -> int:
+    """Delete this scope's *demonstration* rows, and only those.
+
+    A demonstration set that is re-seeded twice interleaves two series, which reads as noise
+    on a chart. Clearing the labelled demo rows is an operator action on data the operator
+    put there; a row with any other origin is never deleted, by this tool or any other.
+    """
+    import sqlite3
+
+    database = os.environ.get("AGRISENSE_DB_PATH")
+    if not database:
+        raise SystemExit("AGRISENSE_DB_PATH must name the runtime database for --reset-demo")
+    connection = sqlite3.connect(database)
+    try:
+        cursor = connection.execute(
+            "DELETE FROM sensor_observations WHERE farm=? AND plot=? AND origin=?",
+            (farm.strip(), plot.strip(), ORIGIN))
+        connection.commit()
+        return cursor.rowcount
+    finally:
+        connection.close()
+
+
+def reset_cadence_buffer(base: str, token: str, farm: str, plot: str) -> bool:
+    """Ask the ingestion path to clear its in-memory cadence clock.
+
+    The ledger is the durable record; the six-sample buffer is a model input that only cares
+    about ordering. Seeding a demonstration day that starts *before* the buffer's newest
+    instant would otherwise be refused as a backwards step — correctly. This clears the
+    buffer through the same trusted adapter boundary the readings use, and says so.
+    """
+    query = urllib.parse.urlencode({"farm": farm, "plot": plot})
+    request = urllib.request.Request(
+        f"{base.rstrip('/')}/api/v1/readings?{query}", method="DELETE",
+        headers={"x-agrisence-trusted-adapter-token": token})
+    with urllib.request.urlopen(request, timeout=30) as response:
+        return response.status in (200, 204)
+
+
 def post(base: str, token: str, farm: str, plot: str, reading: dict) -> dict:
     body = json.dumps({**reading, "farm": farm, "plot": plot, "origin": ORIGIN}).encode()
     request = urllib.request.Request(
@@ -96,6 +136,10 @@ def main() -> int:
     parser.add_argument("--seed", type=int, default=7)
     parser.add_argument("--dry-run", action="store_true",
                         help="print the rows and send nothing")
+    parser.add_argument("--reset-demo", action="store_true",
+                        help="delete this scope's synthetic_demo rows before seeding, so a "
+                             "demonstration day is one series rather than two interleaved ones. "
+                             "Rows with any other origin are never touched.")
     args = parser.parse_args()
 
     token = os.environ.get("AGRISENSE_TRUSTED_ADAPTER_TOKEN", "")
@@ -103,6 +147,12 @@ def main() -> int:
         print("AGRISENSE_TRUSTED_ADAPTER_TOKEN is not set; the ingestion route will "
               "refuse the request (that refusal is the control working).", file=sys.stderr)
         return 2
+
+    if args.reset_demo:
+        removed = reset_demo_rows(args.farm, args.plot)
+        buffer_reset = reset_cadence_buffer(args.base, token, args.farm, args.plot)
+        print(json.dumps({"reset_demo_rows_removed": removed, "cadence_buffer_reset":
+                          buffer_reset, "farm": args.farm, "plot": args.plot}, indent=2))
 
     rows = series(args.hours, now=datetime.now(timezone.utc).replace(microsecond=0),
                   seed=args.seed)

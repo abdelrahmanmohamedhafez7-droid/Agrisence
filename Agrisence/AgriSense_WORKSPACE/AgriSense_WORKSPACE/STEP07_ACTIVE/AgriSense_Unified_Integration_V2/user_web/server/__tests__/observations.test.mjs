@@ -93,6 +93,34 @@ before(async () => {
         memberships: [{ farm: "farm-a", plot: "plot-1", role: "OPERATOR" }]
       });
     }
+    if (req.method === "GET" && req.url.startsWith("/api/v1/pump-simulation/accounting?")) {
+      return json(res, 200, { accounting: {
+        today: "2026-12-20", delivered_today_ml: 1200, reserved_today_ml: 300,
+        uncertain_today_ml: 0, delivered_lifetime_ml: 5400, current_cycle_status: "OPEN",
+        current_cycle_budget_ml: 9000, current_cycle_usage_ml: 1500,
+        cycle_note: "per-cycle quantities are not lifetime quantities"
+      } });
+    }
+    if (req.method === "GET" && req.url.startsWith("/api/v1/pump-simulation/operations?")) {
+      return json(res, 200, { operations: [{ operation_id: "op-1", state: "COMPLETED",
+        started_at: "2026-12-20T05:00:00Z", ended_at: "2026-12-20T05:04:00Z" }],
+        count: 1, simulated: true, physical_pump_command: false, actuation_enabled: false });
+    }
+    if (req.method === "GET" && req.url.startsWith("/api/v1/vent-simulation/state?")) {
+      return json(res, 200, {
+        status: "read", scope: { farm: "farm-a", plot: "plot-1" },
+        assessed_at: "2026-12-20T06:00:00Z",
+        state: { state: "uninitialized", reported_state: "unknown", reported_quality: "unknown",
+                 position_trusted: false, initialization_confirmed: false,
+                 initialization_timestamp: null, desired_state: null, state_version: 0,
+                 awaiting_reconciliation: false, manual_override: null,
+                 active_ventilation_reasons: null },
+        fault_assessment: { feedback_status: "unavailable",
+                            feedback_freshness: "not_established",
+                            communication_status: "unavailable",
+                            suspected_actuator_jam: "unknown", issues: [] }
+      });
+    }
     if (req.method === "GET" && req.url.startsWith("/api/v1/observations?")) {
       if (typeof nextAnswer === "function") return nextAnswer(req, res);
       return json(res, 200, answer([]));
@@ -253,5 +281,51 @@ describe("the history read", () => {
     });
     assert.equal(refused.status, 404);
     assert.equal(calls.filter((call) => call.url === "/api/v1/readings").length, 0);
+  });
+});
+
+describe("the dashboard's two control loops", () => {
+  it("reads irrigation accounting and its last operation", async () => {
+    const cookie = await session();
+    const response = await fetch(`${appOrigin}/api/bff/irrigation/status?farm=farm-a&plot=plot-1`,
+      { headers: { cookie } });
+    assert.equal(response.status, 200);
+    const body = await response.json();
+    assert.equal(body.accounting.deliveredTodayMl, 1200);
+    assert.equal(body.accounting.currentCycleStatus, "OPEN");
+    assert.equal(body.lastOperation.operationId, "op-1");
+    assert.equal(body.simulated, true);
+    assert.equal(body.physicalPumpCommand, false);
+    assert.equal(body.actuationEnabled, false);
+  });
+
+  it("refuses an irrigation read that names no place, without asking the farm", async () => {
+    const cookie = await session();
+    const before = calls.filter((call) => call.url?.includes("pump-simulation")).length;
+    const response = await fetch(`${appOrigin}/api/bff/irrigation/status?farm=farm-a`,
+      { headers: { cookie } });
+    assert.equal(response.status, 400);
+    assert.equal(calls.filter((call) => call.url?.includes("pump-simulation")).length, before);
+  });
+
+  it("passes the ventilation state words through unchanged", async () => {
+    const cookie = await session();
+    const response = await fetch(`${appOrigin}/api/bff/ventilation/status?farm=farm-a&plot=plot-1`,
+      { headers: { cookie } });
+    assert.equal(response.status, 200);
+    const body = await response.json();
+    assert.equal(body.state.state, "uninitialized");
+    assert.equal(body.state.reportedState, "unknown");
+    assert.equal(body.state.positionTrusted, false);
+    assert.equal(body.fault.feedbackStatus, "unavailable");
+    // Nothing is promoted: an uninitialised window does not become "closed" or "ok".
+    assert.equal(body.state.state.includes("closed"), false);
+  });
+
+  it("refuses a wildcard status read before the farm is asked", async () => {
+    const cookie = await session();
+    const response = await fetch(`${appOrigin}/api/bff/ventilation/status?farm=*&plot=*`,
+      { headers: { cookie } });
+    assert.equal(response.status, 400);
   });
 });

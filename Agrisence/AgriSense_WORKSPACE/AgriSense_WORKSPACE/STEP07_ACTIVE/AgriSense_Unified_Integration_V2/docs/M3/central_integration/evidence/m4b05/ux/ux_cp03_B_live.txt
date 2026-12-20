@@ -1,0 +1,100 @@
+UX-CP03-B dashboard live readback — 2026-12-20T00:54:58Z
+
+== GET /api/bff/observations?farm=farm-a&plot=plot-1&hours=6 (as the notebook reads it)
+{
+ "state": "RECORDED",
+ "count": 64,
+ "cadence": {
+  "requiredReadings": 6,
+  "intervalMinutes": 5,
+  "toleranceSeconds": 6
+ },
+ "freshness": {
+  "state": "LATE",
+  "ageSeconds": 391,
+  "expectedIntervalSeconds": 300,
+  "ageReadings": 1.3
+ },
+ "irregular": true,
+ "largestGapSeconds": 2400,
+ "firstPoint": {
+  "observationId": "obs-6060692e07ee4a488b1d",
+  "observedAtUtc": "2026-12-19T18:58:27Z",
+  "receivedAtUtc": "2026-12-20T00:53:27Z",
+  "sequence": 2,
+  "origin": "synthetic_demo",
+  "values": {
+   "CO2air": 479,
+   "Iglob": 0,
+   "Rain": 0,
+   "Rhair": 78.99,
+   "Rhout": 69.99,
+   "Tair": 18.29,
+   "Tout": 13.74,
+   "VentLee": 0,
+   "Ventwind": 0,
+   "Windsp": 1.94
+  },
+  "units": {
+   "CO2air": "ppm",
+   "Iglob": "W/m\u00b2",
+   "Rhair": "%RH",
+   "Rhout": "%RH",
+   "Tair": "\u00b0C",
+   "Tout": "\u00b0C"
+  },
+  "provenance": {
+   "CO2air": "field_sensor",
+   "Iglob": "field_sensor",
+   "Rain": "external_provider",
+   "Rhair": "field_sensor",
+   "Rhout": "external_provider",
+   "Tair": "field_sensor",
+   "Tout": "external_provider",
+   "VentLee": "field_sensor",
+   "Ventwind": "field_sensor",
+   "Windsp": "external_provider"
+  }
+ },
+ "lastPoint": {
+  "observationId": "obs-2a3b963b92a2497a985e",
+  "observedAtUtc": "2026-12-20T00:48:27Z",
+  "receivedAtUtc": "2026-12-20T00:53:27Z",
+  "sequence": 6,
+  "origin": "synthetic_demo",
+  "values": {
+   "CO2air": 485.6,
+   "Iglob": 0,
+   "Rain": 0,
+   "Rhair": 78.84,
+   "Rhout": 69.84,
+   "Tair": 18.7,
+   "Tout": 14.41,
+   "VentLee": 0,
+   "Ventwind": 0,
+   "Windsp": 2.56
+  },
+  "units": {
+   "CO2air": "ppm",
+   "Iglob": "W/m\u00b2",
+   "Rhair": "%RH",
+   "Rhout": "%RH",
+   "Tair": "\u00b0C",
+   "Tout": "\u00b0C"
+  },
+  "provenance": {
+   "CO2air": "field_sensor",
+   "Iglob": "field_sensor",
+   "Rain": "external_provider",
+   "
+
+== GET /api/bff/irrigation/status
+{"scope":{"farm":"farm-a","plot":"plot-1"},"recorded":true,"simulated":true,"physicalPumpCommand":false,"actuationEnabled":false,"accounting":{"today":"2026-12-20","deliveredTodayMl":0,"reservedTodayMl":0,"uncertainTodayMl":0,"deliveredLifetimeMl":0,"currentCycleStatus":null,"currentCycleBudgetMl":null,"currentCycleUsageMl":0,"note":"Current-cycle quantities are scoped to the active persisted cycle; lifetime quantities sum all cycles. Neither is conflated with uncertainty (fail/fail-confirm/timeout) amounts."},"operationCount":0,"lastOperation":null}
+
+== GET /api/bff/ventilation/status
+{"scope":{"farm":"farm-a","plot":"plot-1"},"assessedAtUtc":"2026-12-20T00:54:58.179728+00:00","state":{"state":"uninitialized","reportedState":"unknown","reportedQuality":"unknown","positionTrusted":false,"initializationConfirmed":false,"initializationTimestamp":null,"desiredState":null,"stateVersion":0,"awaitingReconciliation":false,"manualOverride":null,"activeVentilationReasons":null},"fault":{"feedbackStatus":"unavailable","feedbackFreshness":"not_established","communicationStatus":"unavailable","suspectedActuatorJam":"unknown","issues":[]}}
+
+== window bound: a 40-day window is refused by the farm
+hours=1000 -> 400
+== wildcard refused before the farm is asked
+{"detail":"a history read names one farm and one plot"}

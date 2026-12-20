@@ -52,8 +52,10 @@ export function Card({ children, className = "", ...rest }:
   return <section className={`card ${className}`.trim()} {...rest}>{children}</section>;
 }
 
+export type PillTone = "ok" | "warn" | "danger" | "info" | "muted";
+
 export function Pill({ tone = "muted", children }:
-  { tone?: "ok" | "warn" | "danger" | "info" | "muted"; children: ReactNode }) {
+  { tone?: PillTone; children: ReactNode }) {
   return (
     <span className={`pill pill--${tone}`}>
       <span className="dot" aria-hidden="true" />

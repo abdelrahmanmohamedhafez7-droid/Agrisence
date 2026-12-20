@@ -191,6 +191,20 @@ export const api = {
       `/alerts/${encodeURIComponent(alertId)}/resolve`,
       { method: "POST", body: JSON.stringify(version === null ? {} : { version }) }),
 
+  observations: (scope: { farm: string; plot: string }, hours: number) => {
+    const params = new URLSearchParams({ farm: scope.farm, plot: scope.plot,
+                                         hours: String(hours) });
+    return call<import("./contract").ObservationHistoryView>(`/observations?${params}`);
+  },
+  irrigationStatus: (scope: { farm: string; plot: string }) => {
+    const params = new URLSearchParams({ farm: scope.farm, plot: scope.plot });
+    return call<import("./contract").IrrigationStatusView>(`/irrigation/status?${params}`);
+  },
+  ventilationStatus: (scope: { farm: string; plot: string }) => {
+    const params = new URLSearchParams({ farm: scope.farm, plot: scope.plot });
+    return call<import("./contract").VentilationStatusView>(`/ventilation/status?${params}`);
+  },
+
   evaluateJourney: (body: unknown) =>
     call<import("./contract").JourneyAnswer>("/journeys", {
       method: "POST", body: JSON.stringify(body)

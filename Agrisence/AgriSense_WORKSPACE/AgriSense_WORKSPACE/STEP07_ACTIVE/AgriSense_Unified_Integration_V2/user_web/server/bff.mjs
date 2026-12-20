@@ -218,6 +218,12 @@ const ROUTES = [
   { method: "GET", pattern: /^\/api\/bff\/crops$/, query: [], auth: true, handler: "crops" },
   // UX-CP03-A: accepted sensor history. Read-only, and the only observation route a browser
   // can reach: the ingestion boundary stays device authority and is never proxied here.
+  // UX-CP03-B: the two control loops the dashboard summarises. Both are reads of the
+  // domain's own state; neither page can actuate anything from here.
+  { method: "GET", pattern: /^\/api\/bff\/irrigation\/status$/,
+    query: ["farm", "plot"], auth: true, handler: "irrigationStatus" },
+  { method: "GET", pattern: /^\/api\/bff\/ventilation\/status$/,
+    query: ["farm", "plot"], auth: true, handler: "ventilationStatus" },
   { method: "GET", pattern: /^\/api\/bff\/observations$/,
     query: ["farm", "plot", "hours", "start", "end", "limit"], auth: true,
     handler: "observations" },
@@ -808,6 +814,122 @@ export function createBff({
     });
   }
 
+  /** The concrete farm/plot a status read is about, or a 400 that says why. */
+  function statusScope(query) {
+    const params = new URLSearchParams(query.text ?? "");
+    const farm = (params.get("farm") ?? "").trim();
+    const plot = (params.get("plot") ?? "").trim();
+    if (!farm || !plot || farm === "*" || plot === "*") return null;
+    return { farm, plot };
+  }
+
+  /**
+   * Irrigation: what the domain has actually accounted for, and nothing more.
+   *
+   * The numbers are the pump simulation's own accounting (integers of millilitres as the
+   * domain reports them). Zero delivered is a real zero — it means no water was recorded,
+   * not that the farm is dry — so the page labels it rather than colouring it.
+   */
+  async function handleIrrigationStatus(req, res, session, id, query) {
+    const scope = statusScope(query);
+    if (!scope) {
+      return send(res, 400, { detail: "a status read names one farm and one plot" });
+    }
+    const params = new URLSearchParams(scope);
+    const [accounting, operations] = await Promise.all([
+      upstream(upstreamOrigin, `/api/v1/pump-simulation/accounting?${params}`,
+        { token: session.token }),
+      upstream(upstreamOrigin, `/api/v1/pump-simulation/operations?${params}`,
+        { token: session.token })
+    ]);
+    if (accounting.status === 401 || operations.status === 401) return revokedAnswer(res, id);
+    if (accounting.status === 403 || operations.status === 403) {
+      return send(res, 403, { detail: "this farm and plot are not in your scope" });
+    }
+    if (accounting.status !== 200 || !accounting.json) {
+      return send(res, accounting.status === 200 ? 503 : accounting.status,
+        { detail: accounting.json?.detail ?? "the irrigation record could not be read" });
+    }
+    const record = accounting.json.accounting ?? null;
+    const list = Array.isArray(operations.json?.operations) ? operations.json.operations : [];
+    const last = list.length ? list[list.length - 1] : null;
+    return send(res, 200, {
+      scope,
+      recorded: Boolean(record),
+      simulated: operations.json?.simulated ?? null,
+      physicalPumpCommand: operations.json?.physical_pump_command ?? null,
+      actuationEnabled: operations.json?.actuation_enabled ?? null,
+      accounting: record === null ? null : {
+        today: record.today ?? null,
+        deliveredTodayMl: record.delivered_today_ml ?? null,
+        reservedTodayMl: record.reserved_today_ml ?? null,
+        uncertainTodayMl: record.uncertain_today_ml ?? null,
+        deliveredLifetimeMl: record.delivered_lifetime_ml ?? null,
+        currentCycleStatus: record.current_cycle_status ?? null,
+        currentCycleBudgetMl: record.current_cycle_budget_ml ?? null,
+        currentCycleUsageMl: record.current_cycle_usage_ml ?? null,
+        note: record.cycle_note ?? null
+      },
+      operationCount: list.length,
+      lastOperation: last === null ? null : {
+        operationId: last.operation_id ?? last.operationId ?? null,
+        state: last.state ?? last.status ?? null,
+        startedAtUtc: last.started_at ?? last.startedAtUtc ?? null,
+        endedAtUtc: last.ended_at ?? last.endedAtUtc ?? null
+      }
+    });
+  }
+
+  /**
+   * Ventilation: the domain's own state words, passed through verbatim.
+   *
+   * `uninitialized` is the honest answer for a window that was never confirmed, and it is
+   * shown as the word the domain used. Nothing here becomes "closed", "off" or "ok".
+   */
+  async function handleVentilationStatus(req, res, session, id, query) {
+    const scope = statusScope(query);
+    if (!scope) {
+      return send(res, 400, { detail: "a status read names one farm and one plot" });
+    }
+    const params = new URLSearchParams(scope);
+    const result = await upstream(upstreamOrigin, `/api/v1/vent-simulation/state?${params}`,
+      { token: session.token });
+    if (result.status === 401) return revokedAnswer(res, id);
+    if (result.status === 403) {
+      return send(res, 403, { detail: "this farm and plot are not in your scope" });
+    }
+    if (result.status !== 200 || !result.json) {
+      return send(res, result.status === 200 ? 503 : result.status,
+        { detail: result.json?.detail ?? "the ventilation state could not be read" });
+    }
+    const state = result.json.state ?? null;
+    const fault = result.json.fault_assessment ?? null;
+    return send(res, 200, {
+      scope,
+      assessedAtUtc: result.json.assessed_at ?? null,
+      state: state === null ? null : {
+        state: state.state ?? null,
+        reportedState: state.reported_state ?? null,
+        reportedQuality: state.reported_quality ?? null,
+        positionTrusted: state.position_trusted ?? null,
+        initializationConfirmed: state.initialization_confirmed ?? null,
+        initializationTimestamp: state.initialization_timestamp ?? null,
+        desiredState: state.desired_state ?? null,
+        stateVersion: state.state_version ?? null,
+        awaitingReconciliation: state.awaiting_reconciliation ?? null,
+        manualOverride: state.manual_override ?? null,
+        activeVentilationReasons: state.active_ventilation_reasons ?? null
+      },
+      fault: fault === null ? null : {
+        feedbackStatus: fault.feedback_status ?? null,
+        feedbackFreshness: fault.feedback_freshness ?? null,
+        communicationStatus: fault.communication_status ?? null,
+        suspectedActuatorJam: fault.suspected_actuator_jam ?? null,
+        issues: Array.isArray(fault.issues) ? fault.issues.slice(0, 20) : []
+      }
+    });
+  }
+
   async function handleCrops(req, res, session, id) {
     const result = await upstream(upstreamOrigin, "/api/v1/profiles/crops",
       { token: session.token });
@@ -1118,6 +1240,12 @@ export function createBff({
         case "crops":
           if (!session) return send(res, 401, { detail: "no session" });
           return await handleCrops(req, res, session, id);
+        case "irrigationStatus":
+          if (!session) return send(res, 401, { detail: "no session" });
+          return await handleIrrigationStatus(req, res, session, id, query);
+        case "ventilationStatus":
+          if (!session) return send(res, 401, { detail: "no session" });
+          return await handleVentilationStatus(req, res, session, id, query);
         case "observations":
           if (!session) return send(res, 401, { detail: "no session" });
           return await handleObservations(req, res, session, id, query);
