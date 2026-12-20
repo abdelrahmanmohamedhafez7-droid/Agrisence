@@ -63,3 +63,29 @@ E  PDF reports, in-house Arabic shaping and bidi (no PDF stack available).
 B  Simulation Lab.
 F  UX cleanup.
 CP06 not started.
+
+PROGRESS AT THIS COMMIT (CP05-D + the CP05-C review findings)
+-------------------------------------------------------------
+D  delivered: the answer now carries the rules that ran and what each concluded, the model
+   lanes and their statuses, what the farm is still missing, what Rule 4 and the ventilation
+   controller said, and the limits the farm declares about its own science. Evidence:
+   cp05/journey-evidence.json (six canonical journeys + two labelled variants, real backend).
+   `pump_on` is never shown as `pump_command_sent`; a status the catalogue does not cover is
+   shown as the farm's quoted token, and a test fails the build if the backend introduces one
+   (src/__tests__/journeys-status.test.ts reads the evidence file).
+
+C  review findings closed: stale answers cleared on scope/stage/medium/window change; no
+   invented moisture; no silent open_field / stage / media substitution; upload idempotency
+   proven over HTTP across a crop-session change (tests/r1/test_ux_cp05_capture_idempotency.py).
+   Details: cp05/CP05-C-review-fixes.md.
+
+NOT YET DONE — the rest of this directive
+-----------------------------------------
+- The real-Chromium walkthrough of the two control pages (irrigation lifecycle, both windows)
+  was NOT performed in this pass. It belongs to the consolidated browser acceptance run.
+- CP05-E (bilingual printable report with graphs, Arabic shaping, pagination) is NOT started;
+  /reports is still a placeholder.
+- CP05-B (Simulation Lab) is NOT started; /simulation is still a placeholder.
+- CP05-F (matrix, localization sweep, responsive/theme/navigation polish) is NOT started,
+  beyond the status-word coverage already enforced for the journey answer.
+- No consolidated regression run and no consolidated completion packet yet.
