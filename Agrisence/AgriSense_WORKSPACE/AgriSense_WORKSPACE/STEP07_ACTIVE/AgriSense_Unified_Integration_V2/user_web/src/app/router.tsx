@@ -7,7 +7,7 @@ import { useCallback, useEffect, useState } from "react";
  */
 export const ROUTES = [
   "/overview", "/journeys", "/camera", "/irrigation", "/ventilation",
-  "/simulation", "/alerts", "/reports", "/settings"
+  "/simulation", "/alerts", "/reports", "/settings", "/setup"
 ] as const;
 
 export type Route = (typeof ROUTES)[number];

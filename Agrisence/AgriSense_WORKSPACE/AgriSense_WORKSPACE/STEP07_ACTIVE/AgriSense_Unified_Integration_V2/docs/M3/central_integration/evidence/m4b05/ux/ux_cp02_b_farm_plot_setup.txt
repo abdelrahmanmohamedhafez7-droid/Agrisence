@@ -1,0 +1,167 @@
+UX-CP02-B — THE FARM, THE PLOT AND THE GREENHOUSE, DESCRIBED ONCE
+Centre: UX-CP02 · branch arena/92fe256e-agrisense · base 8a6b30ad (CP02-A)
+Status: feature evidence. The P0 corrections and CP02-A are separately committed.
+
+1. THE GAP, STATED EXACTLY
+--------------------------
+A membership has always named a farm by string (`g01_memberships(farm, plot, role)`), and a
+crop session likewise (`g01_crop_sessions(farm, plot, crop)`). Nothing owned those names:
+there was no farm row, no label, no time zone, no plot list, and no greenhouse structure
+anywhere in the system. The notebook's `/api/bff/context` therefore sent
+`farms: [{id: "farm-a", label: "farm-a"}]` — the identifier dressed up as a name — and
+`crops: []` with the comment "there is no crop-catalogue route on this host", which was
+untrue: `/api/v1/profiles/crops` has been there all along.
+
+Two of the CP02 acceptance items are exactly this: *farm/plot/greenhouse/crop setup* and
+*greenhouse characteristics*. Neither can be built in the frontend. A page that invents a
+farm name is a second source of truth for tenancy, and a page that stores a ventilation
+capacity in `localStorage` has put a scientific input outside the farm.
+
+2. WHO OWNS IT, AND WHY G01
+---------------------------
+Memberships, sessions, devices, crop sessions and the audit chain are G01's. The farm is the
+thing a membership is *about*; the plot is where a crop session happens. Putting the record
+anywhere else would split tenancy across two allocations. So the record is G01's, additive,
+in the same SQLite authority file, and it is a **description** — it never grants access.
+Membership rows remain the only grant, and both new write routes re-derive the actor's
+permission per farm inside the same `BEGIN IMMEDIATE` that writes.
+
+3. WHAT WAS ADDED
+-----------------
+Schema (version 8, forward-only, body entirely `CREATE TABLE IF NOT EXISTS`):
+  * `g01_farms(farm_id PK, label, timezone, characteristics_json, created_at, created_by,
+    updated_at, revision)` — a farm's own record.
+  * `g01_plots(farm_id, plot_id, label, environment CHECK IN ('open_field','greenhouse'),
+    characteristics_json, created_at, created_by, updated_at, revision,
+    PK(farm_id, plot_id), FK farm)` — a plot, and for a greenhouse its declared structure.
+  An existing version-7 allocation gains the two tables in place and keeps every row; older
+  builds refuse a version-8 file, which is the forward-only rule the authority already states.
+
+Domain (`services/g01/identity.py`):
+  * `upsert_farm(actor, farm_id, label, timezone_name, expected_revision, characteristics)`
+    — owner-only (`membership:manage` on `*`), audited `farm.create` / `farm.update`.
+  * `upsert_plot(actor, farm_id, plot_id, label, environment, characteristics,
+    expected_revision)` — authorized by the farm's own `crops:write`, so a farm Operator may
+    describe their plots while an actor from another farm learns only that the farm is not in
+    their scope. Audited `plot.create` / `plot.update`.
+  * `farms(actor)` — every farm the actor may see. A membership that names a farm with **no
+    record** is reported `described: false, label: null, revision: null, plots: []`. That is
+    the whole point: the gap is visible instead of prettified.
+  * `_entity_id` refuses `*` (the global lane is not a farm), empty ids, over-long ids and
+    separators. `_validated_characteristics` keeps only the fields that belong to the chosen
+    environment, drops a field the grower left blank, and rejects a negative number.
+
+Routes (all classified in `route_policy.py`; census 92 → 95, HUMAN_AUTHENTICATED 44 → 47):
+  * `GET  /api/v1/g01/farms`
+  * `PUT  /api/v1/g01/farms/{farm_id}`                        (409 on a stale revision)
+  * `PUT  /api/v1/g01/farms/{farm_id}/plots/{plot_id}`
+  Handler-level refusals are mapped deliberately: `CONFLICT_REVISION` → 409, a membership
+  refusal → 403 with one uniform sentence, anything else → 422.
+
+Notebook (thin, by design):
+  * BFF `GET /api/bff/farms`, `PUT /api/bff/farms/:id`, `PUT /api/bff/farms/:id/plots/:plot`.
+    The BFF validates shape only (environment ∈ {open_field, greenhouse}, revision is an
+    integer, characteristics is an object, no unknown field) and *forwards*; it never decides
+    a permission and never fills a blank. `/api/bff/farms/:id/plots/:p` needed the boundary to
+    carry two route parameters, which it now does with the same per-parameter id validation
+    (`ENCODED_SEPARATOR`, `ROUTE_ID`) — so `%2A` is a 404 at the boundary, not a wildcard.
+  * BFF `GET /api/bff/crops` — the real catalogue from `/api/v1/profiles/crops`, including
+    disabled crops (marked disabled, not hidden).
+  * BFF `GET /api/bff/crop-sessions?farm&plot`, `POST /api/bff/crop-sessions`,
+    `POST /api/bff/crop-sessions/:id/close`.
+  * `/api/bff/context` now carries the record: real labels, real environments, and the crop
+    list. `degraded` names whichever part the farm did not answer (`farm records`,
+    `crop catalogue`) instead of silently showing nothing.
+  * `src/pages/Setup.tsx` — a real Farm setup screen at `/setup` (Farm controls nav): describe
+    a farm, describe a plot, choose greenhouse structure fields (ventilation type and
+    capacity, window area, heat load, roof coverage, wind shield, insulation, controls), start
+    and end a crop on a plot. It states in one line that the structure is *declared, not
+    measured*, and leaves blank fields blank.
+
+4. CONTROLS
+-----------
+Backend `tests/r1/test_ux_cp02_setup.py` (14, real app + real authority + real SQLite):
+  owner describes a farm → readable, revision 1 · a member without a record sees the farm
+  reported `described:false` with null label/revision and no plots · an undescribed farm
+  carries nulls, not invented values · a greenhouse plot keeps its characteristics · an
+  open-field plot refuses a greenhouse field (`ventilation_type is not a open_field
+  characteristic`) · an unknown environment is refused · `*` is refused as a farm and as a
+  plot · describing a farm is not a membership: an Operator may not write farm-a **and** gets
+  the identical refusal for farm-b, which it cannot even see · a plot needs an existing farm
+  (`FARM_UNKNOWN`) · a stale revision is a 409, and the row still holds the newer label ·
+  every route needs a session · unknown fields are refused · the rows are persisted and the
+  audit chain holds `farm.create`/`plot.create`/`plot.update` with `outcome: allowed` · a
+  blank characteristic is absent, not zero.
+
+BFF `server/__tests__/bff.test.mjs` (11 new, 50 total): undescribed farm reported as such ·
+farm write forwarded byte-for-byte (`{label, timezone_name, expected_revision}`) and the new
+revision returned · stale revision → one actionable sentence · the farm's 403 repeated without
+naming whose farm it is · unknown field refused with **zero** upstream calls · greenhouse write
+keeps only filled characteristics · unknown environment refused before any upstream call ·
+catalogue listed, disabled crop included · crop sessions filtered by the plot asked for ·
+start and close (and the reason reaches the farm) · the session context carries labels,
+environments and the crop list with `degraded: null`.
+
+5. NEGATIVE CONTROL (the controls are not vacuous)
+--------------------------------------------------
+Against a version-7 allocation without the migration — the state the previous commit runs in
+— the same probe answered, verbatim:
+
+  INFO: "GET /api/v1/g01/farms HTTP/1.1" 500 Internal Server Error
+  sqlite3.OperationalError: no such table: g01_farms
+  INFO: "PUT /api/v1/g01/farms/farm-a HTTP/1.1" 500 Internal Server Error
+  sqlite3.OperationalError: no such table: g01_farms
+
+and the first probe at 8a6b30ad answered `404 {"detail":"Not Found"}` for `GET farms`,
+`PUT farm-a` and `PUT plot-1`. So the tests fail without this work, the migration is what makes
+the tables exist on an existing allocation, and the page cannot show data that is not there.
+
+6. REAL TRANSCRIPT (ux_cp02_bprobe_real_setup.txt — notebook → G01, live stack)
+------------------------------------------------------------------------------
+  SIGN IN owner -> 200; operator -> 200
+  GET farms (owner, before) -> 200 {"count":0,"farms":[]}
+  PUT farm-a (owner) -> 200 {"farm":"farm-a","label":"North field","timezone":"Africa/Cairo",
+                             "described":true,"revision":1,"role":"OWNER","plots":[]}
+  PUT plot-1 greenhouse (owner) -> 200 {"environment":"greenhouse","revision":1,
+      "characteristics":{"ventilation_capacity_m3_h":18000,"ventilation_type":"ridge",
+                         "wind_shield_installed":true,"window_area_sqm":42.5}}
+  GET farms (owner, after) -> 200 {"count":1,"farms":[{"farm":"farm-a","label":"North field",
+      ..., "plots":[{"plot":"plot-1","label":"House 1","environment":"greenhouse", ...}]}]}
+  PUT farm-a (operator) -> 403 {"detail":"you may not change this farm"}
+  PUT farm '*' (owner) -> 404 {"detail":"not found"}
+  POST crop-session tomato on farm-a/plot-1 -> 200 {"cropSessionId":"cs_6c8c2283…",
+                                                    "status":"ACTIVE"}
+  GET crop-sessions?farm=farm-a&plot=plot-1 -> 200 (three rows, old ones ENDED)
+  GET context (operator) -> 200 {"farms":[{"id":"farm-a","label":"North field",
+      "described":true,"environment":"greenhouse","plots":[{"id":"plot-1","label":"House 1",
+      "environment":"greenhouse"}]}], "crops":[16 crops], "degraded":null}
+  POST close -> 200 {"status":"ENDED"}
+
+Two things in that transcript are the point: the owner's earlier list was empty because no
+farm had a record yet (nothing was invented for farm-a while the membership existed), and the
+Operator's write was refused with the same sentence it would get for any farm outside its
+memberships.
+
+7. SUITES
+---------
+  pytest tests/r1/test_ux_cp02_setup.py           : 14 passed
+  pytest tests/r1 tests/g04                       : 185 passed  (was 162; +14 setup, +9 account)
+  pytest tests/g01 (incl. backup/migration suites) : 376 passed, 20 skipped
+  server/__tests__/bff.test.mjs                   : 50 passed
+  server/__tests__/bff_boundary.test.mjs          : 29 passed
+  user_web vitest                                 : 30 passed; tsc -b clean; vite build clean
+
+8. LIMITS / NOT CLAIMED
+-----------------------
+  - The greenhouse characteristics are what the grower declared. They are stored, shown back
+    verbatim, and read as assumptions. Nothing here measures a greenhouse, and no model
+    claim follows from having a number in a field.
+  - There is no delete: a farm or plot record is created and edited. Removing a farm that
+    memberships and crop sessions still name is a domain decision for Central, not a
+    unilateral button, so it is not offered.
+  - The record does not create tenancy. A farm with a record and no membership is visible to
+    nobody but the global owner, and no route lets the notebook mint a membership.
+  - Crops come from the farm's catalogue; the notebook cannot add one. A crop that exists in
+    the model registry but not in the profile catalogue is not offered.
+  - Time zone is displayed to the grower and stored on the record. All timestamps remain UTC
+    on the wire.

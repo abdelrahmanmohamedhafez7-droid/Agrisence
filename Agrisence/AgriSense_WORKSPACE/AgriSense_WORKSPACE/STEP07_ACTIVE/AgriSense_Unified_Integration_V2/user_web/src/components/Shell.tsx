@@ -20,7 +20,8 @@ const WORK: NavEntry[] = [
 const FARM: NavEntry[] = [
   { route: "/irrigation", labelKey: "nav.irrigation", icon: "droplet" },
   { route: "/ventilation", labelKey: "nav.ventilation", icon: "wind" },
-  { route: "/simulation", labelKey: "nav.simulation", icon: "flask" }
+  { route: "/simulation", labelKey: "nav.simulation", icon: "flask" },
+  { route: "/setup", labelKey: "nav.setup", icon: "gear" }
 ];
 
 const ACCOUNT: NavEntry[] = [

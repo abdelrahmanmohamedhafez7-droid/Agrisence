@@ -203,7 +203,23 @@ const ROUTES = [
     handler: "alertAction", action: "resolve" },
 
   { method: "POST", pattern: /^\/api\/bff\/journeys$/, query: [], auth: true,
-    handler: "journey", maxBody: 64 * 1024 }
+    handler: "journey", maxBody: 64 * 1024 },
+
+  // UX-CP02-B: the farm and plot record, and the crop session that lives on a plot. The
+  // notebook may describe a farm it holds a membership on; it may not create one it has no
+  // membership on, and G01 decides both.
+  { method: "GET", pattern: /^\/api\/bff\/farms$/, query: [], auth: true, handler: "farms" },
+  { method: "PUT", pattern: /^\/api\/bff\/farms\/([^/]+)$/, query: [], auth: true,
+    handler: "farm", maxBody: 4 * 1024 },
+  { method: "PUT", pattern: /^\/api\/bff\/farms\/([^/]+)\/plots\/([^/]+)$/, query: [],
+    auth: true, handler: "plot", maxBody: 8 * 1024 },
+  { method: "GET", pattern: /^\/api\/bff\/crops$/, query: [], auth: true, handler: "crops" },
+  { method: "GET", pattern: /^\/api\/bff\/crop-sessions$/, query: ["farm", "plot"], auth: true,
+    handler: "cropSessions" },
+  { method: "POST", pattern: /^\/api\/bff\/crop-sessions$/, query: [], auth: true,
+    handler: "cropSession", maxBody: 4 * 1024 },
+  { method: "POST", pattern: /^\/api\/bff\/crop-sessions\/([^/]+)\/close$/, query: [],
+    auth: true, handler: "cropSessionClose", maxBody: 4 * 1024 }
 ];
 
 const DECLARED_METHODS = new Map();
@@ -484,21 +500,304 @@ export function createBff({
     if (me.status === 401) return revokedAnswer(res, id);
     if (me.status !== 200 || !me.json) return send(res, 503, { detail: "the farm is unavailable" });
     const memberships = me.json.memberships ?? [];
+    // The farm's own record, when it has one. The membership is the authority; the record is
+    // only a description, and a farm without one keeps `label: null` rather than its id
+    // dressed up as a name.
+    const record = await upstream(upstreamOrigin, "/api/v1/g01/farms", { token: session.token });
+    const described = new Map();
+    if (record.status === 200 && record.json) {
+      for (const row of record.json.farms ?? []) described.set(row.farm, row);
+    }
     const farms = new Map();
     for (const row of memberships) {
       if (row.farm === "*") continue;
       if (!farms.has(row.farm)) farms.set(row.farm, new Set());
       if (row.plot) farms.get(row.farm).add(row.plot);
     }
+    for (const [farm, row] of described) {
+      if (!farms.has(farm)) farms.set(farm, new Set());
+      // A membership covering the whole farm sees every plot the farm describes; a
+      // plot-only membership sees only its own plot.
+      if (memberships.some((row2) => row2.farm === farm && !row2.plot)) {
+        for (const plot of row.plots ?? []) farms.get(farm).add(plot.plot);
+      }
+    }
+    const catalogue = await upstream(upstreamOrigin, "/api/v1/profiles/crops",
+      { token: session.token });
+    // Readiness is reported, not assumed: when either description is missing the notebook
+    // is told which part is degraded and shows what it does have.
+    const degraded = [];
+    if (record.status !== 200) degraded.push("farm records");
+    if (catalogue.status !== 200) degraded.push("crop catalogue");
     return send(res, 200, {
-      farms: [...farms.entries()].map(([farm, plots]) => ({
-        id: farm, label: farm,
-        plots: [...plots].map((plot) => ({ id: plot, label: plot }))
-      })),
-      // There is no crop-catalogue route on this host; an empty list is honest, a
-      // guessed one would not be.
-      crops: [],
-      degraded: null
+      farms: [...farms.entries()].map(([farm, plots]) => {
+        const row = described.get(farm);
+        const labels = new Map((row?.plots ?? []).map((plot) => [plot.plot, plot.label]));
+        return {
+          id: farm,
+          label: row?.label ?? null,
+          described: row?.described === true,
+          environment: (row?.plots ?? []).find((plot) => plot.environment)?.environment ?? null,
+          plots: [...plots].map((plot) => ({
+            id: plot,
+            label: labels.get(plot) ?? null,
+            environment: (row?.plots ?? []).find((entry) => entry.plot === plot)
+              ?.environment ?? null
+          }))
+        };
+      }),
+      crops: catalogue.status === 200
+        ? (catalogue.json.crops ?? []).filter((row) => row.enabled !== false)
+          .map((row) => ({ id: String(row.id ?? ""), label: row.display_name ?? row.id }))
+        : [],
+      degraded: degraded.length ? degraded.join(", ") : null
+    });
+  }
+
+  /** Read a small JSON object body, refusing anything that is not one. */
+  async function readObject(req, limit, allowed) {
+    let parsed;
+    try {
+      const raw = await readBody(req, limit);
+      parsed = JSON.parse(raw.toString("utf8") || "{}");
+    } catch (error) {
+      if (error.code === "BODY_TOO_LARGE") return { tooLarge: true };
+      return { invalid: "the request body is not JSON" };
+    }
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+      return { invalid: "the request body is not an object" };
+    }
+    const unknown = Object.keys(parsed).filter((key) => !allowed.includes(key));
+    if (unknown.length) return { invalid: `the request carries no such field: ${unknown[0]}` };
+    return { body: parsed };
+  }
+
+  function farmView(row) {
+    // A farm the authority has no record for is still a real farm this account holds a
+    // membership on. `label: null` says exactly that; nothing here invents a name.
+    return {
+      farm: String(row.farm ?? ""),
+      label: row.label ?? null,
+      timezone: row.timezone ?? null,
+      described: row.described === true,
+      revision: typeof row.revision === "number" ? row.revision : null,
+      role: row.role ?? null,
+      characteristics: row.characteristics ?? {},
+      plots: (row.plots ?? []).map((plot) => ({
+        plot: String(plot.plot ?? ""),
+        label: plot.label ?? null,
+        environment: plot.environment ?? null,
+        revision: typeof plot.revision === "number" ? plot.revision : null,
+        characteristics: plot.characteristics ?? {}
+      }))
+    };
+  }
+
+  async function handleFarms(req, res, session, id) {
+    const result = await upstream(upstreamOrigin, "/api/v1/g01/farms", { token: session.token });
+    if (result.status === 401) return revokedAnswer(res, id);
+    if (result.status !== 200 || !result.json) {
+      return send(res, result.status === 200 ? 503 : result.status,
+        { detail: result.json?.detail ?? "the farm did not answer" });
+    }
+    return send(res, 200, {
+      count: Array.isArray(result.json.farms) ? result.json.farms.length : 0,
+      farms: (result.json.farms ?? []).map(farmView)
+    });
+  }
+
+  async function handleFarmWrite(req, res, session, id, farm) {
+    const read = await readObject(req, 4 * 1024, ["label", "timezoneName", "timezone_name",
+      "expectedRevision", "expected_revision"]);
+    if (read.tooLarge) return send(res, 413, { detail: "the request body is too large" });
+    if (read.invalid) return send(res, 400, { detail: read.invalid });
+    const { body } = read;
+    if (typeof body.label !== "string" || !body.label.trim()) {
+      return send(res, 400, { detail: "a farm needs a label" });
+    }
+    const timezone = body.timezoneName ?? body.timezone_name ?? "UTC";
+    if (typeof timezone !== "string") return send(res, 400, { detail: "the timezone is not text" });
+    const revision = body.expectedRevision ?? body.expected_revision ?? null;
+    if (revision !== null && (!Number.isInteger(revision) || revision < 0)) {
+      return send(res, 400, { detail: "the expected revision is not a revision number" });
+    }
+    const result = await upstream(upstreamOrigin, `/api/v1/g01/farms/${encodeURIComponent(farm)}`,
+      {
+        method: "PUT", token: session.token, contentType: "application/json",
+        body: JSON.stringify({ label: body.label.trim(), timezone_name: timezone,
+          expected_revision: revision })
+      });
+    if (result.status === 401) return revokedAnswer(res, id);
+    if (result.status === 403) {
+      return send(res, 403, { detail: "you may not change this farm" });
+    }
+    if (result.status === 409) {
+      return send(res, 409, {
+        detail: "somebody changed this farm since this page loaded; reload it and try again"
+      });
+    }
+    if (result.status !== 200 || !result.json) {
+      return send(res, result.status === 200 ? 503 : result.status,
+        { detail: result.json?.detail ?? "the farm did not answer" });
+    }
+    logger("farm.written", { farm, revision: result.json.revision ?? null });
+    return send(res, 200, farmView({ ...result.json, plots: result.json.plots ?? [] }));
+  }
+
+  async function handlePlotWrite(req, res, session, id, params) {
+    const [farm, plot] = params;
+    const read = await readObject(req, 8 * 1024, ["label", "environment", "characteristics",
+      "expectedRevision", "expected_revision"]);
+    if (read.tooLarge) return send(res, 413, { detail: "the request body is too large" });
+    if (read.invalid) return send(res, 400, { detail: read.invalid });
+    const { body } = read;
+    if (body.environment !== "open_field" && body.environment !== "greenhouse") {
+      return send(res, 400, { detail: "a plot is either an open field or a greenhouse" });
+    }
+    const label = typeof body.label === "string" ? body.label : "";
+    const revision = body.expectedRevision ?? body.expected_revision ?? null;
+    if (revision !== null && (!Number.isInteger(revision) || revision < 0)) {
+      return send(res, 400, { detail: "the expected revision is not a revision number" });
+    }
+    let characteristics = body.characteristics ?? null;
+    if (characteristics !== null) {
+      if (typeof characteristics !== "object" || Array.isArray(characteristics)) {
+        return send(res, 400, { detail: "the characteristics are not an object" });
+      }
+      characteristics = Object.fromEntries(Object.entries(characteristics)
+        .filter(([, value]) => value !== null && value !== undefined));
+    }
+    const result = await upstream(upstreamOrigin,
+      `/api/v1/g01/farms/${encodeURIComponent(farm)}/plots/${encodeURIComponent(plot)}`, {
+        method: "PUT", token: session.token, contentType: "application/json",
+        body: JSON.stringify({ label, environment: body.environment,
+          characteristics, expected_revision: revision })
+      });
+    if (result.status === 401) return revokedAnswer(res, id);
+    if (result.status === 403) return send(res, 403, { detail: "you may not change this plot" });
+    if (result.status === 409) {
+      return send(res, 409, {
+        detail: "somebody changed this plot since this page loaded; reload it and try again"
+      });
+    }
+    if (result.status !== 200 || !result.json) {
+      return send(res, result.status === 200 ? 503 : result.status,
+        { detail: result.json?.detail ?? "the farm did not answer" });
+    }
+    logger("plot.written", { farm, plot, revision: result.json.revision ?? null });
+    return send(res, 200, {
+      farm: result.json.farm ?? farm,
+      plot: String(result.json.plot ?? plot),
+      label: result.json.label ?? null,
+      environment: result.json.environment ?? null,
+      revision: typeof result.json.revision === "number" ? result.json.revision : null,
+      characteristics: result.json.characteristics ?? {}
+    });
+  }
+
+  async function handleCrops(req, res, session, id) {
+    const result = await upstream(upstreamOrigin, "/api/v1/profiles/crops",
+      { token: session.token });
+    if (result.status === 401) return revokedAnswer(res, id);
+    if (result.status !== 200 || !result.json) {
+      return send(res, result.status === 200 ? 503 : result.status,
+        { detail: result.json?.detail ?? "the farm could not list its crops" });
+    }
+    // The catalogue's own ids and its own display names. A disabled crop is offered as
+    // disabled rather than hidden: a grower whose crop vanished from the list has been told
+    // something false about their own farm.
+    return send(res, 200, {
+      crops: (result.json.crops ?? []).map((row) => ({
+        id: String(row.id ?? ""),
+        label: row.display_name ?? String(row.id ?? ""),
+        enabled: row.enabled !== false
+      }))
+    });
+  }
+
+  async function handleCropSessions(req, res, session, id, query) {
+    const result = await upstream(upstreamOrigin, "/api/v1/g01/crops/sessions",
+      { token: session.token });
+    if (result.status === 401) return revokedAnswer(res, id);
+    if (result.status !== 200 || !result.json) {
+      return send(res, result.status === 200 ? 503 : result.status,
+        { detail: result.json?.detail ?? "the farm could not list the crops on this plot" });
+    }
+    const wanted = new URLSearchParams(query.text ?? "");
+    const farm = wanted.get("farm");
+    const plot = wanted.get("plot");
+    const rows = (result.json.crop_sessions ?? [])
+      .filter((row) => (farm === null || row.farm === farm)
+        && (plot === null || row.plot === plot))
+      .map((row) => ({
+        cropSessionId: String(row.crop_session_id ?? ""),
+        farm: row.farm ?? null,
+        plot: row.plot ?? null,
+        crop: row.crop ?? null,
+        status: row.status ?? null,
+        startedAt: row.started_at ?? null,
+        endedAt: row.ended_at ?? null,
+        revision: typeof row.revision === "number" ? row.revision : null
+      }));
+    return send(res, 200, { count: rows.length, cropSessions: rows });
+  }
+
+  async function handleCropSession(req, res, session, id) {
+    const read = await readObject(req, 4 * 1024, ["farm", "plot", "crop"]);
+    if (read.tooLarge) return send(res, 413, { detail: "the request body is too large" });
+    if (read.invalid) return send(res, 400, { detail: read.invalid });
+    const { body } = read;
+    for (const field of ["farm", "plot", "crop"]) {
+      if (typeof body[field] !== "string" || !body[field].trim()) {
+        return send(res, 400, { detail: `the ${field} is required` });
+      }
+    }
+    const result = await upstream(upstreamOrigin, "/api/v1/g01/crops/sessions", {
+      method: "POST", token: session.token, contentType: "application/json",
+      body: JSON.stringify({ farm: body.farm.trim(), plot: body.plot.trim(),
+        crop: body.crop.trim() })
+    });
+    if (result.status === 401) return revokedAnswer(res, id);
+    if (result.status === 403) {
+      return send(res, 403, { detail: "you may not start a crop on this plot" });
+    }
+    if (result.status === 422 || result.status === 400) {
+      return send(res, 422, { detail: result.json?.detail ?? "the farm refused this crop" });
+    }
+    if (result.status !== 200 || !result.json) {
+      return send(res, result.status === 200 ? 503 : result.status,
+        { detail: result.json?.detail ?? "the farm did not answer" });
+    }
+    logger("crop_session.started", { crop: body.crop, farm: body.farm });
+    return send(res, 200, {
+      cropSessionId: String(result.json.crop_session_id ?? ""),
+      farm: result.json.farm ?? null, plot: result.json.plot ?? null,
+      crop: result.json.crop ?? null, status: result.json.status ?? null
+    });
+  }
+
+  async function handleCropSessionClose(req, res, session, id, cropSessionId) {
+    const read = await readObject(req, 4 * 1024, ["reason"]);
+    if (read.tooLarge) return send(res, 413, { detail: "the request body is too large" });
+    if (read.invalid) return send(res, 400, { detail: read.invalid });
+    const reason = typeof read.body.reason === "string" && read.body.reason.trim()
+      ? read.body.reason.trim().slice(0, 120) : "ended";
+    const target = `/api/v1/g01/crops/sessions/${encodeURIComponent(cropSessionId)}`
+      + `/close?reason=${encodeURIComponent(reason)}`;
+    const result = await upstream(upstreamOrigin, target, { method: "POST", token: session.token });
+    if (result.status === 401) return revokedAnswer(res, id);
+    if (result.status === 403) {
+      return send(res, 403, { detail: "you may not end a crop on this plot" });
+    }
+    if (result.status === 404) return send(res, 404, { detail: "no such crop session" });
+    if (result.status !== 200 || !result.json) {
+      return send(res, result.status === 200 ? 503 : result.status,
+        { detail: result.json?.detail ?? "the farm did not answer" });
+    }
+    logger("crop_session.closed", { cropSessionId });
+    return send(res, 200, {
+      cropSessionId: String(result.json.crop_session_id ?? cropSessionId),
+      status: result.json.status ?? null, endedAt: result.json.ended_at ?? null
     });
   }
 
@@ -653,9 +952,14 @@ export function createBff({
     const match = route.pattern.exec(url.pathname);
     if (!match) return send(res, 404, { detail: "not found" });
     let routeParam = null;
+    const routeParams = [];
     if (match.length > 1) {
-      routeParam = routeIdFrom(match[1]);
-      if (!routeParam) return send(res, 404, { detail: "not found" });
+      for (const captured of match.slice(1)) {
+        const value = routeIdFrom(captured);
+        if (!value) return send(res, 404, { detail: "not found" });
+        routeParams.push(value);
+      }
+      routeParam = routeParams[0];
     }
 
     const query = forwardQuery(url.search, route.query ?? []);
@@ -689,6 +993,27 @@ export function createBff({
         case "password":
           if (!session) return send(res, 401, { detail: "no session" });
           return await handlePassword(req, res, session, id);
+        case "farms":
+          if (!session) return send(res, 401, { detail: "no session" });
+          return await handleFarms(req, res, session, id);
+        case "farm":
+          if (!session) return send(res, 401, { detail: "no session" });
+          return await handleFarmWrite(req, res, session, id, routeParam);
+        case "plot":
+          if (!session) return send(res, 401, { detail: "no session" });
+          return await handlePlotWrite(req, res, session, id, routeParams);
+        case "crops":
+          if (!session) return send(res, 401, { detail: "no session" });
+          return await handleCrops(req, res, session, id);
+        case "cropSessions":
+          if (!session) return send(res, 401, { detail: "no session" });
+          return await handleCropSessions(req, res, session, id, query);
+        case "cropSession":
+          if (!session) return send(res, 401, { detail: "no session" });
+          return await handleCropSession(req, res, session, id);
+        case "cropSessionClose":
+          if (!session) return send(res, 401, { detail: "no session" });
+          return await handleCropSessionClose(req, res, session, id, routeParam);
         default:
           break;
       }

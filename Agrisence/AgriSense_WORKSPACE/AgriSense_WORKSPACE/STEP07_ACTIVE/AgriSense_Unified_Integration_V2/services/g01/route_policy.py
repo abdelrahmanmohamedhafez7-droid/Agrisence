@@ -84,6 +84,15 @@ _set("GET", "/api/v1/g01/me/capabilities", HUMAN_AUTHENTICATED,
      "own principal only; derived from the authority's own permission matrix")
 _set("POST", "/api/v1/g01/me/password", HUMAN_AUTHENTICATED,
      "own credential only; current password re-verified by the authority, other sessions ended")
+# UX-CP02-B: the farm and plot record. Reading is scoped to the caller's memberships in
+# the handler; writing is authorized inside the domain per farm, which is stricter than
+# a route-level grant because the farm is not known until the request is read.
+_set("GET", "/api/v1/g01/farms", HUMAN_AUTHENTICATED,
+     "membership-scoped in the handler; an undescribed farm is reported as undescribed")
+_set("PUT", "/api/v1/g01/farms/{farm_id}", HUMAN_AUTHENTICATED,
+     "owner-only via dependency; describing a farm grants nothing")
+_set("PUT", "/api/v1/g01/farms/{farm_id}/plots/{plot_id}", HUMAN_AUTHENTICATED,
+     "farm-scoped crops:write inside the domain; '*' is refused as an entity id")
 _set("POST", "/api/v1/g01/users", HUMAN_AUTHENTICATED, "owner-only via dependency")
 _set("POST", "/api/v1/g01/memberships", HUMAN_AUTHENTICATED,
      "owner-only via dependency; scope from the membership:manage grant on the farm")

@@ -89,6 +89,72 @@ before(async () => {
       return json(res, 200, { changed: true, user_id: "usr-operator-b",
                               sessions_revoked: 2, current_session: "kept" });
     }
+    // UX-CP02-B: the farm record and the crop catalogue, as the farm answers them.
+    if (req.method === "GET" && req.url === "/api/v1/g01/farms") {
+      return json(res, 200, {
+        count: 2,
+        farms: [
+          { farm: "farm-a", label: "North field", timezone: "Africa/Cairo",
+            characteristics: {}, revision: 3, described: true, role: "OPERATOR",
+            plots: [{ plot: "plot-1", label: "House 1", environment: "greenhouse",
+                      revision: 2,
+                      characteristics: { ventilation_type: "ridge",
+                                         ventilation_capacity_m3_h: 18000 } }] },
+          { farm: "farm-b", label: null, timezone: null, characteristics: {}, revision: null,
+            described: false, role: "OPERATOR", plots: [] }
+        ]
+      });
+    }
+    if (req.method === "PUT" && req.url === "/api/v1/g01/farms/farm-a") {
+      const parsed = JSON.parse(body || "{}");
+      if (parsed.expected_revision !== null && parsed.expected_revision !== 3) {
+        return json(res, 409, { detail: "CONFLICT_REVISION: this farm is at revision 3" });
+      }
+      return json(res, 200, { farm: "farm-a", label: parsed.label,
+                              timezone: parsed.timezone_name, characteristics: {},
+                              revision: 4, described: true, role: "OWNER",
+                              plots: [] });
+    }
+    if (req.method === "PUT" && req.url === "/api/v1/g01/farms/farm-a/plots/plot-1") {
+      const parsed = JSON.parse(body || "{}");
+      if (parsed.characteristics && "ventilation_type" in parsed.characteristics
+          && parsed.environment === "open_field") {
+        return json(res, 422, { detail: "ventilation_type is not a open_field characteristic" });
+      }
+      return json(res, 200, { farm: "farm-a", plot: "plot-1", label: parsed.label || "plot-1",
+                              environment: parsed.environment,
+                              characteristics: parsed.characteristics ?? {},
+                              revision: 3 });
+    }
+    if (req.method === "PUT" && req.url === "/api/v1/g01/farms/farm-b") {
+      return json(res, 403, { detail: "this farm is not in the caller's scope" });
+    }
+    if (req.method === "GET" && req.url === "/api/v1/profiles/crops") {
+      return json(res, 200, { crops: [
+        { id: "tomato", display_name: "Tomato", enabled: true },
+        { id: "cucumber", display_name: "Cucumber", enabled: true },
+        { id: "garlic", display_name: "Garlic", enabled: false }
+      ] });
+    }
+    if (req.method === "GET" && req.url === "/api/v1/g01/crops/sessions") {
+      return json(res, 200, { count: 2, crop_sessions: [
+        { crop_session_id: "cs-1", farm: "farm-a", plot: "plot-1", crop: "tomato",
+          status: "ACTIVE", started_at: 1700000000, ended_at: null, revision: 1 },
+        { crop_session_id: "cs-2", farm: "farm-b", plot: "plot-9", crop: "garlic",
+          status: "ACTIVE", started_at: 1700000100, ended_at: null, revision: 1 }
+      ] });
+    }
+    if (req.method === "POST" && req.url === "/api/v1/g01/crops/sessions") {
+      const parsed = JSON.parse(body || "{}");
+      if (parsed.crop === "garlic") {
+        return json(res, 400, { detail: "no such crop in the farm's catalogue" });
+      }
+      return json(res, 200, { crop_session_id: "cs-3", farm: parsed.farm, plot: parsed.plot,
+                              crop: parsed.crop, status: "ACTIVE", revision: 1 });
+    }
+    if (req.method === "POST" && req.url.startsWith("/api/v1/g01/crops/sessions/cs-1/close")) {
+      return json(res, 200, { crop_session_id: "cs-1", status: "ENDED", ended_at: 1700000200 });
+    }
     if (req.method === "DELETE" && req.url === "/api/v1/g01/sessions/current") {
       revoked.add(bearer);
       return json(res, 200, { status: "revoked" });
@@ -662,6 +728,161 @@ describe("the account's own surface (UX-CP02-A)", () => {
     });
     assert.equal(response.status, 401);
     assert.equal((await response.json()).detail, "the farm revoked this session");
+  });
+});
+
+describe("the farm and plot record (UX-CP02-B)", () => {
+  it("reports a farm the farm has no record for as undescribed, not as its own id", async () => {
+    const signedIn = await login();
+    const cookie = cookieFrom(signedIn);
+    const response = await fetch(`${appOrigin}/api/bff/farms`, { headers: { cookie } });
+    assert.equal(response.status, 200);
+    const body = await response.json();
+    const farmB = body.farms.find((row) => row.farm === "farm-b");
+    assert.equal(farmB.described, false);
+    assert.equal(farmB.label, null);
+    assert.equal(farmB.revision, null);
+    assert.deepEqual(farmB.plots, []);
+    const farmA = body.farms.find((row) => row.farm === "farm-a");
+    assert.equal(farmA.label, "North field");
+    assert.equal(farmA.plots[0].environment, "greenhouse");
+    assert.equal(farmA.plots[0].characteristics.ventilation_capacity_m3_h, 18000);
+  });
+
+  it("writes a farm through the farm's own route and returns its new revision", async () => {
+    const signedIn = await login();
+    const cookie = cookieFrom(signedIn);
+    calls = [];
+    const response = await fetch(`${appOrigin}/api/bff/farms/farm-a`, {
+      method: "PUT", headers: { ...HEADERS, cookie },
+      body: JSON.stringify({ label: "North field, renamed", timezoneName: "Africa/Cairo",
+                             expectedRevision: 3 })
+    });
+    assert.equal(response.status, 200);
+    const body = await response.json();
+    assert.equal(body.label, "North field, renamed");
+    assert.equal(body.revision, 4);
+    const sent = JSON.parse(calls.at(-1).body);
+    assert.deepEqual(sent, { label: "North field, renamed", timezone_name: "Africa/Cairo",
+                             expected_revision: 3 });
+  });
+
+  it("turns a stale revision into a conflict the grower can act on", async () => {
+    const signedIn = await login();
+    const cookie = cookieFrom(signedIn);
+    const response = await fetch(`${appOrigin}/api/bff/farms/farm-a`, {
+      method: "PUT", headers: { ...HEADERS, cookie },
+      body: JSON.stringify({ label: "Mine", expectedRevision: 1 })
+    });
+    assert.equal(response.status, 409);
+    assert.match((await response.json()).detail, /reload it and try again/);
+  });
+
+  it("repeats the farm's refusal without saying whose farm it is", async () => {
+    const signedIn = await login();
+    const cookie = cookieFrom(signedIn);
+    const response = await fetch(`${appOrigin}/api/bff/farms/farm-b`, {
+      method: "PUT", headers: { ...HEADERS, cookie }, body: JSON.stringify({ label: "Not mine" })
+    });
+    assert.equal(response.status, 403);
+    assert.equal((await response.json()).detail, "you may not change this farm");
+  });
+
+  it("refuses a farm write whose body names a field the notebook never had", async () => {
+    const signedIn = await login();
+    const cookie = cookieFrom(signedIn);
+    calls = [];
+    const response = await fetch(`${appOrigin}/api/bff/farms/farm-a`, {
+      method: "PUT", headers: { ...HEADERS, cookie },
+      body: JSON.stringify({ label: "Mine", ownerId: "usr-someone-else" })
+    });
+    assert.equal(response.status, 400);
+    assert.equal(calls.length, 0);
+  });
+
+  it("writes a greenhouse and keeps only the characteristics the grower filled in", async () => {
+    const signedIn = await login();
+    const cookie = cookieFrom(signedIn);
+    calls = [];
+    const response = await fetch(`${appOrigin}/api/bff/farms/farm-a/plots/plot-1`, {
+      method: "PUT", headers: { ...HEADERS, cookie },
+      body: JSON.stringify({ label: "House 1", environment: "greenhouse",
+                             characteristics: { ventilation_type: "ridge",
+                                               ventilation_capacity_m3_h: null },
+                             expectedRevision: 2 })
+    });
+    assert.equal(response.status, 200);
+    const body = await response.json();
+    assert.equal(body.environment, "greenhouse");
+    assert.equal(body.revision, 3);
+    const sent = JSON.parse(calls.at(-1).body);
+    assert.deepEqual(sent.characteristics, { ventilation_type: "ridge" });
+  });
+
+  it("refuses an environment the farm does not have, before any upstream call", async () => {
+    const signedIn = await login();
+    const cookie = cookieFrom(signedIn);
+    calls = [];
+    const response = await fetch(`${appOrigin}/api/bff/farms/farm-a/plots/plot-2`, {
+      method: "PUT", headers: { ...HEADERS, cookie },
+      body: JSON.stringify({ label: "Orchard", environment: "orchard" })
+    });
+    assert.equal(response.status, 400);
+    assert.equal((await response.json()).detail, "a plot is either an open field or a greenhouse");
+    assert.equal(calls.length, 0);
+  });
+
+  it("lists the farm's own crops, hiding nothing it offers", async () => {
+    const signedIn = await login();
+    const cookie = cookieFrom(signedIn);
+    const response = await fetch(`${appOrigin}/api/bff/crops`, { headers: { cookie } });
+    assert.equal(response.status, 200);
+    const body = await response.json();
+    assert.deepEqual(body.crops.map((row) => row.id), ["tomato", "cucumber", "garlic"]);
+    assert.equal(body.crops[2].enabled, false);
+  });
+
+  it("lists only the crop sessions on the plot asked for", async () => {
+    const signedIn = await login();
+    const cookie = cookieFrom(signedIn);
+    const all = await (await fetch(`${appOrigin}/api/bff/crop-sessions`, { headers: { cookie } }))
+      .json();
+    assert.deepEqual(all.cropSessions.map((row) => row.cropSessionId), ["cs-1", "cs-2"]);
+    const one = await (await fetch(`${appOrigin}/api/bff/crop-sessions?farm=farm-a&plot=plot-1`,
+      { headers: { cookie } })).json();
+    assert.deepEqual(one.cropSessions.map((row) => row.cropSessionId), ["cs-1"]);
+  });
+
+  it("starts a crop on a plot and ends it again", async () => {
+    const signedIn = await login();
+    const cookie = cookieFrom(signedIn);
+    const started = await fetch(`${appOrigin}/api/bff/crop-sessions`, {
+      method: "POST", headers: { ...HEADERS, cookie },
+      body: JSON.stringify({ farm: "farm-a", plot: "plot-1", crop: "tomato" })
+    });
+    assert.equal(started.status, 200);
+    assert.equal((await started.json()).status, "ACTIVE");
+    const closed = await fetch(`${appOrigin}/api/bff/crop-sessions/cs-1/close`, {
+      method: "POST", headers: { ...HEADERS, cookie },
+      body: JSON.stringify({ reason: "season over" })
+    });
+    assert.equal(closed.status, 200);
+    assert.equal((await closed.json()).status, "ENDED");
+    assert.match(calls.at(-1).url, /reason=season%20over/);
+  });
+
+  it("offers the farm's crops and named plots to the session context", async () => {
+    const signedIn = await login();
+    const cookie = cookieFrom(signedIn);
+    const response = await fetch(`${appOrigin}/api/bff/context`, { headers: { cookie } });
+    assert.equal(response.status, 200);
+    const body = await response.json();
+    const farmA = body.farms.find((row) => row.id === "farm-a");
+    assert.equal(farmA.label, "North field");
+    assert.equal(farmA.described, true);
+    assert.deepEqual(farmA.plots.find((plot) => plot.id === "plot-1").label, "House 1");
+    assert.equal(body.degraded, null);
+    assert.deepEqual(body.crops.map((row) => row.id), ["tomato", "cucumber"]);
   });
 });
 

@@ -52,6 +52,40 @@ export type PasswordChangeResult = {
   sessionsRevoked: number | null;
 };
 
+/** A farm's own record. `label` is null when the farm has no record: it is never its id. */
+export type FarmRecordView = {
+  farm: string;
+  label: string | null;
+  timezone: string | null;
+  described: boolean;
+  revision: number | null;
+  role: string | null;
+  characteristics: Record<string, string | number | boolean>;
+  plots: PlotRecordView[];
+};
+
+/** A plot as the grower declared it. Characteristics are assumptions, not measurements. */
+export type PlotRecordView = {
+  plot: string;
+  label: string | null;
+  environment: "open_field" | "greenhouse" | null;
+  revision: number | null;
+  characteristics: Record<string, string | number | boolean>;
+};
+
+export type CropOption = { id: string; label: string; enabled: boolean };
+
+export type CropSessionView = {
+  cropSessionId: string;
+  farm: string | null;
+  plot: string | null;
+  crop: string | null;
+  status: string | null;
+  startedAt: number | null;
+  endedAt: number | null;
+  revision: number | null;
+};
+
 export type CaptureRequestView = {
   requestId: string;
   jobId: string | null;

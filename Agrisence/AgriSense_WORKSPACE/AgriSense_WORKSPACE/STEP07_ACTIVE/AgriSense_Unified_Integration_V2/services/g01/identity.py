@@ -53,7 +53,11 @@ ROLE_OPERATOR = "OPERATOR"
 ROLE_VIEWER = "VIEWER"
 ROLES = (ROLE_OWNER, ROLE_OPERATOR, ROLE_VIEWER)
 
-SCHEMA_VERSION = 7
+# 8 (UX-CP02-B): adds g01_farms and g01_plots. The migration body is entirely
+# `CREATE TABLE IF NOT EXISTS`, so an existing version-7 allocation gains the two tables in
+# place and keeps every row it had; a version-8 database is refused by older builds, which is
+# the forward-only rule this authority already states.
+SCHEMA_VERSION = 8
 
 # --------------------------------------------------------------------------- #
 # Allocation provenance (GC-S10 §3, Central defect D04)
@@ -435,6 +439,26 @@ class G01Authority:
             # requires. It introduces no second farm/plot authority: ownership is
             # the existing membership scope, and the (farm, plot) pair on the row
             # is the authoritative nested resource identity.
+            # UX-CP02-B: the farm and plot a membership names. Until now a membership
+            # referred to a farm by string and nothing owned that name: no label, no
+            # timezone, no plot list, no greenhouse characteristics. These two tables are
+            # the additive domain contract for that identity — they describe a farm, they
+            # never grant access to one (memberships still do), and a farm row on its own
+            # is not a permission.
+            connection.execute("""CREATE TABLE IF NOT EXISTS g01_farms (
+                farm_id TEXT PRIMARY KEY, label TEXT NOT NULL,
+                timezone TEXT NOT NULL, characteristics_json TEXT NOT NULL DEFAULT '{}',
+                created_at INTEGER NOT NULL, created_by TEXT,
+                updated_at INTEGER NOT NULL, revision INTEGER NOT NULL,
+                FOREIGN KEY (created_by) REFERENCES g01_users(user_id))""")
+            connection.execute("""CREATE TABLE IF NOT EXISTS g01_plots (
+                farm_id TEXT NOT NULL, plot_id TEXT NOT NULL, label TEXT NOT NULL,
+                environment TEXT NOT NULL CHECK (environment IN ('open_field','greenhouse')),
+                characteristics_json TEXT NOT NULL DEFAULT '{}',
+                created_at INTEGER NOT NULL, created_by TEXT,
+                updated_at INTEGER NOT NULL, revision INTEGER NOT NULL,
+                PRIMARY KEY (farm_id, plot_id),
+                FOREIGN KEY (farm_id) REFERENCES g01_farms(farm_id))""")
             connection.execute("""CREATE TABLE IF NOT EXISTS g01_crop_sessions (
                 crop_session_id TEXT PRIMARY KEY, farm TEXT NOT NULL, plot TEXT,
                 crop TEXT NOT NULL, status TEXT NOT NULL CHECK (status IN
@@ -1159,6 +1183,211 @@ class G01Authority:
                                target=crop_session_id, outcome="allowed", detail=reason)
             closed = self._crop_session_row(connection, crop_session_id)
         return dict(closed)
+
+    # -- farm / plot / greenhouse entity (UX-CP02-B) ------------------------ #
+    ENVIRONMENTS = ("open_field", "greenhouse")
+
+    @staticmethod
+    def _entity_id(value: str, what: str) -> str:
+        """A tenant identifier is a concrete name. `*` is a wildcard, never a farm."""
+        text = str(value or "").strip()
+        if not text:
+            raise IdentityError(f"a {what} id is required")
+        if text == "*":
+            raise IdentityError(f"'*' is not a {what} id; it is the global lane, not an entity")
+        if len(text) > 64:
+            raise IdentityError(f"a {what} id is at most 64 characters")
+        if any(character in text for character in "/\\"):
+            raise IdentityError(f"a {what} id may not contain a separator")
+        return text
+
+    @classmethod
+    def _validated_characteristics(cls, environment: str, characteristics) -> dict:
+        """Keep what the caller declared, in its declared types, and nothing made up.
+
+        A greenhouse's structure (ventilation type and capacity, window area, roof coverage,
+        insulation, controls, heat load) is a *user assumption* the scientific layer reads.
+        Storing it here records what was declared; it does not make it measured, and a blank
+        field stays blank instead of becoming a zero the models would believe.
+        """
+        if characteristics in (None, {}):
+            return {}
+        if not isinstance(characteristics, dict):
+            raise IdentityError("characteristics must be an object")
+        allowed = {
+            "open_field": set(),
+            "greenhouse": {"ventilation_type", "ventilation_capacity_m3_h", "window_area_sqm",
+                           "heat_load_kw", "wind_shield_installed", "roof_coverage_percent",
+                           "roof_insulation_installed", "ventilation_controls_present"},
+        }[environment]
+        cleaned: dict = {}
+        for key, value in characteristics.items():
+            if key not in allowed:
+                raise IdentityError(f"{key} is not a {environment} characteristic")
+            if value is None:
+                continue
+            if isinstance(value, bool):
+                cleaned[key] = value
+            elif isinstance(value, (int, float)):
+                if value < 0:
+                    raise IdentityError(f"{key} may not be negative")
+                cleaned[key] = value
+            elif isinstance(value, str):
+                cleaned[key] = value.strip()[:64]
+            else:
+                raise IdentityError(f"{key} must be a number, a boolean or a string")
+        return cleaned
+
+    def upsert_farm(self, actor: VerifiedActor, *, farm_id: str, label: str,
+                    timezone_name: str = "UTC", expected_revision: int | None = None,
+                    characteristics: dict | None = None) -> dict:
+        """Create or edit a farm's own record. Owner-only, and never a permission grant."""
+        farm = self._entity_id(farm_id, "farm")
+        clean_label = str(label or "").strip()
+        if not clean_label:
+            raise IdentityError("a farm needs a label")
+        clean_tz = str(timezone_name or "UTC").strip()[:64] or "UTC"
+        blob = self._validated_characteristics("open_field", characteristics or {})
+        with self.protected_operation(actor, "membership:manage", farm="*") as (
+                connection, fresh):
+            row = connection.execute("SELECT * FROM g01_farms WHERE farm_id=?",
+                                     (farm,)).fetchone()
+            now = self._now()
+            if row is None:
+                if expected_revision not in (None, 0):
+                    raise IdentityError("CONFLICT_REVISION: this farm does not exist yet")
+                connection.execute(
+                    "INSERT INTO g01_farms (farm_id, label, timezone, characteristics_json,"
+                    " created_at, created_by, updated_at, revision) VALUES (?,?,?,?,?,?,?,1)",
+                    (farm, clean_label, clean_tz, json.dumps(blob, sort_keys=True), now,
+                     fresh.user_id, now))
+                action, revision = "farm.create", 1
+            else:
+                if expected_revision is not None and int(expected_revision) != row["revision"]:
+                    raise IdentityError(
+                        f"CONFLICT_REVISION: this farm is at revision {row['revision']}, "
+                        f"the caller observed {expected_revision}")
+                revision = row["revision"] + 1
+                connection.execute(
+                    "UPDATE g01_farms SET label=?, timezone=?, characteristics_json=?,"
+                    " updated_at=?, revision=? WHERE farm_id=?",
+                    (clean_label, clean_tz, json.dumps(blob, sort_keys=True), now, revision,
+                     farm))
+                action = "farm.update"
+            self._append_audit(connection, actor=fresh, action=action, target=farm,
+                               outcome="allowed", detail=f"revision {revision}")
+        return self.farm(actor, farm)
+
+    def upsert_plot(self, actor: VerifiedActor, *, farm_id: str, plot_id: str, label: str,
+                    environment: str, characteristics: dict | None = None,
+                    expected_revision: int | None = None) -> dict:
+        """Create or edit a plot (and, for a greenhouse, its declared structure)."""
+        farm = self._entity_id(farm_id, "farm")
+        plot = self._entity_id(plot_id, "plot")
+        if environment not in self.ENVIRONMENTS:
+            raise IdentityError(
+                f"environment must be one of {', '.join(self.ENVIRONMENTS)}")
+        clean_label = str(label or "").strip() or plot
+        blob = self._validated_characteristics(environment, characteristics or {})
+        # Authorization is the farm's own: an owner of that farm, or the global owner.
+        with self.protected_operation(actor, "crops:write", farm=farm) as (connection, fresh):
+            parent = connection.execute("SELECT farm_id FROM g01_farms WHERE farm_id=?",
+                                        (farm,)).fetchone()
+            if parent is None:
+                raise IdentityError(f"FARM_UNKNOWN: no farm {farm!r} to place a plot in")
+            row = connection.execute(
+                "SELECT * FROM g01_plots WHERE farm_id=? AND plot_id=?",
+                (farm, plot)).fetchone()
+            now = self._now()
+            if row is None:
+                if expected_revision not in (None, 0):
+                    raise IdentityError("CONFLICT_REVISION: this plot does not exist yet")
+                connection.execute(
+                    "INSERT INTO g01_plots (farm_id, plot_id, label, environment,"
+                    " characteristics_json, created_at, created_by, updated_at, revision)"
+                    " VALUES (?,?,?,?,?,?,?,?,1)",
+                    (farm, plot, clean_label, environment,
+                     json.dumps(blob, sort_keys=True), now, fresh.user_id, now))
+                action, revision = "plot.create", 1
+            else:
+                if expected_revision is not None and int(expected_revision) != row["revision"]:
+                    raise IdentityError(
+                        f"CONFLICT_REVISION: this plot is at revision {row['revision']}, "
+                        f"the caller observed {expected_revision}")
+                revision = row["revision"] + 1
+                connection.execute(
+                    "UPDATE g01_plots SET label=?, environment=?, characteristics_json=?,"
+                    " updated_at=?, revision=? WHERE farm_id=? AND plot_id=?",
+                    (clean_label, environment, json.dumps(blob, sort_keys=True), now,
+                     revision, farm, plot))
+                action = "plot.update"
+            self._append_audit(connection, actor=fresh, action=action,
+                               target=f"{farm}:{plot}", outcome="allowed",
+                               detail=f"{environment}; revision {revision}")
+        return self.plot(actor, farm, plot)
+
+    def _visible_farms(self, actor: VerifiedActor) -> list[str]:
+        if ROLE_OWNER in actor.roles and any(f == "*" for f, _p, _r in actor.memberships):
+            return []
+        farms = {farm for farm, _plot, _role in actor.memberships if farm != "*"}
+        return sorted(farms)
+
+    def farms(self, actor: VerifiedActor) -> dict:
+        """Every farm this actor may see, described as far as the farm's own record goes.
+
+        A membership that names a farm with no entity row is reported as `described: false`
+        — the membership is real, the description is absent, and the notebook must not
+        invent a label for it.
+        """
+        is_global = ROLE_OWNER in actor.roles and any(f == "*" for f, _p, _r in actor.memberships)
+        wanted = set(self._visible_farms(actor))
+        with self._connect() as connection:
+            connection.row_factory = sqlite3.Row
+            rows = connection.execute("SELECT * FROM g01_farms ORDER BY farm_id").fetchall()
+            plots = connection.execute("SELECT * FROM g01_plots ORDER BY farm_id, plot_id").fetchall()
+        described = {row["farm_id"]: row for row in rows}
+        names = sorted(set(described) | wanted) if not is_global else sorted(described)
+        result = []
+        for farm in names:
+            row = described.get(farm)
+            role = actor.role_for(farm, None)
+            if not is_global and farm not in wanted:
+                continue
+            result.append({
+                "farm": farm,
+                "label": row["label"] if row else None,
+                "timezone": row["timezone"] if row else None,
+                "characteristics": json.loads(row["characteristics_json"]) if row else {},
+                "revision": row["revision"] if row else None,
+                "described": row is not None,
+                "role": role,
+                "plots": [
+                    {"plot": plot["plot_id"], "label": plot["label"],
+                     "environment": plot["environment"],
+                     "characteristics": json.loads(plot["characteristics_json"]),
+                     "revision": plot["revision"]}
+                    for plot in plots
+                    if plot["farm_id"] == farm
+                    and (is_global or actor.role_for(farm, plot["plot_id"]) is not None
+                         or actor.role_for(farm, None) is not None)
+                ]
+            })
+        return {"count": len(result), "farms": result}
+
+    def farm(self, actor: VerifiedActor, farm_id: str) -> dict:
+        for row in self.farms(actor)["farms"]:
+            if row["farm"] == farm_id:
+                return row
+        raise AuthorizationDenied("this farm is not in the caller's scope")
+
+    def plot(self, actor: VerifiedActor, farm_id: str, plot_id: str) -> dict:
+        for row in self.farms(actor)["farms"]:
+            if row["farm"] != farm_id:
+                continue
+            for plot in row["plots"]:
+                if plot["plot"] == plot_id:
+                    return {"farm": farm_id, **plot}
+        raise AuthorizationDenied("this plot is not in the caller's scope")
 
     def capabilities(self, actor: VerifiedActor) -> dict:
         """What THIS actor may do, computed from G01's own matrix and its own memberships.

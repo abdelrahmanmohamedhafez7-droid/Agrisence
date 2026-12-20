@@ -121,6 +121,39 @@ export const api = {
       body: JSON.stringify({ currentPassword, newPassword })
     }),
 
+  farms: () => call<{ count: number; farms: import("./contract").FarmRecordView[] }>("/farms"),
+  writeFarm: (farm: string, body: {
+    label: string; timezoneName?: string; expectedRevision?: number | null
+  }) => call<import("./contract").FarmRecordView>(`/farms/${encodeURIComponent(farm)}`, {
+    method: "PUT", body: JSON.stringify(body)
+  }),
+  writePlot: (farm: string, plot: string, body: {
+    label?: string;
+    environment: "open_field" | "greenhouse";
+    characteristics?: Record<string, string | number | boolean>;
+    expectedRevision?: number | null;
+  }) => call<import("./contract").PlotRecordView & { farm: string }>(
+    `/farms/${encodeURIComponent(farm)}/plots/${encodeURIComponent(plot)}`,
+    { method: "PUT", body: JSON.stringify(body) }),
+  crops: () => call<{ crops: import("./contract").CropOption[] }>("/crops"),
+  cropSessions: (scope?: { farm?: string; plot?: string }) => {
+    const params = new URLSearchParams();
+    if (scope?.farm) params.set("farm", scope.farm);
+    if (scope?.plot) params.set("plot", scope.plot);
+    const text = params.toString();
+    return call<{ count: number; cropSessions: import("./contract").CropSessionView[] }>(
+      `/crop-sessions${text ? `?${text}` : ""}`);
+  },
+  startCropSession: (body: { farm: string; plot: string; crop: string }) =>
+    call<import("./contract").CropSessionView>("/crop-sessions", {
+      method: "POST", body: JSON.stringify(body)
+    }),
+  endCropSession: (cropSessionId: string, reason: string) =>
+    call<{ cropSessionId: string; status: string | null; endedAt: number | null }>(
+      `/crop-sessions/${encodeURIComponent(cropSessionId)}/close`, {
+        method: "POST", body: JSON.stringify({ reason })
+      }),
+
   captureRequests: (scope: ScopeQuery) =>
     call<{ requests: import("./contract").CaptureRequestView[] }>(
       scopePath("/capture-requests", scope)),

@@ -243,6 +243,83 @@ def change_password(payload: PasswordChangeIn,
         raise HTTPException(status_code=422, detail=str(exc)) from exc
 
 
+def _identity_http_error(exc: IdentityError) -> HTTPException:
+    """Domain refusal → the status a caller can act on.
+
+    A stale revision is a conflict the caller can resolve by re-reading (409). Everything
+    else the domain refuses here is a malformed or unknown entity (422) — and because
+    authorization runs before any of these checks, an actor who may not touch a farm learns
+    nothing about whether it exists.
+    """
+    message = str(exc)
+    if "CONFLICT_REVISION" in message:
+        return HTTPException(status_code=409, detail=message)
+    if "no membership covering" in message or "may not" in message:
+        # The domain authorizes per farm, and its refusal is uniform: an actor who may not
+        # write farm-b learns exactly what an actor who may not write farm-a learns.
+        return HTTPException(status_code=403, detail="this farm is not in the caller's scope")
+    return HTTPException(status_code=422, detail=message)
+
+
+class FarmIn(BaseModel):
+    """UX-CP02-B: a farm's own record. `*` is refused by the domain, not by this schema."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    label: str = Field(min_length=1, max_length=120)
+    timezone_name: str = Field(default="UTC", max_length=64)
+    expected_revision: int | None = Field(default=None, ge=0)
+    characteristics: dict | None = None
+
+
+class PlotIn(BaseModel):
+    """UX-CP02-B: a plot, and — for a greenhouse — the structure the grower declares."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    label: str = Field(default="", max_length=120)
+    environment: str = Field(max_length=16)
+    expected_revision: int | None = Field(default=None, ge=0)
+    characteristics: dict | None = None
+
+
+@router.get("/farms")
+def list_farms(actor: VerifiedActor = Depends(current_actor)) -> dict:
+    """The farms this account may see, described only as far as the farm's record goes."""
+    return authority().farms(actor)
+
+
+@router.put("/farms/{farm_id}")
+def put_farm(farm_id: str, payload: FarmIn,
+             actor: VerifiedActor = Depends(current_actor)) -> dict:
+    """Create or edit a farm's record (owner-only; describing a farm grants nothing)."""
+    try:
+        return authority().upsert_farm(actor, farm_id=farm_id, label=payload.label,
+                                       timezone_name=payload.timezone_name,
+                                       expected_revision=payload.expected_revision,
+                                       characteristics=payload.characteristics)
+    except IdentityError as exc:
+        raise _identity_http_error(exc) from exc
+    except AuthorizationDenied as exc:
+        raise HTTPException(status_code=403, detail=str(exc)) from exc
+
+
+@router.put("/farms/{farm_id}/plots/{plot_id}")
+def put_plot(farm_id: str, plot_id: str, payload: PlotIn,
+             actor: VerifiedActor = Depends(current_actor)) -> dict:
+    """Create or edit a plot, including a greenhouse's declared structure."""
+    try:
+        return authority().upsert_plot(actor, farm_id=farm_id, plot_id=plot_id,
+                                       label=payload.label,
+                                       environment=payload.environment,
+                                       characteristics=payload.characteristics,
+                                       expected_revision=payload.expected_revision)
+    except IdentityError as exc:
+        raise _identity_http_error(exc) from exc
+    except AuthorizationDenied as exc:
+        raise HTTPException(status_code=403, detail=str(exc)) from exc
+
+
 @router.post("/users")
 def enroll(payload: EnrollIn,
            actor: VerifiedActor = Depends(require("identity:enroll", farm="*"))) -> dict:

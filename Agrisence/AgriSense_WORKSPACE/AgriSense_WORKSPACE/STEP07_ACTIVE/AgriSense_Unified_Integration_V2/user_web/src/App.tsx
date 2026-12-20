@@ -10,6 +10,7 @@ import { JourneysPage } from "./pages/Journeys";
 import { CameraPage } from "./pages/Camera";
 import { AlertsPage } from "./pages/Alerts";
 import { ReportsPage, SettingsPage, SimulationPage } from "./pages/Static";
+import { SetupPage } from "./pages/Setup";
 import { IrrigationPage, VentilationPage } from "./pages/Controls";
 import type { Route } from "./app/router";
 
@@ -22,7 +23,8 @@ const PAGES: Record<Route, () => JSX.Element> = {
   "/simulation": SimulationPage,
   "/alerts": AlertsPage,
   "/reports": ReportsPage,
-  "/settings": SettingsPage
+  "/settings": SettingsPage,
+  "/setup": SetupPage
 };
 
 export function App() {

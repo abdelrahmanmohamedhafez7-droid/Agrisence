@@ -27,6 +27,7 @@ const en = {
   "nav.simulation": "Simulation",
   "nav.alerts": "Alerts",
   "nav.reports": "Reports",
+  "nav.setup": "Farm setup",
   "nav.settings": "Settings",
   "nav.group.work": "Work",
   "nav.group.farm": "Farm controls",
@@ -277,6 +278,57 @@ const en = {
   "settings.about": "About",
   "settings.about.body": "Field Notebook, part of AgriSense. Built to show what the farm recorded and to say plainly when it cannot.",
 
+  "setup.title": "Farm setup",
+  "setup.lede": "The farm and the plots your memberships name, and the crop growing on each plot.",
+  "setup.farms": "Your farms",
+  "setup.save": "Save",
+  "setup.saved": "Saved.",
+  "setup.empty": "No farm yet",
+  "setup.empty.body": "Your account has no membership on a farm, so there is nothing here to describe.",
+  "setup.farm.noRecord": "This farm has no record yet",
+  "setup.farm.noRecordPill": "not described",
+  "setup.farm.noRecordBody": "Your membership is real; the farm's own details have not been entered. Nothing is filled in for you.",
+  "setup.farm.describe": "Describe a farm",
+  "setup.farm.id": "Farm identifier",
+  "setup.farm.idHint": "The identifier your membership already uses.",
+  "setup.farm.label": "Name the farm",
+  "setup.farm.timezone": "Time zone",
+  "setup.farm.timezoneHint": "Used to show times in your day. The farm records in UTC.",
+  "setup.farm.yourRole": "Your role: {role}",
+  "setup.revision": "edit {revision}",
+  "setup.plot.describe": "Describe a plot",
+  "setup.plot.id": "Plot identifier",
+  "setup.plot.label": "Name the plot",
+  "setup.plot.environment": "What kind of plot",
+  "setup.environment.greenhouse": "Greenhouse",
+  "setup.environment.open_field": "Open field",
+  "setup.greenhouse.structure": "Greenhouse structure",
+  "setup.greenhouse.hint": "These are what you declare about the structure, not measurements. Leave a field blank if you do not know it — a blank is honest and a zero is not.",
+  "setup.greenhouse.ventilationType": "Ventilation type",
+  "setup.greenhouse.ventilation_capacity_m3_h": "Ventilation capacity (m³/h)",
+  "setup.greenhouse.window_area_sqm": "Window area (m²)",
+  "setup.greenhouse.heat_load_kw": "Heating capacity (kW)",
+  "setup.greenhouse.roof_coverage_percent": "Greenhouse roof coverage (%)",
+  "setup.greenhouse.windShield": "Wind shield installed",
+  "setup.greenhouse.roof_insulation_installed": "Roof insulation installed",
+  "setup.greenhouse.wind_shield_installed": "Wind shield installed",
+  "setup.greenhouse.roof_insulation": "Roof insulated",
+  "setup.greenhouse.ventilation_controls_present": "Automatic ventilation controls",
+  "setup.greenhouse.controls": "Automatic ventilation controls",
+  "setup.ventilation.ridge": "Ridge vents",
+  "setup.ventilation.side": "Side vents",
+  "setup.ventilation.roof": "Roof vents",
+  "setup.ventilation.fan": "Fans",
+  "setup.ventilation.none": "None",
+  "setup.crop.choose": "Choose a crop",
+  "setup.crop.disabled": "not available on this farm",
+  "setup.crop.start": "Start crop",
+  "setup.crop.active": "Growing {crop}",
+  "setup.crop.end": "End crop",
+  "setup.cropStarted": "The crop session was opened on the farm.",
+  "setup.cropEnded": "The crop session was ended.",
+  "setup.describeHint": "Describe a farm above to give it a name and a time zone. Until then it is listed as it is.",
+
   "footer.physical": "This notebook never claims a physical action it did not take.",
   "footer.version": "Field Notebook {version}",
 } as const;
@@ -296,6 +348,7 @@ const ar: Record<MessageKey, string> = {
   "nav.simulation": "المحاكاة",
   "nav.alerts": "التنبيهات",
   "nav.reports": "التقارير",
+  "nav.setup": "إعداد المزرعة",
   "nav.settings": "الإعدادات",
   "nav.group.work": "العمل",
   "nav.group.farm": "تحكّم المزرعة",
@@ -546,6 +599,57 @@ const ar: Record<MessageKey, string> = {
   "settings.about": "عن الدفتر",
   "settings.about.body": "دفتر الحقل، جزء من أجري‌سنس. بُني ليعرض ما سجّلته المزرعة، وليقول بصراحة حين لا يستطيع.",
 
+  "setup.title": "إعداد المزرعة",
+  "setup.lede": "المزرعة والقطع التي تشير إليها عضوياتك، والمحصول النامي في كل قطعة.",
+  "setup.farms": "مزارعك",
+  "setup.save": "حفظ",
+  "setup.saved": "تم الحفظ.",
+  "setup.empty": "لا توجد مزرعة بعد",
+  "setup.empty.body": "لا توجد لعضوية حسابك على أي مزرعة، فلا شيء هنا لوصفه.",
+  "setup.farm.noRecord": "هذه المزرعة بلا سجل بعد",
+  "setup.farm.noRecordPill": "غير موصوفة",
+  "setup.farm.noRecordBody": "عضويتك حقيقية، أما تفاصيل المزرعة نفسها فلم تُدخل. لا يُملأ لك شيء.",
+  "setup.farm.describe": "وصف مزرعة",
+  "setup.farm.id": "معرّف المزرعة",
+  "setup.farm.idHint": "المعرّف الذي تستخدمه عضويتك بالفعل.",
+  "setup.farm.label": "اسم المزرعة",
+  "setup.farm.timezone": "المنطقة الزمنية",
+  "setup.farm.timezoneHint": "تُستخدم لعرض الأوقات في يومك. أما المزرعة فتسجّل بتوقيت UTC.",
+  "setup.farm.yourRole": "دورك: {role}",
+  "setup.revision": "تعديل {revision}",
+  "setup.plot.describe": "وصف قطعة",
+  "setup.plot.id": "معرّف القطعة",
+  "setup.plot.label": "اسم القطعة",
+  "setup.plot.environment": "نوع القطعة",
+  "setup.environment.greenhouse": "صوبة",
+  "setup.environment.open_field": "حقل مفتوح",
+  "setup.greenhouse.structure": "إنشاء الصوبة",
+  "setup.greenhouse.hint": "هذه إقراراتك عن الإنشاء وليست قياسات. اترك الحقل فارغًا إن كنت لا تعرفه — الفراغ صادق والصفر ليس كذلك.",
+  "setup.greenhouse.ventilationType": "نوع التهوية",
+  "setup.greenhouse.ventilation_capacity_m3_h": "سعة التهوية (م³/ساعة)",
+  "setup.greenhouse.window_area_sqm": "مساحة الشبابيك (م²)",
+  "setup.greenhouse.heat_load_kw": "قدرة التدفئة (كيلوواط)",
+  "setup.greenhouse.roof_coverage_percent": "تغطية سقف الصوبة (%)",
+  "setup.greenhouse.windShield": "يوجد حاجز رياح",
+  "setup.greenhouse.roof_insulation_installed": "سقف معزول",
+  "setup.greenhouse.wind_shield_installed": "يوجد حاجز رياح",
+  "setup.greenhouse.roof_insulation": "سقف معزول",
+  "setup.greenhouse.ventilation_controls_present": "تحكّم آلي بالتهوية",
+  "setup.greenhouse.controls": "تحكّم آلي بالتهوية",
+  "setup.ventilation.ridge": "فتحات السقف العلوية",
+  "setup.ventilation.side": "فتحات جانبية",
+  "setup.ventilation.roof": "فتحات السقف",
+  "setup.ventilation.fan": "مراوح",
+  "setup.ventilation.none": "لا يوجد",
+  "setup.crop.choose": "اختر محصولًا",
+  "setup.crop.disabled": "غير متاح في هذه المزرعة",
+  "setup.crop.start": "ابدأ المحصول",
+  "setup.crop.active": "ينمو {crop}",
+  "setup.crop.end": "أنهِ المحصول",
+  "setup.cropStarted": "فُتحت جلسة المحصول على المزرعة.",
+  "setup.cropEnded": "أُنهيت جلسة المحصول.",
+  "setup.describeHint": "اوصف مزرعة أعلاه لتمنحها اسمًا ومنطقة زمنية. وإلى ذلك الحين تُعرض كما هي.",
+
   "footer.physical": "هذا الدفتر لا يدّعي إجراءً ماديًا لم يقم به.",
   "footer.version": "دفتر الحقل {version}",
 };
@@ -565,6 +669,23 @@ export type AlertState = (typeof ALERT_STATES)[number];
 
 /** A state the interface does not know is not invented as a translation: it falls back. */
 /** Fact kinds are the service's vocabulary; a grower sees the sentence, not the token. */
+/** A greenhouse characteristic's own name, or null when the notebook has no word for it. */
+export function greenhouseFieldKey(name: string): MessageKey | null {
+  switch (name) {
+    case "ventilation_type": return "setup.greenhouse.ventilationType";
+    case "ventilation_capacity_m3_h": return "setup.greenhouse.ventilation_capacity_m3_h";
+    case "window_area_sqm": return "setup.greenhouse.window_area_sqm";
+    case "heat_load_kw": return "setup.greenhouse.heat_load_kw";
+    case "roof_coverage_percent": return "setup.greenhouse.roof_coverage_percent";
+    case "wind_shield_installed": return "setup.greenhouse.wind_shield_installed";
+    case "roof_insulation_installed": return "setup.greenhouse.roof_insulation";
+    case "ventilation_controls_present": return "setup.greenhouse.ventilation_controls_present";
+    // A field this build does not know is shown by its own name rather than hidden: the
+    // farm recorded it, so the grower is entitled to see it.
+    default: return null;
+  }
+}
+
 export function alertFactKey(kind: string | null): MessageKey {
   switch (kind) {
     case "g02_terminal_failure": return "alerts.fact.g02_terminal_failure";
