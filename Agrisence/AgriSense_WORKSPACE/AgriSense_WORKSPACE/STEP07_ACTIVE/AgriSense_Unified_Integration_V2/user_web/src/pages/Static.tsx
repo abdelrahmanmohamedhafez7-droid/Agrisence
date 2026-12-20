@@ -1,8 +1,12 @@
+import { useCallback, useEffect, useState } from "react";
 import { useI18n } from "../i18n/I18nProvider";
 import { usePreferences } from "../state/Preferences";
 import { useSession } from "../state/Session";
 import { useRoute, useNavigate } from "../app/router";
-import { Card, PageHead, Pill, StatePanel } from "../components/ui";
+import { api } from "../api/client";
+import type { Failure } from "../api/client";
+import type { AccountView } from "../api/contract";
+import { Button, Card, FailurePanel, Field, PageHead, Pill, StatePanel } from "../components/ui";
 
 export function SimulationPage() {
   const { t } = useI18n();
@@ -116,7 +120,12 @@ export function SettingsPage() {
 
         <Card>
           <div className="card-head"><h2>{t("settings.password")}</h2></div>
-          <p className="card-sub">{t("settings.password.body")}</p>
+          <PasswordCard />
+        </Card>
+
+        <Card>
+          <div className="card-head"><h2>{t("settings.permissions")}</h2></div>
+          <PermissionsCard />
         </Card>
 
         <Card>
@@ -126,4 +135,122 @@ export function SettingsPage() {
       </div>
     </>
   );
+}
+
+/**
+ * The password form. It posts to the BFF, which posts to G01; nothing here decides whether a
+ * credential is valid, and every answer the grower sees is the authority's own.
+ */
+function PasswordCard() {
+  const { t } = useI18n();
+  const [current, setCurrent] = useState("");
+  const [next, setNext] = useState("");
+  const [confirm, setConfirm] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [failure, setFailure] = useState<Failure | null>(null);
+  const [done, setDone] = useState<{ sessionsRevoked: number | null } | null>(null);
+
+  const mismatch = confirm.length > 0 && next !== confirm;
+  const tooShort = next.length > 0 && next.length < 12;
+  const ready = current.length > 0 && next.length >= 12 && next === confirm && !busy;
+
+  const submit = async () => {
+    if (!ready) return;
+    setBusy(true);
+    setFailure(null);
+    setDone(null);
+    const result = await api.changePassword(current, next);
+    setBusy(false);
+    if (result.state === "ok") {
+      setDone({ sessionsRevoked: result.data.sessionsRevoked });
+      setCurrent(""); setNext(""); setConfirm("");
+      return;
+    }
+    setFailure(result);
+  };
+
+  return (
+    <div className="stack">
+      <p className="card-sub">{t("settings.password.body")}</p>
+      <Field id="pw-current" label={t("settings.password.current")}>
+        <input id="pw-current" className="input" type="password" autoComplete="current-password"
+               value={current} onChange={(event) => setCurrent(event.target.value)} />
+      </Field>
+      <Field id="pw-new" label={t("settings.password.new")}
+             hint={tooShort ? t("settings.password.short") : t("settings.password.hint")}>
+        <input id="pw-new" className="input" type="password" autoComplete="new-password"
+               aria-invalid={tooShort} value={next}
+               onChange={(event) => setNext(event.target.value)} />
+      </Field>
+      <Field id="pw-confirm" label={t("settings.password.confirm")}
+             hint={mismatch ? t("settings.password.mismatch") : undefined}>
+        <input id="pw-confirm" className="input" type="password" autoComplete="new-password"
+               aria-invalid={mismatch} value={confirm}
+               onChange={(event) => setConfirm(event.target.value)} />
+      </Field>
+      <div className="panel-actions">
+        <Button variant="primary" disabled={!ready} onClick={() => { void submit(); }}>
+          {busy ? t("common.sending") : t("settings.password.submit")}
+        </Button>
+      </div>
+      {failure ? <FailurePanel failure={failure} /> : null}
+      {done ? (
+        <StatePanel kind="custom" title={t("settings.password.done.title")}
+                    body={done.sessionsRevoked !== null
+                      ? t("settings.password.done.body", { count: String(done.sessionsRevoked) })
+                      : t("settings.password.done.bodyUnknown")} />
+      ) : null}
+    </div>
+  );
+}
+
+/** What this account may do, as the authority reported it — never guessed by the page. */
+function PermissionsCard() {
+  const { t } = useI18n();
+  const [account, setAccount] = useState<AccountView | null>(null);
+  const [failure, setFailure] = useState<Failure | null>(null);
+
+  const load = useCallback(async () => {
+    const result = await api.account();
+    if (result.state === "ok") { setAccount(result.data); setFailure(null); }
+    else setFailure(result);
+  }, []);
+
+  useEffect(() => { void load(); }, [load]);
+
+  if (failure) return <FailurePanel failure={failure} onRetry={() => { void load(); }} />;
+  if (!account) return <p className="card-sub">{t("common.loading")}</p>;
+  if (!account.scopes.length) {
+    return <StatePanel kind="custom" title={t("settings.permissions.empty")} body="" />;
+  }
+  return (
+    <div className="stack">
+      <p className="card-sub">{t("settings.permissions.body")}</p>
+      <ul className="list">
+        {account.scopes.map((scope) => (
+          <li key={`${scope.farm ?? "global"}:${scope.plot ?? "*"}`} className="row-item">
+            <span className="row-main">
+              <span className="row-title">
+                {scope.farm ? `${scope.farm}${scope.plot ? ` · ${scope.plot}` : ""}`
+                  : t("settings.permissions.global")}
+              </span>
+              <span className="row-meta">
+                {accountRoleKey(scope.role) ? t(accountRoleKey(scope.role)!) : scope.role}
+              </span>
+            </span>
+            <Pill tone="muted">{t("settings.permissions.count", { count: String(scope.permissions.length) })}</Pill>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+function accountRoleKey(role: string): "role.owner" | "role.operator" | "role.viewer" | null {
+  switch (role) {
+    case "OWNER": return "role.owner";
+    case "OPERATOR": return "role.operator";
+    case "VIEWER": return "role.viewer";
+    default: return null;
+  }
 }

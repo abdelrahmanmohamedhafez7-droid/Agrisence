@@ -807,6 +807,59 @@ class G01Authority:
             self._record_denial(actor, "identity:read", "*", None, str(exc))
             raise
 
+    def change_password(self, actor: VerifiedActor, *, current_password: str,
+                        new_password: str) -> dict:
+        """A user changes their own password; their other sessions end with it.
+
+        UX-CP02-A: G01 is the only authority for a credential, so the change lives here
+        and not in a frontend, and it is verified the only way a credential can be:
+        against the stored verifier, inside the same ``BEGIN IMMEDIATE`` transaction that
+        writes the new one. The caller's *claim* about the current password is never
+        trusted, and the new verifier is produced by the same primitive enrolment uses.
+
+        Every other open session of this user is revoked in the same transaction. A
+        password change that left a session opened with the old password alive would not
+        have changed the authority anything is held under, so this is part of the change,
+        not a courtesy. The current session is kept: the user is at the keyboard, and
+        forcing a re-login would hand them a second chance to lose the new password.
+        """
+        if not isinstance(new_password, str) or len(new_password) < 12:
+            raise IdentityError("password must be a string of at least 12 characters")
+        if isinstance(current_password, str) and current_password == new_password:
+            raise IdentityError("the new password must differ from the current one")
+        revoked = 0
+        try:
+            with self._admitted_transaction(actor) as (connection, fresh):
+                row = connection.execute(
+                    "SELECT verifier FROM g01_human_credentials WHERE user_id=?",
+                    (fresh.user_id,)).fetchone()
+                if row is None or not verify_password(current_password, row["verifier"] or ""):
+                    # The actor is authenticated; the secret they offered is not theirs.
+                    # Nothing about the account's existence is disclosed by saying so.
+                    raise AuthenticationFailed("the current password does not verify")
+                connection.execute(
+                    "UPDATE g01_human_credentials SET verifier=?, updated_at=? "
+                    "WHERE user_id=?",
+                    (hash_password(new_password), self._now(), fresh.user_id))
+                others = connection.execute(
+                    "SELECT session_id FROM g01_sessions WHERE user_id=? "
+                    "AND revoked_at IS NULL AND session_id<>?",
+                    (fresh.user_id, fresh.session_id)).fetchall()
+                for other in others:
+                    connection.execute(
+                        "UPDATE g01_sessions SET revoked_at=?, revoked_reason=? "
+                        "WHERE session_id=? AND revoked_at IS NULL",
+                        (self._now(), "password changed", other["session_id"]))
+                revoked = len(others)
+                self._append_audit(connection, actor=fresh, action="identity.change_password",
+                                  target=fresh.user_id, outcome="allowed",
+                                  detail=f"credential rehashed; {revoked} other session(s) ended")
+        except AuthenticationFailed as exc:
+            self._record_denial(actor, "identity:change_password", "*", None, str(exc))
+            raise
+        return {"changed": True, "user_id": actor.user_id,
+                "sessions_revoked": revoked, "current_session": "kept"}
+
     # -- authoritative revalidation (D01/D02) ------------------------------ #
     def _authoritative_actor(self, connection, actor: VerifiedActor) -> VerifiedActor:
         """Re-derive the actor from authoritative state.
@@ -1106,6 +1159,29 @@ class G01Authority:
                                target=crop_session_id, outcome="allowed", detail=reason)
             closed = self._crop_session_row(connection, crop_session_id)
         return dict(closed)
+
+    def capabilities(self, actor: VerifiedActor) -> dict:
+        """What THIS actor may do, computed from G01's own matrix and its own memberships.
+
+        UX-CP02-A: a page that shows "what you may do here" must not keep a second copy of
+        the permission matrix, because the copy is what drifts. The answer is derived per
+        declared scope, so a farm-wide operator and a plot-scoped viewer see different
+        lists, and a scope the actor holds nothing in is absent rather than empty.
+        """
+        scopes = []
+        for farm, plot, _role in actor.memberships:
+            scopes.append((farm, plot))
+        if not scopes:
+            scopes.append((None, None))
+        result = []
+        for farm, plot in scopes:
+            role = actor.role_for(farm, plot)
+            if role is None:
+                continue
+            granted = sorted(permission for permission, roles in PERMISSION_MATRIX.items()
+                             if role in roles)
+            result.append({"farm": farm, "plot": plot, "role": role, "permissions": granted})
+        return {"user_id": actor.user_id, "roles": sorted(actor.roles), "scopes": result}
 
     def permission_matrix(self) -> dict:
         return {name: sorted(roles) for name, roles in sorted(PERMISSION_MATRIX.items())}

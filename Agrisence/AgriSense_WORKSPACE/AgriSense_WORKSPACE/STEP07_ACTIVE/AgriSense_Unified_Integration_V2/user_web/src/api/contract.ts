@@ -32,6 +32,26 @@ export type ContextView = {
  * `null` here: a null the page can render as "not reported" is honest, an invented default
  * is not. The `version` on an alert is G04's `state_version`, the token an act fences with.
  */
+/** `GET /account` — the account's own view, with what the authority says it may do. */
+export type AccountScope = {
+  farm: string | null;
+  plot: string | null;
+  role: string;
+  permissions: string[];
+};
+
+export type AccountView = {
+  actor: { id: string; roles: string[] };
+  memberships: FarmScope[];
+  scopes: AccountScope[];
+  global: boolean;
+};
+
+export type PasswordChangeResult = {
+  changed: boolean;
+  sessionsRevoked: number | null;
+};
+
 export type CaptureRequestView = {
   requestId: string;
   jobId: string | null;

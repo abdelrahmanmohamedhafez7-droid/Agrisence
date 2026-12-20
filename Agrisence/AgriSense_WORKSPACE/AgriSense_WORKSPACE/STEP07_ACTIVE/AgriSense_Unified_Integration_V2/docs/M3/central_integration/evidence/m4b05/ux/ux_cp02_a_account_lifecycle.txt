@@ -1,0 +1,126 @@
+UX-CP02-A — THE ACCOUNT LIFECYCLE, ON G01'S AUTHORITY AND NOTHING ELSE
+Centre: UX-CP02 · branch arena/92fe256e-agrisense · base 7d718323 (CP02 P0)
+Status: feature evidence. The P0 corrections it builds on are separately committed.
+
+1. WHAT WAS MISSING, AND WHY IT COULD NOT BE BUILT IN THE FRONTEND
+------------------------------------------------------------------
+G01 exposed login, logout, session resolution and the owner-side identity routes, but no
+self-service account surface at all: no way to see what the account may do, and no way to
+change a password. Both would have been easy to fake in the notebook and both fakes are
+forbidden: a frontend that validates a password is a second credential authority, and a
+frontend that decides "what this account may do" is a second permission matrix that drifts
+from the first.
+
+2. THE ADDITIVE DOMAIN EXTENSION (smallest that closes the gap, in G01)
+----------------------------------------------------------------------
+  * `G01Authority.capabilities(actor)` — per membership scope, the permissions that scope's
+    role holds, computed from `PERMISSION_MATRIX` itself. Nothing is stored, nothing is
+    cached, and the answer changes the moment a membership or a role changes.
+  * `G01Authority.change_password(actor, current_password, new_password)` — inside one
+    `BEGIN IMMEDIATE` via `_admitted_transaction` (so session, account and membership are
+    revalidated in the same transaction that writes):
+      - the current password is verified against the stored scrypt verifier, never against
+        the caller's claim; a wrong one raises `AuthenticationFailed` and the transaction
+        rolls back, so nothing changes;
+      - the new verifier is produced by `hash_password`, the same primitive enrolment uses;
+      - every OTHER open session of the user is revoked in the same transaction and the
+        audit entry records how many; the session that made the change is kept;
+      - the audit entry is `identity.change_password` with the count and no secret in it.
+  * Routes (`services/g01/api_scope.py`): `GET /api/v1/g01/me/capabilities` and
+    `POST /api/v1/g01/me/password`. Both are self-service: neither accepts a user id, so
+    there is no request shape that names someone else's account.
+  * Route policy (`services/g01/route_policy.py`): both classified `HUMAN_AUTHENTICATED`
+    with a written justification. An unclassified route is denied by the existing
+    middleware, so this classification is not a formality — the first attempt at the
+    password route answered `403 route is not classified by G01 policy` until it was added.
+  * Route census: 92 routes (was 90). HUMAN_AUTHENTICATED 44 (was 42); the other classes are
+    unchanged: HUMAN_PERMISSION_ENFORCED 30, PUBLIC_EXPLICIT 8, HUMAN_RESOURCE_SCOPED 5,
+    TRUSTED_INTERNAL_ENFORCED 3, DEVICE_AUTHORITY 2.
+
+No schema migration was needed: `g01_human_credentials(verifier, updated_at)` and
+`g01_sessions(revoked_at, revoked_reason)` already carry everything the change writes.
+Compatibility: every existing route is untouched; the two new routes are additive and
+require only a session.
+
+3. THE NOTEBOOK'S PART (thin, by design)
+----------------------------------------
+  * BFF `GET /api/bff/account` — `/g01/me` + `/g01/me/capabilities`, projected as
+    `{actor, memberships, scopes[{farm, plot, role, permissions}], global}`.
+  * BFF `POST /api/bff/account/password` — accepts `{currentPassword, newPassword}`, refuses
+    any other field (400, no upstream call), revalidates the session with `/g01/me` first so
+    a revoked session answers the one revocation message instead of "wrong password", then
+    forwards `{current_password, new_password}` to G01. 401 from G01 = "the current password
+    does not verify"; 422 = the farm's own rule text.
+  * `src/api/contract.ts` / `client.ts` — `AccountView`, `PasswordChangeResult`,
+    `api.account()`, `api.changePassword()`.
+  * `src/pages/Static.tsx` — the Settings page gains a real password card (current, new,
+    repeat, with short/mismatch validation before submission) and a "what you may do here"
+    card that lists the authority's scopes and counts. AR and EN keys added for both, plus
+    role names; no technical identifier is shown to the grower.
+
+4. CONTROLS
+-----------
+Backend (`tests/r1/test_ux_cp02_account.py`, 9 controls, real app + real authority):
+  - capabilities come from the matrix: an OWNER's global scope holds `identity:enroll` and
+    `device:manage`, a plot-scoped OPERATOR's holds `workflow:evaluate` and neither of those
+  - capabilities need a session
+  - a wrong current password is refused by the authority and changes nothing (same password
+    still signs in, same session still valid)
+  - a change ends every other session, keeps the changing one, kills the old password at
+    login and admits the new one
+  - a short new password is refused by request validation and changes nothing
+  - an extra field (`user_id`) is refused; the owner's credential is untouched
+  - the change is in the audit chain, `outcome: allowed`, and no password appears in it
+  - the route needs a session
+  - the stored credential is a `scrypt$…` verifier, never text
+  Route coverage (`tests/g01/test_route_coverage.py`, 15 controls) still passes, so both new
+  routes are classified *and* enforced.
+
+BFF (`server/__tests__/bff.test.mjs`, 7 new controls): the account view, 401 without a
+session, the translated password change (and the exact upstream body), the authority's 401
+message, the authority's 422 rule text, an unknown field refused with no upstream call, and
+a revoked session answered with the one revocation message.
+
+5. REAL TRANSCRIPT (ux_cp02_aprobe_real_account.txt — notebook → G01, live)
+--------------------------------------------------------------------------
+  SIGN IN (old password) -> 200 cookie=issued
+  SECOND SIGN IN (same account, old password) -> 200
+  GET /api/bff/account -> 200
+    {"actor":{"id":"usr-6d101a8493e6c84d","roles":["OPERATOR"]},
+     "memberships":[{"farm":"farm-a","plot":"plot-1","role":"OPERATOR"}],
+     "scopes":[{"farm":"farm-a","plot":"plot-1","role":"OPERATOR",
+                "permissions":["alerts:act","alerts:read","assets:write","crops:read",
+                               "crops:write","identity:read","inventory:read",
+                               "irrigation:read","irrigation:write","pump:simulate",
+                               "vent:simulate","workflow:evaluate"]}],
+     "global":false}
+  POST password (wrong current) -> 401 {"detail":"the current password does not verify"}
+  POST password (too short)     -> 422 {"detail":"String should have at least 12 characters"}
+  POST password (correct)       -> 200 {"changed":true,"sessionsRevoked":3}
+  GET /api/bff/session on the changing session -> 200
+  GET /api/bff/session on the other session    -> 401 {"detail":"the farm revoked this session"}
+  SIGN IN with the old password -> 401 {"detail":"credentials do not verify"}
+  SIGN IN with the new password -> 200
+  LOGOUT -> 204
+
+6. SUITES
+---------
+  pytest tests/r1/test_ux_cp02_account.py      : 9 passed
+  pytest tests/g01/test_route_coverage.py      : 15 passed
+  pytest tests/r1 tests/g04                    : 162 passed (unchanged after this work)
+  server/__tests__/bff.test.mjs                : 39 passed
+  server/__tests__/bff_boundary.test.mjs       : 29 passed
+  user_web vitest                              : 30 passed; tsc -b clean; vite build clean
+
+7. LIMITS / NOT CLAIMED
+-----------------------
+  - There is no self-registration, no invitation email and no password reset: an account is
+    created by an authorizing owner through G01's existing enrolment route. Nothing here
+    creates a user, and nothing here can be used to.
+  - The change requires the current password. A forgotten password has no recovery flow in
+    this checkpoint, and none is implied.
+  - `sessionsRevoked` counts the sessions G01 ended; it is not a count of devices, and it is
+    only shown as a number.
+  - The permission list is descriptive for the interface. It is not a grant: every route
+    still asks the authority at the moment of use, and a page that showed a permission the
+    actor no longer holds still fails closed.

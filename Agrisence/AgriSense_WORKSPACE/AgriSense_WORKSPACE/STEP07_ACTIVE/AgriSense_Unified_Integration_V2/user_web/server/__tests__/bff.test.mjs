@@ -69,6 +69,26 @@ before(async () => {
                       { farm: "farm-b", plot: "plot-9", role: "OPERATOR" }]
       });
     }
+    if (req.method === "GET" && req.url === "/api/v1/g01/me/capabilities") {
+      return json(res, 200, {
+        user_id: "usr-operator-b", roles: ["OPERATOR"],
+        scopes: [{ farm: "farm-a", plot: "plot-1", role: "OPERATOR",
+                   permissions: ["workflow:evaluate", "alerts:act"] },
+                 { farm: "farm-b", plot: "plot-9", role: "OPERATOR",
+                   permissions: ["workflow:evaluate"] }]
+      });
+    }
+    if (req.method === "POST" && req.url === "/api/v1/g01/me/password") {
+      const parsed = JSON.parse(body || "{}");
+      if (parsed.current_password !== PASSWORD) {
+        return json(res, 401, { detail: "the current password does not verify" });
+      }
+      if (String(parsed.new_password ?? "").length < 12) {
+        return json(res, 422, { detail: [{ msg: "password must be at least 12 characters" }] });
+      }
+      return json(res, 200, { changed: true, user_id: "usr-operator-b",
+                              sessions_revoked: 2, current_session: "kept" });
+    }
     if (req.method === "DELETE" && req.url === "/api/v1/g01/sessions/current") {
       revoked.add(bearer);
       return json(res, 200, { status: "revoked" });
@@ -562,6 +582,86 @@ describe("the proxy carries the session and forwards the scope", () => {
     assert.equal(body.provenance, "rule1_team_soil_analysis");
     assert.deepEqual(body.recommendations, [{ crop: "tomato", score: 0.81 }]);
     assert.deepEqual(body.refusals, []);
+  });
+});
+
+describe("the account's own surface (UX-CP02-A)", () => {
+  it("reports the account and what the authority says it may do", async () => {
+    const response = await withSession("/api/bff/account");
+    const raw = await response.text();
+    assert.equal(response.status, 200, raw);
+    const body = JSON.parse(raw);
+    assert.deepEqual(body.actor.roles, ["OPERATOR"]);
+    assert.equal(body.global, false);
+    assert.deepEqual(body.memberships, [{ farm: "farm-a", plot: "plot-1", role: "OPERATOR" },
+                                        { farm: "farm-b", plot: "plot-9", role: "OPERATOR" }]);
+    assert.equal(body.scopes[0].farm, "farm-a");
+    assert.deepEqual(body.scopes[0].permissions, ["workflow:evaluate", "alerts:act"]);
+  });
+
+  it("answers 401 without a session", async () => {
+    const response = await fetch(`${appOrigin}/api/bff/account`);
+    assert.equal(response.status, 401);
+  });
+
+  it("changes the password in the authority's own fields", async () => {
+    const response = await withSession("/api/bff/account/password", {
+      method: "POST",
+      body: JSON.stringify({ currentPassword: PASSWORD, newPassword: "a-new-long-password" })
+    });
+    const raw = await response.text();
+    assert.equal(response.status, 200, raw);
+    const body = JSON.parse(raw);
+    assert.equal(body.changed, true);
+    assert.equal(body.sessionsRevoked, 2);
+    const call = calls.find((entry) => entry.url === "/api/v1/g01/me/password");
+    assert.deepEqual(JSON.parse(call.body),
+      { current_password: PASSWORD, new_password: "a-new-long-password" });
+    assert.ok(!raw.includes("a-new-long-password"));
+  });
+
+  it("says the current password did not verify, in the authority's words", async () => {
+    const response = await withSession("/api/bff/account/password", {
+      method: "POST",
+      body: JSON.stringify({ currentPassword: "not-the-password",
+                             newPassword: "a-new-long-password" })
+    });
+    assert.equal(response.status, 401);
+    assert.equal((await response.json()).detail, "the current password does not verify");
+  });
+
+  it("passes the farm's rule for a new password through as its own message", async () => {
+    const response = await withSession("/api/bff/account/password", {
+      method: "POST",
+      body: JSON.stringify({ currentPassword: PASSWORD, newPassword: "short" })
+    });
+    assert.equal(response.status, 422);
+    assert.match((await response.json()).detail, /at least 12 characters/);
+  });
+
+  it("refuses a field the authority would refuse, without asking the farm", async () => {
+    const signedIn = await login();
+    const cookie = cookieFrom(signedIn);
+    calls = [];
+    const response = await fetch(`${appOrigin}/api/bff/account/password`, {
+      method: "POST", headers: { ...HEADERS, cookie },
+      body: JSON.stringify({ currentPassword: PASSWORD, newPassword: "a-new-long-password",
+                             userId: "usr-someone-else" })
+    });
+    assert.equal(response.status, 400);
+    assert.equal(calls.length, 0);
+  });
+
+  it("does not answer a password change for a revoked session", async () => {
+    const signedIn = await login();
+    const cookie = cookieFrom(signedIn);
+    revoked.add(TOKEN);
+    const response = await fetch(`${appOrigin}/api/bff/account/password`, {
+      method: "POST", headers: { ...HEADERS, cookie },
+      body: JSON.stringify({ currentPassword: PASSWORD, newPassword: "a-new-long-password" })
+    });
+    assert.equal(response.status, 401);
+    assert.equal((await response.json()).detail, "the farm revoked this session");
   });
 });
 

@@ -1,0 +1,11 @@
+SIGN IN (old password) -> 200 cookie=issued
+SECOND SIGN IN (same account, old password) -> 200
+GET /api/bff/account -> 200 {"actor":{"id":"usr-6d101a8493e6c84d","roles":["OPERATOR"]},"memberships":[{"farm":"farm-a","plot":"plot-1","role":"OPERATOR"}],"scopes":[{"farm":"farm-a","plot":"plot-1","role":"OPERATOR","permissions":["alerts:act","alerts:read","assets:write","crops:read","crops:write","identity:read","inventory:read","irrigation:read","irrigation:write","pump:simulate","vent:simulate","workflow:evaluate"]}],"global":false}
+POST password (wrong current) -> 401 {"detail":"the current password does not verify"}
+POST password (too short) -> 422 {"detail":"String should have at least 12 characters"}
+POST password (correct) -> 200 {"changed":true,"sessionsRevoked":3}
+GET /api/bff/session on the changing session -> 200
+GET /api/bff/session on the other session -> 401 {"detail":"the farm revoked this session"}
+SIGN IN with the old password -> 401 {"detail":"credentials do not verify"}
+SIGN IN with the new password -> 200
+LOGOUT -> 204

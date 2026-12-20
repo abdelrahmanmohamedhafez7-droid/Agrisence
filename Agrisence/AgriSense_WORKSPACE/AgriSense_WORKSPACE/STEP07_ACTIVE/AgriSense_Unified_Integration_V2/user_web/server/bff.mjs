@@ -178,6 +178,11 @@ const ROUTES = [
   { method: "POST", pattern: /^\/api\/bff\/session$/, query: [], auth: false, handler: "login" },
   { method: "DELETE", pattern: /^\/api\/bff\/session$/, query: [], auth: true, handler: "logout" },
   { method: "GET", pattern: /^\/api\/bff\/context$/, query: [], auth: true, handler: "context" },
+  // UX-CP02-A: the account's own surface. Both act on the caller's own principal; neither
+  // names a user, and the farm's authority decides everything else.
+  { method: "GET", pattern: /^\/api\/bff\/account$/, query: [], auth: true, handler: "account" },
+  { method: "POST", pattern: /^\/api\/bff\/account\/password$/, query: [], auth: true,
+    handler: "password", maxBody: 4 * 1024 },
 
   { method: "GET", pattern: /^\/api\/bff\/capture-requests$/, query: ["farm", "plot"],
     auth: true, handler: "captureRequests" },
@@ -497,6 +502,87 @@ export function createBff({
     });
   }
 
+  async function handleAccount(req, res, session, id) {
+    const me = await upstream(upstreamOrigin, "/api/v1/g01/me", { token: session.token });
+    if (me.status === 401) return revokedAnswer(res, id);
+    if (me.status !== 200 || !me.json) return send(res, 503, { detail: "the farm is unavailable" });
+    const caps = await upstream(upstreamOrigin, "/api/v1/g01/me/capabilities",
+      { token: session.token });
+    if (caps.status === 401) return revokedAnswer(res, id);
+    if (caps.status !== 200 || !caps.json) {
+      return send(res, 503, { detail: "the farm could not report what this account may do" });
+    }
+    return send(res, 200, {
+      actor: { id: me.json.user_id, roles: me.json.roles ?? [] },
+      memberships: (me.json.memberships ?? []).map((row) => ({
+        farm: row.farm, plot: row.plot ?? null, role: row.role
+      })),
+      // Straight from the authority's own matrix: the page shows what G01 said it may do,
+      // and this process keeps no second copy of the rules.
+      scopes: (caps.json.scopes ?? []).map((row) => ({
+        farm: row.farm ?? null, plot: row.plot ?? null, role: row.role,
+        permissions: Array.isArray(row.permissions) ? row.permissions : []
+      })),
+      global: (me.json.memberships ?? []).some((row) => row.farm === "*" && !row.plot)
+    });
+  }
+
+  async function handlePassword(req, res, session, id) {
+    const raw = await readBody(req, 4 * 1024);
+    let body = null;
+    try {
+      body = JSON.parse(raw.toString("utf8") || "{}");
+    } catch {
+      return send(res, 400, { detail: "the request body is not JSON" });
+    }
+    const unknown = Object.keys(body ?? {}).filter(
+      (key) => key !== "currentPassword" && key !== "newPassword"
+        && key !== "current_password" && key !== "new_password");
+    if (!body || typeof body !== "object" || unknown.length) {
+      return send(res, 400, { detail: unknown.length
+        ? `the request carries no such field: ${unknown[0]}`
+        : "a current and a new password are required" });
+    }
+    const current = body.currentPassword ?? body.current_password;
+    const next = body.newPassword ?? body.new_password;
+    if (typeof current !== "string" || typeof next !== "string") {
+      return send(res, 400, { detail: "a current and a new password are required" });
+    }
+    // Revalidate the session first. The password route answers 401 both for "this session is
+    // no longer honoured" and for "the current password does not verify", and those are two
+    // different things to tell a grower: one means sign in again, the other means retype.
+    const stillValid = await upstream(upstreamOrigin, "/api/v1/g01/me", { token: session.token });
+    if (stillValid.status === 401) return revokedAnswer(res, id);
+    if (stillValid.status !== 200) return send(res, 503, { detail: "the farm is unavailable" });
+
+    const result = await upstream(upstreamOrigin, "/api/v1/g01/me/password", {
+      method: "POST", token: session.token,
+      body: JSON.stringify({ current_password: current, new_password: next }),
+      contentType: "application/json"
+    });
+    if (result.status === 401) {
+      // the authority verified the credential; this 401 means it did not verify
+      return send(res, 401, { detail: "the current password does not verify" });
+    }
+    if (result.status === 422) {
+      const detail = result.json?.detail;
+      const text = typeof detail === "string" ? detail
+        : Array.isArray(detail) && detail.length ? String(detail[0]?.msg ?? "")
+          : "the new password does not meet the farm's rules";
+      return send(res, 422, { detail: text });
+    }
+    if (result.status !== 200 || !result.json) {
+      return send(res, result.status === 200 ? 503 : result.status,
+        { detail: result.json?.detail ?? "the farm did not answer" });
+    }
+    logger("account.password_changed", { sessionsRevoked: result.json.sessions_revoked ?? null });
+    return send(res, 200, {
+      changed: result.json.changed === true,
+      sessionsRevoked: typeof result.json.sessions_revoked === "number"
+        ? result.json.sessions_revoked : null
+    });
+  }
+
   function forwardQuery(search, allowed) {
     const params = new URLSearchParams(search);
     const seen = new Set();
@@ -597,6 +683,12 @@ export function createBff({
         case "context":
           if (!session) return send(res, 401, { detail: "no session" });
           return await handleContext(req, res, session, id);
+        case "account":
+          if (!session) return send(res, 401, { detail: "no session" });
+          return await handleAccount(req, res, session, id);
+        case "password":
+          if (!session) return send(res, 401, { detail: "no session" });
+          return await handlePassword(req, res, session, id);
         default:
           break;
       }

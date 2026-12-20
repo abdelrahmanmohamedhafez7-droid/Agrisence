@@ -114,6 +114,12 @@ export const api = {
     }),
   logout: () => call<void>("/session", { method: "DELETE" }),
   context: () => call<import("./contract").ContextView>("/context"),
+  account: () => call<import("./contract").AccountView>("/account"),
+  changePassword: (currentPassword: string, newPassword: string) =>
+    call<import("./contract").PasswordChangeResult>("/account/password", {
+      method: "POST",
+      body: JSON.stringify({ currentPassword, newPassword })
+    }),
 
   captureRequests: (scope: ScopeQuery) =>
     call<{ requests: import("./contract").CaptureRequestView[] }>(

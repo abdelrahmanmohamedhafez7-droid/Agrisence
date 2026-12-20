@@ -78,6 +78,12 @@ _set("POST", "/api/v1/g01/sessions", PUBLIC_EXPLICIT,
 # -- governed identity routes (their own dependencies also apply) ---------- #
 _set("GET", "/api/v1/g01/me", HUMAN_AUTHENTICATED, "own principal only")
 _set("DELETE", "/api/v1/g01/sessions/current", HUMAN_AUTHENTICATED, "own session only")
+# UX-CP02-A: self-service account surface. Both act on the session's own principal and take
+# no user id, so the identity relationship *is* the authorization; nothing else is granted.
+_set("GET", "/api/v1/g01/me/capabilities", HUMAN_AUTHENTICATED,
+     "own principal only; derived from the authority's own permission matrix")
+_set("POST", "/api/v1/g01/me/password", HUMAN_AUTHENTICATED,
+     "own credential only; current password re-verified by the authority, other sessions ended")
 _set("POST", "/api/v1/g01/users", HUMAN_AUTHENTICATED, "owner-only via dependency")
 _set("POST", "/api/v1/g01/memberships", HUMAN_AUTHENTICATED,
      "owner-only via dependency; scope from the membership:manage grant on the farm")

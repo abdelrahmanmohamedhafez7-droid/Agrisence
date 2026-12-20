@@ -19,7 +19,7 @@ from __future__ import annotations
 import os
 
 from fastapi import APIRouter, Depends, Header, HTTPException, Request
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 from services.g01.identity import (
     AuthenticationFailed,
@@ -206,6 +206,41 @@ def logout(actor: VerifiedActor = Depends(current_actor)) -> dict:
     except IdentityError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
     return {"status": "revoked", "session_id": actor.session_id}
+
+
+@router.get("/me/capabilities")
+def my_capabilities(actor: VerifiedActor = Depends(current_actor)) -> dict:
+    """What this account may do, per scope, from the authority's own matrix (UX-CP02-A)."""
+    return authority().capabilities(actor)
+
+
+class PasswordChangeIn(BaseModel):
+    """UX-CP02-A: the caller's own password change. Both values are secrets; neither is logged."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    current_password: str = Field(min_length=1, max_length=512)
+    new_password: str = Field(min_length=12, max_length=512)
+
+
+@router.post("/me/password")
+def change_password(payload: PasswordChangeIn,
+                    actor: VerifiedActor = Depends(current_actor)) -> dict:
+    """Change the authenticated human's password, on G01's own authority.
+
+    Authorization is the identity relationship itself: a session may only change the
+    credential of the user it belongs to. There is no user id in the request, so there is
+    no way to name someone else's account, and every other session of this user ends with
+    the change (see `G01Authority.change_password`).
+    """
+    try:
+        return authority().change_password(actor,
+                                           current_password=payload.current_password,
+                                           new_password=payload.new_password)
+    except AuthenticationFailed as exc:
+        raise HTTPException(status_code=401, detail=str(exc)) from exc
+    except IdentityError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
 
 
 @router.post("/users")
