@@ -1515,6 +1515,47 @@ class G01Authority:
         return {"membership_id": membership_id, "previous_role": previous,
                 "role": role, "changed": True}
 
+    def team(self, actor: VerifiedActor, *, farm: str | None = None,
+             plot: str | None = None) -> list[dict]:
+        """The people who may act in one scope, read on that scope's own authority.
+
+        UX-CP05-A. Until this existed the notebook could *create* an account and never show
+        who had one: the only listing was ``membership_rows()``, which is unscoped and would
+        have disclosed every farm's staff. This filters by the caller's own scope and returns
+        the membership facts an owner needs -- who, where, in what role -- and nothing else:
+        no verifier, no session, no audit rows.
+        """
+        farm_n = (farm or "").strip().lower() or None
+        plot_n = (plot or "").strip().lower() or None
+        if farm_n is None:
+            # An unscoped read is an allocation-wide act: only a principal that holds the
+            # whole authority may ask it, and the authority decides, not this method.
+            self.require(actor, "membership:manage", farm="*", plot=None)
+        else:
+            self.require(actor, "membership:manage", farm=farm_n, plot=plot_n)
+        with self._connect() as connection:
+            sql = ("SELECT m.membership_id, m.user_id, m.farm, m.plot, m.role, m.granted_at,"
+                   " m.granted_by, m.revoked_at, u.username, u.display_name,"
+                   " u.deactivated_at FROM g01_memberships m"
+                   " JOIN g01_users u ON u.user_id = m.user_id")
+            clauses, params = [], []
+            if farm_n is not None:
+                clauses.append("m.farm = ?")
+                params.append(farm_n)
+            if plot_n is not None:
+                clauses.append("(m.plot IS NULL OR m.plot = ?)")
+                params.append(plot_n)
+            if clauses:
+                sql += " WHERE " + " AND ".join(clauses)
+            sql += " ORDER BY m.farm, m.plot, u.username"
+            rows = connection.execute(sql, tuple(params)).fetchall()
+        return [{"membership_id": row["membership_id"], "user_id": row["user_id"],
+                 "username": row["username"], "display_name": row["display_name"],
+                 "farm": row["farm"], "plot": row["plot"], "role": row["role"],
+                 "granted_at": row["granted_at"], "granted_by": row["granted_by"],
+                 "revoked_at": row["revoked_at"],
+                 "deactivated_at": row["deactivated_at"]} for row in rows]
+
     def membership_rows(self) -> list[dict]:
         with self._connect() as connection:
             rows = connection.execute(

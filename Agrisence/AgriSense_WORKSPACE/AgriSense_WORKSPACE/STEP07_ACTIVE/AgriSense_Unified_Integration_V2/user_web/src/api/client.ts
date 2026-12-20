@@ -121,6 +121,17 @@ export const api = {
       body: JSON.stringify({ currentPassword, newPassword })
     }),
 
+  // UX-CP05-A: the team of one scope, and the creation of one account in it.
+  team: (scope: { farm: string; plot?: string | null }) => {
+    const params = new URLSearchParams({ farm: scope.farm });
+    if (scope.plot) params.set("plot", scope.plot);
+    return call<import("./contract").TeamView>(`/team?${params.toString()}`);
+  },
+  createAccount: (body: {
+    username: string; password: string; role: string; farm: string; plot?: string | null;
+  }) => call<import("./contract").AccountCreatedView>("/team/accounts", {
+    method: "POST", body: JSON.stringify(body)
+  }),
   farms: () => call<{ count: number; farms: import("./contract").FarmRecordView[] }>("/farms"),
   writeFarm: (farm: string, body: {
     label: string; timezoneName?: string; expectedRevision?: number | null

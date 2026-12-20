@@ -124,6 +124,22 @@ export function StatePanel({ kind, title, body, actions, tone }: {
   );
 }
 
+/**
+ * A refusal the farm wrote in prose, kept only when it *is* prose.
+ *
+ * A denial used to reduce to one generic sentence, so a grower told "you may not grant this
+ * role" was shown "outside the scope it holds" and had to guess. The farm's own sentence is
+ * used when it is a sentence: no URL, no stack, no uppercase code, no raw path.
+ */
+export function farmSentence(detail: string | undefined): string | null {
+  const text = (detail ?? "").trim();
+  if (!text || text.length > 280) return null;
+  if (/[:/\\]|\n|\t/.test(text)) return null;
+  if (/(traceback|exception|error:|undefined|null\b|ENOENT)/i.test(text)) return null;
+  if (/^[A-Z0-9_]+$/.test(text)) return null;
+  return text;
+}
+
 /** Renders the state a failure calls for, in the interface's own words. */
 export function FailurePanel({ failure, onRetry, scopeHint = false }: {
   failure: Failure; onRetry?: () => void; scopeHint?: boolean;
@@ -134,9 +150,10 @@ export function FailurePanel({ failure, onRetry, scopeHint = false }: {
     return <StatePanel kind="denied" title={t("login.sessionExpired")} body="" />;
   }
   if (failure.state === "denied") {
+    const own = farmSentence(failure.detail);
     return (
       <StatePanel kind="denied"
-        body={scopeHint ? t("state.unavailable.noFarm.body") : undefined}
+        body={scopeHint ? t("state.unavailable.noFarm.body") : own ?? undefined}
         title={scopeHint ? t("state.unavailable.noFarm.title") : undefined}
         actions={retry} />
     );

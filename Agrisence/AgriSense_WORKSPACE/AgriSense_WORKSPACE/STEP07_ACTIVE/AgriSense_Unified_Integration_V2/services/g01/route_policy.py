@@ -261,6 +261,11 @@ for _template, _why in (
         ("/api/v1/alerts/{alert_id}/resolve", "resolution is an operational act with evidence")):
     _enforce("POST", _template, "alerts:act", _why, farm=ANY_SCOPE)
 
+# UX-CP05-A: the team listing is administrative state -- it names who may act where -- so it
+# is an owner's read, checked against the scope it names in the handler.
+_enforce("GET", "/api/v1/g01/users", "membership:manage",
+         "who may act in a scope is administrative state", farm=ANY_SCOPE)
+
 _enforce("GET", "/api/v1/notifications", "notifications:manage",
          "the notification outbox is administrative state", farm=ANY_SCOPE)
 

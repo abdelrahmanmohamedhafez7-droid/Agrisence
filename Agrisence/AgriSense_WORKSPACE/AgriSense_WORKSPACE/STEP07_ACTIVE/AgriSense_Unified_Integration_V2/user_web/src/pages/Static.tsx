@@ -5,7 +5,8 @@ import { useSession } from "../state/Session";
 import { useRoute, useNavigate } from "../app/router";
 import { api } from "../api/client";
 import type { Failure } from "../api/client";
-import type { AccountView } from "../api/contract";
+import type { AccountView, TeamMemberView } from "../api/contract";
+import { teamRoleKey } from "../i18n/catalogue";
 import { Button, Card, FailurePanel, Field, PageHead, Pill, StatePanel } from "../components/ui";
 
 export function SimulationPage() {
@@ -90,6 +91,10 @@ export function SettingsPage() {
           ) : null}
         </Card>
 
+        <Card className="team-card">
+          <TeamCard />
+        </Card>
+
         <Card>
           <div className="card-head">
             <h2>{t("settings.account")}</h2>
@@ -137,6 +142,133 @@ export function SettingsPage() {
           <p className="card-sub">{t("settings.about.body")}</p>
         </Card>
       </div>
+    </>
+  );
+}
+
+/**
+ * UX-CP05-A — the people on the farm.
+ *
+ * Accounts are created by G01's own enrolment authority, reached through the BFF with this
+ * reader's token; the page holds no user table and keeps no password. What a refusal says is
+ * the authority's sentence, shown as it came.
+ */
+function TeamCard() {
+  const { t } = useI18n();
+  const { scope } = useSession();
+  const [team, setTeam] = useState<TeamMemberView[] | null>(null);
+  // The reader's working scope answers first, but the session loads after this page mounts,
+  // so the default is adopted when it arrives rather than frozen at mount.
+  const [teamScope, setTeamScope] = useState({ farm: "", plot: "" });
+  const [draft, setDraft] = useState({ username: "", password: "", role: "OPERATOR" });
+  const [busy, setBusy] = useState(false);
+  const [failure, setFailure] = useState<Failure | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+
+  const load = useCallback(async () => {
+    const farm = teamScope.farm.trim();
+    if (!farm || farm === "*") { setTeam(null); return; }
+    const result = await api.team({ farm, plot: teamScope.plot.trim() || null });
+    if (result.state === "ok") { setTeam(result.data.memberships); setFailure(null); }
+    else { setTeam(null); setFailure(result); }
+  }, [teamScope.farm, teamScope.plot]);
+
+  useEffect(() => {
+    if (teamScope.farm || !scope || scope.farm === "*") return;
+    setTeamScope({ farm: scope.farm, plot: scope.plot ?? "" });
+  }, [scope, teamScope.farm]);
+
+  useEffect(() => { void load(); }, [load]);
+
+  const create = async () => {
+    const farm = teamScope.farm.trim();
+    if (!farm || farm === "*") {
+      setFailure({ state: "invalid", detail: t("settings.team.scopeRequired") });
+      return;
+    }
+    setBusy(true); setFailure(null); setNotice(null);
+    const result = await api.createAccount({
+      username: draft.username.trim(), password: draft.password, role: draft.role,
+      farm, plot: teamScope.plot.trim() || null
+    });
+    setBusy(false);
+    if (result.state === "ok") {
+      setNotice(t("settings.team.created", {
+        username: result.data.username, role: t(teamRoleKey(result.data.role))
+      }));
+      setDraft({ username: "", password: "", role: draft.role });
+      void load();
+    } else setFailure(result);
+  };
+
+  return (
+    <>
+      <div className="card-head">
+        <h2>{t("settings.team.title")}</h2>
+        <Button size="sm" onClick={() => { void load(); }}>{t("common.reload")}</Button>
+      </div>
+      <p className="card-sub">{t("settings.team.body")}</p>
+      <div className="inline">
+        <Field id="team-farm" label={t("setup.farm.id")}>
+          <input id="team-farm" className="input" value={teamScope.farm}
+                 onChange={(event) => setTeamScope({ ...teamScope, farm: event.target.value })} />
+        </Field>
+        <Field id="team-plot" label={t("setup.plot.id")}>
+          <input id="team-plot" className="input" value={teamScope.plot}
+                 onChange={(event) => setTeamScope({ ...teamScope, plot: event.target.value })} />
+        </Field>
+      </div>
+      {team === null ? <p className="muted">{t("settings.team.scopeRequired")}</p> : null}
+      {team !== null && team.length === 0 ? <p className="muted">{t("settings.team.empty")}</p> : null}
+      {team !== null && team.length > 0 ? (
+        <ul className="list">
+          {team.map((member) => (
+            <li key={member.membershipId ?? `${member.username}-${member.plot ?? ""}`}
+                className="row-item">
+              <span className="row-main">
+                <span className="row-title">{member.username ?? t("common.unknown")}</span>
+                <span className="row-meta">
+                  {member.plot ? `${member.farm} · ${member.plot}` : member.farm}
+                </span>
+              </span>
+              <Pill tone={member.role === "OWNER" ? "ok" : "muted"}>
+                {t(teamRoleKey(member.role))}
+              </Pill>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+
+      <fieldset className="field">
+        <legend>{t("settings.team.create")}</legend>
+        <div className="inline">
+          <Field id="account-username" label={t("settings.team.username")} required>
+            <input id="account-username" className="input" autoComplete="off"
+                   value={draft.username}
+                   onChange={(event) => setDraft({ ...draft, username: event.target.value })} />
+          </Field>
+          <Field id="account-password" label={t("settings.team.password")} required
+                 hint={t("settings.team.passwordHint")}>
+            <input id="account-password" className="input" type="password" autoComplete="new-password"
+                   value={draft.password}
+                   onChange={(event) => setDraft({ ...draft, password: event.target.value })} />
+          </Field>
+          <Field id="account-role" label={t("settings.team.role")}>
+            <select id="account-role" className="input" value={draft.role}
+                    onChange={(event) => setDraft({ ...draft, role: event.target.value })}>
+              <option value="OPERATOR">{t("settings.team.role.operator")}</option>
+              <option value="VIEWER">{t("settings.team.role.viewer")}</option>
+              <option value="OWNER">{t("settings.team.role.owner")}</option>
+            </select>
+          </Field>
+        </div>
+        <Button variant="primary" disabled={busy} data-action="create-account"
+                onClick={() => { void create(); }}>
+          {t("settings.team.createAction")}
+        </Button>
+        {notice ? <p className="hint" role="status">{notice}</p> : null}
+      </fieldset>
+      {failure ? <FailurePanel failure={failure} onRetry={() => { void load(); }} /> : null}
     </>
   );
 }

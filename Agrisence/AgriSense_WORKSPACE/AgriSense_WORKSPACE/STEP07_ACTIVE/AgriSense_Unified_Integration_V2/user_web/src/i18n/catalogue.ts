@@ -379,6 +379,24 @@ const en = {
   "setup.farm.noRecord": "This farm has no record yet",
   "setup.farm.noRecordPill": "not described",
   "setup.farm.noRecordBody": "Your membership is real; the farm's own details have not been entered. Nothing is filled in for you.",
+
+  "settings.team.title": "The people on this farm",
+  "settings.team.body":
+    "Accounts are created by the farm itself: the same authority that decides what you may do here decides what a new member may do. Choose one farm and, if you like, one plot.",
+  "settings.team.scopeRequired": "Name a concrete farm to see its members and add one.",
+  "settings.team.empty": "No memberships are recorded in this scope yet.",
+  "settings.team.create": "Add a member",
+  "settings.team.createAction": "Create the account",
+  "settings.team.username": "Username",
+  "settings.team.password": "Password",
+  "settings.team.passwordHint":
+    "The farm stores only a verifier. The new member signs in with this password and may change it after the first sign-in.",
+  "settings.team.role": "Role",
+  "settings.team.role.owner": "Owner",
+  "settings.team.role.operator": "Operator",
+  "settings.team.role.viewer": "Viewer",
+  "settings.team.role.unknown": "Unrecognised role",
+  "settings.team.created": "The farm created {username} as {role}. The password was not kept.",
   "setup.farm.describe": "Describe a farm",
   "setup.farm.id": "Farm identifier",
   "setup.farm.idHint": "The identifier your membership already uses.",
@@ -899,6 +917,24 @@ const ar: Record<MessageKey, string> = {
   "setup.farm.noRecord": "هذه المزرعة بلا سجل بعد",
   "setup.farm.noRecordPill": "غير موصوفة",
   "setup.farm.noRecordBody": "عضويتك حقيقية، أما تفاصيل المزرعة نفسها فلم تُدخل. لا يُملأ لك شيء.",
+
+  "settings.team.title": "الأشخاص في هذه المزرعة",
+  "settings.team.body":
+    "المزرعة نفسها هي التي تنشئ الحسابات: الجهة ذاتها التي تحدد ما يمكنك فعله هنا تحدد ما يمكن للعضو الجديد فعله. اختر مزرعة واحدة، وقطعة إن أردت.",
+  "settings.team.scopeRequired": "اذكر مزرعة محددة لعرض أعضائها وإضافة عضو.",
+  "settings.team.empty": "لا توجد عضويات مسجلة في هذا النطاق بعد.",
+  "settings.team.create": "إضافة عضو",
+  "settings.team.createAction": "إنشاء الحساب",
+  "settings.team.username": "اسم المستخدم",
+  "settings.team.password": "كلمة المرور",
+  "settings.team.passwordHint":
+    "تحتفظ المزرعة بمُتحقِّق فقط. يسجل العضو الجديد الدخول بهذه الكلمة ويمكنه تغييرها بعد أول تسجيل.",
+  "settings.team.role": "الدور",
+  "settings.team.role.owner": "مالك",
+  "settings.team.role.operator": "مشغّل",
+  "settings.team.role.viewer": "مطّلع",
+  "settings.team.role.unknown": "دور غير معروف",
+  "settings.team.created": "أنشأت المزرعة {username} بدور {role}. لم تُحفظ كلمة المرور.",
   "setup.farm.describe": "وصف مزرعة",
   "setup.farm.id": "معرّف المزرعة",
   "setup.farm.idHint": "المعرّف الذي تستخدمه عضويتك بالفعل.",
@@ -1068,6 +1104,16 @@ export type AlertState = (typeof ALERT_STATES)[number];
 /** A state the interface does not know is not invented as a translation: it falls back. */
 /** Fact kinds are the service's vocabulary; a grower sees the sentence, not the token. */
 /** A greenhouse characteristic's own name, or null when the notebook has no word for it. */
+/** A role the farm reported, shown in the reader's language; an unknown one is named as such. */
+export function teamRoleKey(role: string | null | undefined): MessageKey {
+  switch (String(role ?? "").toLowerCase()) {
+    case "owner": return "settings.team.role.owner";
+    case "operator": return "settings.team.role.operator";
+    case "viewer": return "settings.team.role.viewer";
+    default: return "settings.team.role.unknown";
+  }
+}
+
 export function greenhouseFieldKey(name: string): MessageKey | null {
   switch (name) {
     case "ventilation_type": return "setup.greenhouse.ventilationType";

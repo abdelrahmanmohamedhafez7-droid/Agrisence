@@ -523,3 +523,31 @@ export type CaptureSchedulesView = {
   /** always false: a schedule asks for a frame, it never takes one */
   automaticPhysicalCapture: boolean;
 };
+
+/** UX-CP05-A: one member of a scope, as the authority lists them. */
+export type TeamMemberView = {
+  membershipId: string | null;
+  userId: string | null;
+  username: string | null;
+  farm: string | null;
+  plot: string | null;
+  role: string | null;
+  grantedAt: string | number | null;
+  revokedAt: string | number | null;
+};
+
+export type TeamView = {
+  scope: { farm: string; plot: string | null };
+  count: number;
+  memberships: TeamMemberView[];
+};
+
+/** What creating an account answered: the farm's own identity for it, and no password. */
+export type AccountCreatedView = {
+  userId: string | null;
+  username: string;
+  role: string;
+  farm: string;
+  plot: string | null;
+  note: string;
+};

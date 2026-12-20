@@ -332,6 +332,24 @@ def enroll(payload: EnrollIn,
     return {"user_id": user_id, "role": payload.role, "farm": payload.farm}
 
 
+@router.get("/users")
+def list_team(farm: str | None = None, plot: str | None = None,
+              actor: VerifiedActor = Depends(current_actor)) -> dict:
+    """The people who may act in one scope. Read on the scope's own authority.
+
+    UX-CP05-A: the account-creation screen needs to show what it created. The scope is a
+    query parameter, the authority checks it, and no verifier or session is ever returned.
+    """
+    try:
+        rows = authority().team(actor, farm=farm, plot=plot)
+    except AuthorizationDenied as exc:
+        raise HTTPException(status_code=403, detail=str(exc)) from exc
+    except IdentityError as exc:
+        raise _identity_http_error(exc) from exc
+    return {"count": len(rows), "scope": {"farm": farm, "plot": plot},
+            "memberships": rows}
+
+
 @router.post("/memberships")
 def assign_membership(payload: MembershipIn,
                       actor: VerifiedActor = Depends(require("membership:manage",

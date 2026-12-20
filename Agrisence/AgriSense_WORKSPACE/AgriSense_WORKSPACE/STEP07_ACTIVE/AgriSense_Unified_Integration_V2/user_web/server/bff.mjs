@@ -345,6 +345,13 @@ const ROUTES = [
   // UX-CP02-B: the farm and plot record, and the crop session that lives on a plot. The
   // notebook may describe a farm it holds a membership on; it may not create one it has no
   // membership on, and G01 decides both.
+  // UX-CP05-A: the team. Creating an account is G01's own enrolment authority, forwarded with
+  // the caller's token: the BFF can no more widen it than the browser can. Nothing here writes
+  // a second user table, and no password is ever read back.
+  { method: "GET", pattern: /^\/api\/bff\/team$/, query: ["farm", "plot"], auth: true,
+    handler: "team" },
+  { method: "POST", pattern: /^\/api\/bff\/team\/accounts$/, query: [], auth: true,
+    handler: "teamAccount", maxBody: 4 * 1024 },
   { method: "GET", pattern: /^\/api\/bff\/farms$/, query: [], auth: true, handler: "farms" },
   { method: "PUT", pattern: /^\/api\/bff\/farms\/([^/]+)$/, query: [], auth: true,
     handler: "farm", maxBody: 4 * 1024 },
@@ -1196,6 +1203,94 @@ export function createBff({
     });
   }
 
+  function teamScope(query) {
+    const farm = String(query.get("farm") ?? "").trim().toLowerCase();
+    const plot = String(query.get("plot") ?? "").trim().toLowerCase();
+    if (!farm || farm === "*") return null;
+    return { farm, plot: plot || null };
+  }
+
+  async function handleTeam(req, res, session, id) {
+    const url = new URL(req.url, "http://bff.invalid");
+    const scope = teamScope(url.searchParams);
+    if (!scope) return send(res, 400, { detail: "a team read names one concrete farm" });
+    const params = new URLSearchParams();
+    params.set("farm", scope.farm);
+    if (scope.plot) params.set("plot", scope.plot);
+    const result = await upstream(upstreamOrigin, `/api/v1/g01/users?${params}`,
+      { token: session.token });
+    if (result.status === 401) return revokedAnswer(res, id);
+    if (result.status === 403) {
+      return send(res, 403, { detail: "this farm and plot are not yours to administer" });
+    }
+    if (result.status !== 200 || !result.json) {
+      return send(res, result.status === 200 ? 503 : result.status,
+        { detail: result.json?.detail ?? "the farm could not list its team" });
+    }
+    return send(res, 200, {
+      scope,
+      count: Number(result.json.count ?? 0),
+      memberships: (result.json.memberships ?? []).map((row) => ({
+        membershipId: row.membership_id ?? null,
+        userId: row.user_id ?? null,
+        username: row.username ?? null,
+        farm: row.farm ?? null,
+        plot: row.plot ?? null,
+        role: row.role ?? null,
+        grantedAt: row.granted_at ?? null,
+        grantedBy: row.granted_by ?? null,
+        revokedAt: row.revoked_at ?? null
+      }))
+    });
+  }
+
+  async function handleTeamAccount(req, res, session, id) {
+    let body = null;
+    try {
+      body = await readObject(req, 4 * 1024, ["username", "password", "role", "farm", "plot"]);
+    } catch {
+      return send(res, 400, { detail: "the request could not be read" });
+    }
+    if (body.tooLarge) return send(res, 413, { detail: "the request is larger than this route accepts" });
+    if (body.invalid) return send(res, 400, { detail: body.invalid });
+    const payload = body.body ?? {};
+    const username = String(payload.username ?? "").trim();
+    const password = typeof payload.password === "string" ? payload.password : "";
+    const role = String(payload.role ?? "").trim().toUpperCase();
+    const farm = String(payload.farm ?? "").trim().toLowerCase();
+    const plot = String(payload.plot ?? "").trim().toLowerCase();
+    if (!username) return send(res, 422, { detail: "an account needs a username" });
+    if (!password) return send(res, 422, { detail: "an account needs a password" });
+    if (!farm || farm === "*") {
+      return send(res, 422, { detail: "an account is created in one concrete farm" });
+    }
+    if (!["OWNER", "OPERATOR", "VIEWER"].includes(role)) {
+      return send(res, 422, { detail: "role must be OWNER, OPERATOR or VIEWER" });
+    }
+    const forward = { username, password, role, farm };
+    if (plot) forward.plot = plot;
+    const result = await upstream(upstreamOrigin, "/api/v1/g01/users", {
+      method: "POST", token: session.token,
+      body: Buffer.from(JSON.stringify(forward), "utf8"),
+      contentType: "application/json"
+    });
+    if (result.status === 401) return revokedAnswer(res, id);
+    if (result.status !== 200) {
+      const detail = result.json?.detail;
+      return send(res, result.status, {
+        detail: typeof detail === "string" ? detail
+          : "the farm refused to create this account"
+      });
+    }
+    return send(res, 200, {
+      userId: result.json?.user_id ?? null,
+      username, role, farm, plot: plot || null,
+      // The account exists and may sign in; the notebook says what it did and what it did not.
+      note: ("the account was created by the farm's own enrolment authority; its password "
+        + "was never stored by this notebook")
+    });
+  }
+
   async function handlePassword(req, res, session, id) {
     const raw = await readBody(req, 4 * 1024);
     let body = null;
@@ -1360,6 +1455,12 @@ export function createBff({
         case "account":
           if (!session) return send(res, 401, { detail: "no session" });
           return await handleAccount(req, res, session, id);
+        case "team":
+          if (!session) return send(res, 401, { detail: "no session" });
+          return await handleTeam(req, res, session, id);
+        case "teamAccount":
+          if (!session) return send(res, 401, { detail: "no session" });
+          return await handleTeamAccount(req, res, session, id);
         case "password":
           if (!session) return send(res, 401, { detail: "no session" });
           return await handlePassword(req, res, session, id);
