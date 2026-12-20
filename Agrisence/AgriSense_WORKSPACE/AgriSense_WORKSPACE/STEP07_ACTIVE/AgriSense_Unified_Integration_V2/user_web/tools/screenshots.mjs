@@ -11,7 +11,7 @@
  *        --username owner --password-file /tmp/ux-cp01-notebook/account.json
  */
 import { chromium } from "@playwright/test";
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 const args = new Map();
@@ -31,6 +31,7 @@ if (!password) {
   process.exit(2);
 }
 
+const only = args.get("only");
 const CHROMIUM = process.env.CHROMIUM_PATH ?? "/tmp/chromium";
 const LIBS = process.env.CHROMIUM_LIBS ?? "/tmp/al2023/lib";
 
@@ -52,8 +53,41 @@ const SHOTS = [
   // what the farm answered — an undeclared farm, or an unrun component, is visible as such.
   { name: "setup", path: "/setup", auth: true },
   { name: "settings", path: "/settings", auth: true },
-  { name: "report", path: "/reports", auth: true }
+  { name: "report", path: "/reports", auth: true },
+  // UX-CP03-C: the farm's own climate cycle, run from the notebook. The shot is taken after
+  // the farm answers, so the frame shows its answer and not a spinner.
+  { name: "journey-climate", path: "/journeys", auth: true, action: "climate",
+    fullPage: true },
+  // The same screen when the buffer does not yet hold six cadenced readings: the farm's
+  // refusal to predict, in its own words.
+  { name: "journey-climate-awaiting", path: "/journeys", auth: true, action: "climate",
+    fullPage: true }
 ];
+
+/**
+ * Run the greenhouse monitoring journey up to the point where the farm has answered.
+ *
+ * Nothing here is a shortcut past a control: the plot is chosen from the plot list, the
+ * readings are typed into the two fields, the cycle is asked for with the cycle's own
+ * checkbox, and the form is submitted. The frame therefore shows what a grower would see.
+ */
+async function runClimateJourney(page) {
+  await page.locator(".journey-card", { hasText: "greenhouse:monitor_existing_crop" })
+    .first().click();
+  const plot = page.locator("#journey-plot");
+  await plot.waitFor({ timeout: 20_000 });
+  const options = await plot.locator("option").count();
+  if (options < 2) throw new Error("no plot to choose; the journey cannot name a scope");
+  await plot.selectOption({ index: 1 });
+  await page.fill("#obs-temp", "24.5");
+  await page.fill("#obs-humidity", "61");
+  await page.check("#journey-climate");
+  await page.click("form button[type=submit]");
+  // A cycle that loads the farm's model is slow once; the shot waits for the answer block.
+  await page.locator(".climate-answer").waitFor({ timeout: 120_000 });
+  await page.waitForLoadState("networkidle");
+  return page.locator(".climate-answer").innerText();
+}
 
 const LANGUAGES = ["en", "ar"];
 const THEMES = ["light", "dark"];
@@ -110,6 +144,7 @@ try {
         }
 
         for (const shot of SHOTS) {
+          if (only && shot.name !== only) continue;
           await page.goto(`${origin}${shot.path}`, { waitUntil: "networkidle" });
           if (shot.selectFirstPlace) {
             const chip = page.locator(".chip").first();
@@ -119,6 +154,10 @@ try {
               await page.waitForTimeout(600);
             }
           }
+          let climateAnswer = null;
+          if (shot.action === "climate") {
+            climateAnswer = (await runClimateJourney(page)).slice(0, 2000);
+          }
           // Wait for the shell to settle rather than screenshotting a spinner.
           await page.waitForTimeout(400);
           const file = join(out, `${slug([shot.name, locale, theme, viewportName])}.png`);
@@ -126,7 +165,8 @@ try {
           const dir = await page.evaluate(() => document.documentElement.dir);
           const lang = await page.evaluate(() => document.documentElement.lang);
           note({ file, screen: shot.name, locale, theme, viewport: viewportName,
-                 dir, lang, console: logs.slice(-5) });
+                 dir, lang, console: logs.slice(-5),
+                 ...(climateAnswer ? { climateAnswer } : {}) });
           logs.length = 0;
         }
 
@@ -134,7 +174,16 @@ try {
       }
     }
   }
-  writeFileSync(join(out, "screenshots.json"), JSON.stringify(record, null, 2));
+  // The record is a catalogue, not the transcript of the last run: a filtered run (--only)
+  // must not erase the frames it did not take. Existing entries for the same screen, locale,
+  // theme and viewport are replaced; everything else is kept.
+  const key = (entry) => [entry.screen, entry.locale, entry.theme, entry.viewport].join("|");
+  const cataloguePath = join(out, "screenshots.json");
+  const previous = existsSync(cataloguePath)
+    ? JSON.parse(readFileSync(cataloguePath, "utf8")) : [];
+  const merged = new Map(previous.map((entry) => [key(entry), entry]));
+  for (const entry of record) merged.set(key(entry), entry);
+  writeFileSync(cataloguePath, JSON.stringify([...merged.values()], null, 2));
   console.log(JSON.stringify({ screenshots: record.length, out }));
 } finally {
   await browser.close();

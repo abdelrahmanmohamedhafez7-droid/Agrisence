@@ -189,6 +189,64 @@ export type AlertSummaryView = {
  * into an ask. `recommendations` and `skipped` are the parts of the answer a grower can act
  * on, and they were previously dropped.
  */
+/**
+ * UX-CP03-C: the climate branch of a monitoring journey.
+ *
+ * Every field is what the workflow service answered, projected without interpretation. The
+ * indoor block is the plot's own air as the climate buffer measured it; the outdoor block is
+ * provider weather, which describes the sky and never the inside of the plot.
+ */
+export type ClimateAnswer = {
+  requested: boolean;
+  status: string | null;
+  receivedReadings: number | null;
+  requiredReadings: number | null;
+  predictionPerformed: boolean | null;
+  reason: string | null;
+  scope: { farm: string | null; plot: string | null } | null;
+  prediction: {
+    currentTairC: number | null;
+    currentRhairPct: number | null;
+    predictedTairC: number | null;
+    predictedRhairPct: number | null;
+    catboostTairC: number | null;
+    method: string | null;
+    distributionShift: boolean | null;
+    outOfTrainingRange: unknown[] | null;
+  } | null;
+  inputCompatibility: {
+    classification: string | null;
+    scientificCompatibility: string | null;
+    physicalModelEligible: boolean | null;
+    actuatorAuthorized: boolean | null;
+    reason: string | null;
+  } | null;
+  rule3: { status: string | null; reasons: string[]; missing: string[] } | null;
+  ventilation: {
+    status: string | null;
+    device: string | null;
+    mode: string | null;
+    executed: boolean | null;
+    reason: string | null;
+    decision: { status: string | null; reasons: string[] } | null;
+    windows: string[];
+  } | null;
+  irrigationController: { mode: string | null; executed: boolean | null;
+                           reason: string | null } | null;
+  indoor: { airTairC: number | null; airRhairPct: number | null; source: string } | null;
+  outdoor: {
+    status: string | null;
+    source: string | null;
+    provider: string | null;
+    usableForScoring: boolean | null;
+    role: string | null;
+    reason: string | null;
+    temperatureC: number | null;
+  };
+  safety: unknown;
+  awaiting: boolean;
+};
+
 export type JourneyAnswer = {
   decision: string;
   scenario: string;
@@ -197,6 +255,7 @@ export type JourneyAnswer = {
   recommendations: { crop: string; score: number | null }[];
   skipped: string[];
   refusals: { code: string; message: string }[];
+  climate: ClimateAnswer | null;
 };
 
 /** The six canonical journeys, mirroring `POST /api/v1/workflow/evaluate`. */

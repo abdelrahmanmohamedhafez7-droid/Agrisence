@@ -122,3 +122,40 @@ describe("the journey request builder", () => {
     }
   });
 });
+
+describe("the climate cycle declaration (UX-CP03-C)", () => {
+  it("asks for the farm's climate cycle only on a greenhouse monitoring journey", () => {
+    const base = {
+      journey: "greenhouse:monitor_existing_crop" as const, crop: "tomato", stage: "fruiting",
+      greenhouse: DECLARED_GREENHOUSE, soil: null,
+      observations: { air_temperature_c: 24.5, relative_humidity_pct: 61 }
+    };
+    const body = buildJourneyRequest(base, { farm: "farm-a", plot: "plot-1" });
+    expect(body.run_climate_cycle).toBeUndefined();
+
+    const asked = buildJourneyRequest({ ...base, runClimateCycle: true },
+      { farm: "farm-a", plot: "plot-1" });
+    expect(asked.run_climate_cycle).toBe(true);
+    expect(asked.farm).toBe("farm-a");
+    expect(asked.plot).toBe("plot-1");
+  });
+
+  it("refuses a climate cycle outside greenhouse monitoring, before the farm is asked", () => {
+    for (const journey of ["open_field:monitor_existing_crop", "greenhouse:plant_selected_crop",
+                           "greenhouse:recommend_crop"] as const) {
+      expect(() => buildJourneyRequest({
+        journey, crop: "tomato", runClimateCycle: true, stage: "vegetative",
+        greenhouse: { ventilation_type: "ridge" },
+        soil: { ph: 6.2 }, observations: { air_temperature_c: 24.5, relative_humidity_pct: 61 }
+      }, { farm: "farm-a", plot: "plot-1" })).toThrow(/CLIMATE_CYCLE_NOT_APPLICABLE/);
+    }
+  });
+
+  it("refuses a climate cycle with no plot, because a buffer belongs to a plot", () => {
+    expect(() => buildJourneyRequest({
+      journey: "greenhouse:monitor_existing_crop", crop: "tomato", runClimateCycle: true,
+      stage: "fruiting", greenhouse: DECLARED_GREENHOUSE, soil: null,
+      observations: { air_temperature_c: 24.5, relative_humidity_pct: 61 }
+    }, { farm: "farm-a", plot: null })).toThrow(/PLOT_REQUIRED_FOR_CLIMATE/);
+  });
+});

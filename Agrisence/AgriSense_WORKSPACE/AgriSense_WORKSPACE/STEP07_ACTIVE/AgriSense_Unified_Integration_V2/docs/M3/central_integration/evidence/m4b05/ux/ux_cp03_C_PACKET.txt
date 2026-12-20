@@ -1,0 +1,126 @@
+UX-CP03-C — THE FARM'S OWN CLIMATE CYCLE (climate / F-04)
+DECISION_ID: GC_M4_B05_UX_CP03_AUTHORIZATION_01
+Branch: arena/92fe256e-agrisense
+Basis: UX-CP03-B working dashboard (commit 53f7b688)
+
+WHAT WAS WRONG
+The workflow contract has carried `run_climate_cycle` since G06. The notebook dropped it on
+the floor: a greenhouse monitoring journey could not ask the farm to run its own climate
+cycle, so the screen could show a control-loop panel but could not show the model's answer.
+The correction is not a client-side imitation of the cycle — it is the request field, the
+route projection, and an answer block that reads what the farm actually said, including what
+the farm refused to do.
+
+CHANGED FILES
+  user_web/src/api/journeys.ts              JourneyInputs.runClimateCycle; the builder emits
+                                            run_climate_cycle only for greenhouse +
+                                            monitor_existing_crop with a plot, and refuses
+                                            otherwise (CLIMATE_CYCLE_NOT_APPLICABLE,
+                                            PLOT_REQUIRED_FOR_CLIMATE) before the farm is asked
+  user_web/src/api/contract.ts              ClimateAnswer + JourneyAnswer.climate
+  user_web/src/pages/Journeys.tsx           the cycle toggle (only where it applies) and the
+                                            answer block: indoor measurements, prediction,
+                                            input compatibility, Rule 3, outside weather,
+                                            ventilation, irrigation controller, safety
+  user_web/src/i18n/catalogue.ts            journeys.climate.* in English and Arabic (20 keys)
+  user_web/src/styles/app.css               .climate-answer / .climate-block separation
+  user_web/server/bff.mjs                   climateAnswer() projection; the journey route's
+                                            allow-list now carries run_climate_cycle and its
+                                            companions; a refusal keeps the farm's own sentence
+                                            (`detail`); a journey waits 60 s instead of the
+                                            15 s used elsewhere, because a first cycle loads the
+                                            farm's prediction model; ventilation status falls
+                                            back to the controller's own decision.status
+  server/__tests__/bff.test.mjs             +6 controls (60 total)
+  user_web/tools/screenshots.mjs            journey-climate and journey-climate-awaiting shots
+                                            that drive the form the way a grower does, and a
+                                            --only filter
+  api/app.py                                a declaration the profile engine cannot accept is
+                                            now 422 with the engine's words, not 500
+  tests/r1/test_ux_cp03_climate_refusal.py  NEW 3 controls (refusal → 422, a real fault → 500,
+                                            an unauthorised caller never reaches the engine)
+  user_web/src/__tests__/journeys-climate.test.tsx NEW 5 page controls
+  user_web/src/__tests__/journeys.test.ts   +3 builder controls
+
+WHAT THE SCREEN SHOWS, AND HOW IT STAYS HONEST
+- The cycle is only offered on a greenhouse monitoring journey. Anywhere else the toggle is
+  absent, and the builder refuses the field rather than sending it and hoping.
+- A cycle names one plot. With no plot the page says so; it never sends a wildcard.
+- Inside the plot and outside weather are two blocks, in that order, with different labels.
+  The provider's weather says "missing" beside the note that provider weather describes the
+  sky and is never an indoor measurement. No outdoor value is shown as inside air.
+- The prediction block shows the predicted air temperature and humidity with their units, the
+  method verbatim (`persistence_fallback`), and — when the farm flags it — the distribution
+  shift warning. A value the farm did not send is a dash, never a zero and never a number
+  borrowed from another field (control: "shows a missing prediction as a dash").
+- Input compatibility travels with the prediction: `legacy_scalar_unverified` /
+  `not_established`, and the sentence that these inputs do not establish commissioned
+  physical measurements, so no actuation follows from them.
+- Rule 3's outcome is shown as the farm stated it, with its reasons and the inputs it reported
+  missing (`light` on this farm — PPFD, which Lux cannot substitute for).
+- Ventilation and the irrigation controller are shown as `recommendation_only`,
+  `executed: false`, with the farm's own reason and the page's own sentence: no pump or window
+  command is sent from this notebook. The answer never repeats a command it did not send.
+- When the buffer does not hold six cadenced readings the page repeats the farm's count
+  ("0 of 6" / "3 of 6") and states that no prediction and no assessment were performed. The
+  prediction block is then absent entirely rather than empty.
+- A refusal is shown with the farm's own words. The profile engine's message ("Unknown growth
+  stage 'flowering' for crop 'tomato' in environment 'greenhouse'") reaches the grower
+  unchanged; before this checkpoint the same request answered `500 Internal cycle failure`.
+
+DEFECTS FOUND WHILE DOING THIS (and fixed)
+1. `500 Internal cycle failure` for a caller-supplied declaration the engine rejects. A wrong
+   stage in a form is a bad request, not a broken farm. Now 422 with the engine's sentence.
+   Control: tests/r1/test_ux_cp03_climate_refusal.py, plus the live pair in the readback.
+2. The journey route cut the answer off at 15 s. The first climate cycle after a restart loads
+   the farm's prediction model and took longer than that, so the notebook reported "the farm
+   did not answer in time" for a cycle the farm had in fact computed. Journeys now wait 60 s;
+   every other route keeps 15 s. The page says, while it waits, that the first run after a
+   restart loads the model.
+3. The BFF dropped `detail` when the farm refused a journey (422/409/403) — the page showed a
+   refusal with no reason. The farm's sentence is now carried through.
+4. The ventilation status was blank when the farm reported the controller's verdict on
+   `decision.status`; the page showed "— · not executed" for a farm that had said `blocked`.
+   The projection now falls back to the controller's own status.
+
+TESTS (this checkpoint; nothing re-run from CP03-A/B is claimed as new)
+  pytest tests/r1 tests/g04 tests/g01/test_route_coverage.py   219 passed  (was 216; +3 new)
+  node --test server/__tests__/bff.test.mjs                     60 pass    (was 54; +6 new)
+  node --test server/__tests__/bff_boundary.test.mjs            29 pass
+  node --test server/__tests__/observations.test.mjs            17 pass
+  npx vitest run                                                50 passed  (7 files; was 45)
+  npx tsc -b                                                    clean
+  npm run build                                                 clean, index-BmW1do6_.js 285.65 kB
+
+LIVE READBACK (ux_cp03_C_live.txt; farm 5197, notebook route 5198, dist served by the BFF)
+  ticked cycle   -> 200, climate.status=completed, prediction 18.7 °C / 79.29 %RH,
+                    method persistence_fallback, rule3 insufficient_data (missing light),
+                    ventilation blocked / executed=false, indoor 18.7 °C from climate_buffer,
+                    outdoor missing / usable_for_scoring=false, pump_command_sent=false
+  not ticked     -> climate.requested=false, climate.prediction=null
+  flower stage   -> 422 "Unknown growth stage 'flowering' for crop 'tomato' in environment
+                    'greenhouse'" through the notebook route and direct to the farm
+  empty buffer   -> climate.status=awaiting_six_cadenced_readings, received 0 of 6,
+                    prediction null, indoor null, ventilation awaiting_climate_history
+  demonstration  -> 65 readings re-ingested as origin=synthetic_demo through
+                    POST /api/v1/readings after a scoped buffer reset
+
+SCREENSHOTS (real Chromium, real BFF, real farm; frames taken after the farm answered)
+  screenshots/journey-climate-{en,ar}-{light,dark}-{desktop,mobile}.png            8 files
+  screenshots/journey-climate-awaiting-{en,ar}-{light,dark}-{desktop,mobile}.png   8 files
+  screenshots/screenshots.json records each frame's answer text beside its file
+
+WHAT THIS CHECKPOINT DOES NOT DO
+- It does not filter the growth-stage list per crop and environment. The farm's profile
+  catalogue does not expose stage lists to the notebook's crop route, so the page offers the
+  five canonical stages and shows the farm's refusal in the farm's words when one does not
+  apply. Inventing a filtered list client-side would be the same class of lie as inventing a
+  measurement.
+- It does not command anything. No pump, no window, no ESP32: `safety` in the answer and the
+  page's own sentence both say so.
+- It does not touch UX-CP04.
+
+FLAGS: unchanged. TERM1_ACCEPTED=FALSE, GATE_SW_ACCEPTED=FALSE, GATE_FULL_ACCEPTED=FALSE,
+PHYSICAL_ENABLEMENT=FALSE. FRQ-SOAK-1..4 remain open. `/api/v1/readings` remains device
+authority and is never proxied to a browser; demonstration data enters only through the local
+adapter tool with --reset-demo.

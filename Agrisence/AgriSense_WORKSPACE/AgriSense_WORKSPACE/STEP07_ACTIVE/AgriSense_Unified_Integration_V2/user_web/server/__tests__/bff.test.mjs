@@ -224,8 +224,54 @@ before(async () => {
     }
     if (req.method === "POST" && req.url === "/api/v1/workflow/evaluate") {
       const parsed = JSON.parse(body || "{}");
+      if (parsed.stage === "flowering") {
+        // The profile engine's own refusal, as the farm reports it.
+        return json(res, 422, { detail:
+          "Unknown growth stage 'flowering' for crop 'tomato' in environment 'greenhouse'" });
+      }
       if (parsed.scenario === "recommend_crop" && parsed.crop) {
         return json(res, 422, { detail: "recommend_crop must not supply a selected crop" });
+      }
+      if (parsed.run_climate_cycle) {
+        // The farm's own climate branch, as it answers a greenhouse monitoring cycle.
+        return json(res, 200, {
+          environment: parsed.environment, scenario: parsed.scenario,
+          status: "monitoring_partial_without_image",
+          executed_components: ["team_climate_model", "rule3_team_greenhouse"],
+          skipped_components: ["rule1_missing_soil_data", "disease_model_no_image"],
+          weather_advisory: { status: "missing", source: "missing", provider: "none",
+                              usable_for_scoring: false, role: "advisory_external_not_planting_clearance",
+                              reason: "no weather supplied and no weather_source configured",
+                              read: null },
+          weather_provenance: { source: "missing", provider: "none" },
+          environment_monitoring: {
+            status: "completed",
+            received: null, required: 6,
+            prediction_performed: true,
+            scope: { farm: parsed.farm, plot: parsed.plot },
+            prediction: { Current_Tair: 18.7, Current_Rhair: 78.84, Predicted_Tair: 18.9,
+                          Predicted_Rhair: 79.3, Predicted_Tair_CatBoost: 18.52,
+                          temperature_forecast_method: "persistence_fallback",
+                          input_diagnostics: { has_distribution_shift_warning: false,
+                                               out_of_training_range: {} } },
+            input_compatibility: { input_classification: "legacy_scalar_unverified",
+                                   scientific_compatibility: "not_established",
+                                   physical_model_eligible: false,
+                                   actuator_authorized: false,
+                                   reason: "Scalar inputs may be regressions, not measurements." },
+            decisions: { results: { rule3: { rule: "3_greenhouse", status: "insufficient_data",
+                                             reasons: ["PPFD time series is missing; Lux cannot substitute for PPFD."],
+                                             missing: ["light"] } } },
+            controllers: { irrigation: { mode: "recommendation_only", executed: false,
+                                         reason: "Hardware driver not configured." } },
+            safety: { actuator_execution_performed: false, pump_command_sent: false }
+          },
+          ventilation: { device: "ventilation", mode: "recommendation_only", executed: false,
+                         status: "insufficient_data",
+                         reason: "No movement authorized without a verified light series.",
+                         decision: { status: "insufficient_data", reasons: ["light missing"] },
+                         windows: {} }
+        });
       }
       return json(res, 200, { environment: parsed.environment, scenario: parsed.scenario,
         status: "evaluated", executed_components: ["rule1_team_soil_analysis"],
@@ -955,5 +1001,97 @@ describe("the application itself", () => {
     assert.match(csp, /default-src 'self'/);
     assert.match(csp, /frame-ancestors 'none'/);
     assert.doesNotMatch(csp, /unsafe-inline|unsafe-eval/);
+  });
+});
+
+describe("the climate branch, forwarded and projected (UX-CP03-C)", () => {
+  it("forwards run_climate_cycle with a concrete farm and plot", async () => {
+    calls = [];
+    const response = await withSession("/api/bff/journeys", {
+      method: "POST",
+      body: JSON.stringify({ environment: "greenhouse", scenario: "monitor_existing_crop",
+                             crop: "tomato", stage: "fruiting", farm: "farm-a", plot: "plot-1",
+                             run_climate_cycle: true })
+    });
+    assert.equal(response.status, 200);
+    const sent = calls.find((call) => call.url === "/api/v1/workflow/evaluate");
+    const body = JSON.parse(sent.body);
+    assert.equal(body.run_climate_cycle, true);
+    assert.equal(body.farm, "farm-a");
+    assert.equal(body.plot, "plot-1");
+  });
+
+  it("carries the prediction, the rule outcome and the input limits back to the page", async () => {
+    const response = await withSession("/api/bff/journeys", {
+      method: "POST",
+      body: JSON.stringify({ environment: "greenhouse", scenario: "monitor_existing_crop",
+                             crop: "tomato", stage: "fruiting", farm: "farm-a", plot: "plot-1",
+                             run_climate_cycle: true })
+    });
+    const body = await response.json();
+    assert.equal(body.climate.requested, true);
+    assert.equal(body.climate.status, "completed");
+    assert.equal(body.climate.prediction.predictedTairC, 18.9);
+    assert.equal(body.climate.prediction.method, "persistence_fallback");
+    assert.equal(body.climate.rule3.status, "insufficient_data");
+    assert.deepEqual(body.climate.rule3.missing, ["light"]);
+    assert.equal(body.climate.inputCompatibility.physicalModelEligible, false);
+    assert.equal(body.climate.safety.pump_command_sent, false);
+    // The farm stated the controller's outcome on `decision.status`; the page shows that,
+    // not a dash, because the farm did answer.
+    assert.equal(body.climate.ventilation.status, "insufficient_data");
+    assert.equal(body.climate.ventilation.executed, false);
+  });
+
+  it("keeps the indoor measurement and the outdoor context in separate blocks", async () => {
+    const response = await withSession("/api/bff/journeys", {
+      method: "POST",
+      body: JSON.stringify({ environment: "greenhouse", scenario: "monitor_existing_crop",
+                             crop: "tomato", farm: "farm-a", plot: "plot-1",
+                             run_climate_cycle: true })
+    });
+    const body = await response.json();
+    assert.equal(body.climate.indoor.airTairC, 18.7);
+    assert.equal(body.climate.indoor.source, "climate_buffer");
+    assert.equal(body.climate.outdoor.status, "missing");
+    assert.equal(body.climate.outdoor.usableForScoring, false);
+    // The provider's weather is never presented as an indoor measurement.
+    assert.notEqual(body.climate.outdoor.status, body.climate.indoor.source);
+  });
+
+  it("keeps the farm's own words when it refuses a declaration the profile engine rejects",
+     async () => {
+    // The farm answers 422 with the engine's sentence ("Unknown growth stage …"); that
+    // sentence is the only thing that tells a grower which field to change.
+    const response = await withSession("/api/bff/journeys", {
+      method: "POST",
+      body: JSON.stringify({ environment: "greenhouse", scenario: "monitor_existing_crop",
+                             crop: "tomato", stage: "flowering", farm: "farm-a", plot: "plot-1",
+                             run_climate_cycle: true })
+    });
+    assert.equal(response.status, 422);
+    const body = await response.json();
+    assert.match(body.detail, /flowering/);
+  });
+
+  it("waits longer than a plain read for a journey, because a cycle loads the farm's model",
+     async () => {
+    // The first climate cycle after a restart loads the prediction model upstream; a fixed
+    // 15 s cut would abandon a cycle the farm had already computed. Every other route keeps
+    // the short window, so this is the only place a longer one is claimed.
+    const long = createBff({ upstreamOrigin, distDir: dist, sessionTtlSeconds: 3600 });
+    assert.equal(long.inspect().journeyTimeoutMs, 60_000);
+    assert.ok(bff.inspect().journeyTimeoutMs >= 45_000);
+  });
+
+  it("does not claim a cycle ran when the page did not ask for one", async () => {
+    const response = await withSession("/api/bff/journeys", {
+      method: "POST",
+      body: JSON.stringify({ environment: "greenhouse", scenario: "monitor_existing_crop",
+                             crop: "tomato", farm: "farm-a", plot: "plot-1" })
+    });
+    const body = await response.json();
+    assert.equal(body.climate.requested, false);
+    assert.equal(body.climate.prediction, null);
   });
 });

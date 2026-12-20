@@ -2723,7 +2723,14 @@ def run_cycle(context: CycleContext):
                 "readings": readings,
                 "config": config_obj,
             }
-            decisions = evaluate_request(request)
+            try:
+                decisions = evaluate_request(request)
+            except ValueError as exc:
+                # A caller-supplied declaration the profile engine cannot accept (an unknown
+                # growth stage, an unsupported crop/environment pair) is a *refusal of the
+                # request*, not an internal failure. Reported as 422 with the engine's own
+                # words so a screen can explain it; nothing scientific changes here.
+                raise HTTPException(status_code=422, detail=str(exc)) from exc
             if client_claim_note is not None:
                 decisions.setdefault("safety", {})["client_state_claim"] = client_claim_note
             if context.irrigation is not None:

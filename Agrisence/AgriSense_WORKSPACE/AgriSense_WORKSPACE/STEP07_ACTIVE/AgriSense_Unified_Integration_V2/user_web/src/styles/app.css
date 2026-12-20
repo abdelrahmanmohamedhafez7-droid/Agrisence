@@ -439,6 +439,19 @@ button, input, select, textarea { font: inherit; color: inherit; }
 
 .dash-source { color: var(--text-muted); font-size: var(--text-sm); margin-block-start: var(--space-4); }
 
+/* ------------------------------------------------- the farm's climate answer */
+/* One answer, read top to bottom: what was measured inside, what the model predicted, what
+   the rule refused, and what came from the sky. The blocks are separated so a reader cannot
+   mistake provider weather for an indoor measurement. */
+.climate-answer { display: flex; flex-direction: column; gap: var(--space-4); }
+.climate-block {
+  border-inline-start: 2px solid var(--border);
+  padding-inline-start: var(--space-4);
+}
+.climate-block .eyebrow { display: block; margin-block-end: var(--space-2); }
+.climate-block .facts { margin-block-start: var(--space-2); }
+.climate-block .list { margin-block-start: var(--space-2); }
+
 @media (max-width: 720px) {
   .dash-controls { flex-direction: column; align-items: stretch; }
   .dash-select { min-inline-size: 100%; }

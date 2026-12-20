@@ -52,7 +52,7 @@ function fieldText(value: string | number | boolean | undefined): string {
  * an evaluation performs nothing.
  */
 export function JourneysPage() {
-  const { t } = useI18n();
+  const { t, formatNumber } = useI18n();
   const { scope } = useSession();
   const [selected, setSelected] = useState<JourneyId>("open_field:plant_selected_crop");
   const [crop, setCrop] = useState("tomato");
@@ -62,6 +62,7 @@ export function JourneysPage() {
   const [characteristics, setCharacteristics] = useState<Record<string, string | number | boolean>>({});
   const [observations, setObservations] = useState({ air_temperature_c: "", relative_humidity_pct: "" });
   const [note, setNote] = useState("");
+  const [runClimateCycle, setRunClimateCycle] = useState(false);
   const [busy, setBusy] = useState(false);
   const [answer, setAnswer] = useState<JourneyAnswer | null>(null);
   const [failure, setFailure] = useState<Failure | null>(null);
@@ -140,7 +141,8 @@ export function JourneysPage() {
               relative_humidity_pct: observations.relative_humidity_pct === ""
                 ? null : Number(observations.relative_humidity_pct)
             }
-          : null
+          : null,
+        runClimateCycle: climateApplicable && runClimateCycle
       }, target);
       const result = await api.evaluateJourney(body);
       if (result.state === "ok") {
@@ -151,11 +153,16 @@ export function JourneysPage() {
       setProblem(code === "CROP_REQUIRED" ? t("journeys.field.crop.hint")
         : code === "GREENHOUSE_NOT_DECLARED" ? t("journeys.gh.notDeclared")
           : code === "OBSERVATIONS_REQUIRED" ? t("journeys.obs.required")
+          : code === "PLOT_REQUIRED_FOR_CLIMATE" ? t("journeys.climate.needPlot")
+          : code === "CLIMATE_CYCLE_NOT_APPLICABLE" ? t("journeys.climate.notApplicable")
             : t("journeys.invalid"));
     } finally {
       setBusy(false);
     }
   };
+
+  const climateApplicable = preset.environment === "greenhouse"
+    && preset.scenario === "monitor_existing_crop";
 
   const cropLabel = (id: string) => crops.find((entry) => entry.id === id)?.label ?? id;
 
@@ -300,6 +307,19 @@ export function JourneysPage() {
             </div>
           ) : null}
 
+          {climateApplicable ? (
+            <div style={{ marginBlockStart: "var(--space-5)" }}>
+              <h3>{t("journeys.climate.title")}</h3>
+              <p className="card-sub">{t("journeys.climate.body")}</p>
+              <label className="check">
+                <input id="journey-climate" type="checkbox" checked={runClimateCycle}
+                       onChange={(event) => setRunClimateCycle(event.target.checked)} />
+                {t("journeys.climate.toggle")}
+              </label>
+              <p className="hint">{t("journeys.climate.needsSix")}</p>
+            </div>
+          ) : null}
+
           <div style={{ marginBlockStart: "var(--space-5)" }}>
             <Field id="journey-note" label={t("journeys.note.label")} hint={t("journeys.note.body")}>
               <textarea id="journey-note" className="input" rows={3} value={note}
@@ -313,6 +333,8 @@ export function JourneysPage() {
             </Button>
             {!scopeFor() ? <Pill tone="warn">{t("journeys.needScope")}</Pill> : null}
           </div>
+          {busy && runClimateCycle && climateApplicable
+            ? <p className="hint">{t("journeys.climate.running")}</p> : null}
           <p className="hint">{t("journeys.noActuation")}</p>
           {problem ? <p className="field-error" role="alert">{problem}</p> : null}
         </Card>
@@ -335,6 +357,147 @@ export function JourneysPage() {
               <p className="eyebrow">{t("journeys.answer.decision")}</p>
               <p className="mono">{answer.decision || "—"}</p>
             </div>
+            {answer.climate && answer.climate.requested ? (
+              <div className="climate-answer">
+                <div className="card-head">
+                  <h3>{t("journeys.climate.title")}</h3>
+                  <Pill tone={answer.climate.predictionPerformed ? "ok"
+                    : answer.climate.awaiting ? "warn" : "muted"}>
+                    {answer.climate.status ?? t("common.unknown")}
+                  </Pill>
+                </div>
+
+                {answer.climate.awaiting ? (
+                  <p className="hint">
+                    {t("journeys.climate.awaiting", {
+                      received: formatNumber(answer.climate.receivedReadings ?? 0),
+                      required: formatNumber(answer.climate.requiredReadings ?? 0)
+                    })}
+                  </p>
+                ) : null}
+                {answer.climate.reason ? (
+                  <p className="hint">{answer.climate.reason}</p>
+                ) : null}
+
+                {answer.climate.indoor ? (
+                  <div className="climate-block">
+                    <p className="eyebrow">{t("journeys.climate.indoor")}</p>
+                    <div className="metric-grid">
+                      <div className="metric">
+                        <span className="metric-label">{t("dash.metric.air")}</span>
+                        <span className="metric-value">
+                          {answer.climate.indoor.airTairC === null ? "—"
+                            : formatNumber(answer.climate.indoor.airTairC, { maximumFractionDigits: 1 })}
+                          <span className="metric-unit">°C</span>
+                        </span>
+                        <span className="metric-source">{t("journeys.climate.fromBuffer")}</span>
+                      </div>
+                      <div className="metric">
+                        <span className="metric-label">{t("dash.metric.humidity")}</span>
+                        <span className="metric-value">
+                          {answer.climate.indoor.airRhairPct === null ? "—"
+                            : formatNumber(answer.climate.indoor.airRhairPct, { maximumFractionDigits: 1 })}
+                          <span className="metric-unit">%RH</span>
+                        </span>
+                        <span className="metric-source">{t("journeys.climate.fromBuffer")}</span>
+                      </div>
+                    </div>
+                  </div>
+                ) : null}
+
+                {answer.climate.prediction ? (
+                  <div className="climate-block">
+                    <p className="eyebrow">{t("journeys.climate.prediction")}</p>
+                    <dl className="facts">
+                      <div>
+                        <dt>{t("journeys.climate.predictedAir")}</dt>
+                        <dd>{answer.climate.prediction.predictedTairC === null ? "—"
+                          : `${formatNumber(answer.climate.prediction.predictedTairC,
+                                            { maximumFractionDigits: 1 })} °C`}</dd>
+                      </div>
+                      <div>
+                        <dt>{t("journeys.climate.predictedHumidity")}</dt>
+                        <dd>{answer.climate.prediction.predictedRhairPct === null ? "—"
+                          : `${formatNumber(answer.climate.prediction.predictedRhairPct,
+                                            { maximumFractionDigits: 1 })} %RH`}</dd>
+                      </div>
+                      <div>
+                        <dt>{t("journeys.climate.method")}</dt>
+                        <dd className="mono">{answer.climate.prediction.method ?? "—"}</dd>
+                      </div>
+                    </dl>
+                    {answer.climate.prediction.distributionShift ? (
+                      <p className="hint">{t("journeys.climate.shift")}</p>
+                    ) : null}
+                    {answer.climate.inputCompatibility ? (
+                      <p className="hint">
+                        {t("journeys.climate.inputs", {
+                          classification: answer.climate.inputCompatibility.classification ?? "—",
+                          compatibility: answer.climate.inputCompatibility.scientificCompatibility ?? "—"
+                        })}
+                        {" "}
+                        {answer.climate.inputCompatibility.physicalModelEligible === false
+                          ? t("journeys.climate.notPhysical") : null}
+                      </p>
+                    ) : null}
+                  </div>
+                ) : null}
+
+                {answer.climate.rule3 ? (
+                  <div className="climate-block">
+                    <p className="eyebrow">{t("journeys.climate.rule3")}</p>
+                    <p className="mono">{answer.climate.rule3.status ?? "—"}</p>
+                    {answer.climate.rule3.reasons.length ? (
+                      <ul className="list">
+                        {answer.climate.rule3.reasons.map((reason) => (
+                          <li key={reason} className="row-item">
+                            <span className="row-main"><span className="row-title">{reason}</span></span>
+                          </li>
+                        ))}
+                      </ul>
+                    ) : null}
+                    {answer.climate.rule3.missing.length ? (
+                      <p className="hint">
+                        {t("journeys.climate.missing")}: {answer.climate.rule3.missing.join(", ")}
+                      </p>
+                    ) : null}
+                  </div>
+                ) : null}
+
+                {answer.climate.outdoor ? (
+                  <div className="climate-block">
+                    <p className="eyebrow">{t("journeys.climate.outdoor")}</p>
+                    <p className="mono">
+                      {answer.climate.outdoor.status ?? "—"}
+                      {answer.climate.outdoor.source
+                        && answer.climate.outdoor.source !== answer.climate.outdoor.status
+                        ? ` · ${answer.climate.outdoor.source}` : ""}
+                    </p>
+                    {answer.climate.outdoor.reason ? (
+                      <p className="hint">{answer.climate.outdoor.reason}</p>
+                    ) : null}
+                    <p className="hint">{t("journeys.climate.outdoorNotInside")}</p>
+                  </div>
+                ) : null}
+
+                {answer.climate.ventilation ? (
+                  <div className="climate-block">
+                    <p className="eyebrow">{t("dash.ventilation.title")}</p>
+                    <p className="mono">
+                      {answer.climate.ventilation.status ?? "—"}
+                      {answer.climate.ventilation.executed === false
+                        ? ` · ${t("journeys.climate.notExecuted")}` : ""}
+                    </p>
+                    {answer.climate.ventilation.reason ? (
+                      <p className="hint">{answer.climate.ventilation.reason}</p>
+                    ) : null}
+                  </div>
+                ) : null}
+
+                <p className="hint">{t("journeys.climate.noActuation")}</p>
+              </div>
+            ) : null}
+
             {answer.recommendations.length ? (
               <div>
                 <p className="eyebrow">{t("journeys.answer.recommendations")}</p>

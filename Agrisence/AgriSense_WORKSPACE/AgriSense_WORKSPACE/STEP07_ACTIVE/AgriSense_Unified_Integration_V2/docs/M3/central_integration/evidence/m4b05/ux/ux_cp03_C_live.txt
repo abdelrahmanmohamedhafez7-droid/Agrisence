@@ -1,0 +1,89 @@
+UX-CP03-C LIVE READBACK — the farm's own climate cycle, through the notebook's route
+Recorded: 2026-12-20T09:18:49Z  UTC
+Stack: farm 127.0.0.1:5197 (uvicorn pid 268064), notebook BFF 127.0.0.1:5198 (node server/main.mjs), dist served by the BFF
+Account: owner (OWNER, global scope)   Journey scope: farm-a / plot-1 (House 1)   Crop: tomato
+
+== 1. session opened through the notebook's own form route
+{
+  "actor": {
+    "id": "usr-eab66dd3f30a92ef",
+    "role": "OWNER"
+  },
+  "scope": {
+    "farm": "*",
+    "plot": null,
+    "global": true
+  }
+}
+
+== 2. the same journey WITHOUT the cycle ticked (the page must not claim a cycle ran)
+  POST /api/bff/journeys  run_climate_cycle absent  http 200
+  decision: monitoring_partial_without_image
+  climate.requested: False  climate.prediction: None
+
+== 3. ticked: the same journey with run_climate_cycle=true (warm farm)
+  POST /api/bff/journeys  run_climate_cycle=true  http 200  (156 ms)
+  decision: monitoring_partial_without_image
+  skipped: rule1_missing_soil_data, rule4_irrigation_not_requested, disease_model_no_image, rule5_no_prediction
+  climate.requested: true
+  climate.status: "completed"
+  climate.predictionPerformed: true
+  climate.awaiting: false
+  climate.prediction: {"currentTairC": 18.7, "currentRhairPct": 78.84, "predictedTairC": 18.7, "predictedRhairPct": 79.28709047436713, "catboostTairC": 18.52414064574739, "method": "persistence_fallback", "distributionShift": false, "outOfTrainingRange": null}
+  climate.inputCompatibility: {"classification": "legacy_scalar_unverified", "scientificCompatibility": "not_established", "physicalModelEligible": false, "actuatorAuthorized": false, "reason": "Scalar inputs may be regression fixtures or unverified client data; they do not establish commissioned physical measurements."}
+  climate.rule3: {"status": "insufficient_data", "reasons": ["Crop greenhouse thresholds are provisional/unverified; environment assessment is advisory, not a verified agronomic verdict.", "temp is low (18.7; target 26\u201329 \u00b0C)", "PPFD time series is missing; Lux cannot substitute for PPFD."], "missing": ["light"]}
+  climate.ventilation: {"status": "blocked", "device": "ventilation", "mode": "recommendation_only", "executed": false, "reason": "Simulation advisory only; no movement operation or hardware command is issued.", "decision": {"status": "blocked", "reasons": ["indoor temperature: reading is missing or is not a Reading object", "indoor humidity: reading is missing or is not a Reading object", "missing or invalid indoor temperature/humidity evidence"]}, "windows": []}
+  climate.irrigationController: {"mode": "recommendation_only", "executed": false, "reason": "Hardware driver and verified interlocks are not configured."}
+  climate.indoor: {"airTairC": 18.7, "airRhairPct": 78.84, "source": "climate_buffer"}
+  climate.outdoor: {"status": "missing", "source": "missing", "provider": "none", "usableForScoring": false, "role": "advisory_external_not_planting_clearance", "reason": "no weather supplied and no weather_source configured", "temperatureC": null}
+  climate.safety: {"actuator_execution_performed": false, "pump_command_sent": false, "esp32_connected": false, "note": "Recommendation-only. No pump/window command is sent; hardware adapters and independent safety interlocks are not commissioned."}
+
+== 4. a declaration the profile engine cannot accept (stage=flowering, tomato in a greenhouse)
+  through the notebook route:  http 422
+  detail: "Unknown growth stage 'flowering' for crop 'tomato' in environment 'greenhouse'"
+  refusals: [{"code": "REFUSED", "message": "Unknown growth stage 'flowering' for crop 'tomato' in environment 'greenhouse'"}]
+  climate.requested: False
+
+  direct to the farm (CYCLE route, before this checkpoint answered 500 'Internal cycle failure'): farm http 422
+  farm detail: "Unknown growth stage 'flowering' for crop 'tomato' in environment 'greenhouse'"
+
+== 5. the buffer with no cadenced readings (scoped delete through the adapter boundary)
+  DELETE /api/v1/readings?farm=farm-a&plot=plot-1 -> {"status":"cleared","scope":{"farm":"farm-a","plot":"plot-1"}}
+  POST /api/bff/journeys  run_climate_cycle=true (same body)  http 200
+  climate.status: awaiting_six_cadenced_readings  received: 0  of 6
+  climate.prediction: None  climate.indoor: None
+  climate.ventilation.status: awaiting_climate_history
+
+== 6. the demonstration series restored through the device route (origin=synthetic_demo)
+  {
+    "reset_demo_rows_removed": 65,
+    "cadence_buffer_reset": true,
+    "farm": "farm-a",
+    "plot": "plot-1"
+  }
+  {
+    "sent": 65,
+    "appended": 65,
+    "already_present": 0,
+    "origin": "synthetic_demo",
+    "farm": "farm-a",
+    "plot": "plot-1"
+  }
+
+== 7. screenshots (real Chromium, real BFF, real farm; the shot is taken after the farm answers)
+  journey-climate-ar-dark-desktop.png
+  journey-climate-ar-dark-mobile.png
+  journey-climate-ar-light-desktop.png
+  journey-climate-ar-light-mobile.png
+  journey-climate-awaiting-ar-dark-desktop.png
+  journey-climate-awaiting-ar-dark-mobile.png
+  journey-climate-awaiting-ar-light-desktop.png
+  journey-climate-awaiting-ar-light-mobile.png
+  journey-climate-awaiting-en-dark-desktop.png
+  journey-climate-awaiting-en-dark-mobile.png
+  journey-climate-awaiting-en-light-desktop.png
+  journey-climate-awaiting-en-light-mobile.png
+  journey-climate-en-dark-desktop.png
+  journey-climate-en-dark-mobile.png
+  journey-climate-en-light-desktop.png
+  journey-climate-en-light-mobile.png

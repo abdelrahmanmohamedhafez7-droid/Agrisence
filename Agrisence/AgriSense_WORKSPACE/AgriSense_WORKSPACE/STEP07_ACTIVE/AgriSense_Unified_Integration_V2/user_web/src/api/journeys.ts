@@ -44,6 +44,12 @@ function numberOrNull(value: unknown): number | null {
 export type JourneyInputs = Omit<JourneyDeclaration, "greenhouse" | "observations"> & {
   greenhouse?: Record<string, unknown> | null;
   observations?: Record<string, unknown> | null;
+  /**
+   * UX-CP03-C: ask the farm's own climate branch to run. The service accepts this only for a
+   * greenhouse monitoring journey, and it still decides everything else itself: the buffer's
+   * readiness, the six-reading cadence, the model's limits and Rule 3's outcome.
+   */
+  runClimateCycle?: boolean;
 };
 
 export function buildJourneyRequest(declaration: JourneyInputs,
@@ -76,6 +82,16 @@ export function buildJourneyRequest(declaration: JourneyInputs,
     const capability = declaredCapability(declaration.greenhouse);
     if (Object.keys(capability).length === 0) throw new Error("GREENHOUSE_NOT_DECLARED");
     body.greenhouse_capability = capability;
+  }
+
+  // A climate cycle is a monitoring act on a greenhouse: the contract refuses it anywhere
+  // else, so the builder refuses it before the farm has to.
+  if (declaration.runClimateCycle) {
+    if (preset.environment !== "greenhouse" || preset.scenario !== "monitor_existing_crop") {
+      throw new Error("CLIMATE_CYCLE_NOT_APPLICABLE");
+    }
+    if (!scope.plot) throw new Error("PLOT_REQUIRED_FOR_CLIMATE");
+    body.run_climate_cycle = true;
   }
 
   if (preset.requiresObservations) {

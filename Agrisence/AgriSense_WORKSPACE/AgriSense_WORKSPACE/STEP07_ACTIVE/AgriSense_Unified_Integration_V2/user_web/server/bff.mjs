@@ -28,6 +28,10 @@ const COOKIE_NAME = "fn_session";
 const SESSION_BYTES = 32;
 const DEFAULT_TTL_SECONDS = 8 * 60 * 60;
 const UPSTREAM_TIMEOUT_MS = 15_000;
+// A journey can run the farm's own climate cycle, which loads its prediction model on the
+// first call after a restart (tens of seconds, once). Every other route keeps the short
+// window; only a journey waits for as long as the cycle legitimately takes.
+const JOURNEY_TIMEOUT_MS = 60_000;
 const CSRF_HEADER = "x-notebook-request";
 // A route id is an opaque domain key: capture:job-…, infjob-…, alr…, usr… . A browser
 // percent-encodes the colon, so an id is decoded exactly once and then validated; a segment
@@ -140,6 +144,113 @@ function alertView(row) {
   };
 }
 
+/**
+ * The climate-cycle block, projected from the workflow's own `environment_monitoring`.
+ *
+ * This is the correction UX-CP03-C exists for: the workflow contract already exposes
+ * `run_climate_cycle`, and the notebook used to drop it on the floor. What the service says
+ * is passed through as words and numbers — the model's prediction, Rule 3's status and its
+ * reasons, the ventilation controller's status — and what the service says about its own
+ * inputs (legacy scalar, not physically eligible) travels with it.
+ *
+ * Indoor measurements and outdoor weather are kept in separate blocks on purpose: provider
+ * weather describes the sky, not the air inside the plot, and merging them would be the
+ * easiest lie to tell on a greenhouse screen.
+ */
+function climateAnswer(body) {
+  const monitoring = body?.environment_monitoring;
+  const decisions = monitoring?.decisions ?? null;
+  const results = decisions?.results ?? {};
+  const prediction = monitoring?.prediction ?? null;
+  const rule3 = results.rule3 ?? results["rule3"] ?? null;
+  const compatibility = monitoring?.input_compatibility ?? decisions?.input_compatibility ?? null;
+  const ventilation = body?.ventilation ?? null;
+  const controllers = monitoring?.controllers ?? null;
+  const weather = body?.weather_advisory ?? null;
+
+  const number = (value) => (typeof value === "number" && Number.isFinite(value) ? value : null);
+  const text = (value) => (typeof value === "string" && value.trim() ? value : null);
+  const strings = (value) => (Array.isArray(value)
+    ? value.filter((entry) => typeof entry === "string").slice(0, 12) : []);
+
+  const predictionView = prediction === null ? null : {
+    currentTairC: number(prediction.Current_Tair),
+    currentRhairPct: number(prediction.Current_Rhair),
+    predictedTairC: number(prediction.Predicted_Tair),
+    predictedRhairPct: number(prediction.Predicted_Rhair),
+    catboostTairC: number(prediction.Predicted_Tair_CatBoost),
+    method: text(prediction.temperature_forecast_method),
+    distributionShift: prediction.input_diagnostics?.has_distribution_shift_warning ?? null,
+    outOfTrainingRange: Array.isArray(prediction.input_diagnostics?.out_of_training_range)
+      ? prediction.input_diagnostics.out_of_training_range.slice(0, 12) : null
+  };
+
+  const cycleStatus = text(monitoring?.status);
+  const awaiting = cycleStatus === "awaiting_six_cadenced_readings";
+
+  return {
+    requested: cycleStatus !== null && cycleStatus !== "climate_cycle_not_requested",
+    status: cycleStatus,
+    receivedReadings: number(monitoring?.received),
+    requiredReadings: number(monitoring?.required),
+    predictionPerformed: monitoring?.prediction_performed ?? (predictionView ? true : null),
+    reason: text(monitoring?.reason),
+    scope: monitoring?.scope ?? null,
+    prediction: predictionView,
+    inputCompatibility: compatibility === null ? null : {
+      classification: text(compatibility.input_classification),
+      scientificCompatibility: text(compatibility.scientific_compatibility),
+      physicalModelEligible: compatibility.physical_model_eligible ?? null,
+      actuatorAuthorized: compatibility.actuator_authorized ?? null,
+      reason: text(compatibility.reason)
+    },
+    rule3: rule3 === null ? null : {
+      status: text(rule3.status),
+      reasons: strings(rule3.reasons),
+      missing: strings(rule3.missing)
+    },
+    ventilation: ventilation === null ? null : {
+      // The farm reports the controller's verdict on `decision.status`; `status` is only
+      // present when the controller itself short-circuited. A screen must not show a blank
+      // where the farm did state an outcome.
+      status: text(ventilation.status) ?? text(ventilation.decision?.status),
+      device: text(ventilation.device),
+      mode: text(ventilation.mode),
+      executed: ventilation.executed ?? null,
+      reason: text(ventilation.reason),
+      decision: ventilation.decision === null || ventilation.decision === undefined
+        ? null : {
+            status: text(ventilation.decision?.status),
+            reasons: strings(ventilation.decision?.reasons)
+          },
+      windows: ventilation.windows && typeof ventilation.windows === "object"
+        ? Object.keys(ventilation.windows).slice(0, 4) : []
+    },
+    irrigationController: controllers?.irrigation === undefined || controllers?.irrigation === null
+      ? null : {
+        mode: text(controllers.irrigation.mode),
+        executed: controllers.irrigation.executed ?? null,
+        reason: text(controllers.irrigation.reason)
+      },
+    indoor: predictionView === null ? null : {
+      airTairC: predictionView.currentTairC,
+      airRhairPct: predictionView.currentRhairPct,
+      source: "climate_buffer"
+    },
+    outdoor: {
+      status: text(weather?.status),
+      source: text(weather?.source) ?? text(body?.weather_provenance?.source),
+      provider: text(weather?.provider),
+      usableForScoring: weather?.usable_for_scoring ?? null,
+      role: text(weather?.role),
+      reason: text(weather?.reason),
+      temperatureC: number(weather?.read?.temperature_c ?? weather?.read?.temperature)
+    },
+    safety: monitoring?.safety ?? null,
+    awaiting: awaiting
+  };
+}
+
 function journeyAnswer(body) {
   const refusals = [];
   if (body?.detail) {
@@ -169,7 +280,10 @@ function journeyAnswer(body) {
       ? body.executed_components.join(", ") : null,
     skipped,
     recommendations,
-    refusals
+    refusals,
+    // UX-CP03-C: the climate branch travels too, in its own block, with what the service says
+    // about its inputs and its limits.
+    climate: climateAnswer(body)
   };
 }
 
@@ -1461,9 +1575,15 @@ export function createBff({
       }
 
       if (route.handler === "journey") {
+        // UX-CP03-C: the declaration the workflow contract accepts. `run_climate_cycle` was
+        // always in the contract and never forwarded, which is why a greenhouse monitoring
+        // journey could not reach the farm's own climate branch at all.
         const read = await readObject(req, route.maxBody, ["journey", "environment", "scenario",
-          "crop", "stage", "farm", "plot", "soil", "greenhouse_capability",
-          "greenhouse_observations"]);
+          "crop", "stage", "farm", "plot", "soil", "soil_type", "growing_medium",
+          "measurement_methods", "greenhouse_capability", "greenhouse_observations",
+          "run_climate_cycle", "climate_context", "weather", "weather_source", "weather_region",
+          "weather_latitude", "weather_longitude", "irrigation", "month", "farm_region",
+          "planting_date", "planting_intent", "disease_model_version"]);
         if (read.tooLarge) return send(res, 413, { detail: "the request is larger than this route accepts" });
         if (read.invalid) return send(res, 400, { detail: read.invalid });
         if (typeof read.body.journey !== "string" && typeof read.body.environment !== "string") {
@@ -1473,11 +1593,15 @@ export function createBff({
         }
         const body = Buffer.from(JSON.stringify(read.body), "utf8");
         const result = await upstream(upstreamOrigin, "/api/v1/workflow/evaluate",
-          { method: "POST", token, body, contentType: "application/json" });
+          { method: "POST", token, body, contentType: "application/json",
+            signal: AbortSignal.timeout(JOURNEY_TIMEOUT_MS) });
         if (result.status === 401) return revokedAnswer(res, id);
         if (result.status === 200) return send(res, 200, journeyAnswer(result.json ?? {}));
         if (result.status === 422 || result.status === 409 || result.status === 403) {
-          return send(res, result.status, journeyAnswer(result.json ?? {}));
+          // A refusal keeps the farm's own sentence. A screen that shows the decision word
+          // without the reason it was refused has told the grower nothing they can act on.
+          const detail = typeof result.json?.detail === "string" ? result.json.detail : null;
+          return send(res, result.status, { ...journeyAnswer(result.json ?? {}), detail });
         }
         return send(res, result.status === 200 ? 503 : result.status,
           { detail: result.json?.detail ?? "the workflow service could not answer" });
@@ -1504,7 +1628,8 @@ export function createBff({
         idSha256: createHash("sha256").update(id).digest("hex").slice(0, 12),
         user: session.userId, role: session.role, expiresAt: session.expiresAt
       })),
-      upstreamOrigin
+      upstreamOrigin,
+      journeyTimeoutMs: JOURNEY_TIMEOUT_MS
     })
   };
 }
