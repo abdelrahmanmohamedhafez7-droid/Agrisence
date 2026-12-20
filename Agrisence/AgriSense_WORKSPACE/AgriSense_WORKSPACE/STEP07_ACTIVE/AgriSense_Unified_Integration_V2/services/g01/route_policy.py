@@ -298,6 +298,10 @@ for _method, _template in (
 # GC-S06 §2: resource routes. Reads with a mandatory (farm, plot) query scope are
 # enforced by the middleware against membership; writes check the permission
 # unscoped here and bind it to the resource scope inside the handler.
+# UX-CP05-C: the documented simulation thresholds are read-only domain documentation.
+POLICY[("GET", "/api/v1/irrigation/simulation-profiles")] = (
+    HUMAN_AUTHENTICATED, "simulation threshold documentation")
+
 for _template in ("/api/v1/vent-simulation/state",
                   "/api/v1/vent-simulation/operations/{operation_id}",
                   "/api/v1/vent-simulation/overrides",

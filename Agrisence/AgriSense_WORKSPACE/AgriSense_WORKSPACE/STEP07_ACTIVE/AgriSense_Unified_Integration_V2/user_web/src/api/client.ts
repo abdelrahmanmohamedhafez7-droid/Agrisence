@@ -132,6 +132,45 @@ export const api = {
   }) => call<import("./contract").AccountCreatedView>("/team/accounts", {
     method: "POST", body: JSON.stringify(body)
   }),
+  // UX-CP05-C: the two control pages. Every mutation here is the software-only
+  // simulation lane; none of these calls can move water or air.
+  irrigationProfiles: () =>
+    call<{ mode: string | null; approvalStatus: string | null; verified: boolean;
+           productionActuationEnabled: boolean;
+           profiles: import("./contract").SimulationProfileView[] }>("/irrigation/profiles"),
+  cropProfile: (crop: string, environment: "open_field" | "greenhouse") =>
+    call<import("./contract").CropProfileView>(
+      `/crop-profile?${new URLSearchParams({ crop, environment })}`),
+  irrigationAdvice: (body: Record<string, unknown>) =>
+    call<import("./contract").IrrigationAdviceView>("/irrigation/advice", {
+      method: "POST", body: JSON.stringify(body)
+    }),
+  irrigationSimulate: (body: Record<string, unknown>) =>
+    call<import("./contract").PumpStepView>("/irrigation/simulation", {
+      method: "POST", body: JSON.stringify(body)
+    }),
+  irrigationStep: (body: Record<string, unknown>) =>
+    call<import("./contract").PumpStepView>("/irrigation/simulation/transition", {
+      method: "POST", body: JSON.stringify(body)
+    }),
+  ventilationEvaluate: (body: Record<string, unknown>) =>
+    call<import("./contract").VentEvaluateView>("/ventilation/evaluate", {
+      method: "POST", body: JSON.stringify(body)
+    }),
+  ventilationInitialize: (body: Record<string, unknown>) =>
+    call<{ status: string | null; window: string; reportedState: string | null;
+           stateVersion: number | null; initializedAt: string | null }>(
+      "/ventilation/initialize", { method: "POST", body: JSON.stringify(body) }),
+  ventilationSimulate: (body: Record<string, unknown>) =>
+    call<{ status: string | null; operation: import("./contract").VentOperationView | null;
+           simulated: boolean }>("/ventilation/simulation", {
+      method: "POST", body: JSON.stringify(body)
+    }),
+  ventilationStep: (body: Record<string, unknown>) =>
+    call<{ status: string | null; operation: import("./contract").VentOperationView | null;
+           simulated: boolean }>("/ventilation/simulation/transition", {
+      method: "POST", body: JSON.stringify(body)
+    }),
   farms: () => call<{ count: number; farms: import("./contract").FarmRecordView[] }>("/farms"),
   writeFarm: (farm: string, body: {
     label: string; timezoneName?: string; expectedRevision?: number | null
@@ -258,8 +297,9 @@ export const api = {
     const params = new URLSearchParams({ farm: scope.farm, plot: scope.plot });
     return call<import("./contract").IrrigationStatusView>(`/irrigation/status?${params}`);
   },
-  ventilationStatus: (scope: { farm: string; plot: string }) => {
+  ventilationStatus: (scope: { farm: string; plot: string }, window?: string | null) => {
     const params = new URLSearchParams({ farm: scope.farm, plot: scope.plot });
+    if (window) params.set("window", window);
     return call<import("./contract").VentilationStatusView>(`/ventilation/status?${params}`);
   },
 

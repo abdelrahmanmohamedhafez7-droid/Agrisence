@@ -1039,7 +1039,23 @@ def get_pump_simulation_operation(operation_id: str, farm: str | None = None,
 
 
 @app.get("/api/v1/pump-simulation/operations", tags=["Pump Simulation"])
-def list_pump_simulation_operations(resource_key_query: str | None = None, status: str | None = None):
+def list_pump_simulation_operations(farm: str | None = None, plot: str | None = None,
+                                    resource_key_query: str | None = None, status: str | None = None):
+    # UX-CP05-C: a screen that shows one plot's irrigation history must be able to ask
+    # for that plot. The declared scope is admitted against membership exactly as the
+    # accounting route does it, and the canonical resource key is derived here rather
+    # than accepted from the caller; a mismatched explicit key is refused.
+    if farm is not None or plot is not None:
+        _rs.admit_scope("inventory:read", farm, plot)
+        key = resource_key(farm, plot)
+        if resource_key_query is not None and resource_key_query != key:
+            raise HTTPException(
+                status_code=422,
+                detail="resource_key does not match the supplied farm/plot scope")
+        out = pump_sim.list_operations(resource_key=key, status=status)
+        out = _rs.filter_records(out)
+        return {"operations": out, "count": len(out),
+                "simulated": True, "physical_pump_command": False, "actuation_enabled": False}
     # GC-S07 §4A: the *query* is constrained to the caller's authoritative scope
     # population, so other tenants' rows are never retrieved at all; the record
     # filter below then removes nothing but is kept as a defence in depth.
@@ -1086,6 +1102,38 @@ def get_pump_simulation_accounting(farm: str | None = None, plot: str | None = N
             "simulated": True, "physical_pump_command": False, "actuation_enabled": False}
 
 
+
+
+@app.get("/api/v1/irrigation/simulation-profiles", tags=["Pump Simulation"])
+def list_irrigation_simulation_profiles():
+    """The software-only simulation thresholds this deployment documents.
+
+    Rule 4 refuses to decide when no simulation profile exists for the declared
+    medium and moisture method. A screen that must not invent a threshold pair has
+    to be able to read the pairs that do exist, with the honest label that they are
+    provisional research placeholders and that no physical path is enabled.
+    """
+    from services.rule4_simulation import (APPROVAL_STATUS, ALLOWED_MODE,
+                                           load_simulation_thresholds)
+    try:
+        profiles = load_simulation_thresholds()
+    except Exception as exc:
+        log.warning("Simulation threshold configuration unavailable: %s", exc)
+        raise HTTPException(status_code=503,
+                            detail="Simulation threshold configuration is unavailable") from exc
+    return {
+        "mode": ALLOWED_MODE,
+        "approval_status": APPROVAL_STATUS,
+        "verified": False,
+        "production_actuation_enabled": False,
+        "profiles": [
+            {"profile_id": item["key"], "media": item["media"], "method": item["method"],
+             "unit": item["unit"], "start": item["start"], "target": item["target"],
+             "stop": item["stop"], "status": item["status"], "verified": item["verified"],
+             "source": item["source"], "note": item.get("_note")}
+            for item in profiles.values()
+        ],
+    }
 
 
 # ---------------------------------------------------------------------------

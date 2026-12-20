@@ -407,17 +407,16 @@ export type IrrigationStatusView = {
     note: string | null;
   } | null;
   operationCount: number;
-  lastOperation: {
-    operationId: string | null;
-    state: string | null;
-    startedAtUtc: string | null;
-    endedAtUtc: string | null;
-  } | null;
+  lastOperation: PumpOperationView | null;
+  /** The plot's own simulated cycles, newest first (UX-CP05-C). */
+  history: PumpOperationView[];
 };
 
 /** `GET /ventilation/status` — the domain's own state words, passed through verbatim. */
 export type VentilationStatusView = {
   scope: FarmScope;
+  /** The window this read was narrowed to, or null for the plot's group state. */
+  window?: string | null;
   assessedAtUtc: string | null;
   state: {
     state: string | null;
@@ -550,4 +549,77 @@ export type AccountCreatedView = {
   farm: string;
   plot: string | null;
   note: string;
+};
+
+/* ------------------------------------------------------------- UX-CP05-C: control */
+export type SimulationProfileView = {
+  profileId: string | null; media: string | null; method: string | null;
+  unit: string | null; start: number | null; target: number | null; stop: number | null;
+  status: string | null; verified: boolean; source: string | null;
+};
+
+export type CropProfileView = {
+  crop: string; environment: "open_field" | "greenhouse";
+  media: string[]; stages: string[];
+  moisture: { unit: string | null; min: number | null; max: number | null;
+              methods: string[]; note: string | null };
+};
+
+export type Rule4View = {
+  evaluated: boolean | null; status: string | null; decision: string | null;
+  reasons: string[]; missing: string[]; pumpCommandSent: boolean | null;
+  simulated: boolean | null; stateSource: string | null;
+  approval: { status: string | null; note: string | null };
+  profile: { id: string | null; source: string | null };
+  policy: Record<string, number | null>;
+  projection: Record<string, number | null>;
+  recommendation: { doseMl: number | null; endpoint: string | null; note: string | null };
+  skipped: string[];
+};
+
+export type IrrigationAdviceView = {
+  scope: { farm: string; plot: string }; crop: string; environment: string;
+  cropSource: string; environmentSource: string; rule4: Rule4View;
+};
+
+export type PumpOperationView = {
+  operationId: string | null; status: string | null; version: number | null;
+  cycleNumber: number | null; doseMl: number | null; reservedMl: number | null;
+  reservationMl: number | null; estimatedRunS: number | null; authorizedRunS: number | null;
+  deliveredMl: number | null; uncertainMl: number | null; running: boolean | null;
+  createdAtUtc: string | number | null; updatedAtUtc: string | number | null;
+  simulated: boolean; physicalPumpCommand: boolean;
+};
+
+export type PumpStepView = {
+  status: string | null; operation: PumpOperationView | null;
+  simulated: boolean; physicalPumpCommand: boolean; actuationEnabled: boolean;
+};
+
+export type VentDecisionView = {
+  status: string | null; desiredState: string | null; hold: boolean | null;
+  rule3: { status: string | null; missing: string[]; reasons: string[];
+           factors: Record<string, string> | null;
+           targets: { t: number[] | null; rh: number[] | null }; assessment: string | null };
+  advisory: { to: string | null; reason: string | null; eligible: boolean | null } | null;
+  temperatureDemand: boolean | null; humidityDemand: boolean | null;
+  reasons: string[]; missing: string[]; activeReasons: string[]; blocked: string | null;
+  controlEnabled: boolean | null;
+  safety: { indoor: Record<string, unknown> | null; outdoor: Record<string, unknown> | null };
+  fault: { feedbackStatus: string | null; feedbackFreshness: string | null;
+           communicationStatus: string | null; suspectedActuatorJam: string | null;
+           issues: string[] } | null;
+};
+
+export type VentEvaluateView = {
+  scope: { farm: string; plot: string }; window: string; crop: string;
+  assessedAtUtc: string | null; decision: VentDecisionView;
+  simulated: boolean; physicalVentCommand: boolean; actuationEnabled: boolean;
+};
+
+export type VentOperationView = {
+  operationId: string | null; status: string | null; version: number | null;
+  window: string | null; desiredState: string | null; previousState: string | null;
+  createdAtUtc: string | number | null; updatedAtUtc: string | number | null;
+  events: { eventType: string | null; at: string | number | null }[];
 };

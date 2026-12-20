@@ -20,7 +20,7 @@
  * backend decides every scope question; a 403 from upstream is passed through as a 403 with
  * the farm's own words, because a page must be able to say "not permitted for your account".
  */
-import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
+import { createHash, randomBytes, randomUUID, timingSafeEqual } from "node:crypto";
 import { createReadStream, existsSync, statSync } from "node:fs";
 import { extname, join, normalize, resolve } from "node:path";
 
@@ -362,10 +362,31 @@ const ROUTES = [
   // can reach: the ingestion boundary stays device authority and is never proxied here.
   // UX-CP03-B: the two control loops the dashboard summarises. Both are reads of the
   // domain's own state; neither page can actuate anything from here.
+  // UX-CP05-C: irrigation and ventilation, as the domain actually records them. Every
+  // mutation is the software-only simulation lane with its double opt-in; nothing here can
+  // reach a pump or a window.
+  { method: "GET", pattern: /^\/api\/bff\/irrigation\/profiles$/, query: [], auth: true,
+    handler: "irrigationProfiles" },
+  { method: "GET", pattern: /^\/api\/bff\/crop-profile$/, query: ["crop", "environment"],
+    auth: true, handler: "cropProfile" },
+  { method: "POST", pattern: /^\/api\/bff\/irrigation\/advice$/, query: [], auth: true,
+    handler: "irrigationAdvice", maxBody: 4 * 1024 },
+  { method: "POST", pattern: /^\/api\/bff\/irrigation\/simulation$/, query: [], auth: true,
+    handler: "irrigationSimulation", maxBody: 4 * 1024 },
+  { method: "POST", pattern: /^\/api\/bff\/irrigation\/simulation\/transition$/, query: [],
+    auth: true, handler: "irrigationTransition", maxBody: 4 * 1024 },
+  { method: "POST", pattern: /^\/api\/bff\/ventilation\/evaluate$/, query: [], auth: true,
+    handler: "ventilationEvaluate", maxBody: 4 * 1024 },
+  { method: "POST", pattern: /^\/api\/bff\/ventilation\/initialize$/, query: [], auth: true,
+    handler: "ventilationInitialize", maxBody: 4 * 1024 },
+  { method: "POST", pattern: /^\/api\/bff\/ventilation\/simulation$/, query: [], auth: true,
+    handler: "ventilationSimulation", maxBody: 4 * 1024 },
+  { method: "POST", pattern: /^\/api\/bff\/ventilation\/simulation\/transition$/, query: [],
+    auth: true, handler: "ventilationTransition", maxBody: 4 * 1024 },
   { method: "GET", pattern: /^\/api\/bff\/irrigation\/status$/,
     query: ["farm", "plot"], auth: true, handler: "irrigationStatus" },
   { method: "GET", pattern: /^\/api\/bff\/ventilation\/status$/,
-    query: ["farm", "plot"], auth: true, handler: "ventilationStatus" },
+    query: ["farm", "plot", "window"], auth: true, handler: "ventilationStatus" },
   { method: "GET", pattern: /^\/api\/bff\/observations$/,
     query: ["farm", "plot", "hours", "start", "end", "limit"], auth: true,
     handler: "observations" },
@@ -1013,12 +1034,10 @@ export function createBff({
         note: record.cycle_note ?? null
       },
       operationCount: list.length,
-      lastOperation: last === null ? null : {
-        operationId: last.operation_id ?? last.operationId ?? null,
-        state: last.state ?? last.status ?? null,
-        startedAtUtc: last.started_at ?? last.startedAtUtc ?? null,
-        endedAtUtc: last.ended_at ?? last.endedAtUtc ?? null
-      }
+      lastOperation: last === null ? null : pumpOperationView(last),
+      // The cycle history is the farm's: newest first, and only as many rows as a screen
+      // can show without becoming a database client.
+      history: list.slice(-6).reverse().map((row) => pumpOperationView(row)).filter(Boolean)
     });
   }
 
@@ -1033,7 +1052,13 @@ export function createBff({
     if (!scope) {
       return send(res, 400, { detail: "a status read names one farm and one plot" });
     }
+    const url = new URL(req.url, "http://bff.invalid");
+    const requestedWindow = (url.searchParams.get("window") ?? "").trim().toLowerCase();
+    if (requestedWindow && !WINDOWS.has(requestedWindow)) {
+      return send(res, 400, { detail: "the window is a or b" });
+    }
     const params = new URLSearchParams(scope);
+    if (requestedWindow) params.set("window", requestedWindow);
     const result = await upstream(upstreamOrigin, `/api/v1/vent-simulation/state?${params}`,
       { token: session.token });
     if (result.status === 401) return revokedAnswer(res, id);
@@ -1048,6 +1073,7 @@ export function createBff({
     const fault = result.json.fault_assessment ?? null;
     return send(res, 200, {
       scope,
+      window: requestedWindow || null,
       assessedAtUtc: result.json.assessed_at ?? null,
       state: state === null ? null : {
         state: state.state ?? null,
@@ -1069,6 +1095,729 @@ export function createBff({
         suspectedActuatorJam: fault.suspected_actuator_jam ?? null,
         issues: Array.isArray(fault.issues) ? fault.issues.slice(0, 20) : []
       }
+    });
+  }
+
+
+  /* ---------------------------------------------------------- CP05-C: irrigation */
+  //
+  // A grower's screen may show what the domain decided, what it refused, and what it
+  // recorded — and nothing else. Every view below is built from the service's own words;
+  // the notebook adds no threshold and computes no dose.
+
+  function finite(value) {
+    return typeof value === "number" && Number.isFinite(value);
+  }
+
+  /** A JSON number the caller actually typed. Booleans and numeric strings are refused. */
+  function numberField(raw, name, { min = -Infinity, max = Infinity } = {}) {
+    if (typeof raw !== "number" || !Number.isFinite(raw)) {
+      return { invalid: `${name} must be a number` };
+    }
+    if (raw < min || raw > max) return { invalid: `${name} is out of range` };
+    return { value: raw };
+  }
+
+  function scopeOf(body) {
+    const farm = typeof body?.farm === "string" ? body.farm.trim() : "";
+    const plot = typeof body?.plot === "string" ? body.plot.trim() : "";
+    if (!farm || !plot || farm === "*" || plot === "*") return null;
+    return { farm, plot };
+  }
+
+  const WINDOWS = new Set(["a", "b"]);
+
+  function pumpOperationView(op) {
+    if (!op || typeof op !== "object") return null;
+    return {
+      operationId: op.operation_id ?? null,
+      status: op.status ?? null,
+      version: finite(op.version) ? op.version : null,
+      cycleNumber: op.cycle_number ?? null,
+      doseMl: finite(op.proposed_dose_ml) ? op.proposed_dose_ml : null,
+      reservedMl: finite(op.reserved_dose_ml) ? op.reserved_dose_ml : null,
+      reservationMl: finite(op.reservation_ml) ? op.reservation_ml : null,
+      estimatedRunS: finite(op.estimated_run_s) ? op.estimated_run_s : null,
+      authorizedRunS: finite(op.authorized_run_s) ? op.authorized_run_s : null,
+      deliveredMl: finite(op.delivered_ml) ? op.delivered_ml : null,
+      uncertainMl: finite(op.uncertain_ml) ? op.uncertain_ml : null,
+      running: op.simulated_pump_running ?? null,
+      createdAtUtc: op.created_at ?? null,
+      updatedAtUtc: op.updated_at ?? null,
+      simulated: op.simulated ?? true,
+      physicalPumpCommand: op.physical_pump_command ?? false
+    };
+  }
+
+  /** Rule 4's own answer: the decision word, its reasons, its limits, and its projection. */
+  function rule4Answer(body) {
+    const r4 = body?.rule4_independent ?? {};
+    const details = r4.details ?? {};
+    const strings = (value) => (Array.isArray(value)
+      ? value.filter((entry) => typeof entry === "string").slice(0, 12) : []);
+    const numbers = (source, keys) => {
+      const out = {};
+      for (const key of keys) out[key] = finite(source?.[key]) ? source[key] : null;
+      return out;
+    };
+    return {
+      evaluated: r4.evaluated ?? null,
+      status: typeof r4.status === "string" ? r4.status : null,
+      decision: typeof details.decision === "string" ? details.decision : null,
+      reasons: strings(r4.reasons),
+      missing: strings(r4.missing),
+      pumpCommandSent: r4.pump_command_sent ?? null,
+      actuationAllowed: false,
+      simulated: r4.simulated ?? null,
+      stateSource: typeof r4.state_source === "string" ? r4.state_source : null,
+      approval: {
+        status: typeof details.approval_status === "string" ? details.approval_status : null,
+        note: typeof details.approval_note === "string" ? details.approval_note : null
+      },
+      profile: {
+        id: typeof details.simulation_threshold_profile_id === "string"
+          ? details.simulation_threshold_profile_id : null,
+        source: typeof details.simulation_source === "string" ? details.simulation_source : null
+      },
+      policy: numbers(r4.effective_policy, ["max_daily_ml", "max_cycle_ml", "max_run_s",
+        "nominal_flow_ml_per_min", "tolerance_pct", "low_tank_pct", "wait_s"]),
+      projection: numbers(r4.simulation_projection, ["daily_used_ml", "reserved_today_ml",
+        "delivered_today_ml", "uncertain_today_ml", "delivered_lifetime_ml",
+        "last_dose_ml", "current_cycle_number"]),
+      recommendation: {
+        doseMl: finite(r4.lifecycle_authorization?.recommended_dose_ml)
+          ? r4.lifecycle_authorization.recommended_dose_ml : null,
+        endpoint: typeof r4.lifecycle_authorization?.endpoint === "string"
+          ? r4.lifecycle_authorization.endpoint : null,
+        note: typeof r4.lifecycle_authorization?.note === "string"
+          ? r4.lifecycle_authorization.note : null
+      },
+      skipped: strings(body?.skipped_components)
+    };
+  }
+
+  async function handleIrrigationProfiles(req, res, session, id) {
+    const result = await upstream(upstreamOrigin, "/api/v1/irrigation/simulation-profiles",
+      { token: session.token });
+    if (result.status === 401) return revokedAnswer(res, id);
+    if (result.status !== 200 || !result.json) {
+      return send(res, result.status === 200 ? 503 : result.status,
+        { detail: result.json?.detail ?? "the farm could not report its simulation thresholds" });
+    }
+    return send(res, 200, {
+      mode: result.json.mode ?? null,
+      approvalStatus: result.json.approval_status ?? null,
+      verified: result.json.verified ?? false,
+      productionActuationEnabled: result.json.production_actuation_enabled ?? false,
+      profiles: (result.json.profiles ?? []).map((row) => ({
+        profileId: row.profile_id ?? null,
+        media: row.media ?? null,
+        method: row.method ?? null,
+        unit: row.unit ?? null,
+        start: finite(row.start) ? row.start : null,
+        target: finite(row.target) ? row.target : null,
+        stop: finite(row.stop) ? row.stop : null,
+        status: row.status ?? null,
+        verified: row.verified ?? false,
+        source: row.source ?? null
+      }))
+    });
+  }
+
+  /** The crop's own vocabulary: the media it allows here and the methods that are valid. */
+  async function handleCropProfile(req, res, session, id) {
+    const url = new URL(req.url, "http://bff.invalid");
+    const crop = (url.searchParams.get("crop") ?? "").trim().toLowerCase();
+    const environment = (url.searchParams.get("environment") ?? "").trim().toLowerCase();
+    if (!crop) return send(res, 400, { detail: "a profile read names one crop" });
+    if (!["open_field", "greenhouse"].includes(environment)) {
+      return send(res, 400, { detail: "a profile read names the plot's environment" });
+    }
+    const result = await upstream(upstreamOrigin,
+      `/api/v1/profiles/crops/${encodeURIComponent(crop)}`, { token: session.token });
+    if (result.status === 401) return revokedAnswer(res, id);
+    if (result.status === 404) return send(res, 404, { detail: "the farm has no profile for this crop" });
+    if (result.status !== 200 || !result.json) {
+      return send(res, result.status === 200 ? 503 : result.status,
+        { detail: result.json?.detail ?? "the farm could not read its crop profile" });
+    }
+    const profile = result.json.environments?.[environment] ?? null;
+    if (profile === null) {
+      return send(res, 404, { detail: "the farm's profile does not cover this environment" });
+    }
+    const moisture = profile.measurements?.soil_moisture ?? {};
+    const stages = Object.keys(profile.environmental_requirements?.air ?? {});
+    return send(res, 200, {
+      crop,
+      environment,
+      media: Array.isArray(profile.allowed_media) ? profile.allowed_media : [],
+      stages,
+      moisture: {
+        unit: moisture.unit ?? null,
+        min: finite(moisture.min) ? moisture.min : null,
+        max: finite(moisture.max) ? moisture.max : null,
+        methods: Array.isArray(moisture.methods) ? moisture.methods : [],
+        note: typeof moisture.note === "string" ? moisture.note : null
+      }
+    });
+  }
+
+  /** The irrigation inputs both the advice call and the simulation need. */
+  function irrigationInputs(body) {
+    const scope = scopeOf(body);
+    if (!scope) return { invalid: "an irrigation request names one farm and one plot" };
+    const stage = typeof body.stage === "string" ? body.stage.trim() : "";
+    if (!stage) return { invalid: "an irrigation request names the growth stage" };
+    const medium = typeof body.medium === "string" ? body.medium.trim() : "";
+    const method = typeof body.moistureMethod === "string" ? body.moistureMethod.trim() : "";
+    if (!medium) return { invalid: "the medium the roots grow in is required" };
+    if (!method) return { invalid: "the moisture measurement method is required" };
+    for (const [raw, name, min, max] of [
+      [body.moisturePct, "moisture", 0, 100],
+      [body.doseMl, "dose", 0.001, 100000],
+      [body.tankLevelPct, "tank level", 0, 100],
+      [body.maxDailyMl, "daily limit", 0.001, 1000000],
+      [body.maxCycleMl, "cycle limit", 0.001, 1000000],
+      [body.maxRunS, "run limit", 0.001, 86400],
+      [body.flowMlPerMin, "flow", 0.001, 100000]
+    ]) {
+      const parsed = numberField(raw, name, { min, max });
+      if (parsed.invalid) return { invalid: parsed.invalid };
+    }
+    const now = new Date();
+    const stamp = now.toISOString();
+    return {
+      scope,
+      stage,
+      irrigation: {
+        medium,
+        moisture_method: method,
+        simulation: true,
+        simulation_confirmed: true,
+        moisture: {
+          value: body.moisturePct, unit: "%VWC", method,
+          timestamp: new Date(now.getTime() - 1000).toISOString(), quality: "ok"
+        },
+        water_source: {
+          type: "tank",
+          tank: { level_pct: { value: body.tankLevelPct, unit: "%",
+                               timestamp: stamp, quality: "ok" } }
+        },
+        dose: {
+          dose_ml: body.doseMl,
+          // The first operation establishes this plot's operational limits from the
+          // grower's own declaration; the hard safety constraints and the tolerance stay
+          // the farm's. Nothing here can widen them.
+          max_daily_ml: body.maxDailyMl,
+          max_cycle_ml: body.maxCycleMl,
+          max_run_s: body.maxRunS,
+          flow_ml_per_min: body.flowMlPerMin,
+          wait_s: 300
+        }
+      }
+    };
+  }
+
+  async function cropAndEnvironment(token, scope) {
+    const [farms, sessions] = await Promise.all([
+      upstream(upstreamOrigin, "/api/v1/g01/farms", { token }),
+      upstream(upstreamOrigin, "/api/v1/g01/crops/sessions", { token })
+    ]);
+    if (farms.status !== 200 || !farms.json) return { problem: "farms" };
+    const row = (farms.json.farms ?? []).find((item) => item.farm === scope.farm);
+    if (!row) return { problem: "scope" };
+    const plot = (row.plots ?? []).find((item) => item.plot === scope.plot);
+    if (!plot || !plot.environment) return { problem: "plot" };
+    const live = (sessions.json?.crop_sessions ?? []).filter(
+      (item) => item.farm === scope.farm && item.plot === scope.plot && item.status === "ACTIVE");
+    const crops = [...new Set(live.map((item) => item.crop).filter(Boolean))];
+    if (crops.length !== 1) return { problem: "crop", crops };
+    return { crop: crops[0], environment: plot.environment };
+  }
+
+  async function handleIrrigationAdvice(req, res, session, id) {
+    const read = await readObject(req, 4 * 1024, ["farm", "plot", "stage", "medium",
+      "moistureMethod", "moisturePct", "doseMl", "tankLevelPct", "maxDailyMl", "maxCycleMl",
+      "maxRunS", "flowMlPerMin"]);
+    if (read.tooLarge) return send(res, 413, { detail: "the request is larger than this route accepts" });
+    if (read.invalid) return send(res, 400, { detail: read.invalid });
+    const inputs = irrigationInputs(read.body);
+    if (inputs.invalid) return send(res, 422, { detail: inputs.invalid });
+
+    // The crop and the environment are the plot's own records, exactly as a direct
+    // analysis reads them; the browser chooses neither.
+    const context = await cropAndEnvironment(session.token, inputs.scope);
+    if (context.problem) {
+      return send(res, context.problem === "scope" ? 404 : 422, {
+        detail: context.problem === "crop"
+          ? "the plot must have exactly one active crop season for an irrigation decision"
+          : "the plot's farm record does not say what grows there or how it is sheltered"
+      });
+    }
+    const payload = {
+      environment: context.environment,
+      scenario: "monitor_existing_crop",
+      crop: context.crop,
+      stage: inputs.stage,
+      farm: inputs.scope.farm,
+      plot: inputs.scope.plot,
+      irrigation: inputs.irrigation
+    };
+    const result = await upstream(upstreamOrigin, "/api/v1/workflow/evaluate", {
+      method: "POST", token: session.token,
+      body: Buffer.from(JSON.stringify(payload), "utf8"),
+      contentType: "application/json", signal: AbortSignal.timeout(JOURNEY_TIMEOUT_MS)
+    });
+    if (result.status === 401) return revokedAnswer(res, id);
+    if (result.status !== 200 || !result.json) {
+      const detail = typeof result.json?.detail === "string" ? result.json.detail : null;
+      return send(res, result.status === 200 ? 503 : result.status,
+        { detail: detail ?? "the farm could not evaluate the irrigation decision" });
+    }
+    return send(res, 200, {
+      scope: inputs.scope,
+      crop: context.crop,
+      environment: context.environment,
+      cropSource: "plot_crop_session",
+      environmentSource: "plot_record",
+      rule4: rule4Answer(result.json)
+    });
+  }
+
+  async function handleIrrigationSimulation(req, res, session, id) {
+    const read = await readObject(req, 4 * 1024, ["farm", "plot", "stage", "medium",
+      "moistureMethod", "moisturePct", "doseMl", "tankLevelPct", "maxDailyMl", "maxCycleMl",
+      "maxRunS", "flowMlPerMin"]);
+    if (read.tooLarge) return send(res, 413, { detail: "the request is larger than this route accepts" });
+    if (read.invalid) return send(res, 400, { detail: read.invalid });
+    const inputs = irrigationInputs(read.body);
+    if (inputs.invalid) return send(res, 422, { detail: inputs.invalid });
+    const context = await cropAndEnvironment(session.token, inputs.scope);
+    if (context.problem) {
+      return send(res, context.problem === "scope" ? 404 : 422,
+        { detail: "the plot's own records do not say what grows there or how it is sheltered" });
+    }
+    const payload = {
+      event_id: `notebook-sim-${createHash("sha256").update(`${randomUUID()}`).digest("hex").slice(0, 24)}`,
+      farm: inputs.scope.farm, plot: inputs.scope.plot,
+      crop: context.crop, stage: inputs.stage, environment: context.environment,
+      medium: inputs.irrigation.medium,
+      moisture_method: inputs.irrigation.moisture_method,
+      simulation: true, simulation_confirmed: true,
+      moisture: inputs.irrigation.moisture,
+      water_source: inputs.irrigation.water_source,
+      dose: inputs.irrigation.dose,
+      payload: { recorded_by: "field_notebook", lane: "software_only_simulation" }
+    };
+    const result = await upstream(upstreamOrigin, "/api/v1/pump-simulation/operations", {
+      method: "POST", token: session.token,
+      body: Buffer.from(JSON.stringify(payload), "utf8"), contentType: "application/json"
+    });
+    if (result.status === 401) return revokedAnswer(res, id);
+    if (result.status !== 200) {
+      return send(res, result.status, {
+        detail: typeof result.json?.detail === "string" ? result.json.detail
+          : "the farm refused to open a simulated cycle"
+      });
+    }
+    return send(res, 200, {
+      status: result.json?.status ?? null,
+      operation: pumpOperationView(result.json?.operation),
+      simulated: true,
+      physicalPumpCommand: false,
+      actuationEnabled: false
+    });
+  }
+
+  const PUMP_EVENTS = new Set(["acknowledge", "start", "stop", "confirm"]);
+
+  async function handleIrrigationTransition(req, res, session, id) {
+    const read = await readObject(req, 4 * 1024, ["farm", "plot", "operationId", "eventType",
+      "deliveredMl", "note"]);
+    if (read.tooLarge) return send(res, 413, { detail: "the request is larger than this route accepts" });
+    if (read.invalid) return send(res, 400, { detail: read.invalid });
+    const scope = scopeOf(read.body);
+    if (!scope) return send(res, 422, { detail: "the step names one farm and one plot" });
+    const operationId = typeof read.body.operationId === "string" ? read.body.operationId.trim() : "";
+    const eventType = typeof read.body.eventType === "string" ? read.body.eventType.trim() : "";
+    if (!operationId) return send(res, 422, { detail: "the step names the simulated operation" });
+    if (!PUMP_EVENTS.has(eventType)) {
+      return send(res, 422, { detail: "this screen can acknowledge, start, stop or confirm a cycle" });
+    }
+    if (eventType === "confirm") {
+      const parsed = numberField(read.body.deliveredMl, "delivered water", { min: 0, max: 1000000 });
+      if (parsed.invalid) return send(res, 422, { detail: parsed.invalid });
+    }
+    // The version the transition must fence against is the farm's, read now — never a
+    // number the browser remembered.
+    const params = new URLSearchParams(scope);
+    const current = await upstream(upstreamOrigin,
+      `/api/v1/pump-simulation/operations/${encodeURIComponent(operationId)}?${params}`,
+      { token: session.token });
+    if (current.status === 401) return revokedAnswer(res, id);
+    if (current.status !== 200 || !current.json?.operation) {
+      return send(res, current.status === 200 ? 503 : current.status,
+        { detail: "the simulated operation could not be read" });
+    }
+    const version = current.json.operation.version;
+    if (!Number.isInteger(version)) {
+      return send(res, 503, { detail: "the simulated operation has no readable version" });
+    }
+    const body = {
+      event_id: `notebook-sim-${createHash("sha256").update(`${randomUUID()}`).digest("hex").slice(0, 24)}`,
+      event_type: eventType,
+      expected_version: version,
+      simulation: true,
+      simulation_confirmed: true,
+      farm: scope.farm,
+      plot: scope.plot
+    };
+    if (eventType === "confirm") body.evidence = { delivered_ml: read.body.deliveredMl };
+    const result = await upstream(upstreamOrigin,
+      `/api/v1/pump-simulation/operations/${encodeURIComponent(operationId)}/transitions`, {
+        method: "POST", token: session.token,
+        body: Buffer.from(JSON.stringify(body), "utf8"), contentType: "application/json"
+      });
+    if (result.status === 401) return revokedAnswer(res, id);
+    if (result.status !== 200) {
+      return send(res, result.status, {
+        detail: typeof result.json?.detail === "string" ? result.json.detail
+          : "the farm refused this step"
+      });
+    }
+    return send(res, 200, {
+      status: result.json?.status ?? null,
+      operation: pumpOperationView(result.json?.operation),
+      simulated: true,
+      physicalPumpCommand: false,
+      actuationEnabled: false
+    });
+  }
+
+  /* -------------------------------------------------------- CP05-C: ventilation */
+
+  /** A measurement the grower typed, stamped by this process and labelled as synthetic. */
+  function notebookReading(value, unit, now) {
+    return { value, unit, timestamp: now.toISOString(), quality: "ok",
+             source: "notebook_simulation" };
+  }
+
+  function ventilationInputs(body) {
+    const scope = scopeOf(body);
+    if (!scope) return { invalid: "a ventilation request names one farm and one plot" };
+    const window = typeof body.window === "string" ? body.window.trim().toLowerCase() : "";
+    if (!WINDOWS.has(window)) {
+      return { invalid: "a ventilation request names window a or window b" };
+    }
+    for (const [raw, name, min, max] of [
+      [body.airT, "indoor temperature", -40, 80],
+      [body.airRh, "indoor humidity", 0, 100],
+      [body.outsideT, "outdoor temperature", -40, 80],
+      [body.outsideRh, "outdoor humidity", 0, 100]
+    ]) {
+      const parsed = numberField(raw, name, { min, max });
+      if (parsed.invalid) return { invalid: parsed.invalid };
+    }
+    const hazard = typeof body.hazard === "string" ? body.hazard.trim() : "unknown";
+    if (!["clear", "adverse", "unknown"].includes(hazard)) {
+      return { invalid: "the weather state is clear, adverse or unknown" };
+    }
+    const now = new Date();
+    return {
+      scope, window, hazard, now,
+      evidence: {
+        air_t: notebookReading(body.airT, "°C", now),
+        air_rh: notebookReading(body.airRh, "%RH", now),
+        outside_t: notebookReading(body.outsideT, "°C", now),
+        outside_rh: notebookReading(body.outsideRh, "%RH", now)
+      }
+    };
+  }
+
+  function weatherFor(inputs) {
+    const body = {
+      provenance: "notebook_simulation",
+      hazard_state: inputs.hazard,
+      quality: "ok",
+      timestamp: inputs.now.toISOString(),
+      scope: { farm: inputs.scope.farm, plot: inputs.scope.plot }
+    };
+    return body;
+  }
+
+  const strings = (value) => (Array.isArray(value)
+    ? value.filter((entry) => typeof entry === "string").slice(0, 12) : []);
+
+  /** One window's decision, in the service's own words. */
+  function ventDecisionView(decision, fault) {
+    const d = decision ?? {};
+    const targets = d.rule3_targets ?? {};
+    const safety = d.measurement_safety ?? {};
+    return {
+      status: typeof d.status === "string" ? d.status : null,
+      desiredState: typeof d.desired_state === "string" ? d.desired_state : null,
+      hold: d.hold ?? null,
+      rule3: {
+        status: typeof d.rule3_status === "string" ? d.rule3_status : null,
+        missing: strings(d.rule3_missing),
+        reasons: strings(d.rule3_reasons),
+        factors: d.rule3_factors ?? null,
+        targets: { t: targets.t ?? null, rh: targets.rh ?? null },
+        assessment: typeof d.rule3_assessment === "string" ? d.rule3_assessment : null
+      },
+      advisory: d.advisory_recommendation === null || d.advisory_recommendation === undefined
+        ? null : {
+          to: d.advisory_recommendation.to ?? null,
+          reason: d.advisory_recommendation.reason ?? null,
+          eligible: d.advisory_recommendation.eligible ?? null
+        },
+      temperatureDemand: d.temperature_demand ?? null,
+      humidityDemand: d.humidity_demand ?? null,
+      reasons: strings(d.reasons),
+      missing: strings(d.missing),
+      activeReasons: strings(d.active_ventilation_reasons),
+      blocked: typeof d.dwell_transition?.blocked_reason === "string"
+        ? d.dwell_transition.blocked_reason : null,
+      controlEnabled: d.control_enabled ?? null,
+      safety: {
+        indoor: safety.indoor ?? null,
+        outdoor: safety.outdoor ?? null
+      },
+      fault: fault === null || fault === undefined ? null : {
+        feedbackStatus: fault.feedback_status ?? null,
+        feedbackFreshness: fault.feedback_freshness ?? null,
+        communicationStatus: fault.communication_status ?? null,
+        suspectedActuatorJam: fault.suspected_actuator_jam ?? null,
+        issues: strings(fault.issues)
+      }
+    };
+  }
+
+  function ventOperationView(op) {
+    if (!op || typeof op !== "object") return null;
+    return {
+      operationId: op.operation_id ?? null,
+      status: op.status ?? null,
+      version: finite(op.version) ? op.version : null,
+      window: op.window ?? null,
+      desiredState: op.desired_state ?? null,
+      previousState: op.previous_reported_state ?? null,
+      createdAtUtc: op.created_at ?? null,
+      updatedAtUtc: op.updated_at ?? null,
+      events: Array.isArray(op.events)
+        ? op.events.slice(-6).map((event) => ({
+          eventType: event?.event_type ?? null, at: event?.recorded_at ?? event?.at ?? null
+        })) : []
+    };
+  }
+
+  async function handleVentilationEvaluate(req, res, session, id) {
+    const read = await readObject(req, 4 * 1024, ["farm", "plot", "window", "airT", "airRh",
+      "outsideT", "outsideRh", "hazard", "stage"]);
+    if (read.tooLarge) return send(res, 413, { detail: "the request is larger than this route accepts" });
+    if (read.invalid) return send(res, 400, { detail: read.invalid });
+    const inputs = ventilationInputs(read.body);
+    if (inputs.invalid) return send(res, 422, { detail: inputs.invalid });
+    const context = await cropAndEnvironment(session.token, inputs.scope);
+    if (context.problem) {
+      return send(res, context.problem === "scope" ? 404 : 422,
+        { detail: "the plot's own records do not say what grows there or how it is sheltered" });
+    }
+    if (context.environment !== "greenhouse") {
+      return send(res, 422, {
+        detail: "ventilation applies to a greenhouse; this plot's record says open field"
+      });
+    }
+    const stage = typeof read.body.stage === "string" && read.body.stage.trim()
+      ? read.body.stage.trim() : "vegetative";
+    const payload = {
+      farm: inputs.scope.farm, plot: inputs.scope.plot, window: inputs.window,
+      crop: context.crop, stage, environment: context.environment,
+      air_t: inputs.evidence.air_t, air_rh: inputs.evidence.air_rh,
+      outside_t: inputs.evidence.outside_t, outside_rh: inputs.evidence.outside_rh,
+      weather_safety: weatherFor(inputs)
+    };
+    const result = await upstream(upstreamOrigin, "/api/v1/vent-simulation/evaluate", {
+      method: "POST", token: session.token,
+      body: Buffer.from(JSON.stringify(payload), "utf8"), contentType: "application/json"
+    });
+    if (result.status === 401) return revokedAnswer(res, id);
+    if (result.status !== 200) {
+      return send(res, result.status, {
+        detail: typeof result.json?.detail === "string" ? result.json.detail
+          : "the farm could not evaluate this window"
+      });
+    }
+    return send(res, 200, {
+      scope: inputs.scope, window: inputs.window, crop: context.crop,
+      assessedAtUtc: result.json?.assessed_at ?? null,
+      decision: ventDecisionView(result.json?.decision, result.json?.fault_assessment),
+      simulated: true, physicalVentCommand: false, actuationEnabled: false
+    });
+  }
+
+  async function handleVentilationInitialize(req, res, session, id) {
+    const read = await readObject(req, 4 * 1024, ["farm", "plot", "window", "state"]);
+    if (read.tooLarge) return send(res, 413, { detail: "the request is larger than this route accepts" });
+    if (read.invalid) return send(res, 400, { detail: read.invalid });
+    const scope = scopeOf(read.body);
+    if (!scope) return send(res, 422, { detail: "initialisation names one farm and one plot" });
+    const window = typeof read.body.window === "string" ? read.body.window.trim().toLowerCase() : "";
+    if (!WINDOWS.has(window)) return send(res, 422, { detail: "name window a or window b" });
+    const state = typeof read.body.state === "string" ? read.body.state.trim() : "";
+    if (!["open", "closed"].includes(state)) {
+      return send(res, 422, { detail: "the position is open or closed" });
+    }
+    const payload = {
+      event_id: `notebook-init-${randomUUID()}`,
+      farm: scope.farm, plot: scope.plot, window, state, quality: "ok",
+      initialization_evidence: { provenance: "notebook_simulation", synthetic: true },
+      simulation: true, simulation_confirmed: true
+    };
+    const result = await upstream(upstreamOrigin, "/api/v1/vent-simulation/initialize", {
+      method: "POST", token: session.token,
+      body: Buffer.from(JSON.stringify(payload), "utf8"), contentType: "application/json"
+    });
+    if (result.status === 401) return revokedAnswer(res, id);
+    if (result.status !== 200) {
+      return send(res, result.status, {
+        detail: typeof result.json?.detail === "string" ? result.json.detail
+          : "the farm refused this position"
+      });
+    }
+    const out = result.json?.state ?? {};
+    return send(res, 200, {
+      status: result.json?.status ?? null,
+      window,
+      reportedState: out.reported_state ?? null,
+      stateVersion: out.state_version ?? null,
+      initializedAt: out.initialization_timestamp ?? null,
+      simulated: true, physicalVentCommand: false
+    });
+  }
+
+  async function handleVentilationSimulation(req, res, session, id) {
+    const read = await readObject(req, 4 * 1024, ["farm", "plot", "window", "airT", "airRh",
+      "outsideT", "outsideRh", "hazard", "stage", "desiredState"]);
+    if (read.tooLarge) return send(res, 413, { detail: "the request is larger than this route accepts" });
+    if (read.invalid) return send(res, 400, { detail: read.invalid });
+    const inputs = ventilationInputs(read.body);
+    if (inputs.invalid) return send(res, 422, { detail: inputs.invalid });
+    const context = await cropAndEnvironment(session.token, inputs.scope);
+    if (context.problem || context.environment !== "greenhouse") {
+      return send(res, 422, { detail: "this plot's record does not describe a greenhouse" });
+    }
+    const stage = typeof read.body.stage === "string" && read.body.stage.trim()
+      ? read.body.stage.trim() : "vegetative";
+    const payload = {
+      event_id: `notebook-vent-${randomUUID()}`,
+      farm: inputs.scope.farm, plot: inputs.scope.plot, window: inputs.window,
+      crop: context.crop, stage, environment: context.environment,
+      air_t: inputs.evidence.air_t, air_rh: inputs.evidence.air_rh,
+      outside_t: inputs.evidence.outside_t, outside_rh: inputs.evidence.outside_rh,
+      weather_safety: weatherFor(inputs),
+      simulation: true, simulation_confirmed: true
+    };
+    if (typeof read.body.desiredState === "string" && read.body.desiredState.trim()) {
+      payload.desired_state = read.body.desiredState.trim();
+    }
+    const result = await upstream(upstreamOrigin, "/api/v1/vent-simulation/operations", {
+      method: "POST", token: session.token,
+      body: Buffer.from(JSON.stringify(payload), "utf8"), contentType: "application/json"
+    });
+    if (result.status === 401) return revokedAnswer(res, id);
+    if (result.status !== 200) {
+      return send(res, result.status, {
+        detail: typeof result.json?.detail === "string" ? result.json.detail
+          : "the farm refused to open a simulated movement"
+      });
+    }
+    return send(res, 200, {
+      status: result.json?.status ?? null,
+      operation: ventOperationView(result.json?.operation),
+      simulated: true, physicalVentCommand: false, actuationEnabled: false
+    });
+  }
+
+  const VENT_EVENTS = new Set(["acknowledge", "movement_start", "result_pending", "confirm"]);
+
+  async function handleVentilationTransition(req, res, session, id) {
+    const read = await readObject(req, 4 * 1024, ["farm", "plot", "window", "operationId",
+      "eventType", "airT", "airRh", "outsideT", "outsideRh", "hazard", "reportedState"]);
+    if (read.tooLarge) return send(res, 413, { detail: "the request is larger than this route accepts" });
+    if (read.invalid) return send(res, 400, { detail: read.invalid });
+    // A step names a window; only the movement itself needs fresh measurements.
+    const scope = scopeOf(read.body);
+    if (!scope) return send(res, 422, { detail: "the step names one farm and one plot" });
+    const stepWindow = typeof read.body.window === "string"
+      ? read.body.window.trim().toLowerCase() : "";
+    if (!WINDOWS.has(stepWindow)) return send(res, 422, { detail: "name window a or window b" });
+    const needsEvidence = read.body.eventType === "movement_start";
+    const inputs = needsEvidence ? ventilationInputs(read.body)
+      : { scope, window: stepWindow, evidence: null, hazard: "unknown", now: new Date() };
+    if (inputs.invalid) return send(res, 422, { detail: inputs.invalid });
+    const operationId = typeof read.body.operationId === "string" ? read.body.operationId.trim() : "";
+    const eventType = typeof read.body.eventType === "string" ? read.body.eventType.trim() : "";
+    if (!operationId) return send(res, 422, { detail: "the step names the simulated operation" });
+    if (!VENT_EVENTS.has(eventType)) {
+      return send(res, 422, { detail: "this screen can acknowledge, start, mark pending or confirm" });
+    }
+    const params = new URLSearchParams(inputs.scope);
+    params.set("window", inputs.window);
+    const current = await upstream(upstreamOrigin,
+      `/api/v1/vent-simulation/operations/${encodeURIComponent(operationId)}?${params}`,
+      { token: session.token });
+    if (current.status === 401) return revokedAnswer(res, id);
+    if (current.status !== 200 || !current.json?.operation) {
+      return send(res, current.status === 200 ? 503 : current.status,
+        { detail: "the simulated movement could not be read" });
+    }
+    const operation = current.json.operation;
+    if (!Number.isInteger(operation.version)) {
+      return send(res, 503, { detail: "the simulated movement has no readable version" });
+    }
+    const body = {
+      event_id: `notebook-vent-${randomUUID()}`,
+      event_type: eventType,
+      expected_version: operation.version,
+      farm: inputs.scope.farm, plot: inputs.scope.plot, window: inputs.window,
+      simulation: true, simulation_confirmed: true
+    };
+    if (eventType === "movement_start") {
+      Object.assign(body, {
+        air_t: inputs.evidence.air_t, air_rh: inputs.evidence.air_rh,
+        outside_t: inputs.evidence.outside_t, outside_rh: inputs.evidence.outside_rh,
+        weather_safety: weatherFor(inputs)
+      });
+    }
+    if (eventType === "confirm") {
+      // The position is the operator's own declaration, never this process's guess.
+      const reported = typeof read.body.reportedState === "string"
+        ? read.body.reportedState.trim() : "";
+      if (!["open", "closed"].includes(reported)) {
+        return send(res, 422, { detail: "say which position the window reached: open or closed" });
+      }
+      Object.assign(body, {
+        reported_state: reported, reported_quality: "ok",
+        evidence_timestamp: new Date().toISOString(), provenance: "notebook_simulation"
+      });
+    }
+    const result = await upstream(upstreamOrigin,
+      `/api/v1/vent-simulation/operations/${encodeURIComponent(operationId)}/transitions`, {
+        method: "POST", token: session.token,
+        body: Buffer.from(JSON.stringify(body), "utf8"), contentType: "application/json"
+      });
+    if (result.status === 401) return revokedAnswer(res, id);
+    if (result.status !== 200) {
+      return send(res, result.status, {
+        detail: typeof result.json?.detail === "string" ? result.json.detail
+          : "the farm refused this step"
+      });
+    }
+    return send(res, 200, {
+      status: result.json?.status ?? null,
+      operation: ventOperationView(result.json?.operation),
+      simulated: true, physicalVentCommand: false, actuationEnabled: false
     });
   }
 
@@ -1476,6 +2225,33 @@ export function createBff({
         case "crops":
           if (!session) return send(res, 401, { detail: "no session" });
           return await handleCrops(req, res, session, id);
+        case "irrigationProfiles":
+          if (!session) return send(res, 401, { detail: "no session" });
+          return await handleIrrigationProfiles(req, res, session, id);
+        case "cropProfile":
+          if (!session) return send(res, 401, { detail: "no session" });
+          return await handleCropProfile(req, res, session, id);
+        case "irrigationAdvice":
+          if (!session) return send(res, 401, { detail: "no session" });
+          return await handleIrrigationAdvice(req, res, session, id);
+        case "irrigationSimulation":
+          if (!session) return send(res, 401, { detail: "no session" });
+          return await handleIrrigationSimulation(req, res, session, id);
+        case "irrigationTransition":
+          if (!session) return send(res, 401, { detail: "no session" });
+          return await handleIrrigationTransition(req, res, session, id);
+        case "ventilationEvaluate":
+          if (!session) return send(res, 401, { detail: "no session" });
+          return await handleVentilationEvaluate(req, res, session, id);
+        case "ventilationInitialize":
+          if (!session) return send(res, 401, { detail: "no session" });
+          return await handleVentilationInitialize(req, res, session, id);
+        case "ventilationSimulation":
+          if (!session) return send(res, 401, { detail: "no session" });
+          return await handleVentilationSimulation(req, res, session, id);
+        case "ventilationTransition":
+          if (!session) return send(res, 401, { detail: "no session" });
+          return await handleVentilationTransition(req, res, session, id);
         case "irrigationStatus":
           if (!session) return send(res, 401, { detail: "no session" });
           return await handleIrrigationStatus(req, res, session, id, query);
