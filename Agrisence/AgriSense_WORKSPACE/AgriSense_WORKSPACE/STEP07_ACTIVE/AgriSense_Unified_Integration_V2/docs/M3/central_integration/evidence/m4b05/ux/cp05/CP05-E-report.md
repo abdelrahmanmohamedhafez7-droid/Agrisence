@@ -34,6 +34,9 @@ print — and the page owes everything a print engine needs:
 Where a section has nothing, it says so. It does not estimate, and it does not print an empty
 table that a reader could mistake for a zero.
 
+The water table names each operation by the tail of its reference (`…1aa4fa9`), not by a machine
+identifier: enough to correlate the row with the farm's own ledger, and nothing more.
+
 Two source honesty rules are visible in the water section: the caption names whether the figures
 come from *today's accounting* or from *the operations on record*, because they are different
 quantities; and the three bars are labelled as three different things.

@@ -1,4 +1,17 @@
 {
+  "farms": [
+    {
+      "farm": "farm-a",
+      "plots": [
+        "plot-1",
+        "plot-2"
+      ]
+    },
+    {
+      "farm": "synthetic-lab",
+      "plots": []
+    }
+  ],
   "irrigation": {
     "accounting": {
       "today": "2026-12-20",
@@ -23,67 +36,22 @@
     ]
   },
   "lab": {
-    "farms": [
-      "farm-a",
-      "synthetic-lab"
-    ],
     "accounting": {
-      "today": "2026-12-20",
-      "deliveredTodayMl": 0,
-      "reservedTodayMl": 0,
-      "uncertainTodayMl": 0,
-      "deliveredLifetimeMl": 0,
-      "currentCycleStatus": null,
-      "currentCycleBudgetMl": null,
-      "currentCycleUsageMl": 0,
-      "note": "Current-cycle quantities are scoped to the active persisted cycle; lifetime quantities sum all cycles. Neither is conflated with uncertainty (fail/fail-confirm/timeout) amounts."
+      "d": 0,
+      "u": 0
     },
     "history": []
   },
   "ventilation": {
     "a": {
-      "state": {
-        "state": "initialized",
-        "reportedState": "closed",
-        "reportedQuality": "ok",
-        "positionTrusted": true,
-        "initializationConfirmed": true,
-        "initializationTimestamp": "2026-12-20T12:30:06.125221+00:00",
-        "desiredState": null,
-        "stateVersion": 1,
-        "awaitingReconciliation": false,
-        "manualOverride": null,
-        "activeVentilationReasons": []
-      },
-      "fault": {
-        "feedbackStatus": "no_current_feedback_contract",
-        "feedbackFreshness": "not_established",
-        "communicationStatus": "unavailable",
-        "suspectedActuatorJam": "unknown",
-        "issues": []
-      }
+      "state": "initialized",
+      "trusted": true,
+      "fault": "no_current_feedback_contract"
     },
     "b": {
-      "state": {
-        "state": "initialized",
-        "reportedState": "closed",
-        "reportedQuality": "ok",
-        "positionTrusted": true,
-        "initializationConfirmed": true,
-        "initializationTimestamp": "2026-12-20T12:30:11.206460+00:00",
-        "desiredState": null,
-        "stateVersion": 1,
-        "awaitingReconciliation": false,
-        "manualOverride": null,
-        "activeVentilationReasons": []
-      },
-      "fault": {
-        "feedbackStatus": "no_current_feedback_contract",
-        "feedbackFreshness": "not_established",
-        "communicationStatus": "unavailable",
-        "suspectedActuatorJam": "unknown",
-        "issues": []
-      }
+      "state": "initialized",
+      "trusted": true,
+      "fault": "no_current_feedback_contract"
     }
   }
 }

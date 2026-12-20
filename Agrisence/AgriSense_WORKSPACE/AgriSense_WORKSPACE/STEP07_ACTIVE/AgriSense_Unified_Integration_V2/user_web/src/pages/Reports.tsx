@@ -45,6 +45,12 @@ const EMPTY: Loaded = { farms: [], seasons: [], status: null, windowA: null, win
  * figures are summed from the operations this plot actually recorded — and the caption says
  * which of the two the reader is looking at, because they are not the same quantity.
  */
+/** The tail of an operation's reference — enough to correlate, not a machine identifier. */
+function reference(operationId: string | null | undefined): string {
+  if (!operationId) return "—";
+  return `…${operationId.slice(-8)}`;
+}
+
 function WaterBars({ status }: { status: IrrigationStatusView }) {
   const { t, formatNumber } = useI18n();
   const accounting = status.accounting;
@@ -291,7 +297,9 @@ export function ReportsPage() {
                   <tbody>
                     {loaded.status.history.map((row) => (
                       <tr key={row.operationId ?? row.createdAtUtc}>
-                        <td className="mono">{row.operationId ?? "—"}</td>
+                        {/* A trace reference, not an identifier dump: enough to find the
+                            record beside the farm's own ledger, no more. */}
+                        <td className="mono">{reference(row.operationId)}</td>
                         <td>{row.status ?? "—"}</td>
                         <td>{`${formatNumber(row.doseMl ?? 0)} ml`}</td>
                         <td>{`${formatNumber(row.deliveredMl ?? 0)} ml`}</td>
