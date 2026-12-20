@@ -637,5 +637,6 @@ def test_a_sync_in_one_scope_cannot_admit_another_scopes_facts(world):
     assert after == before, "a farm-b sync created or advanced a farm-a alert"
     admitted = body["g02"]["admitted"]
     assert admitted == [], f"farm-b's sync admitted farm-a facts: {admitted}"
-    reasons = [entry.get("reason") for entry in body["g02"]["skipped"]]
-    assert "OUT_OF_SELECTED_SCOPE" in reasons or reasons == [], reasons
+    # CP02-P0 (B): silent. A named skip told farm-b that farm-a held handoffs.
+    assert body["g02"]["skipped"] == []
+    assert "farm-a" not in json.dumps(body["g02"])

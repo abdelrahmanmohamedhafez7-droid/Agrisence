@@ -177,13 +177,24 @@ def handoff_version_supported(event: dict) -> bool:
     return event.get("handoff_version") == G02_HANDOFF_VERSION
 
 
-def _version_skips(events) -> list[dict]:
-    """Events that are durable but not readable by this G04, reported by name."""
-    return [{"event_id": event.get("event_id"),
-             "reason": "HANDOFF_VERSION_UNSUPPORTED",
-             "handoff_version": event.get("handoff_version")}
-            for event in events or []
-            if not handoff_version_supported(event)]
+def _version_skips(events, *, in_selection=None) -> list[dict]:
+    """Events that are durable but not readable by this G04, reported by name.
+
+    CP02-P0 (B): an event outside the caller's requested selection is not reported at all —
+    not its id, not its version, not even a count. A version skip names the row it belongs
+    to, so leaving foreign rows in the report would disclose another farm's handoff
+    identities through the very mechanism CP01-B added.
+    """
+    skips = []
+    for event in events or []:
+        if handoff_version_supported(event):
+            continue
+        if in_selection is not None and not in_selection(event):
+            continue
+        skips.append({"event_id": event.get("event_id"),
+                      "reason": "HANDOFF_VERSION_UNSUPPORTED",
+                      "handoff_version": event.get("handoff_version")})
+    return skips
 
 
 def g02_facts(allocation_root: str, *, opener=None,
@@ -193,8 +204,8 @@ def g02_facts(allocation_root: str, *, opener=None,
     return facts
 
 
-def g02_facts_and_skips(allocation_root: str, *, opener=None,
-                        moment: datetime | None = None) -> tuple[list[ProducerFact], list[dict]]:
+def g02_facts_and_skips(allocation_root: str, *, opener=None, moment: datetime | None = None,
+                        in_selection=None) -> tuple[list[ProducerFact], list[dict]]:
     """One durable read of the producer: the facts it supports, and what it cannot read.
 
     CP01-B reads the handoff table once and derives both answers from it. A second read
@@ -203,10 +214,13 @@ def g02_facts_and_skips(allocation_root: str, *, opener=None,
     """
     moment = moment or utc_now()
     result = g02_handoff_events(allocation_root, opener=opener)
-    skips = _version_skips(result.get("events") if result.get("available") else [])
+    skips = _version_skips(result.get("events") if result.get("available") else [],
+                           in_selection=in_selection)
     facts: list[ProducerFact] = []
     for event in result.get("events") or []:
         if not handoff_version_supported(event):
+            continue
+        if in_selection is not None and not in_selection(event):
             continue
         kind = _G02_KIND_MAP.get(str(event.get("kind")))
         if kind is None:

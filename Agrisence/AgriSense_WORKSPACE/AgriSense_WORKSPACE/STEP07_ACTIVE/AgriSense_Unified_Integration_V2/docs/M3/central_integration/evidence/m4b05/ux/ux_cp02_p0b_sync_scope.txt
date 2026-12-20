@@ -1,0 +1,107 @@
+UX-CP02 P0 (B) — THE REQUESTED SCOPE SELECTS THE SYNC, ON BOTH G03 PATHS
+Centre: UX-CP02 · branch arena/92fe256e-agrisense · base fe1b228d (CP01-D)
+Status: corrective evidence. No feature work is included in this change set.
+
+1. WHAT WAS WRONG (root cause, read from the code, then reproduced)
+--------------------------------------------------------------------
+CP01-A closed the *read* oracle: a caller who holds two scopes and asks for one received
+only that scope's rows. The write path kept the same bug in two places, both in
+POST /api/v1/alerts/sync (`api/g0_lifecycle.py`):
+
+  (a) automatic discovery. With `capture_ids` omitted, the handler enumerated every capture
+      in G03's job table and kept a row when `_visible(...)` said the caller was a *member*
+      of its scope. `_visible` is authorization; the request's `farm`/`plot` was never
+      applied. A two-scope caller naming farm-a/plot-1 could make G04 create a durable
+      farm-b/plot-9 alert.
+
+  (b) explicitly supplied ids. Each id was resolved by `lifecycle.capture_evidence(id)` and
+      then reported either admitted, or `{"capture_id": <id>, "reason": "SCOPE_NOT_VISIBLE"}`
+      — a refusal that means "this exists and is not yours", and names it. That is the same
+      existence oracle the read boundary had just removed, on the write route.
+
+  (c) a third, quieter leak: the CP01-B version report (`g02_facts_and_skips` → `_version_skips`)
+      lists durable-but-unreadable handoffs by `event_id`. It was returned unfiltered, so a
+      farm-b caller learned that farm-a holds handoff events, and their identities.
+
+2. WHAT CHANGED (all in the same change set)
+--------------------------------------------
+  * `api/g0_lifecycle.py`, sync handler: one selection rule for both paths.
+      - explicit ids: resolve, read the receipt's own scope, and require
+        `_selected(is_global, scopes, farm, plot, receipt farm, receipt plot)`.
+        A capture in another farm and a capture that never existed both answer
+        `{"reason": "CAPTURE_NOT_IN_SELECTED_SCOPE"}` with no id, no code of their own and no
+        count difference.
+      - automatic discovery: `_selected(...)` over the requested scope, not `_visible(...)`
+        over the membership set. `captures_considered` is therefore the count inside the
+        selection, which is what the caller asked about.
+  * `services/g04/lifecycle.py`: `admit_g02(scope=...)` no longer appends an
+    `OUT_OF_SELECTED_SCOPE` entry naming the skipped `event_id`; the refusal is silent. A new
+    `_event_in_scope` predicate applies the same selection to the raw handoff rows.
+  * `services/g04/facts.py`: `g02_facts_and_skips(..., in_selection=...)` filters both the
+    facts and `_version_skips` by the selection. A version skip is named only when the row is
+    inside the caller's own selection; outside it, the row is not reported at all — not its
+    id, not its version, not a count.
+  * `api/g0_lifecycle.py`: `_concrete_scope(farm, plot)` refuses a caller-supplied `*` with
+    422 on /alerts, /alerts/summary and /alerts/sync. `*` is how G01 spells the global lane
+    internally; it was previously accepted from a request and read by `_selected` as "no
+    filter", so a wildcard could be asserted as an identity while `scope_filter` echoed it.
+    The global lane is still reached the intended way: an owner who names no farm.
+
+Preserved on purpose: the global principal's unscoped sweep (no farm named), a farm-wide
+filter over a farm's plots, plot-only selection, G04 producer verification, P7 bytes and the
+A6 campaign opens. No producer store is written outside G04's own admission path.
+
+3. CONTROLS (tests/r1/test_ux_cp02_sync_scope.py — real app, real authority, real stores)
+-----------------------------------------------------------------------------------------
+Fixture: one real G01 authority, real logins, an OPERATOR enrolled by the owner, a second
+membership granted to a second human over the real `POST /api/v1/g01/memberships` route
+(so the two-scope caller is a fact, not a hand-built set), one real installed scheduler
+store, three real capture requests in three scopes (farm-a/plot-1, farm-a/plot-2,
+farm-b/plot-9), each uploaded through the real multipart route and run through the real
+inference route.
+
+  8 controls, 8 passing:
+   - the automatic sweep reads only the named scope (1 capture considered of 3 held; the
+     sibling plot and the other farm have no alert afterwards; the answer contains neither
+     "farm-b" nor "plot-2")
+   - an explicit farm filter still narrows a global owner (2 captures: both farm-a plots)
+   - `*` is refused as a selector for owner, operator and two-scope caller, on write and read
+   - a foreign capture id and a capture id that never existed answer byte-identically
+     (`{"reason": "CAPTURE_NOT_IN_SELECTED_SCOPE"}`, no `capture_id` key), and no alert row
+     in any of the three scopes changes
+   - an in-scope explicit id still promotes and the resulting alert carries that scope
+   - a sibling plot's capture supplied while asking for plot-1 is a foreign id, and the
+     sibling's alerts are untouched
+   - a durable handoff event with an unsupported version, in farm-b, is not reported to a
+     farm-a caller (not its id, no skip entry) but *is* reported by name to the farm-b
+     operator who owns it
+   - an operator cannot promote another farm's capture at all (403 at the scope gate)
+
+Negative control (the corrective tests are not vacuous): with only
+`api/g0_lifecycle.py` returned to `fe1b228d`, the same file reports
+  5 failed, 3 passed
+  failed: test_the_automatic_sweep_reads_only_the_scope_it_was_given,
+          test_an_explicit_scope_still_narrows_a_global_actor,
+          test_the_wildcard_is_not_an_identity_a_caller_may_name,
+          test_a_foreign_capture_and_a_capture_that_never_existed_answer_the_same,
+          test_a_sibling_plot_is_not_reachable_through_a_farm_wide_capture_list
+
+Existing suites moved with the behaviour, not around it:
+  tests/g04/test_g04_cp01_classification.py::test_admission_inside_a_selected_scope_only now
+  asserts `skipped == []` and that no farm-a string appears in a farm-b answer;
+  tests/r1/test_r1_capture_alert_http.py's farm-b sync control asserts `g02.skipped == []`.
+
+4. SUITES
+---------
+  tests/r1 + tests/g04 : 162 passed  (was 154 before this change set; +8 controls)
+  user_web BFF          : 61 passed  (32 contract + 29 boundary; see P0-A)
+  user_web frontend     : 30 passed, tsc clean
+
+5. LIMITS / NOT CLAIMED
+-----------------------
+  - The two-scope caller reaches G04 through HTTP with two real memberships; a deployment
+    that never grants a second membership does not exercise that path, and nothing here
+    assumes it does.
+  - `captures_considered` now counts the selection. A UI that expects the older
+    membership-wide number would see a smaller number; the notebook does not read it.
+  - No delivery, notification or actuation is implied by an admitted alert.

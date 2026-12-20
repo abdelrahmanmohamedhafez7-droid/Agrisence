@@ -11,6 +11,8 @@ control that has to fake its way past an earlier gate proves nothing about the l
 """
 from __future__ import annotations
 
+import json
+
 import pytest
 
 from services.g04 import constants as C
@@ -220,7 +222,11 @@ def test_recovery_evidence_still_gates_resolution(world):
 def test_admission_inside_a_selected_scope_only(world):
     result = world["lifecycle"].admit_g02(world["g02"]["root"], scope=("farm-b", "plot-9"))
     assert result["admitted"] == []
-    assert {item["reason"] for item in result["skipped"]} == {C.OUT_OF_SELECTED_SCOPE}
+    # CP02-P0 (B): the refusal became silent. Reporting the skipped event id (or its count,
+    # or a distinct reason) told a farm-b caller that farm-a has durable handoffs — the same
+    # oracle the read routes close. Nothing about farm-a may appear in a farm-b answer.
+    assert result["skipped"] == []
+    assert "farm-a" not in json.dumps(result)
     assert world["store"].alerts() == []
     owned = world["lifecycle"].admit_g02(world["g02"]["root"], scope=("farm-a", "plot-1"))
     assert len(owned["admitted"]) == 2

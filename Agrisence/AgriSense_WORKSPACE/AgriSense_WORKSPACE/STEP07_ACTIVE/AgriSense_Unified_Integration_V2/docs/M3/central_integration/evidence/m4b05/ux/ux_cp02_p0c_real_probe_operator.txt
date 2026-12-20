@@ -1,0 +1,10 @@
+LOGIN 200 {"actor":{"id":"usr-6316173908bc22c8","role":"OPERATOR"},"scope":{"farm":"farm-a","plot":"plot-1","global":false},"memberships":[{"farm":"farm-a","plot":"plot-1"}],"expiresAtUtc":"2026-12-20T08:02:16.347Z"}
+GET /api/bff/session -> 200 {"actor":{"id":"usr-6316173908bc22c8","role":"OPERATOR"},"scope":{"farm":"farm-a","plot":"plot-1","global":false},"memberships":[{"farm":"farm-a","plot":"plot-1"}],"expiresAtUtc":"2026-12-20T08:02:16.347Z"}
+GET /api/bff/context -> 200 {"farms":[{"id":"farm-a","label":"farm-a","plots":[{"id":"plot-1","label":"plot-1"}]}],"crops":[],"degraded":null}
+GET /api/bff/capture-requests?farm=farm-a&plot=plot-1 -> 200 {"contract":"g0-capture-http/1","physicalCaptureClaimed":false,"scopeFilter":{"farm":"farm-a","plot":"plot-1"},"requests":[{"requestId":"cam-d639fd88495e8fa980f9","jobId":"job-9a5c1f99256ede2cfc804b05","captureIdentity":"capture:job-9a5c1f99256ede2cfc804b05","consumerState":"UNAVAILABLE","state":"pending_consumer","requestedAtUtc":"2026-12-20T00:02:11.295032Z","scope":{"farm":"farm-a","plot":"plot-1"}}]}
+POST /api/bff/captures (multipart, request_id=cam-d639fd88495e8fa980f9, +farm/plot fields) -> 422 {"detail":{"code":"AUTHORITY_NOT_HELD","detail":"AUTHORITY_NOT_HELD: device:manage at farm-a/plot-1: actor names no authoritative session (fabricated identity)","boundary":"g03-ingest"}}
+GET /api/bff/alerts?farm=farm-a&plot=plot-1 -> 200 {"contract":"g0-alert-http/1","scopeFilter":{"farm":"farm-a","plot":"plot-1","state":null},"delivery":"disabled","alerts":[]}
+GET /api/bff/alerts/summary?farm=farm-a&plot=plot-1 -> 200 {"contract":"g0-alert-http/1","counts":{"ACTIVE":0,"ACKNOWLEDGED":0,"RESOLVED":0,"MUTED":0},"scopeFilter":{"farm":"farm-a","plot":"plot-1"},"delivery":"disabled"}
+POST /api/bff/journeys -> 200 {"environment":"open_field","scenario":"recommend_crop","decision":"insufficient_data","provenance":"rule1_team_soil_analysis, rule2_team_crop_suitability","skipped":["rule3_control","rule4_irrigation","disease_model","rule5_disease"],"recommendations":[],"refusals":[]}
+DELETE /api/bff/session -> 204 set-cookie=cleared
+GET /api/bff/session after sign-out -> 401

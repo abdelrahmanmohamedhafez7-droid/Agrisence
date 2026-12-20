@@ -216,6 +216,20 @@ def _visible(is_global: bool, scopes, farm: str | None, plot: str | None) -> boo
     return False
 
 
+def _concrete_scope(farm: str | None, plot: str | None) -> tuple[str | None, str | None]:
+    """A caller may name a farm or leave it to a global principal; it may not name `*`.
+
+    `*` is how the authority spells the global lane internally. Accepting it from a request
+    would turn the wildcard into an identity a browser can assert, and `_selected` would then
+    quietly read it as "no filter" while the echoed `scope_filter` claimed a wildcard.
+    """
+    if (farm or "").strip() == "*" or (plot or "").strip() == "*":
+        raise HTTPException(
+            status_code=422,
+            detail="a scope selector names a concrete farm and plot; '*' is not an identity")
+    return farm, plot
+
+
 def _selected(is_global: bool, scopes, farm: str | None, plot: str | None,
               row_farm: str | None, row_plot: str | None) -> bool:
     """A row is listed only if it is visible **and** inside the caller's explicit filter.
@@ -295,6 +309,7 @@ def list_capture_requests(farm: str | None = None, plot: str | None = None,
     server-derived request id and the server binds the upload to its own stored request,
     so a caller cannot supply a binding of its own making.
     """
+    farm, plot = _concrete_scope(farm, plot)
     _rs.admit_scope(PERMISSION_CAPTURE_READ, farm, plot, actor=actor)
     store = _scheduler_store()
     is_global, scopes = _scope_of(actor)
@@ -486,6 +501,7 @@ class AlertSyncIn(BaseModel):
 @router.get("/api/v1/alerts", tags=["G04 Alerts"])
 def list_alerts(farm: str | None = None, plot: str | None = None, state: str | None = None,
                 actor=Depends(g01_scope.current_actor)):
+    farm, plot = _concrete_scope(farm, plot)
     _rs.admit_scope(PERMISSION_ALERT_READ, farm, plot, actor=actor)
     store = _alert_store(_allocation_root())
     is_global, scopes = _scope_of(actor)
@@ -513,6 +529,7 @@ def list_alerts(farm: str | None = None, plot: str | None = None, state: str | N
 @router.get("/api/v1/alerts/summary", tags=["G04 Alerts"])
 def alerts_summary(farm: str | None = None, plot: str | None = None,
                    actor=Depends(g01_scope.current_actor)):
+    farm, plot = _concrete_scope(farm, plot)
     _rs.admit_scope(PERMISSION_ALERT_READ, farm, plot, actor=actor)
     store = _alert_store(_allocation_root())
     is_global, scopes = _scope_of(actor)
@@ -562,6 +579,7 @@ async def sync_alerts(item: AlertSyncIn, actor=Depends(g01_scope.current_actor))
     (`_verify_producer_evidence`), so this route cannot manufacture an alert: it can only
     ask G04 to look at what the producers actually wrote.
     """
+    item.farm, item.plot = _concrete_scope(item.farm, item.plot)
     _rs.admit_scope(PERMISSION_ALERT_ACT, item.farm, item.plot, actor=actor)
     root = _allocation_root()
     store = _alert_store(root)
@@ -578,8 +596,30 @@ async def sync_alerts(item: AlertSyncIn, actor=Depends(g01_scope.current_actor))
         g02_result = {"admitted": [], "skipped": [{"reason": getattr(exc, "code", None)
                                                    or type(exc).__name__}]}
 
-    candidates = list(item.capture_ids)
-    if not candidates:
+    # CP02-P0 (B): the *requested* scope selects the sweep, for both the automatic
+    # discovery below and the caller's explicit ids. Membership decides whether the caller
+    # may ask at all (admit_scope above); the selection decides what is read and promoted.
+    admitted, skipped = [], []
+    candidates: list[tuple[str, dict | None]] = []
+    explicit = [str(value) for value in item.capture_ids]
+
+    if explicit:
+        for capture_id in explicit:
+            try:
+                evidence = lifecycle.capture_evidence(capture_id)
+            except Exception:                          # noqa: BLE001 - masked on purpose
+                evidence = None
+            scope = ((evidence or {}).get("receipt") or {}).get("scope") or {}
+            if evidence is None or not _selected(is_global, scopes, item.farm, item.plot,
+                                                scope.get("farm"), scope.get("plot")):
+                # A capture in another farm and a capture that never existed answer the
+                # same way, and neither is echoed back with a reason of its own: a distinct
+                # reason, a distinct id or a distinct count would rebuild the oracle the
+                # read routes just closed.
+                skipped.append({"reason": "CAPTURE_NOT_IN_SELECTED_SCOPE"})
+                continue
+            candidates.append((capture_id, evidence))
+    else:
         # G03's own job rows name the captures that have a receipt; there is no separate
         # receipt listing, and inventing one here would be a second reader of G03's state.
         g03 = _camera_lifecycle(root)
@@ -591,21 +631,19 @@ async def sync_alerts(item: AlertSyncIn, actor=Depends(g01_scope.current_actor))
             seen.add(capture_id)
             receipt = g03.store.receipt(capture_id)
             scope = ((receipt or {}).get("identity") or {}).get("scope") or {}
-            if _visible(is_global, scopes, scope.get("farm"), scope.get("plot")):
-                candidates.append(capture_id)
+            if _selected(is_global, scopes, item.farm, item.plot,
+                         scope.get("farm"), scope.get("plot")):
+                candidates.append((capture_id, None))
 
-    admitted, skipped = [], []
-    for capture_id in candidates:
-        try:
-            evidence = lifecycle.capture_evidence(capture_id)
-        except Exception as exc:                       # noqa: BLE001 - translated
-            skipped.append({"capture_id": capture_id,
-                            "reason": getattr(exc, "code", None) or type(exc).__name__})
-            continue
-        scope = ((evidence or {}).get("receipt") or {}).get("scope") or {}
-        if not _visible(is_global, scopes, scope.get("farm"), scope.get("plot")):
-            skipped.append({"capture_id": capture_id, "reason": "SCOPE_NOT_VISIBLE"})
-            continue
+    for capture_id, known in candidates:
+        evidence = known
+        if evidence is None:
+            try:
+                evidence = lifecycle.capture_evidence(capture_id)
+            except Exception as exc:                   # noqa: BLE001 - translated
+                skipped.append({"capture_id": capture_id,
+                                "reason": getattr(exc, "code", None) or type(exc).__name__})
+                continue
         try:
             outcome = await run_in_threadpool(lifecycle.admit_g03, evidence,
                                               capture_id=capture_id)

@@ -257,16 +257,17 @@ class AlertLifecycle:
                     "availability": C.FACT_UNAVAILABLE, "admitted": [], "skipped": []}
         # CP01-B: an event this G04 cannot read is skipped *by name*, exactly as an unknown
         # kind already was, instead of being pushed into the P7 envelope to fail there.
+        selection = (lambda event: _event_in_scope(event, scope)) if scope is not None else None
         facts, version_skips = g02_facts_and_skips(root, opener=opener or self.opener,
-                                                   moment=self._clock())
+                                                   moment=self._clock(),
+                                                   in_selection=selection)
         admitted, skipped = [], list(version_skips)
         for fact in facts:
             if scope is not None and not _in_scope(fact, scope):
-                # CP01-A (F-05d): a caller that named a scope admits only that scope's
-                # facts. The producer's own evidence is untouched; it is simply not this
-                # caller's to promote, and it stays available to the scope that owns it.
-                skipped.append({"event_id": fact.source_event_id,
-                                "reason": C.OUT_OF_SELECTED_SCOPE})
+                # CP01-A (F-05d) + CP02-P0 (B): a caller that named a scope admits only
+                # that scope's facts, and the refusal is *silent*. Naming the skipped event
+                # (or counting it) would tell a caller in farm-b that farm-a has handoffs,
+                # which is the disclosure this whole boundary exists to prevent.
                 continue
             if fact.is_recovery:
                 skipped.append({"event_id": fact.source_event_id, "reason": "recovery_evidence"})
@@ -851,6 +852,19 @@ def _candidate_failure_code(exc: Exception) -> str:
             return C.FACT_IDENTITY_INCOMPLETE
         return C.FACT_VOCABULARY_MISMATCH
     return C.FACT_ADAPTER_FAILED
+
+
+def _event_in_scope(event: dict, scope) -> bool:
+    """Does one raw G02 handoff event fall inside the caller's explicit selection?"""
+    farm, plot = scope
+    if farm in (None, "", "*"):
+        return True
+    authority = event.get("authority_scope") or {}
+    if str(authority.get("farm") or "") != str(farm):
+        return False
+    if plot in (None, ""):
+        return True
+    return str(authority.get("plot") or "") == str(plot)
 
 
 def _in_scope(fact, scope) -> bool:
