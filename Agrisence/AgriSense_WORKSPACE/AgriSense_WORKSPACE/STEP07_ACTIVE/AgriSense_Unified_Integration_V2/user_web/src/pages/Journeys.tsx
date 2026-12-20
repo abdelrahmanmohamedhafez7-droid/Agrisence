@@ -4,6 +4,7 @@ import { api } from "../api/client";
 import type { Failure } from "../api/client";
 import { JOURNEY_PRESETS } from "../api/contract";
 import type { CropOption, FarmRecordView, JourneyAnswer, JourneyId } from "../api/contract";
+import type { MessageKey } from "../i18n/catalogue";
 import { buildJourneyRequest, presetFor } from "../api/journeys";
 import { useI18n } from "../i18n/I18nProvider";
 import { useSession } from "../state/Session";
@@ -40,6 +41,348 @@ const GH_BOOLEAN_FIELDS = [
 function fieldText(value: string | number | boolean | undefined): string {
   if (value === undefined || value === null) return "";
   return typeof value === "string" ? value : String(value);
+}
+
+/** The farm's rule names, as this notebook is allowed to name them. */
+const RULE_LABEL: Record<string, MessageKey> = {
+  rule1_soil_analysis: "journeys.rules.rule1",
+  rule2_crop_suitability: "journeys.rules.rule2",
+  rule3_ventilation: "journeys.rules.rule3",
+  rule4_irrigation: "journeys.rules.rule4",
+  rule1: "journeys.rules.rule1",
+  rule2: "journeys.rules.rule2"
+};
+
+const MODEL_LABEL: Record<string, MessageKey> = {
+  disease_model: "journeys.models.disease",
+  soil_sensor: "journeys.models.soil",
+  climate_model: "journeys.models.climate",
+  nutrition: "journeys.models.nutrition",
+  soil_texture: "journeys.models.texture",
+  supplementary_observations: "journeys.models.observations"
+};
+
+const MISSING_SOURCE: Record<string, MessageKey> = {
+  soil_reading: "journeys.missing.soil",
+  rule4_irrigation: "journeys.missing.rule4",
+  rule3_ventilation: "journeys.missing.rule3",
+  disease_model: "journeys.models.disease",
+  soil_sensor: "journeys.models.soil",
+  climate_model: "journeys.models.climate"
+};
+
+const LIMIT_SOURCE: Record<string, MessageKey> = {
+  recommendation: "journeys.limits.recommendation",
+  recommendation_contract: "journeys.limits.recommendation",
+  recommendation_basis: "journeys.limits.recommendation",
+  observation_policy: "journeys.limits.observation",
+  season_region: "journeys.limits.season",
+  input_compatibility: "journeys.limits.inputs",
+  weather: "journeys.limits.weather",
+  ventilation: "journeys.limits.ventilation",
+  supplementary_observations: "journeys.models.observations"
+};
+
+/**
+ * The statuses the farm actually returns on these six journeys, in the grower's language.
+ *
+ * A status word is the farm's conclusion, not the notebook's. Unknown words are shown as the
+ * farm's own quoted token rather than bent into a meaning this screen cannot vouch for.
+ */
+export const STATUS_LABEL: Record<string, MessageKey> = {
+  ok: "journeys.status.ok",
+  complete: "journeys.status.complete",
+  partial: "journeys.status.partial",
+  insufficient_data: "journeys.status.insufficientData",
+  monitoring_partial_without_image: "journeys.status.partialWithoutImage",
+  awaiting_leaf_image: "journeys.status.awaitingImage",
+  awaiting_7in1_soil_sensor_data: "journeys.status.awaitingSoilSensor",
+  awaiting_six_cadenced_readings: "journeys.status.awaitingReadings",
+  awaiting_climate_history: "journeys.status.awaitingClimateHistory",
+  climate_cycle_not_requested: "journeys.status.climateNotRequested",
+  not_requested: "journeys.status.notRequested",
+  not_applicable: "journeys.status.notApplicable",
+  missing: "journeys.status.missing",
+  absent: "journeys.status.absent",
+  received_not_used_for_monitoring_decisions: "journeys.status.receivedNotUsed",
+  pending_full_environment_and_agronomic_validation: "journeys.status.pendingValidation",
+  irrigate_recommended: "journeys.status.irrigateRecommended",
+  withhold_irrigation: "journeys.status.withhold",
+  not_evaluated: "journeys.status.notEvaluated",
+  provisional_unverified_not_for_production: "journeys.status.provisional",
+  weather_context_only_not_scored: "journeys.status.weatherContextOnly",
+  provisional_simulation: "journeys.status.provisionalSimulation",
+  profile_validated: "journeys.status.profileValidated",
+  available: "journeys.status.available",
+  hold: "journeys.status.hold"
+};
+
+function StatusWord({ status }: { status: string | null | undefined }) {
+  const { t } = useI18n();
+  if (!status) return <span className="mono">—</span>;
+  const key = STATUS_LABEL[status];
+  return key ? <span>{t(key)}</span> : <span className="mono">{status}</span>;
+}
+
+/**
+ * UX-CP05-D: the whole answer, not just its first line.
+ *
+ * What ran, what each rule concluded, what the models returned, what the farm is still missing,
+ * what the irrigation and ventilation lanes said, and the limits the farm declares about its
+ * own science. Every sentence in here is the farm's; the labels are the notebook's.
+ */
+export function JourneyReading({ answer }: { answer: JourneyAnswer }) {
+  const { t, formatNumber } = useI18n();
+  const irrigation = answer.irrigation;
+  const ventilation = answer.ventilation;
+  // Defensive only: the BFF always sends these blocks. An answer from an older bridge, or a
+  // refusal answered before the journey ran, has none of them — and then the screen says
+  // nothing rather than inventing an empty result.
+  const rules = answer.rules ?? [];
+  const models = answer.models ?? [];
+  const limits = answer.limits ?? [];
+  const missing = answer.missing ?? { groups: [], blocked: [] };
+
+  return (
+    <div className="stack">
+      {rules.length ? (
+        <div>
+          <p className="eyebrow">{t("journeys.rules.title")}</p>
+          <ul className="list">
+            {rules.map((rule) => (
+              <li key={`${rule.rule}:${rule.status}`} className="row-item">
+                <span className="row-main">
+                  <span className="row-title">
+                    {RULE_LABEL[rule.rule] ? t(RULE_LABEL[rule.rule]!) : t("journeys.rules.other")}
+                  </span>
+                  <span className="row-meta"><StatusWord status={rule.status} /></span>
+                  {rule.reason ? <span className="row-meta">{rule.reason}</span> : null}
+                  {rule.reasons.map((reason) => (
+                    <span key={reason} className="row-meta">{reason}</span>
+                  ))}
+                  {rule.missing.length ? (
+                    <span className="row-meta">
+                      {t("journeys.rules.missing")}: {rule.missing.join(" · ")}
+                    </span>
+                  ) : null}
+                  {rule.evaluated === false ? (
+                    <span className="row-meta">{t("journeys.rules.notEvaluated")}</span>
+                  ) : null}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
+
+      {irrigation ? (
+        <div>
+          <p className="eyebrow">{t("journeys.irrigation.title")}</p>
+          <dl className="facts">
+            <div>
+              <dt>{t("journeys.irrigation.decision")}</dt>
+              <dd><StatusWord status={irrigation.decision ?? irrigation.status} /></dd>
+            </div>
+            {irrigation.doseMl !== null ? (
+              <div>
+                <dt>{t("journeys.irrigation.dose")}</dt>
+                <dd>{formatNumber(irrigation.doseMl)} ml</dd>
+              </div>
+            ) : null}
+            {irrigation.runS !== null ? (
+              <div>
+                <dt>{t("journeys.irrigation.runTime")}</dt>
+                <dd>
+                  {formatNumber(irrigation.runS, { maximumFractionDigits: 1 })}
+                  <span className="metric-unit">s</span>
+                </dd>
+              </div>
+            ) : null}
+            {irrigation.moisturePct !== null ? (
+              <div>
+                <dt>{t("journeys.irrigation.moisture")}</dt>
+                <dd>{formatNumber(irrigation.moisturePct, { maximumFractionDigits: 1 })} %VWC</dd>
+              </div>
+            ) : null}
+            {irrigation.thresholds ? (
+              <div>
+                <dt>{t("journeys.irrigation.thresholds")}</dt>
+                <dd className="mono">
+                  {irrigation.thresholds.start === null ? "—"
+                    : formatNumber(irrigation.thresholds.start, { maximumFractionDigits: 1 })}
+                  {" / "}
+                  {irrigation.thresholds.target === null ? "—"
+                    : formatNumber(irrigation.thresholds.target, { maximumFractionDigits: 1 })}
+                  {" / "}
+                  {irrigation.thresholds.stop === null ? "—"
+                    : formatNumber(irrigation.thresholds.stop, { maximumFractionDigits: 1 })}
+                </dd>
+              </div>
+            ) : null}
+            {irrigation.profile ? (
+              <div>
+                <dt>{t("journeys.irrigation.profile")}</dt>
+                <dd className="mono">{irrigation.profile.id ?? "—"}</dd>
+              </div>
+            ) : null}
+            {irrigation.thresholdStatus ? (
+              <div>
+                <dt>{t("journeys.irrigation.thresholds")}</dt>
+                <dd><StatusWord status={irrigation.thresholdStatus} /></dd>
+              </div>
+            ) : null}
+            {irrigation.approval?.status ? (
+              <div>
+                <dt>{t("journeys.irrigation.approval")}</dt>
+                <dd><StatusWord status={irrigation.approval.status} /></dd>
+              </div>
+            ) : null}
+          </dl>
+          {irrigation.reasons.map((reason) => <p key={reason} className="hint">{reason}</p>)}
+          {irrigation.reason ? <p className="hint">{irrigation.reason}</p> : null}
+          {irrigation.simulationNote ? (
+            <p className="hint">
+              {t("journeys.irrigation.simulation")}: {irrigation.simulationNote}
+            </p>
+          ) : null}
+          {irrigation.requiresInterlocks ? (
+            <p className="hint">{t("journeys.irrigation.interlocks")}</p>
+          ) : null}
+          {irrigation.missing.length ? (
+            <p className="hint">
+              {t("journeys.rules.missing")}: {irrigation.missing.join(" · ")}
+            </p>
+          ) : null}
+          <p className="hint">{t("journeys.irrigation.noCommand")}</p>
+        </div>
+      ) : null}
+
+      {ventilation ? (
+        <div>
+          <p className="eyebrow">{t("journeys.ventilation.title")}</p>
+          <dl className="facts">
+            <div>
+              <dt>{t("journeys.ventilation.rule3")}</dt>
+              <dd><StatusWord status={ventilation.rule3Status ?? ventilation.status} /></dd>
+            </div>
+            {ventilation.advisory?.state ? (
+              <div>
+                <dt>{t("journeys.ventilation.advisory")}</dt>
+                <dd><StatusWord status={ventilation.advisory.state} /></dd>
+              </div>
+            ) : null}
+            {ventilation.windows.length ? (
+              <div>
+                <dt>{t("journeys.ventilation.windows")}</dt>
+                <dd>{ventilation.windows.join(" · ")}</dd>
+              </div>
+            ) : null}
+          </dl>
+          {ventilation.advisory?.reasons.map((reason) => (
+            <p key={reason} className="hint">{reason}</p>
+          ))}
+          {ventilation.reason ? <p className="hint">{ventilation.reason}</p> : null}
+          <p className="hint">{t("journeys.ventilation.noActuation")}</p>
+        </div>
+      ) : null}
+
+      {models.length ? (
+        <div>
+          <p className="eyebrow">{t("journeys.models.title")}</p>
+          <ul className="list">
+            {models.map((model) => (
+              <li key={`${model.source}:${model.status}`} className="row-item">
+                <span className="row-main">
+                  <span className="row-title">
+                    {MODEL_LABEL[model.source] ? t(MODEL_LABEL[model.source]!)
+                      : t("journeys.models.other")}
+                  </span>
+                  <span className="row-meta"><StatusWord status={model.status} /></span>
+                  {model.note ? <span className="row-meta">{model.note}</span> : null}
+                  {model.missing.length ? (
+                    <span className="row-meta">
+                      {t("journeys.rules.missing")}: {model.missing.join(" · ")}
+                    </span>
+                  ) : null}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
+
+      {missing.groups.length || missing.blocked.length ? (
+        <div>
+          <p className="eyebrow">{t("journeys.missing.title")}</p>
+          <ul className="list">
+            {missing.groups.map((group) => (
+              <li key={`missing:${group.source}`} className="row-item">
+                <span className="row-main">
+                  <span className="row-title">
+                    {MISSING_SOURCE[group.source] ? t(MISSING_SOURCE[group.source]!)
+                      : t("journeys.missing.other")}
+                  </span>
+                  {group.required.length ? (
+                    <span className="row-meta">
+                      {t("journeys.missing.required")}: {group.required.join(" · ")}
+                    </span>
+                  ) : null}
+                  {group.optional.length ? (
+                    <span className="row-meta">
+                      {t("journeys.missing.optional")}: {group.optional.join(" · ")}
+                    </span>
+                  ) : null}
+                </span>
+              </li>
+            ))}
+            {missing.blocked.map((entry) => (
+              <li key={`blocked:${entry.source}`} className="row-item">
+                <span className="row-main">
+                  <span className="row-title">
+                    {MISSING_SOURCE[entry.source] ? t(MISSING_SOURCE[entry.source]!)
+                      : t("journeys.missing.other")}
+                  </span>
+                  <span className="row-meta"><StatusWord status={entry.status} /></span>
+                  {entry.note ? <span className="row-meta">{entry.note}</span> : null}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : (
+        <p className="hint">{t("journeys.missing.none")}</p>
+      )}
+
+      {limits.length ? (
+        <div>
+          <p className="eyebrow">{t("journeys.limits.title")}</p>
+          <ul className="list">
+            {limits.map((limit) => (
+              <li key={`limit:${limit.source}:${limit.text}`} className="row-item">
+                <span className="row-main">
+                  <span className="row-meta">
+                    {LIMIT_SOURCE[limit.source] ? t(LIMIT_SOURCE[limit.source]!)
+                      : t("journeys.limits.other")}
+                  </span>
+                  <span className="row-title">{limit.text}</span>
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
+
+      <div>
+        <p className="eyebrow">{t("journeys.safety.title")}</p>
+        <p className="hint">{t("journeys.safety.none")}</p>
+        {answer.safety
+          && (answer.safety.actuatorExecutionPerformed === null
+            || answer.safety.pumpCommandSent === null) ? (
+          <p className="hint">{t("journeys.safety.unknown")}</p>
+        ) : null}
+      </div>
+    </div>
+  );
 }
 
 /**
@@ -357,6 +700,7 @@ export function JourneysPage() {
               <p className="eyebrow">{t("journeys.answer.decision")}</p>
               <p className="mono">{answer.decision || "—"}</p>
             </div>
+            <JourneyReading answer={answer} />
             {answer.climate && answer.climate.requested ? (
               <div className="climate-answer">
                 <div className="card-head">

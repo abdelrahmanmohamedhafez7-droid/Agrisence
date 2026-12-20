@@ -259,6 +259,84 @@ export type ClimateAnswer = {
   awaiting: boolean;
 };
 
+/** UX-CP05-D: one rule the farm ran, in the farm's own words. */
+export type JourneyRule = {
+  rule: string;
+  status: string;
+  missing: string[];
+  reasons: string[];
+  reason: string | null;
+  evaluated?: boolean | null;
+};
+
+/** One model or sensor lane the farm consulted, with its status and its own explanation. */
+export type JourneyModel = {
+  source: string;
+  status: string;
+  note: string | null;
+  missing: string[];
+};
+
+export type JourneyMissing = {
+  /** Inputs the farm names as required and optional, grouped by what needs them. */
+  groups: { source: string; required: string[]; optional: string[] }[];
+  /** Lanes that answered with a waiting status instead of a list. */
+  blocked: { source: string; status: string; note: string | null }[];
+};
+
+/** A declared limit of the science, quoted rather than summarised. */
+export type JourneyLimit = { source: string; text: string };
+
+/** What Rule 4 decided for this journey, and what it did not do. */
+export type JourneyIrrigationView = {
+  evaluated: boolean | null;
+  independentOfClimateModel: boolean | null;
+  status: string | null;
+  decision: string | null;
+  reasons: string[];
+  missing: string[];
+  reason: string | null;
+  pumpCommandSent: boolean | null;
+  pumpOn: boolean | null;
+  automaticActuation: boolean | null;
+  requiresInterlocks: boolean | null;
+  simulated: boolean | null;
+  mode: string | null;
+  simulationNote: string | null;
+  simulationSource: string | null;
+  doseMl: number | null;
+  runS: number | null;
+  waitS: number | null;
+  moisturePct: number | null;
+  thresholdStatus: string | null;
+  thresholds: { start: number | null; target: number | null; stop: number | null } | null;
+  profile: { id: string | null; source: string | null } | null;
+  approval: { status: string | null; note: string | null } | null;
+  stageValidation: string | null;
+  waterSourceStatus: string | null;
+};
+
+/** What the ventilation controller said, window by window, and that it commanded nothing. */
+export type JourneyVentilationView = {
+  status: string | null;
+  rule3Status: string | null;
+  reason: string | null;
+  mode: string | null;
+  executed: boolean | null;
+  simulated: boolean | null;
+  physicalVentCommand: boolean | null;
+  actuationEnabled: boolean | null;
+  advisory: { state: string | null; reasons: string[] } | null;
+  windows: string[];
+};
+
+export type JourneySafetyView = {
+  actuatorExecutionPerformed: boolean | null;
+  pumpCommandSent: boolean | null;
+  automaticTreatment: boolean | null;
+  hardwareConnected: boolean | null;
+};
+
 export type JourneyAnswer = {
   decision: string;
   scenario: string;
@@ -268,6 +346,15 @@ export type JourneyAnswer = {
   skipped: string[];
   refusals: { code: string; message: string }[];
   climate: ClimateAnswer | null;
+  scope: { farm: string; plot: string } | null;
+  rulePlan: string[];
+  rules: JourneyRule[];
+  models: JourneyModel[];
+  missing: JourneyMissing;
+  limits: JourneyLimit[];
+  irrigation: JourneyIrrigationView | null;
+  ventilation: JourneyVentilationView | null;
+  safety: JourneySafetyView | null;
 };
 
 /** The six canonical journeys, mirroring `POST /api/v1/workflow/evaluate`. */

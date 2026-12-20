@@ -251,6 +251,253 @@ function climateAnswer(body) {
   };
 }
 
+/*
+ * UX-CP05-D: the rest of a journey's answer.
+ *
+ * A journey used to reach the screen as a decision word, a list of crops and a climate block.
+ * Everything the farm actually decided — which rules ran and what each concluded, what it was
+ * missing, what it recommends, what the irrigation and ventilation lanes said, and the limits
+ * it declares about its own science — was dropped on the floor.
+ *
+ * Nothing here derives a value. Every status is the farm's own word, every reason is its own
+ * sentence, every list is its own list. Where the farm said nothing, this says nothing: an
+ * absent block is `null` and an empty list stays empty, never a default.
+ */
+function journeyRules(body) {
+  const text = (value) => (typeof value === "string" && value.trim() ? value : null);
+  const strings = (value, limit = 12) => (Array.isArray(value)
+    ? value.filter((entry) => typeof entry === "string").slice(0, limit) : []);
+  const rules = [];
+
+  // Pre-planting: Rule 1 (soil) and Rule 2 (crop suitability) each report their own status.
+  const preResults = body?.pre_planting?.results;
+  if (preResults && typeof preResults === "object") {
+    for (const key of ["rule1", "rule2"]) {
+      const entry = preResults[key];
+      if (!entry || typeof entry !== "object") continue;
+      rules.push({
+        rule: text(entry.rule) ?? key,
+        status: text(entry.status) ?? "",
+        missing: strings(entry.missing),
+        reasons: strings(entry.limitations),
+        reason: text(entry.reason) ?? text(entry.note) ?? null
+      });
+    }
+  }
+
+  // Rule 4 travels independently of the climate model, and says so.
+  const rule4 = body?.rule4_independent;
+  if (rule4 && typeof rule4 === "object") {
+    const details = rule4.details && typeof rule4.details === "object" ? rule4.details : null;
+    rules.push({
+      rule: "rule4_irrigation",
+      status: text(details?.decision) ?? text(rule4.status) ?? "",
+      missing: strings(details?.missing ?? rule4.missing),
+      reasons: strings(details?.reasons ?? rule4.reasons),
+      reason: text(rule4.reason) ?? null,
+      evaluated: rule4.evaluated ?? null
+    });
+  }
+
+  // Rule 3 / the ventilation controller, in whichever shape the farm used.
+  const ventilation = body?.ventilation;
+  if (ventilation && typeof ventilation === "object") {
+    const decision = ventilation.decision && typeof ventilation.decision === "object"
+      ? ventilation.decision : null;
+    rules.push({
+      rule: "rule3_ventilation",
+      status: text(decision?.rule3_status) ?? text(decision?.status)
+        ?? text(ventilation.status) ?? "",
+      missing: strings(decision?.missing),
+      reasons: strings(decision?.reasons),
+      reason: text(ventilation.reason) ?? null,
+      evaluated: ventilation.executed ?? null
+    });
+  }
+
+  // A monitoring journey names the rules it skipped. That is part of the answer, not noise.
+  return rules;
+}
+
+function journeyModels(body) {
+  const text = (value) => (typeof value === "string" && value.trim() ? value : null);
+  const strings = (value, limit = 12) => (Array.isArray(value)
+    ? value.filter((entry) => typeof entry === "string").slice(0, limit) : []);
+  const models = [];
+  const push = (source, block, extra = {}) => {
+    if (!block || typeof block !== "object") return;
+    models.push({
+      source,
+      status: text(block.status) ?? "",
+      note: text(block.reason) ?? text(block.instructions) ?? text(block.note)
+        ?? text(block.research_gap) ?? null,
+      missing: strings(block.missing),
+      ...extra
+    });
+  };
+
+  push("disease_model", body?.disease_monitoring);
+  push("soil_sensor", body?.soil_monitoring);
+  push("climate_model", body?.environment_monitoring);
+  push("nutrition", body?.nutrition_assessment);
+  push("soil_texture", body?.soil_texture);
+  push("supplementary_observations", body?.supplementary_observations);
+  return models;
+}
+
+function journeyMissing(body) {
+  const strings = (value, limit = 12) => (Array.isArray(value)
+    ? value.filter((entry) => typeof entry === "string").slice(0, limit) : []);
+  const groups = [];
+
+  const completeness = body?.pre_planting?.context?.completeness;
+  if (completeness && typeof completeness === "object") {
+    const required = strings(completeness.required_missing);
+    const optional = strings(completeness.optional_missing);
+    if (required.length || optional.length) {
+      groups.push({ source: "soil_reading", required, optional });
+    }
+  }
+
+  const rule1 = body?.pre_planting?.results?.rule1;
+  if (rule1 && typeof rule1 === "object") {
+    const missing = strings(rule1.missing);
+    if (missing.length && !groups.some((group) => group.source === "soil_reading")) {
+      groups.push({ source: "soil_reading", required: missing, optional: [] });
+    }
+  }
+
+  const rule4 = body?.rule4_independent?.details ?? body?.rule4_independent;
+  if (rule4 && typeof rule4 === "object") {
+    const missing = strings(rule4.missing);
+    if (missing.length) groups.push({ source: "rule4_irrigation", required: missing, optional: [] });
+  }
+
+  const ventilation = body?.ventilation;
+  const ventMissing = strings(ventilation?.decision?.missing);
+  if (ventMissing.length) {
+    groups.push({ source: "rule3_ventilation", required: ventMissing, optional: [] });
+  }
+
+  // The monitoring branches answer with a waiting status rather than a list.
+  const blocked = [];
+  for (const [source, block] of [["disease_model", body?.disease_monitoring],
+                                 ["soil_sensor", body?.soil_monitoring],
+                                 ["climate_model", body?.environment_monitoring]]) {
+    const status = block && typeof block.status === "string" ? block.status : null;
+    if (!status) continue;
+    if (/^awaiting|_not_requested|^insufficient/.test(status)) {
+      blocked.push({ source, status,
+                     note: typeof block.instructions === "string" ? block.instructions : null });
+    }
+  }
+  return { groups, blocked };
+}
+
+function journeyLimits(body) {
+  const text = (value) => (typeof value === "string" && value.trim() ? value : null);
+  const limits = [];
+  const push = (source, value) => {
+    const sentence = text(value);
+    if (sentence) limits.push({ source, text: sentence });
+  };
+
+  push("recommendation", body?.recommendation_limit);
+  push("recommendation_contract", body?.recommendation_contract?.note);
+  push("recommendation_basis", body?.recommendation_contract?.recommendation_basis);
+  push("observation_policy", body?.pre_planting?.context?.observation_policy);
+  push("season_region", body?.season_region?.policy);
+  const compatibility = body?.input_compatibility
+    ?? body?.pre_planting?.input_compatibility ?? null;
+  if (compatibility && typeof compatibility === "object") {
+    push("input_compatibility", compatibility.note ?? compatibility.reason);
+  }
+  push("weather", body?.weather_advisory?.reason);
+  push("weather", body?.weather_assessment?.reason);
+  push("ventilation", body?.ventilation?.reason);
+  push("supplementary_observations", body?.supplementary_observations?.reason);
+  push("supplementary_observations", body?.supplementary_observations?.structural_context);
+  return limits;
+}
+
+function journeyIrrigation(body) {
+  // Rule 4's own block. Its field names are the workflow contract's (`dose_ml`, `thresholds_pct_vwc`,
+  // `approval_status`), not the pump lane's; reading the wrong ones would show a decision with no
+  // numbers under it, which is how a screen quietly looks like it decided nothing.
+  const rule4 = body?.rule4_independent;
+  if (!rule4 || typeof rule4 !== "object") return null;
+  const details = rule4.details && typeof rule4.details === "object" ? rule4.details : null;
+  const strings = (value, limit = 12) => (Array.isArray(value)
+    ? value.filter((entry) => typeof entry === "string").slice(0, limit) : []);
+  const number = (value) => (typeof value === "number" && Number.isFinite(value) ? value : null);
+  const text = (value) => (typeof value === "string" && value.trim() ? value : null);
+  const thresholds = details?.thresholds_pct_vwc && typeof details.thresholds_pct_vwc === "object"
+    ? details.thresholds_pct_vwc : null;
+  const profileId = text(details?.simulation_threshold_profile_id)
+    ?? text(details?.threshold_profile_id);
+  return {
+    evaluated: rule4.evaluated ?? null,
+    independentOfClimateModel: rule4.independent_of_climate_model ?? null,
+    status: text(details?.decision) ?? text(rule4.status),
+    decision: text(details?.decision),
+    reasons: strings(details?.reasons ?? rule4.reasons),
+    missing: strings(details?.missing ?? rule4.missing),
+    reason: text(rule4.reason),
+    // The farm's own flags, kept as flags: `pump_on` describes what the simulation would do,
+    // and `pump_command_sent` describes what was actually sent. They are different questions.
+    pumpCommandSent: rule4.pump_command_sent ?? details?.pump_command_sent ?? null,
+    pumpOn: details?.pump_on ?? null,
+    automaticActuation: details?.automatic_actuation ?? null,
+    requiresInterlocks: details?.requires_external_safety_interlocks ?? null,
+    simulated: details?.simulated ?? null,
+    mode: text(details?.simulation),
+    simulationNote: text(details?.simulation_note),
+    simulationSource: text(details?.simulation_source),
+    doseMl: number(details?.dose_ml),
+    runS: number(details?.estimated_run_s),
+    waitS: number(details?.wait_s),
+    moisturePct: number(details?.moisture_vwc_pct),
+    thresholdStatus: text(details?.threshold_status),
+    thresholds: thresholds === null ? null : {
+      start: number(thresholds.start), target: number(thresholds.target),
+      stop: number(thresholds.stop)
+    },
+    profile: profileId === null ? null : { id: profileId,
+      source: text(details?.simulation_source) },
+    approval: details?.approval_status === undefined && details?.approval_note === undefined
+      ? null : { status: text(details?.approval_status), note: text(details?.approval_note) },
+    stageValidation: text(details?.stage_validation),
+    waterSourceStatus: text(details?.water_source_status)
+  };
+}
+
+function journeyVentilation(body) {
+  const ventilation = body?.ventilation;
+  if (!ventilation || typeof ventilation !== "object") return null;
+  const text = (value) => (typeof value === "string" && value.trim() ? value : null);
+  const strings = (value, limit = 12) => (Array.isArray(value)
+    ? value.filter((entry) => typeof entry === "string").slice(0, limit) : []);
+  const decision = ventilation.decision && typeof ventilation.decision === "object"
+    ? ventilation.decision : null;
+  const advisory = decision?.advisory_recommendation ?? null;
+  return {
+    status: text(ventilation.status) ?? text(decision?.status),
+    rule3Status: text(decision?.rule3_status),
+    reason: text(ventilation.reason),
+    mode: text(ventilation.mode),
+    executed: ventilation.executed ?? null,
+    simulated: ventilation.simulation_only ?? null,
+    physicalVentCommand: ventilation.physical_vent_command ?? null,
+    actuationEnabled: ventilation.actuation_enabled ?? null,
+    advisory: advisory === null ? null : {
+      state: text(advisory?.state) ?? text(advisory?.recommended_state) ?? null,
+      reasons: strings(advisory?.reasons)
+    },
+    windows: ventilation.windows && typeof ventilation.windows === "object"
+      ? Object.keys(ventilation.windows).slice(0, 4) : []
+  };
+}
+
 function journeyAnswer(body) {
   const refusals = [];
   if (body?.detail) {
@@ -283,7 +530,25 @@ function journeyAnswer(body) {
     refusals,
     // UX-CP03-C: the climate branch travels too, in its own block, with what the service says
     // about its inputs and its limits.
-    climate: climateAnswer(body)
+    climate: climateAnswer(body),
+    // UX-CP05-D: the rest of the answer — what ran, what it concluded, what it needs, and what
+    // it admits it cannot do.
+    scope: body?.scope && typeof body.scope === "object"
+      ? { farm: String(body.scope.farm ?? ""), plot: String(body.scope.plot ?? "") } : null,
+    rulePlan: Array.isArray(body?.declared_execution_plan)
+      ? body.declared_execution_plan.filter((entry) => typeof entry === "string") : [],
+    rules: journeyRules(body),
+    models: journeyModels(body),
+    missing: journeyMissing(body),
+    limits: journeyLimits(body),
+    irrigation: journeyIrrigation(body),
+    ventilation: journeyVentilation(body),
+    safety: body?.safety && typeof body.safety === "object" ? {
+      actuatorExecutionPerformed: body.safety.actuator_execution_performed ?? null,
+      pumpCommandSent: body.safety.pump_command_sent ?? null,
+      automaticTreatment: body.safety.automatic_treatment ?? null,
+      hardwareConnected: body.safety.hardware_connected ?? null
+    } : null
   };
 }
 
