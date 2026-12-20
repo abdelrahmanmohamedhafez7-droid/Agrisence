@@ -49,6 +49,34 @@ been named. The page now resolves a concrete plot (explicit selection first, oth
 plot the farm lists) and **prints the fact that it did so**, in the reader's language. A document
 that silently picks a plot is worse than one that says it picked.
 
+## Closeout round: what the document stopped doing
+
+The first printable version was honest in tone and wrong in three places. All three are fixed at
+this commit, and the fixes are visible in the committed PDFs.
+
+1. **It printed a reading the plot never had.** The farm stores "no reading" as epoch `0`, and a
+   naive format turned that sentinel into *1 Jan 1970*. Every instant on the page now goes through
+   one reader that knows G01's epoch seconds from G03/G04's ISO instants, and an absent instant
+   prints `—` in a table and the localized "unknown" where a sentence reads better. A missing
+   reading is not a date.
+2. **It dropped the journey when the answer belonged to another plot** — silently, so the section
+   simply vanished. A result belongs to the land it was computed for: the page now carries the
+   answer only when farm and plot match, and otherwise says, in the reader's language, that this
+   device holds an answer for a different plot (`reports.journey.elsewhere`). In the accepted run
+   the answer is carried and dated (`reports.en.journeyCarried: true`).
+3. **It had no sensor history and no alerts section.** Both are now on the page: *Sensor history*
+   draws the farm's accepted readings as two series and **breaks the line where the farm sent
+   nothing** — no interpolation across a silence — and says plainly when the farm accepted no
+   reading for this plot in the last day (which is the true state of `farm-a/plot-2` in the
+   private allocation: the only accepted readings there belong to the synthetic bench). *Alerts*
+   repeats the farm's admitted alerts and nothing else, with the note that an alert exists only
+   because a producer wrote durable evidence; where there are none it says so rather than
+   inventing one.
+
+The water, air and capture sections keep their earlier behaviour: three separate quantities,
+two windows never merged, and a capture row that names the farm's label and model score while
+stating that nothing was recorded.
+
 ## Evidence
 
 * `report-en.pdf` — 4 pages, produced by Chromium's print engine from the live page.

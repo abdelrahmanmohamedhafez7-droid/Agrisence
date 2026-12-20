@@ -629,6 +629,11 @@ const ROUTES = [
     handler: "team" },
   { method: "POST", pattern: /^\/api\/bff\/team\/accounts$/, query: [], auth: true,
     handler: "teamAccount", maxBody: 4 * 1024 },
+  // UX-CP05-B: one existing account given a membership on the Owner's authority. The synthetic
+  // bench uses this to declare its own farm/plot as an authoritative resource before a crop
+  // session can exist on it; G01 checks `membership:manage` and the scope, never this process.
+  { method: "POST", pattern: /^\/api\/bff\/memberships$/, query: [], auth: true,
+    handler: "membership", maxBody: 4 * 1024 },
   { method: "GET", pattern: /^\/api\/bff\/farms$/, query: [], auth: true, handler: "farms" },
   { method: "PUT", pattern: /^\/api\/bff\/farms\/([^/]+)$/, query: [], auth: true,
     handler: "farm", maxBody: 4 * 1024 },
@@ -1803,9 +1808,15 @@ export function createBff({
   /* -------------------------------------------------------- CP05-C: ventilation */
 
   /** A measurement the grower typed, stamped by this process and labelled as synthetic. */
+  // The ventilation controller only accepts four explicitly labelled provenance values
+  // (`services/vent_controller.py`, READING_PROVENANCE_ALLOWED): synthetic_fixture,
+  // user_declaration, provider_estimate, station_observation. A label it does not know made
+  // every window decision come back "blocked" -- a page that looked like calm weather and was
+  // really the boundary refusing unlabelled numbers. The notebook's numbers are a declared
+  // simulation fixture, so that is the label it says.
   function notebookReading(value, unit, now) {
     return { value, unit, timestamp: now.toISOString(), quality: "ok",
-             source: "notebook_simulation" };
+             source: "synthetic_fixture" };
   }
 
   function ventilationInputs(body) {
@@ -1842,7 +1853,8 @@ export function createBff({
 
   function weatherFor(inputs) {
     const body = {
-      provenance: "notebook_simulation",
+      // WEATHER_PROVENANCE_ALLOWED carries the same four labels as the readings above.
+      provenance: "synthetic_fixture",
       hazard_state: inputs.hazard,
       quality: "ok",
       timestamp: inputs.now.toISOString(),
@@ -2045,11 +2057,17 @@ export function createBff({
     });
   }
 
-  const VENT_EVENTS = new Set(["acknowledge", "movement_start", "result_pending", "confirm"]);
+  // `cancel` is the domain's own terminal event (`services/vent_simulation.py`, VENT_EVENT_TYPES).
+  // A simulated operation whose step was refused would otherwise sit non-terminal, expire by
+  // deadline and block every later movement ("awaiting reconciliation") — so the notebook may
+  // cancel the operation *it* created, and cannot cancel anything else: the id is the one it
+  // started and the farm checks the scope.
+  const VENT_EVENTS = new Set(["acknowledge", "movement_start", "result_pending", "confirm",
+    "cancel"]);
 
   async function handleVentilationTransition(req, res, session, id) {
     const read = await readObject(req, 4 * 1024, ["farm", "plot", "window", "operationId",
-      "eventType", "airT", "airRh", "outsideT", "outsideRh", "hazard", "reportedState"]);
+      "eventType", "airT", "airRh", "outsideT", "outsideRh", "hazard", "reportedState", "reason"]);
     if (read.tooLarge) return send(res, 413, { detail: "the request is larger than this route accepts" });
     if (read.invalid) return send(res, 400, { detail: read.invalid });
     // A step names a window; only the movement itself needs fresh measurements.
@@ -2096,6 +2114,12 @@ export function createBff({
         weather_safety: weatherFor(inputs)
       });
     }
+    if (eventType === "cancel") {
+      // Nothing moved, and the record says so: a cancellation is not a movement.
+      const reason = typeof read.body.reason === "string" && read.body.reason.trim()
+        ? read.body.reason.trim().slice(0, 200) : "cancelled before the window moved";
+      Object.assign(body, { reason });
+    }
     if (eventType === "confirm") {
       // The position is the operator's own declaration, never this process's guess.
       const reported = typeof read.body.reportedState === "string"
@@ -2104,8 +2128,11 @@ export function createBff({
         return send(res, 422, { detail: "say which position the window reached: open or closed" });
       }
       Object.assign(body, {
+        // The declared position is simulated evidence, and the farm only accepts the four
+        // provenance labels it documents — an unknown label made every simulated movement end
+        // in `failed`, which reads as a hardware fault it is not.
         reported_state: reported, reported_quality: "ok",
-        evidence_timestamp: new Date().toISOString(), provenance: "notebook_simulation"
+        evidence_timestamp: new Date().toISOString(), provenance: "synthetic_fixture"
       });
     }
     const result = await upstream(upstreamOrigin,
@@ -2191,7 +2218,15 @@ export function createBff({
     });
     if (result.status === 401) return revokedAnswer(res, id);
     if (result.status === 403) {
-      return send(res, 403, { detail: "you may not start a crop on this plot" });
+      // G01 names the refusal ("no authoritative farm/plot resource ..."); forwarding that
+      // sentence is what lets the screen say why a crop could not start.
+      const detail = typeof result.json?.detail === "string"
+        ? result.json.detail : null;
+      return send(res, 403, {
+        detail: detail
+          ? `the farm refused this crop: ${detail}`
+          : "you may not start a crop on this plot"
+      });
     }
     if (result.status === 422 || result.status === 400) {
       return send(res, 422, { detail: result.json?.detail ?? "the farm refused this crop" });
@@ -2343,6 +2378,51 @@ export function createBff({
       // The account exists and may sign in; the notebook says what it did and what it did not.
       note: ("the account was created by the farm's own enrolment authority; its password "
         + "was never stored by this notebook")
+    });
+  }
+
+  /** UX-CP05-B: give one existing account a membership, on G01's own manage authority. */
+  async function handleMembership(req, res, session, id) {
+    const read = await readObject(req, 4 * 1024, ["userId", "farm", "plot", "role"]);
+    if (read.tooLarge) return send(res, 413, { detail: "the request body is too large" });
+    if (read.invalid) return send(res, 400, { detail: read.invalid });
+    const { body } = read;
+    const userId = String(body.userId ?? "").trim();
+    const farm = String(body.farm ?? "").trim().toLowerCase();
+    const plot = String(body.plot ?? "").trim().toLowerCase();
+    const role = String(body.role ?? "").trim().toUpperCase();
+    if (!userId) return send(res, 422, { detail: "a membership names one account" });
+    if (!farm || farm === "*") {
+      return send(res, 422, { detail: "a membership is granted in one concrete farm" });
+    }
+    if (!["OWNER", "OPERATOR", "VIEWER"].includes(role)) {
+      return send(res, 422, { detail: "role must be OWNER, OPERATOR or VIEWER" });
+    }
+    const forward = { user_id: userId, farm, role };
+    if (plot) forward.plot = plot;
+    const result = await upstream(upstreamOrigin, "/api/v1/g01/memberships", {
+      method: "POST", token: session.token,
+      body: Buffer.from(JSON.stringify(forward), "utf8"),
+      contentType: "application/json"
+    });
+    if (result.status === 401) return revokedAnswer(res, id);
+    if (result.status === 403) {
+      return send(res, 403, { detail: "this scope is not yours to hand out" });
+    }
+    if (result.status !== 200) {
+      const detail = result.json?.detail;
+      return send(res, result.status, {
+        detail: typeof detail === "string" ? detail
+          : "the farm refused this membership"
+      });
+    }
+    logger("membership.granted", { farm, plot: plot || null, role });
+    return send(res, 200, {
+      membershipId: result.json?.membership_id ?? null,
+      userId: result.json?.user_id ?? userId,
+      farm: result.json?.farm ?? farm,
+      plot: result.json?.plot ?? (plot || null),
+      role: result.json?.role ?? role
     });
   }
 
@@ -2516,6 +2596,9 @@ export function createBff({
         case "teamAccount":
           if (!session) return send(res, 401, { detail: "no session" });
           return await handleTeamAccount(req, res, session, id);
+        case "membership":
+          if (!session) return send(res, 401, { detail: "no session" });
+          return await handleMembership(req, res, session, id);
         case "password":
           if (!session) return send(res, 401, { detail: "no session" });
           return await handlePassword(req, res, session, id);

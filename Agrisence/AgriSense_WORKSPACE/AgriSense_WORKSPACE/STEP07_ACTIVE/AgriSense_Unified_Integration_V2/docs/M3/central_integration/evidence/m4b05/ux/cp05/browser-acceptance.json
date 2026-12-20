@@ -5,7 +5,7 @@
       "url": "http://127.0.0.1:8098/overview",
       "title": "AgriSense Field Notebook"
     },
-    "at": "2026-12-20T12:32:58.166Z"
+    "at": "2026-12-20T14:04:00.021Z"
   },
   {
     "step": "journeys.plot",
@@ -13,7 +13,7 @@
       "value": "farm-a:plot-2",
       "label": "Open block — farm-a/plot-2"
     },
-    "at": "2026-12-20T12:32:59.959Z"
+    "at": "2026-12-20T14:04:01.828Z"
   },
   {
     "step": "journey.open_field",
@@ -25,7 +25,7 @@
       "limitations": true,
       "noActuation": true
     },
-    "at": "2026-12-20T12:33:02.956Z"
+    "at": "2026-12-20T14:04:04.840Z"
   },
   {
     "step": "irrigation.stage",
@@ -33,7 +33,7 @@
       "value": "vegetative",
       "label": "Vegetative"
     },
-    "at": "2026-12-20T12:33:04.825Z"
+    "at": "2026-12-20T14:04:06.803Z"
   },
   {
     "step": "irrigation.medium",
@@ -41,7 +41,7 @@
       "value": "mineral_soil",
       "label": "mineral_soil"
     },
-    "at": "2026-12-20T12:33:04.834Z"
+    "at": "2026-12-20T14:04:06.816Z"
   },
   {
     "step": "irrigation.advice",
@@ -49,7 +49,7 @@
       "decision": "irrigate_recommended",
       "reasons": true
     },
-    "at": "2026-12-20T12:33:08.187Z"
+    "at": "2026-12-20T14:04:10.173Z"
   },
   {
     "step": "irrigation.cycle",
@@ -65,7 +65,7 @@
       "noPhysicalClaim": true,
       "deliveredOrUncertain": true
     },
-    "at": "2026-12-20T12:33:16.298Z"
+    "at": "2026-12-20T14:04:18.304Z"
   },
   {
     "step": "ventilation.windowA",
@@ -74,19 +74,19 @@
       "rule3": true,
       "noActuation": true
     },
-    "at": "2026-12-20T12:33:22.832Z"
+    "at": "2026-12-20T14:04:24.867Z"
   },
   {
     "step": "ventilation.movement",
     "detail": "the farm held the movement for window A",
-    "at": "2026-12-20T12:33:22.970Z"
+    "at": "2026-12-20T14:04:24.985Z"
   },
   {
     "step": "ventilation.windowA.after",
     "detail": {
       "text": []
     },
-    "at": "2026-12-20T12:33:22.973Z"
+    "at": "2026-12-20T14:04:24.987Z"
   },
   {
     "step": "ventilation.windowB",
@@ -94,7 +94,7 @@
       "independent": true,
       "uninitialized": true
     },
-    "at": "2026-12-20T12:33:27.953Z"
+    "at": "2026-12-20T14:04:29.936Z"
   },
   {
     "step": "report.en",
@@ -109,7 +109,7 @@
       "journeyCarried": true,
       "limits": true
     },
-    "at": "2026-12-20T12:33:30.622Z"
+    "at": "2026-12-20T14:04:32.618Z"
   },
   {
     "step": "report.ar",
@@ -122,7 +122,53 @@
         "الهواء"
       ]
     },
-    "at": "2026-12-20T12:33:33.501Z"
+    "at": "2026-12-20T14:04:35.538Z"
+  },
+  {
+    "step": "lab.prepared",
+    "detail": {
+      "ready": true,
+      "checks": [
+        [
+          "The farm lists the bench farm",
+          true
+        ],
+        [
+          "The bench plot is in the farm's record",
+          true
+        ],
+        [
+          "declared to the farm",
+          true
+        ],
+        [
+          "A crop season is active on the bench",
+          true
+        ],
+        [
+          "No operational farm's revision moved",
+          true
+        ]
+      ]
+    },
+    "at": "2026-12-20T14:04:38.108Z"
+  },
+  {
+    "step": "lab.dwell",
+    "detail": {
+      "waitedMs": 330000,
+      "reason": "the farm's own minimum closed dwell after a window position is established"
+    },
+    "at": "2026-12-20T14:04:38.131Z"
+  },
+  {
+    "step": "lab.feed",
+    "detail": {
+      "status": 0,
+      "tail": "{   \"sent\": 21,   \"appended\": 21,   \"already_present\": 0,   \"origin\": \"synthetic_demo\",   \"farm\": \"synthetic-lab\",   \"plot\": \"bench-1\" }",
+      "stderr": ""
+    },
+    "at": "2026-12-20T14:10:08.287Z"
   },
   {
     "step": "lab",
@@ -130,21 +176,20 @@
       "steps": [
         "Rule 1 — soil",
         "Irrigation — evaluation and simulated cycle",
-        "Window a — initialize, evaluate, move",
-        "Window b — initialize, evaluate, move",
         "Camera",
         "Alerts"
       ],
       "isolation": true,
-      "noActuation": true
+      "noActuation": true,
+      "stepLog": "What happened, step by step9 stepsPrepare the bench plotFarm, plot and crop read back from the farm's own records. · Window A · B established closed; the farm's own closed dwell now startsAnsweredRule 1 — soilThe farm scored every measurement it asked forAnsweredClimate question (six cadenced readings)With 21 accepted readings in the window“completed”Rule 3 — ventilationSimulation advisory only; no movement operation or hardware command is issued.“insufficient_data”Irrigation — evaluation and simulated cycleDelivered 150 ml · uncertain 0 mlconfirmedWindow A — initialize, evaluate, moveWindow is now establishedconfirmedWindow B — initialize, evaluate, moveWindow is now establishedconfirmedCameraOne frame scored; nothing was recorded and no camera is claimedAnsweredAlertsNo alert stands for the bench. The farm admits alerts only from durable producer evidence, and this allocation holds none for this scope — a sweep is not a manufacture“0”Nothing here commands a device: the pump and both windows run in the software-only simulation lane, and every answer carries that flag.OverviewField journeysCameraAlertsIrrigationVentilationSimulationFarm setupReportsSettingsThis notebook never claims a physical action it did not take.·Field Notebook 0.1.0 "
     },
-    "at": "2026-12-20T12:33:52.565Z"
+    "at": "2026-12-20T14:12:18.324Z"
   },
   {
     "step": "responsive.narrow",
     "detail": {
       "horizontalOverflowPx": 0
     },
-    "at": "2026-12-20T12:33:54.241Z"
+    "at": "2026-12-20T14:12:20.069Z"
   }
 ]

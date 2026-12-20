@@ -385,9 +385,13 @@ describe("the two windows (UX-CP05-C)", () => {
     assert.equal(body.physicalVentCommand, false);
     const sent = JSON.parse(calls.find((call) => call.url === "/api/v1/vent-simulation/evaluate").body);
     assert.equal(sent.window, "a");
-    assert.equal(sent.air_t.source, "notebook_simulation");
+    // CP05 closeout: the ventilation controller accepts exactly four provenance labels
+    // (`services/vent_controller.py`), and `notebook_simulation` is not one of them — every
+    // decision came back "blocked" while the page read like calm weather. The notebook's typed
+    // numbers are a declared simulation fixture, and say so.
+    assert.equal(sent.air_t.source, "synthetic_fixture");
     assert.equal(sent.air_t.unit, "°C");
-    assert.equal(sent.weather_safety.provenance, "notebook_simulation");
+    assert.equal(sent.weather_safety.provenance, "synthetic_fixture");
     assert.deepEqual(sent.weather_safety.scope, { farm: "farm-a", plot: "plot-1" });
   });
 
@@ -442,6 +446,6 @@ describe("the two windows (UX-CP05-C)", () => {
     });
     assert.equal(confirmed.status, 200);
     assert.equal(pumpSteps.at(-1).reported_state, "open");
-    assert.equal(pumpSteps.at(-1).provenance, "notebook_simulation");
+    assert.equal(pumpSteps.at(-1).provenance, "synthetic_fixture");
   });
 });

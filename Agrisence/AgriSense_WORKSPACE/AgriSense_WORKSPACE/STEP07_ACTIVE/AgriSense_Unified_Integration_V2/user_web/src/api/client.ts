@@ -194,6 +194,13 @@ export const api = {
     return call<{ count: number; cropSessions: import("./contract").CropSessionView[] }>(
       `/crop-sessions${text ? `?${text}` : ""}`);
   },
+  /** UX-CP05-B: give one existing account a membership in one concrete scope. */
+  declareMembership: (body: {
+    userId: string; farm: string; plot?: string | null; role: "OWNER" | "OPERATOR" | "VIEWER";
+  }) => call<{ membershipId: string | null; userId: string; farm: string;
+               plot: string | null; role: string }>("/memberships", {
+    method: "POST", body: JSON.stringify(body)
+  }),
   startCropSession: (body: { farm: string; plot: string; crop: string }) =>
     call<import("./contract").CropSessionView>("/crop-sessions", {
       method: "POST", body: JSON.stringify(body)
@@ -220,6 +227,20 @@ export const api = {
     if (scope.farm !== "*") form.set("farm", scope.farm);
     if (scope.plot && scope.farm !== "*") form.set("plot", scope.plot);
     return call<import("./contract").UploadReceiptView>("/captures", { method: "POST", body: form });
+  },
+  /**
+   * Score one frame without recording it (UX-CP05 P0).
+   *
+   * The crop and the environment come from the plot's own records, not from this call: the
+   * laboratory can upload a frame, and the farm decides what it is a picture of.
+   */
+  analyseDirect: (file: Blob, scope: ScopeQuery) => {
+    const form = new FormData();
+    form.set("file", file, "bench-frame.jpg");
+    form.set("farm", scope.farm);
+    if (scope.plot) form.set("plot", scope.plot);
+    return call<import("./contract").DirectAnalysisView>("/analysis/direct",
+      { method: "POST", body: form });
   },
   captureSchedules: (scope: ScopeQuery) => {
     const params = new URLSearchParams();

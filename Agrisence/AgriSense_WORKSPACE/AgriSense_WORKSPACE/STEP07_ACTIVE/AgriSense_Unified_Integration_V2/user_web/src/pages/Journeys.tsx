@@ -402,7 +402,7 @@ export function JourneyReading({ answer }: { answer: JourneyAnswer }) {
  */
 export function JourneysPage() {
   const { t, formatNumber } = useI18n();
-  const { scope } = useSession();
+  const { scope, session } = useSession();
   const [selected, setSelected] = useState<JourneyId>("open_field:plant_selected_crop");
   const [crop, setCrop] = useState("tomato");
   const [stage, setStage] = useState<(typeof STAGES)[number]>("vegetative");
@@ -469,7 +469,9 @@ export function JourneysPage() {
   const submit = async (event: FormEvent) => {
     event.preventDefault();
     const target = scopeFor();
-    if (!target) { setProblem(t("journeys.needScope")); return; }
+    // A journey is about one plot: an answer with no plot has nowhere to belong.
+    if (!target || !target.plot) { setProblem(t("journeys.needScope")); return; }
+    const plot = target.plot;
     setProblem(null);
     setBusy(true);
     setFailure(null);
@@ -498,8 +500,16 @@ export function JourneysPage() {
       const result = await api.evaluateJourney(body);
       if (result.state === "ok") {
         setAnswer(result.data);
-        // The report is a document about an answer that already happened.
-        rememberJourney(result.data);
+        // The report is a document about an answer that already happened — so the entry says
+        // which user, which plot, which question and which moment, and the report will only
+        // print it for that same plot.
+        rememberJourney(result.data, {
+          actorId: session?.actor.id ?? null,
+          farm: target.farm,
+          plot,
+          scenario: preset.scenario ?? null,
+          savedAt: new Date().toISOString()
+        });
       } else setFailure(result);
     } catch (error) {
       const code = error instanceof Error ? error.message : "";

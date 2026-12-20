@@ -65,6 +65,10 @@ const ANSWER = {
   ventilation: null, safety: null
 } as unknown as JourneyAnswer;
 
+/** The binding the report demands: this user, this plot, this question, now. */
+const BINDING = { actorId: "usr-1", farm: "farm-a", plot: "plot-1",
+  scenario: "plant_selected_crop", savedAt: "2026-12-20T09:30:00Z" };
+
 function stub(failCaptures = false) {
   vi.stubGlobal("fetch", vi.fn(async (input: RequestInfo | URL) => {
     const url = String(input);
@@ -100,7 +104,7 @@ afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 describe("the plot report (UX-CP05-E)", () => {
   it("carries the plot, the season and the water figures the farm recorded", async () => {
     stub();
-    rememberJourney(ANSWER);
+    rememberJourney(ANSWER, BINDING);
     renderReport();
     await screen.findByText(/Plot report/);
     expect(screen.getByText(/farm-a · plot-1/)).toBeTruthy();
@@ -136,7 +140,7 @@ describe("the plot report (UX-CP05-E)", () => {
 
   it("renders the last journey answer this device ran, with its rules", async () => {
     stub();
-    rememberJourney(ANSWER);
+    rememberJourney(ANSWER, BINDING);
     renderReport();
     await screen.findByText(/Rules this journey ran/);
     expect(document.body.textContent ?? "").toMatch(/Rule 1 — soil analysis/);

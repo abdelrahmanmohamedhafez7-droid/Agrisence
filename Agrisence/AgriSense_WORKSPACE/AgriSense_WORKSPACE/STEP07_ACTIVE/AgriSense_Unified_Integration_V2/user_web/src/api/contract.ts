@@ -506,6 +506,7 @@ export type VentilationStatusView = {
   /** The window this read was narrowed to, or null for the plot's group state. */
   window?: string | null;
   assessedAtUtc: string | null;
+  /** `null` when the farm holds no state for this window yet — it is not an empty state. */
   state: {
     state: string | null;
     reportedState: string | null;

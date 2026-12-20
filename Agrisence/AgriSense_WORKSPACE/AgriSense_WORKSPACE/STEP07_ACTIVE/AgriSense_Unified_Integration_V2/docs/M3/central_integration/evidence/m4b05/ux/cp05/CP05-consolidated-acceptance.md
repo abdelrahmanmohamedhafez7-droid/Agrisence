@@ -1,8 +1,10 @@
 # UX-CP05 — consolidated acceptance (V8.1 matrix rows)
 
 One real-Chromium pass over the whole authorised chain, against a live backend and a live BFF,
-in a private G01 allocation (`/tmp/cp05run/alloc`, disposable, no owner database touched).
+in a private G01 allocation (`/tmp/cp05run8/alloc`, disposable, no owner database touched).
 Run: `browser_acceptance.mjs` (committed here). Raw record: `browser-acceptance.json`.
+This is the **closeout round**: every row below is from one continuous 8½-minute Chromium pass at
+the commit this packet ships, and every number in it is copied from that run's own record.
 Screens and PDFs: `screens/`, `report-en.pdf`, `report-ar.pdf`. Final ledger: `final-state.json`.
 
 ## The pass, in order
@@ -12,12 +14,12 @@ Screens and PDFs: `screens/`, `report-en.pdf`, `report-ar.pdf`. Final ledger: `f
 | 1 | Sign in as the farm's owner, scope resolves | `/overview`, no console errors | `browser-acceptance.json: signin` |
 | 2 | Journey `open_field:plant_selected_crop` on `farm-a/plot-2`, four soil readings + outdoor temperature typed | decision, Rule 1 with readings, ranked recommendations, limitations, "nothing was executed" | `screens/01-journey-open-field.png` |
 | 3 | Irrigation: Rule 4 advice | `irrigate_recommended`, with the farm's threshold reason | `screens/02-irrigation-advice.png` |
-| 4 | Irrigation lifecycle: open → acknowledge → start → stop → confirm 148 ml | four accepted transitions (200 each: `command_acknowledged` → `simulated_running` → `awaiting_confirmation` → confirmed), then the farm books the cycle `failed` and the 150 ml **uncertain**, `deliveredMl: 0` | `screens/03-irrigation-cycle.png`, `final-state.json` |
-| 5 | Window A: establish closed → evaluate → attempt movement | Rule 3 answered; the farm holds; the hold is shown with its reason | `screens/04-…`, `05-…` |
-| 6 | Window B: the other window, independently | uninitialized until established; its own state, never A's | `screens/06-ventilation-window-b.png` |
+| 4 | Irrigation lifecycle: open → acknowledge → start → stop → confirm 150 ml | four accepted transitions walked in the browser, then the farm confirms: `Delivered 150 ml · uncertain 0 ml`, `physicalPumpCommand: false`; the run is paced to the farm's own `authorizedRunS`, so no operation is left half-done | `screens/03-irrigation-cycle.png`, `final-state.json` |
+| 5 | Window A: establish closed → evaluate → attempt movement | Rule 3 answered (`rule3: true`, `noActuation: true`); the farm holds the movement and the hold is shown in its own words | `screens/04-ventilation-window-a.png`, `screens/05-ventilation-window-a-moved.png` |
+| 6 | Window B: the other window, independently | `independent: true`; uninitialized until established, then its own `state_version`, never A's | `screens/06-ventilation-window-b.png` |
 | 7 | `/reports` in English | plot, season, water chart (SVG), both windows apart, last journey + rules, limits | `screens/07-report-en.png`, `report-en.pdf` (4 pages) |
 | 8 | `/reports` in Arabic | `dir="rtl"`, Arabic headings, Arabic shaping inside the PDF (fonts embedded) | `screens/08-report-ar.png`, `report-ar.pdf` (4 pages) |
-| 9 | `/simulation` on an isolated bench | farm created through the real routes; every panel reports the farm's own status | `screens/09-simulation-lab.png` |
+| 9 | `/simulation` on an isolated bench | `Bench ready` with 5/5 checks; 21 readings ingested through the farm's own route (`synthetic_demo`); 9 steps, none refused: soil answered, climate `"completed"`, irrigation `Delivered 150 ml · uncertain 0 ml` **confirmed**, window A and B `confirmed`, camera answered, alerts `0` with the reason | `screens/09-simulation-lab.png`, `browser-acceptance.json` |
 | 10 | Narrow viewport (420 px) | no horizontal overflow (`0 px`) | `screens/10-overview-narrow.png` |
 
 ## Matrix
@@ -59,9 +61,43 @@ Screens and PDFs: `screens/`, `report-en.pdf`, `report-ar.pdf`. Final ledger: `f
    `lastOperation`.
 7. `Confirm delivery` sent `null` when the field was empty → disabled until a figure is recorded.
 
+### Found and closed in the closeout round
+
+8. **Ventilation was blocked on every request and the page did not say why.** The notebook sent
+   `provenance: notebook_simulation`; the controller accepts four labels and not that one, so every
+   decision was `blocked` while the surfaces read like calm weather. The typed numbers are declared
+   `synthetic_fixture` — a declared simulation fixture, which is what they are — and the farm now
+   decides on them (and still holds the movement). `bff_control.test.mjs` asserts the new label.
+9. **A simulated cycle overran the farm's authorised runtime and left a terminal, unusable
+   operation** (`86 s > authorizedRunS` → `runtime_exceeded` → `already in terminal state failed`).
+   The bench now paces to 95 % of the farm's published `authorizedRunS`, shows a refusal in the
+   farm's own words (`lab.step.water.stopWhy`), and cancels an operation it created when a step is
+   refused — no half-done bench operation, no invented movement.
+10. **The lab panel said "not prepared" about a prepared bench.** Two readbacks raced and the older
+    one (read before the bench existed) repainted the page; membership also came from the
+    login-time list, which cannot know a scope declared a moment ago. Now only the newest readback
+    writes the panel, and membership is read from the farm's authority. `lab.prepared.ready` is
+    `true` with 5/5 checks in this run.
+11. **The narrow viewport overflowed by 204 px** — a long muted pill refused to wrap. Pills wrap in
+    the card head under 640 px and long facts values break inside their column:
+    `responsive.narrow.horizontalOverflowPx: 0`.
+12. **The report dated a reading the plot never had** (epoch `0` printed as 1 Jan 1970), dropped the
+    journey section silently when the answer belonged to another plot, and had no sensor history or
+    alerts section. See `CP05-E-report.md` § *Closeout round* — `reports.en.journeyCarried: true`,
+    the sensor section states plainly when the farm accepted no reading for the plot, and the alerts
+    table repeats only what the farm admitted.
+
 ## Not claimed
 
-* The bench's climate cycle is not driven by ingested readings (no browser route to ingestion).
+* The bench's alerts cannot be produced in this allocation: its capture-scheduler store is not
+  installed (`503 G02_SCHEMA_NOT_INSTALLED`), so no producer evidence exists and the sweep returns
+  `0`. The bench prints that reason instead of an alert.
+* The bench's climate cycle depends on readings that arrive through the farm's device-ingestion
+  route (`scripts/ux_cp03/demo_feed.py`, `origin: synthetic_demo`), run out of band from the shell —
+  the notebook never posts a reading, and the adapter credential never reaches the browser.
+* Suite scope for this round: only the code that changed was re-run (vitest 96, the six BFF `node`
+  suites, `tsc`, `build`). The farm's Python suites are unchanged and were not re-run — no farm code
+  changed in this round.
 * Neither bench window moves: the farm holds for want of a feedback contract, and the page says so.
 * The accepted irrigation cycle ends in uncertainty, not delivery.
 * No PDF library was added; the PDF is the browser's own print output (design decision recorded in
@@ -70,35 +106,48 @@ Screens and PDFs: `screens/`, `report-en.pdf`, `report-ar.pdf`. Final ledger: `f
 ## Regression at this commit
 
 ```
-npx tsc -b ........................................ clean
-npx vitest run .................................... 96 passed (14 files)
-npm run build ..................................... clean (dist built before the run)
+npx tsc -b ......................................... clean
+npx vitest run ..................................... 96 passed (14 files)
+npm run build ...................................... clean (dist rebuilt, BFF restarted on it)
+node --test server/__tests__/bff.test.mjs .......... 70 passed / 0 failed
+node --test server/__tests__/bff_boundary.test.mjs . 29 passed / 0 failed
 node --test server/__tests__/bff_control.test.mjs .. 14 passed / 0 failed
 node --test server/__tests__/bff_journey.test.mjs .. 10 passed / 0 failed
-pytest CP05 suites ................................ 56 passed / 5 skipped (previous gate, unchanged)
+node --test server/__tests__/bff_team.test.mjs ...... 8 passed / 0 failed
+node --test server/__tests__/observations.test.mjs . 17 passed / 0 failed
+pytest CP05 suites ................................. 56 passed / 5 skipped (previous gate; farm untouched this round)
 ```
 
 ## CP06 launch instructions (owner-local, exact)
 
-CP06 is not started. When the owner launches it, from the repository root
-`AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2`:
+CP06 is **not started**. It is a clean Linux run from zero: the operator copies the repository,
+builds a virtualenv, and runs the same three processes the acceptance run used. Nothing here
+reuses a prepared environment — every path below is created by the script, and the farm's data
+directory is wiped first so that "fresh installation" means fresh.
+
+* **Target:** WSL2, Debian 12 (bookworm), unprivileged user `agrisense-term1`.
+* **Base path:** `/opt/agrisense-term1` — created by the script, `chmod 700` (the farm refuses a
+  world-readable root: `IdentityError … mode 0o755`).
+* **Script:** `cp06_execute.sh` in this folder; it stops after building and proving `/health`, and
+  refuses to touch the browser walkthrough — CP06's walkthrough stays a human step.
 
 ```bash
-# 1. the farm's backend, loopback only, in its own allocation
-export AGRISENCE_G01_DB=/absolute/path/to/authority.sqlite3
-export AGRISENCE_G01_BOOTSTRAP_TOKEN='<one-off bootstrap token, then rotate>'
-export AGRISENSE_G02_ROOT=/absolute/path/to/agrisense-state
-export AGRISENSE_G02_ENV=broker
-python -m uvicorn api.app:app --host 127.0.0.1 --port 8099
-
-# 2. the notebook's BFF, loopback only (Term-1 profile; non-loopback is refused by design)
-cd user_web && npm ci && npm run build
-NOTEBOOK_UPSTREAM=http://127.0.0.1:8099 NOTEBOOK_DIST=$PWD/dist \
-NOTEBOOK_PORT=8098 node server/main.mjs
-
-# 3. the browser
-xdg-open http://127.0.0.1:8098/        # or open the URL manually
+# on the CP06 machine, as the operator
+cd /path/to/repo/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2
+bash docs/M3/central_integration/evidence/m4b05/ux/cp05/cp06_execute.sh /opt/agrisense-term1
 ```
+
+What it does, in order, and what it prints:
+
+1. refuses to run as root, and refuses a base path that already holds a database;
+2. `python3 -m venv`, `pip install -e .` from the repository — the same packages the acceptance
+   run used, no wheel cache, no pinned local path;
+3. `npm ci && npm run build` inside `user_web` (the BFF serves `dist/`);
+4. bootstrap of the farm's own authority into `$BASE/alloc` (mode 700) with a one-off bootstrap
+   token, then the demo operator and the bench farm in a `synthetic-*` scope only;
+5. starts `uvicorn api.app:app --host 127.0.0.1 --port 8099` and
+   `NOTEBOOK_UPSTREAM=http://127.0.0.1:8099 NOTEBOOK_PORT=8098 node server/main.mjs`;
+6. proves `GET /health` on the farm and `GET /` on the BFF, prints both PIDs, and exits 0.
 
 Flags stay as they are for CP06: `TERM1_ACCEPTED=FALSE`, `GATE_SW_ACCEPTED=FALSE`,
 `GATE_FULL_ACCEPTED=FALSE`, `PHYSICAL_ENABLEMENT=FALSE`; `FRQ-SOAK-1..4` open.

@@ -7,13 +7,13 @@ surface. A demonstration dataset therefore has exactly one legal route into the 
 `origin: "synthetic_demo"` so every row is labelled as demonstration data forever.
 
 What this tool is *not*: a device. It presents the trusted internal adapter credential
-(`x-agrisence-trusted-adapter-token`, from `AGRISENSE_TRUSTED_ADAPTER_TOKEN`) because that
+(`x-agrisence-trusted-adapter-token`, from `AGRISENCE_TRUSTED_ADAPTER_TOKEN`) because that
 is the credential the ingestion route requires; it claims no device principal, and the
 ledger records `origin: synthetic_demo`, never `field_sensor`.
 
 Usage (owner's machine, backend already running):
 
-    AGRISENSE_TRUSTED_ADAPTER_TOKEN=… python scripts/ux_cp03/demo_feed.py \
+    AGRISENCE_TRUSTED_ADAPTER_TOKEN=… python scripts/ux_cp03/demo_feed.py \
         --farm farm-a --plot plot-1 --hours 6
 
 The series is deterministic for a given `--seed` so two runs describe the same day.
@@ -142,9 +142,14 @@ def main() -> int:
                              "Rows with any other origin are never touched.")
     args = parser.parse_args()
 
-    token = os.environ.get("AGRISENSE_TRUSTED_ADAPTER_TOKEN", "")
+    # The boundary reads AGRISENCE_TRUSTED_ADAPTER_TOKEN (`services/g01/route_policy.py`,
+    # `api/app.py`). Reading only the misspelled AGRISENSE_ name meant this tool could never
+    # authenticate against the route it documents, so both spellings are honoured here and the
+    # authoritative one wins.
+    token = (os.environ.get("AGRISENCE_TRUSTED_ADAPTER_TOKEN")
+             or os.environ.get("AGRISENSE_TRUSTED_ADAPTER_TOKEN", ""))
     if not token and not args.dry_run:
-        print("AGRISENSE_TRUSTED_ADAPTER_TOKEN is not set; the ingestion route will "
+        print("AGRISENCE_TRUSTED_ADAPTER_TOKEN is not set; the ingestion route will "
               "refuse the request (that refusal is the control working).", file=sys.stderr)
         return 2
 

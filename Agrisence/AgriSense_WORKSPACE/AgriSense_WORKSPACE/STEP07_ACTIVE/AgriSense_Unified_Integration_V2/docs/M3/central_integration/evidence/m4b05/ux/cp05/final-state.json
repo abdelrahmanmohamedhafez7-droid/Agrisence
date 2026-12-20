@@ -1,57 +1,267 @@
 {
+  "allocation": "/tmp/cp05run8/alloc",
+  "capturedAt": "2026-12-20T14:20:00Z",
   "farms": [
     {
       "farm": "farm-a",
+      "label": "North field",
+      "revision": 1,
       "plots": [
-        "plot-1",
-        "plot-2"
+        {
+          "plot": "plot-1",
+          "label": "House 1",
+          "environment": "greenhouse",
+          "revision": 1,
+          "characteristics": {
+            "heat_load_kw": 18,
+            "roof_coverage_percent": 90,
+            "roof_insulation_installed": false,
+            "ventilation_capacity_m3_h": 12000,
+            "ventilation_controls_present": true,
+            "ventilation_type": "ridge",
+            "wind_shield_installed": true,
+            "window_area_sqm": 40
+          }
+        },
+        {
+          "plot": "plot-2",
+          "label": "Open block",
+          "environment": "open_field",
+          "revision": 1,
+          "characteristics": {}
+        }
       ]
     },
     {
       "farm": "synthetic-lab",
-      "plots": []
+      "label": "Synthetic bench (not a real farm)",
+      "revision": 1,
+      "plots": [
+        {
+          "plot": "bench-1",
+          "label": "Bench plot",
+          "environment": "greenhouse",
+          "revision": 1,
+          "characteristics": {
+            "heat_load_kw": 18,
+            "roof_coverage_percent": 90,
+            "roof_insulation_installed": false,
+            "ventilation_capacity_m3_h": 12000,
+            "ventilation_controls_present": true,
+            "ventilation_type": "ridge",
+            "wind_shield_installed": true,
+            "window_area_sqm": 40
+          }
+        }
+      ]
     }
   ],
   "irrigation": {
-    "accounting": {
+    "farm-a/plot-1": {
+      "resource_key": "v1:[\"farm-a\",\"plot-1\"]",
+      "resource_scope": {
+        "farm": "farm-a",
+        "plot": "plot-1"
+      },
       "today": "2026-12-20",
-      "deliveredTodayMl": 0,
-      "reservedTodayMl": 0,
-      "uncertainTodayMl": 150,
-      "deliveredLifetimeMl": 0,
-      "currentCycleStatus": "active",
-      "currentCycleBudgetMl": 300,
-      "currentCycleUsageMl": 150,
-      "note": "Current-cycle quantities are scoped to the active persisted cycle; lifetime quantities sum all cycles. Neither is conflated with uncertainty (fail/fail-confirm/timeout) amounts."
+      "reserved_today_ml": 0.0,
+      "delivered_today_ml": 0.0,
+      "uncertain_today_ml": 150.0,
+      "reserved_lifetime_ml": 0.0,
+      "delivered_lifetime_ml": 0.0,
+      "uncertain_lifetime_ml": 150.0,
+      "intended_reserved_ml": 0.0,
+      "delivered_ml": 0.0,
+      "uncertain_ml": 150.0,
+      "daily_used_ml": 150.0,
+      "current_cycle_number": 1,
+      "current_cycle_status": "active",
+      "current_cycle_budget_ml": 300.0,
+      "current_cycle_usage_ml": 150.0,
+      "current_cycle_remaining_ml": 150.0,
+      "current_cycle_reserved_ml": 0.0,
+      "current_cycle_delivered_ml": 0.0,
+      "current_cycle_uncertain_ml": 150.0,
+      "current_cycle": {
+        "cycle_number": 1,
+        "status": "active",
+        "budget_ml": 300.0,
+        "wait_s": 300.0,
+        "opened_at": "2026-12-20T14:04:10.444065+00:00",
+        "closed_at": null,
+        "completion_reason": null,
+        "unresolved_uncertainty_ml": 0.0,
+        "notes": null
+      },
+      "current_cycle_quantities_ml": 150.0,
+      "lifetime_quantities_ml": 150.0,
+      "lifetime_reserved_ml": 0.0,
+      "lifetime_delivered_ml": 0.0,
+      "lifetime_uncertain_ml": 150.0,
+      "cycle_quantities_ml": 150.0,
+      "lifetime_total_ml": 150.0,
+      "cycle_note": "Current-cycle quantities are scoped to the active persisted cycle; lifetime quantities sum all cycles. Neither is conflated with uncertainty (fail/fail-confirm/timeout) amounts.",
+      "non_terminal_operations": 0,
+      "terminal_operations": 1,
+      "timezone_name": "UTC",
+      "state_basis": "simulation_ledger"
     },
-    "history": [
+    "farm-a/plot-2": {
+      "resource_key": "v1:[\"farm-a\",\"plot-2\"]",
+      "resource_scope": {
+        "farm": "farm-a",
+        "plot": "plot-2"
+      },
+      "today": "2026-12-20",
+      "reserved_today_ml": 0.0,
+      "delivered_today_ml": 0.0,
+      "uncertain_today_ml": 0.0,
+      "reserved_lifetime_ml": 0.0,
+      "delivered_lifetime_ml": 0.0,
+      "uncertain_lifetime_ml": 0.0,
+      "intended_reserved_ml": 0.0,
+      "delivered_ml": 0.0,
+      "uncertain_ml": 0.0,
+      "daily_used_ml": 0.0,
+      "current_cycle_number": null,
+      "current_cycle_status": null,
+      "current_cycle_budget_ml": null,
+      "current_cycle_usage_ml": 0.0,
+      "current_cycle_remaining_ml": null,
+      "current_cycle_reserved_ml": 0.0,
+      "current_cycle_delivered_ml": 0.0,
+      "current_cycle_uncertain_ml": 0.0,
+      "current_cycle": null,
+      "current_cycle_quantities_ml": 0.0,
+      "lifetime_quantities_ml": 0.0,
+      "lifetime_reserved_ml": 0.0,
+      "lifetime_delivered_ml": 0.0,
+      "lifetime_uncertain_ml": 0.0,
+      "cycle_quantities_ml": 0.0,
+      "lifetime_total_ml": 0.0,
+      "cycle_note": "Current-cycle quantities are scoped to the active persisted cycle; lifetime quantities sum all cycles. Neither is conflated with uncertainty (fail/fail-confirm/timeout) amounts.",
+      "non_terminal_operations": 0,
+      "terminal_operations": 0,
+      "timezone_name": "UTC",
+      "state_basis": "simulation_ledger"
+    },
+    "synthetic-lab/bench-1": {
+      "resource_key": "v1:[\"synthetic-lab\",\"bench-1\"]",
+      "resource_scope": {
+        "farm": "synthetic-lab",
+        "plot": "bench-1"
+      },
+      "today": "2026-12-20",
+      "reserved_today_ml": 0.0,
+      "delivered_today_ml": 150.0,
+      "uncertain_today_ml": 0.0,
+      "reserved_lifetime_ml": 0.0,
+      "delivered_lifetime_ml": 150.0,
+      "uncertain_lifetime_ml": 0.0,
+      "intended_reserved_ml": 0.0,
+      "delivered_ml": 150.0,
+      "uncertain_ml": 0.0,
+      "daily_used_ml": 150.0,
+      "current_cycle_number": 1,
+      "current_cycle_status": "active",
+      "current_cycle_budget_ml": 1000.0,
+      "current_cycle_usage_ml": 150.0,
+      "current_cycle_remaining_ml": 850.0,
+      "current_cycle_reserved_ml": 0.0,
+      "current_cycle_delivered_ml": 150.0,
+      "current_cycle_uncertain_ml": 0.0,
+      "current_cycle": {
+        "cycle_number": 1,
+        "status": "active",
+        "budget_ml": 1000.0,
+        "wait_s": 300.0,
+        "opened_at": "2026-12-20T14:10:18.726509+00:00",
+        "closed_at": null,
+        "completion_reason": null,
+        "unresolved_uncertainty_ml": 0.0,
+        "notes": null
+      },
+      "current_cycle_quantities_ml": 150.0,
+      "lifetime_quantities_ml": 150.0,
+      "lifetime_reserved_ml": 0.0,
+      "lifetime_delivered_ml": 150.0,
+      "lifetime_uncertain_ml": 0.0,
+      "cycle_quantities_ml": 150.0,
+      "lifetime_total_ml": 150.0,
+      "cycle_note": "Current-cycle quantities are scoped to the active persisted cycle; lifetime quantities sum all cycles. Neither is conflated with uncertainty (fail/fail-confirm/timeout) amounts.",
+      "non_terminal_operations": 0,
+      "terminal_operations": 1,
+      "timezone_name": "UTC",
+      "state_basis": "simulation_ledger"
+    }
+  },
+  "cropSessions": {
+    "farm-a/plot-1": [
       {
-        "status": "failed",
-        "doseMl": 150,
-        "deliveredMl": 0,
-        "uncertainMl": 150,
-        "simulated": true,
-        "physicalPumpCommand": false
+        "crop": "tomato",
+        "status": "ACTIVE",
+        "farm": "farm-a",
+        "plot": "plot-1"
+      }
+    ],
+    "farm-a/plot-2": [
+      {
+        "crop": "tomato",
+        "status": "ACTIVE",
+        "farm": "farm-a",
+        "plot": "plot-2"
+      }
+    ],
+    "synthetic-lab/bench-1": [
+      {
+        "crop": "tomato",
+        "status": "ACTIVE",
+        "farm": "synthetic-lab",
+        "plot": "bench-1"
       }
     ]
   },
-  "lab": {
-    "accounting": {
-      "d": 0,
-      "u": 0
-    },
-    "history": []
-  },
-  "ventilation": {
+  "benchVentilation": {
     "a": {
       "state": "initialized",
-      "trusted": true,
-      "fault": "no_current_feedback_contract"
+      "reported_state": "open",
+      "initialization_timestamp": "2026-12-20T14:04:37.307710+00:00",
+      "state_version": 6
     },
     "b": {
       "state": "initialized",
-      "trusted": true,
-      "fault": "no_current_feedback_contract"
+      "reported_state": "open",
+      "initialization_timestamp": "2026-12-20T14:04:37.332931+00:00",
+      "state_version": 6
     }
+  },
+  "benchAlerts": {
+    "status": 200,
+    "alerts": 0
+  },
+  "benchCaptureRequests": {
+    "status": 503,
+    "detail": {
+      "code": "G02_SCHEMA_NOT_INSTALLED",
+      "detail": "the scheduler store is not installed"
+    }
+  },
+  "sensorObservations": [
+    {
+      "farm": "synthetic-lab",
+      "plot": "bench-1",
+      "origin": "synthetic_demo",
+      "count": 21,
+      "firstObservedAt": 1797769508,
+      "newestObservedAt": 1797775508
+    }
+  ],
+  "acceptanceFolders": {
+    "screens": "screens/01..10",
+    "pdfs": [
+      "report-en.pdf",
+      "report-ar.pdf"
+    ],
+    "log": "browser-acceptance.json"
   }
 }

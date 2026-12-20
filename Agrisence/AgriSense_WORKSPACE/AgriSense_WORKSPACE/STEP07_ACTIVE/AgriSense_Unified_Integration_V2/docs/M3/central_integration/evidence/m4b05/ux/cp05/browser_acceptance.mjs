@@ -20,11 +20,26 @@ const requireApp = createRequire(resolvePath(process.cwd(), "user_web/package.js
 const { chromium } = requireApp("playwright");
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { spawnSync } from "node:child_process";
 
 const ORIGIN = process.env.CP05_ORIGIN ?? "http://127.0.0.1:8098";
 const OUT = process.env.CP05_OUT ?? "/tmp/cp05run/shots";
 const USER = process.env.CP05_USER ?? "owner.cp05";
 const PASSWORD = process.env.CP05_PASSWORD ?? "cp05-browser-password";
+// The only legal synthetic ingestion route, run out of band from the shell exactly as
+// `scripts/ux_cp03/demo_feed.py` documents: the notebook never posts a reading and the
+// adapter credential never reaches the browser.
+const FEED = process.env.CP05_FEED ?? "";
+// The farm enforces a closed dwell after a window position is established. Preparing the
+// bench establishes both windows, so the run waits that interval out rather than reporting a
+// dwell it never gave the farm time for. `0` keeps the run short when that is not the point.
+const DWELL_MS = Number(process.env.CP05_DWELL_MS ?? "0");
+// One real frame the operator supplies. The bench scores it and says, in its own words, that
+// nothing was recorded and no camera is claimed.
+const FRAME = process.env.CP05_FRAME
+  ?? resolvePath(process.cwd(),
+    "docs/M3/central_integration/evidence/g06/s02-runtime/artifacts/"
+    + "cucumber-leaf-closeup-plant-disease-symp-1.jpg");
 
 mkdirSync(OUT, { recursive: true });
 const log = [];
@@ -202,6 +217,11 @@ try {
   await shot("06-ventilation-window-b");
 
   // ---------------------------------------------------------------- the report, as a real PDF
+  // The report is the *selected* place's report. This run answered its journey on plot-2, so
+  // the selection is set to that same place before the report is read: a report that showed
+  // another plot's journey would be the defect CP05 exists to close.
+  await page.evaluate(() => window.localStorage.setItem("agrisense.notebook.scope",
+    JSON.stringify({ farm: "farm-a", plot: "plot-2" })));
   await page.goto(`${ORIGIN}/reports`, { waitUntil: "domcontentloaded" });
   await settle(2500);
   const reportText = await text();
@@ -238,16 +258,59 @@ try {
   await page.goto(`${ORIGIN}/simulation`, { waitUntil: "domcontentloaded" });
   await settle(1200);
   await page.getByRole("button", { name: /Prepare the bench plot/i }).click();
-  await settle(2500);
+  // Preparing now establishes both window positions (the farm will not judge a window it has
+  // never seen a position for), so the readback is complete a moment after the season opens.
+  await page.waitForFunction(() => /Bench ready/.test(document.body.textContent ?? ""),
+    null, { timeout: 30000 }).catch(() => record("lab.prepared.timeout", "the panel never said Bench ready"));
+  await settle(800);
+  const preparedText = await text();
+  record("lab.prepared", {
+    ready: /Bench ready/.test(preparedText),
+    checks: ["The farm lists the bench farm", "The bench plot is in the farm's record",
+      "declared to the farm", "A crop season is active on the bench",
+      "No operational farm's revision moved"]
+      .map((needle) => [needle, preparedText.includes(needle)])
+  });
+
+  await page.fill("#lab-moisture", "24").catch(() => {});
+  if (FRAME) await page.setInputFiles("#lab-frame", FRAME).catch((error) => {
+    record("lab.frame", String(error).slice(0, 200));
+  });
+
+  if (DWELL_MS > 0) {
+    record("lab.dwell", { waitedMs: DWELL_MS,
+      reason: "the farm's own minimum closed dwell after a window position is established" });
+    await settle(DWELL_MS);
+  }
+
+  // Real readings, through the farm's own ingestion route, labelled synthetic_demo forever.
+  // It runs out of band from the shell exactly as scripts/ux_cp03/demo_feed.py documents: the
+  // notebook never posts a reading and the adapter credential never reaches the browser.
+  if (FEED) {
+    const fed = spawnSync(FEED, ["scripts/ux_cp03/demo_feed.py",
+      "--base", "http://127.0.0.1:8099", "--farm", "synthetic-lab",
+      "--plot", "bench-1", "--hours", "2", "--reset-demo"],
+      { encoding: "utf8", env: process.env });
+    record("lab.feed", { status: fed.status,
+      tail: (fed.stdout ?? "").trim().split("\n").slice(-8).join(" ").slice(-400),
+      stderr: (fed.stderr ?? "").slice(-300) });
+  } else {
+    record("lab.feed", "CP05_FEED not set: the bench was not fed and the climate step must say so");
+  }
+
   await page.getByRole("button", { name: /Run the whole bench/i }).click();
-  await settle(15000);
+  // The bench runs a simulated irrigation cycle for the dose it declared (about 86 s at the
+  // bench's own flow), then the windows, then camera and alerts. The wait is the run.
+  await settle(130000);
   const labText = await text();
   record("lab", {
     steps: ["Rule 1 — soil", "Rule 2 — crop suitability", "Irrigation — evaluation and simulated cycle",
             "Window a — initialize, evaluate, move", "Window b — initialize, evaluate, move",
             "Camera", "Alerts"].filter((needle) => labText.includes(needle)),
     isolation: /synthetic-lab/.test(labText),
-    noActuation: /the software-only simulation lane/i.test(labText)
+    noActuation: /the software-only simulation lane/i.test(labText),
+    stepLog: ((labText.match(/What happened, step by step[\s\S]{0,1400}/) ?? [""])[0])
+      .replace(/\s+/g, " ").slice(0, 1400)
   });
   await shot("09-simulation-lab");
 
