@@ -183,11 +183,19 @@ export type AlertSummaryView = {
   delivery: string | null;
 };
 
+/**
+ * The farm's own answer to a journey. `decision` is the service's word, verbatim: the
+ * notebook does not paraphrase a decision, and it does not upgrade "insufficient_evidence"
+ * into an ask. `recommendations` and `skipped` are the parts of the answer a grower can act
+ * on, and they were previously dropped.
+ */
 export type JourneyAnswer = {
   decision: string;
   scenario: string;
   environment: string;
   provenance: string | null;
+  recommendations: { crop: string; score: number | null }[];
+  skipped: string[];
   refusals: { code: string; message: string }[];
 };
 
@@ -258,21 +266,8 @@ export type IndoorObservations = {
   relative_humidity_pct: number;
 };
 
-export const DEFAULT_GREENHOUSE: GreenhouseAssumptions = {
-  ventilation_type: "roof",
-  ventilation_capacity_m3_h: 12000,
-  window_area_sqm: 40,
-  roof_insulation_installed: true,
-  roof_coverage_percent: 90,
-  ventilation_controls_present: true,
-  wind_shield_installed: false,
-  heat_load_kw: 18
-};
-
-export const DEFAULT_OBSERVATIONS: IndoorObservations = {
-  air_temperature_c: 26.4,
-  relative_humidity_pct: 68
-};
+/** Every ability below is optional: an undeclared ability is absent, never a default. */
+export type DeclaredGreenhouse = Partial<GreenhouseAssumptions>;
 
 export type JourneyDeclaration = {
   journey: JourneyId;

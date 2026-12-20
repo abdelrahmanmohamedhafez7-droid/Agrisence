@@ -9,7 +9,7 @@
  *   - a recommendation journey must not carry a crop (the service refuses that pair);
  *   - a blank number is omitted, never sent as zero.
  */
-import { DEFAULT_GREENHOUSE, DEFAULT_OBSERVATIONS, JOURNEY_PRESETS } from "./contract";
+import { JOURNEY_PRESETS } from "./contract";
 import type { JourneyDeclaration, JourneyId } from "./contract";
 
 export type BuiltJourney = Record<string, unknown>;
@@ -20,13 +20,33 @@ export function presetFor(id: JourneyId) {
   return preset;
 }
 
+/** The declared capability, in its declared types, with blanks dropped. */
+export function declaredCapability(declared: Record<string, unknown> | null | undefined):
+  Record<string, string | number | boolean> {
+  const capability: Record<string, string | number | boolean> = {};
+  for (const [key, raw] of Object.entries(declared ?? {})) {
+    if (raw === null || raw === undefined || raw === "") continue;
+    if (typeof raw === "boolean") { capability[key] = raw; continue; }
+    if (typeof raw === "string") { capability[key] = raw; continue; }
+    const parsed = numberOrNull(raw);
+    if (parsed !== null) capability[key] = parsed;
+  }
+  return capability;
+}
+
 function numberOrNull(value: unknown): number | null {
   if (value === null || value === undefined || value === "") return null;
   const parsed = Number(value);
   return Number.isFinite(parsed) ? parsed : null;
 }
 
-export function buildJourneyRequest(declaration: JourneyDeclaration,
+/** The page's inputs: the greenhouse and the readings are whatever was declared, blanks included. */
+export type JourneyInputs = Omit<JourneyDeclaration, "greenhouse" | "observations"> & {
+  greenhouse?: Record<string, unknown> | null;
+  observations?: Record<string, unknown> | null;
+};
+
+export function buildJourneyRequest(declaration: JourneyInputs,
                                     scope: { farm: string; plot?: string | null }): BuiltJourney {
   const preset = presetFor(declaration.journey);
   const crop = declaration.crop?.trim() ? declaration.crop.trim() : null;
@@ -49,17 +69,22 @@ export function buildJourneyRequest(declaration: JourneyDeclaration,
   }
 
   if (preset.requiresGreenhouse) {
-    const declared = declaration.greenhouse ?? { ...DEFAULT_GREENHOUSE };
-    body.greenhouse_capability = { ...declared };
+    // Only what the grower declared. This used to fall back to a hard-coded 12 000 m³/h,
+    // 40 m², 90 % roof and 18 kW block — numbers nobody measured, sent as assumptions the
+    // farm would treat as the grower's own. An undeclared greenhouse is now an error that
+    // points at the plot's record instead of a plausible-looking guess.
+    const capability = declaredCapability(declaration.greenhouse);
+    if (Object.keys(capability).length === 0) throw new Error("GREENHOUSE_NOT_DECLARED");
+    body.greenhouse_capability = capability;
   }
 
   if (preset.requiresObservations) {
-    const declared = declaration.observations ?? { ...DEFAULT_OBSERVATIONS };
     const observations: Record<string, number> = {};
-    for (const [key, value] of Object.entries(declared)) {
+    for (const [key, value] of Object.entries(declaration.observations ?? {})) {
       const parsed = numberOrNull(value);
       if (parsed !== null) observations[key] = parsed;
     }
+    if (Object.keys(observations).length === 0) throw new Error("OBSERVATIONS_REQUIRED");
     body.greenhouse_observations = { ...observations, stage: declaration.stage };
   }
 

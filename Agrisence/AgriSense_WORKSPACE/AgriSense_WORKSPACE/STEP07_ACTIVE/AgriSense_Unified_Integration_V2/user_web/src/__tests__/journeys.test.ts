@@ -1,15 +1,22 @@
 import { describe, expect, it } from "vitest";
-import { JOURNEY_PRESETS, DEFAULT_GREENHOUSE } from "../api/contract";
+import { JOURNEY_PRESETS } from "../api/contract";
 import { buildJourneyRequest } from "../api/journeys";
 import type { JourneyId } from "../api/contract";
 
 const scope = { farm: "farm-a", plot: "plot-1" };
 
+/** What a plot's record actually declares. Not a default: a value nobody declared is absent. */
+const DECLARED_GREENHOUSE = {
+  ventilation_type: "ridge", ventilation_capacity_m3_h: 18000, window_area_sqm: 42.5,
+  heat_load_kw: 0, roof_coverage_percent: 90, wind_shield_installed: true,
+  roof_insulation_installed: false
+};
+
 function declaration(journey: JourneyId, overrides: Partial<Parameters<typeof buildJourneyRequest>[0]> = {}) {
   return buildJourneyRequest({
     journey, crop: "tomato", stage: "vegetative",
     soil: { ph: 6.5, nitrogen: 40, phosphorus: null, potassium: 180, organic_matter: null },
-    greenhouse: { ...DEFAULT_GREENHOUSE },
+    greenhouse: { ...DECLARED_GREENHOUSE },
     observations: { air_temperature_c: 26.4, relative_humidity_pct: 68 },
     ...overrides
   }, scope);
@@ -19,6 +26,37 @@ describe("the journey request builder", () => {
   it("covers all six canonical journeys", () => {
     expect(JOURNEY_PRESETS).toHaveLength(6);
     expect(new Set(JOURNEY_PRESETS.map((entry) => entry.id)).size).toBe(6);
+  });
+
+  it("sends the plot's declared greenhouse capability, in its declared types", () => {
+    const body = declaration("greenhouse:plant_selected_crop");
+    expect(body.greenhouse_capability).toEqual(DECLARED_GREENHOUSE);
+    // A declared zero is a declaration and travels; an undeclared field does not.
+    expect((body.greenhouse_capability as Record<string, unknown>).heat_load_kw).toBe(0);
+    expect(body.greenhouse_capability).not.toHaveProperty("ventilation_controls_present");
+  });
+
+  it("omits a blank greenhouse field rather than inventing one", () => {
+    const body = declaration("greenhouse:plant_selected_crop", {
+      greenhouse: { ventilation_type: "ridge", ventilation_capacity_m3_h: "",
+                    window_area_sqm: null, wind_shield_installed: false }
+    });
+    expect(body.greenhouse_capability).toEqual({
+      ventilation_type: "ridge", wind_shield_installed: false
+    });
+  });
+
+  it("refuses a greenhouse journey when nothing about the structure is declared", () => {
+    expect(() => declaration("greenhouse:plant_selected_crop", { greenhouse: {} }))
+      .toThrowError("GREENHOUSE_NOT_DECLARED");
+    expect(() => declaration("greenhouse:recommend_crop", { greenhouse: null }))
+      .toThrowError("GREENHOUSE_NOT_DECLARED");
+  });
+
+  it("refuses a monitoring journey with no indoor reading", () => {
+    expect(() => declaration("greenhouse:monitor_existing_crop",
+      { observations: { air_temperature_c: null, relative_humidity_pct: null } }))
+      .toThrowError("OBSERVATIONS_REQUIRED");
   });
 
   it("never sends a crop with a recommendation journey", () => {

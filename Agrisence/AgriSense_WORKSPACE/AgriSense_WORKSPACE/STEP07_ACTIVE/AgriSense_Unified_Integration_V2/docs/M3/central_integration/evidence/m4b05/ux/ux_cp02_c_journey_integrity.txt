@@ -1,0 +1,117 @@
+UX-CP02-C — THE JOURNEY: THE GROWER'S INPUTS IN, THE FARM'S WHOLE ANSWER OUT
+Centre: UX-CP02 · branch arena/92fe256e-agrisense · base 30816fb8 (CP02-B)
+Status: corrective evidence — the last fabricated-value defect on a Term-1 screen.
+
+1. WHAT WAS WRONG (two defects, one screen)
+-------------------------------------------
+(a) FABRICATED GROWER INPUTS. `src/api/contract.ts` shipped
+    `DEFAULT_GREENHOUSE = {ventilation_capacity_m3_h: 12000, window_area_sqm: 40,
+    roof_coverage_percent: 90, heat_load_kw: 18, ventilation_type: "roof",
+    roof_insulation_installed: true, ventilation_controls_present: true,
+    wind_shield_installed: false}` and `DEFAULT_OBSERVATIONS = {air_temperature_c: 26.4,
+    relative_humidity_pct: 68}`. The greenhouse form was prefilled from the first block and
+    `buildJourneyRequest` fell back to it whenever a declaration was absent — so a greenhouse
+    journey could be evaluated, and a structural-context block produced, entirely on numbers
+    nobody declared. The notebook was inventing a greenhouse and an indoor climate, then
+    attributing them to the grower.
+
+(b) THE ANSWER WAS TRUNCATED. `journeyAnswer()` in the BFF computed `skipped` and
+    `recommendations` and the screen rendered neither; a recommendation journey therefore
+    displayed a status word with no recommendation and no statement of what the farm had not
+    run. The farm's own `insufficient_data` was indistinguishable from a considered answer.
+
+2. WHAT CHANGED
+---------------
+Frontend (`src/api/contract.ts`, `src/api/journeys.ts`, `src/pages/Journeys.tsx`):
+  * Both default blocks are **deleted**. `GreenhouseAssumptions` stays as a shape; a new
+    `DeclaredGreenhouse = Partial<GreenhouseAssumptions>` says out loud that a greenhouse is
+    a partial declaration.
+  * `buildJourneyRequest` now refuses rather than fabricates: `GREENHOUSE_NOT_DECLARED` when a
+    greenhouse journey carries no declared capability at all, `OBSERVATIONS_REQUIRED` when a
+    monitoring journey carries no indoor reading. `declaredCapability()` passes a declared
+    number, string or boolean through in its declared type and drops a blank — a declared `0`
+    travels, a blank stays absent.
+  * The screen reads the plot's own record (`GET /api/bff/farms`): choosing a plot prefills
+    the greenhouse fields with **that plot's declared structure**, and a field nobody declared
+    is empty. Editing a field here changes this journey only; the record is not written.
+  * The crop input is now the farm's catalogue (`GET /api/bff/crops`) instead of a hard-coded
+    five-item `<datalist>`, and a disabled crop is offered as disabled.
+  * The answer panel renders decision (verbatim), recommended crops with their scores, the
+    components the farm skipped, provenance, and refusals with their codes; a crop id is shown
+    under its catalogue name. One line says an evaluation turns nothing on.
+
+Backend: no change. `validate_greenhouse_capability` already treats an absent field as absent
+(`services/greenhouse_structural_context.py:68-87`), so nothing had to be widened to stop
+sending fields nobody declared — the defect was entirely in the notebook.
+
+BFF (`server/bff.mjs`):
+  * `journeyAnswer` carries `skipped` as a filtered string list (no non-string noise).
+  * The journey body is checked at the boundary with the contract's own field set
+    (`journey, environment, scenario, crop, stage, farm, plot, soil, greenhouse_capability,
+    greenhouse_observations`): an unknown field is a 400 with **zero** upstream calls instead
+    of a round trip that 422s, and a body naming no journey is a 400 in the notebook's words.
+
+3. CONTROLS
+-----------
+vitest (`src/__tests__/journeys.test.ts`, 34 total, 5 new):
+  a declared capability is sent in its declared types, a declared `0` included, an undeclared
+  field absent · a blank field is omitted, never invented · nothing declared →
+  `GREENHOUSE_NOT_DECLARED` (both greenhouse planting and recommendation journeys) · no indoor
+  reading → `OBSERVATIONS_REQUIRED` · the six canonical journeys still hold every earlier
+  rule (no crop on a recommendation journey, blank soil omitted, no forbidden field).
+No test imports a default block any more, so no test can re-introduce one.
+
+BFF (`server/__tests__/bff.test.mjs`, 54 total, 4 new): `skipped` is carried back · a body with
+no journey → 400, no upstream call · an unknown field → 400, no upstream call · a declared
+capability is forwarded as declared and nothing else appears (no `heat_load_kw` the grower did
+not declare, no `co2_ppm` reading this deployment cannot take).
+
+4. REAL TRANSCRIPT (ux_cp02_cprobe_real_journey.txt — notebook → workflow service, live)
+---------------------------------------------------------------------------------------
+  PLOT RECORD -> {"plot":"plot-1","label":"House 1","environment":"greenhouse","revision":1,
+                  "characteristics":{"ventilation_capacity_m3_h":18000,
+                                     "ventilation_type":"ridge","wind_shield_installed":true,
+                                     "window_area_sqm":42.5}}
+  GREENHOUSE plant_selected_crop with the plot's declared structure -> 200
+    {"decision":"insufficient_data",
+     "provenance":"rule1_team_soil_analysis, rule2_team_crop_suitability",
+     "skipped":["rule3_control","rule4_irrigation","disease_model","rule5_disease"],
+     "recommendations":[],"refusals":[]}
+  OPEN FIELD recommend_crop -> 200
+    {"decision":"insufficient_data", "provenance":"rule1_team_soil_analysis,
+     rule2_team_crop_suitability", "skipped":[4 components], "recommendations":[]}
+  GREENHOUSE monitor_existing_crop with one indoor reading -> 200
+    {"decision":"monitoring_partial_without_image",
+     "skipped":["rule1_missing_soil_data","climate_model","rule3",
+                "rule4_irrigation_not_requested","disease_model_no_image","rule5_no_prediction"]}
+  A body carrying a field the contract forbids -> 400
+    {"detail":"the request carries no such field: injected"}
+  A body with no journey at all -> 400
+    {"detail":"a journey needs an environment and a scenario"}
+
+That transcript is the point of the checkpoint: the farm says `insufficient_data` and
+`monitoring_partial_without_image` in its own words, lists the six components it did not run,
+and recommends nothing because it could not. A screen that showed "evaluated" over that would
+have been lying; before this change it could show a decision, but not what was missing.
+
+5. SUITES
+---------
+  user_web vitest                       : 34 passed (was 30)
+  user_web tsc -b                       : clean
+  user_web vite build                   : clean
+  server/__tests__/bff.test.mjs         : 54 passed (was 50)
+  server/__tests__/bff_boundary.test.mjs: 29 passed
+  pytest tests/r1 tests/g01 tests/g04   : unchanged by this checkpoint (no backend change)
+
+6. LIMITS / NOT CLAIMED
+-----------------------
+  - The greenhouse fields on this screen are a *journey input*, defaulted from the record and
+    editable for one evaluation. Editing them does not write the farm's record — Farm setup
+    does that, deliberately, with its own revision fence.
+  - No model claim follows from an evaluation. `insufficient_data` and
+    `monitoring_partial_without_image` are the service's verdicts and are shown unaltered.
+  - The free-text note is kept on the page and never sent: the workflow contract has no field
+    for it, and inventing one would put an unvalidated string into the farm's request.
+  - There is still no readings route, so the indoor readings on a monitoring journey are typed
+    by the grower rather than read from sensors. That gap is Central's, and is named in the
+    CP02 packet.

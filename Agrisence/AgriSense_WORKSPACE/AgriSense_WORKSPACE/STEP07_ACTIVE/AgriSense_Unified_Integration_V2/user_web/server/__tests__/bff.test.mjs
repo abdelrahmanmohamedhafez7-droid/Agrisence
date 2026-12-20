@@ -651,6 +651,62 @@ describe("the proxy carries the session and forwards the scope", () => {
   });
 });
 
+describe("the journey answer, read all the way back (UX-CP02-C)", () => {
+  it("carries the components the farm skipped, not only the ones it ran", async () => {
+    const response = await withSession("/api/bff/journeys", {
+      method: "POST",
+      body: JSON.stringify({ environment: "open_field", scenario: "plant_selected_crop",
+                             crop: "tomato", farm: "farm-a" })
+    });
+    assert.equal(response.status, 200);
+    const body = await response.json();
+    assert.deepEqual(body.skipped, ["rule3_control"]);
+  });
+
+  it("refuses a body with no journey at all, without calling the farm", async () => {
+    calls = [];
+    const response = await withSession("/api/bff/journeys", {
+      method: "POST", body: JSON.stringify({ farm: "farm-a", crop: "tomato" })
+    });
+    assert.equal(response.status, 400);
+    assert.equal((await response.json()).detail,
+      "a journey needs an environment and a scenario");
+    assert.equal(calls.filter((call) => call.url === "/api/v1/workflow/evaluate").length, 0);
+  });
+
+  it("refuses a field the workflow contract forbids, without calling the farm", async () => {
+    calls = [];
+    const response = await withSession("/api/bff/journeys", {
+      method: "POST",
+      body: JSON.stringify({ environment: "open_field", scenario: "recommend_crop",
+                             farm: "farm-a", injected: "x" })
+    });
+    assert.equal(response.status, 400);
+    assert.match((await response.json()).detail, /no such field: injected/);
+    assert.equal(calls.filter((call) => call.url === "/api/v1/workflow/evaluate").length, 0);
+  });
+
+  it("forwards a declared greenhouse capability as declared, and nothing it was not given",
+     async () => {
+    calls = [];
+    const response = await withSession("/api/bff/journeys", {
+      method: "POST",
+      body: JSON.stringify({ environment: "greenhouse", scenario: "plant_selected_crop",
+                             crop: "tomato", farm: "farm-a", plot: "plot-1", stage: "vegetative",
+                             greenhouse_capability: { ventilation_type: "ridge",
+                                                      ventilation_capacity_m3_h: 18000,
+                                                      wind_shield_installed: false } })
+    });
+    assert.equal(response.status, 200);
+    const sent = JSON.parse(calls.at(-1).body);
+    assert.deepEqual(sent.greenhouse_capability, { ventilation_type: "ridge",
+      ventilation_capacity_m3_h: 18000, wind_shield_installed: false });
+    assert.ok(!("heat_load_kw" in sent.greenhouse_capability),
+      "a capability nobody declared must not appear");
+    assert.ok(!("co2_ppm" in (sent.greenhouse_observations ?? {})));
+  });
+});
+
 describe("the account's own surface (UX-CP02-A)", () => {
   it("reports the account and what the authority says it may do", async () => {
     const response = await withSession("/api/bff/account");

@@ -152,6 +152,8 @@ function journeyAnswer(body) {
       }
     }
   }
+  const skipped = Array.isArray(body?.skipped_components)
+    ? body.skipped_components.filter((entry) => typeof entry === "string") : [];
   const recommendations = Array.isArray(body?.actual_crop_recommendations)
     ? body.actual_crop_recommendations.slice(0, 5).map((entry) => ({
         crop: String(entry?.crop ?? entry?.name ?? ""),
@@ -165,7 +167,7 @@ function journeyAnswer(body) {
     decision: String(body?.status ?? ""),
     provenance: Array.isArray(body?.executed_components)
       ? body.executed_components.join(", ") : null,
-    skipped: Array.isArray(body?.skipped_components) ? body.skipped_components : [],
+    skipped,
     recommendations,
     refusals
   };
@@ -1217,7 +1219,17 @@ export function createBff({
       }
 
       if (route.handler === "journey") {
-        const body = await readBody(req, route.maxBody);
+        const read = await readObject(req, route.maxBody, ["journey", "environment", "scenario",
+          "crop", "stage", "farm", "plot", "soil", "greenhouse_capability",
+          "greenhouse_observations"]);
+        if (read.tooLarge) return send(res, 413, { detail: "the request is larger than this route accepts" });
+        if (read.invalid) return send(res, 400, { detail: read.invalid });
+        if (typeof read.body.journey !== "string" && typeof read.body.environment !== "string") {
+          // Nothing the farm would recognise: refuse here, with no upstream call and no
+          // invented journey.
+          return send(res, 400, { detail: "a journey needs an environment and a scenario" });
+        }
+        const body = Buffer.from(JSON.stringify(read.body), "utf8");
         const result = await upstream(upstreamOrigin, "/api/v1/workflow/evaluate",
           { method: "POST", token, body, contentType: "application/json" });
         if (result.status === 401) return revokedAnswer(res, id);

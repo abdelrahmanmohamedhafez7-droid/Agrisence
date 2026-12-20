@@ -1,0 +1,7 @@
+SIGN IN owner -> 200
+PLOT RECORD -> {"plot":"plot-1","label":"House 1","environment":"greenhouse","revision":1,"characteristics":{"ventilation_capacity_m3_h":18000,"ventilation_type":"ridge","wind_shield_installed":true,"window_area_sqm":42.5}}
+GREENHOUSE plant_selected_crop with the plot's declared structure -> 200 {"environment":"greenhouse","scenario":"plant_selected_crop","decision":"insufficient_data","provenance":"rule1_team_soil_analysis, rule2_team_crop_suitability","skipped":["rule3_control","rule4_irrigation","disease_model","rule5_disease"],"recommendations":[],"refusals":[]}
+OPEN FIELD recommend_crop -> 200 {"environment":"open_field","scenario":"recommend_crop","decision":"insufficient_data","provenance":"rule1_team_soil_analysis, rule2_team_crop_suitability","skipped":["rule3_control","rule4_irrigation","disease_model","rule5_disease"],"recommendations":[],"refusals":[]}
+GREENHOUSE monitor_existing_crop with one indoor reading -> 200 {"environment":"greenhouse","scenario":"monitor_existing_crop","decision":"monitoring_partial_without_image","provenance":"","skipped":["rule1_missing_soil_data","climate_model","rule3","rule4_irrigation_not_requested","disease_model_no_image","rule5_no_prediction"],"recommendations":[],"refusals":[]}
+A body carrying a field the contract forbids -> 400 {"detail":"the request carries no such field: injected"}
+A body with no journey at all -> 400 {"detail":"a journey needs an environment and a scenario"}
