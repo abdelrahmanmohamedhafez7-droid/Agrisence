@@ -89,3 +89,67 @@ NOT YET DONE — the rest of this directive
 - CP05-F (matrix, localization sweep, responsive/theme/navigation polish) is NOT started,
   beyond the status-word coverage already enforced for the journey answer.
 - No consolidated regression run and no consolidated completion packet yet.
+
+PROGRESS AT THIS COMMIT (CP05-E + CP05-B + CP05-F + consolidated browser acceptance)
+-------------------------------------------------------------------------------------
+E  delivered: /reports is a document. Print-first CSS (@page A4, break-inside, repeating
+   thead, chrome hidden), SVG water chart, both windows kept apart, the last journey with its
+   rules, the farm's limits, and six stated non-claims. The PDF is the browser's own print
+   output, so Arabic shaping and bidi are the browser's: report-en.pdf and report-ar.pdf are
+   4 pages each with Noto Sans Arabic embedded in the file. Details: cp05/CP05-E-report.md.
+   src/__tests__/reports.test.tsx (8).
+
+B  delivered: /simulation is an isolated bench in synthetic-lab/bench-1, created through the
+   farm's own routes, running Rule 1, Rule 2, the climate question, a simulated pump cycle,
+   both windows, the camera record and alerts. Every step reports the farm's own status word
+   and stops where the farm stopped. Details: cp05/CP05-B-report.md; screens/09.
+
+F  closed a second time, by running the thing: no endpoints, identifiers or raw JSON on normal
+   pages; unknown statuses stay quoted; scope is resolved and the document says it resolved it.
+
+Defects found by this pass (all fixed here)
+-------------------------------------------
+1. flat vs nested soil contract (Central's finding) -> populated Rule 1; SOIL_REQUIRED guard.
+2. BFF recommendation projection used crop/score; the farm uses crop_id/display_name/final_index.
+3. the report said "the irrigation record could not be read" for an owner's "*" scope -> a plot
+   is resolved and named, and the page says it resolved one.
+4. the water chart disappeared when the farm kept no daily accounting -> it charts the
+   operations on record and the caption names the source.
+5. the pump could be opened but never started: transitions demand evidence.water_source and the
+   BFF never sent it. The route now carries the tank level the grower declared (and refuses
+   when there is none). The lifecycle now runs end to end in the browser.
+6. an open cycle was unrecoverable after a reload -> loadStatus rehydrates the open operation.
+7. "Confirm delivery" answered "delivered water must be a number" for an empty field -> the
+   button is disabled until a figure is recorded.
+
+Consolidated acceptance
+-----------------------
+One real-Chromium pass against a live backend and a live BFF, ten walkthroughs, screenshots and
+two 4-page PDFs: cp05/CP05-consolidated-acceptance.md (matrix + evidence + CP06 launch notes).
+
+Live outcome of the accepted cycle (final-state.json)
+-----------------------------------------------------
+open -> acknowledge -> start -> stop -> confirm(148 ml) all accepted (200), then the farm
+booked the cycle "failed" and the 150 ml as UNCERTAIN: deliveredTodayMl 0, uncertainTodayMl
+150, physicalPumpCommand false. The notebook prints exactly that. A demonstration that ends in
+uncertainty is a correct demonstration.
+
+Regression at this commit
+-------------------------
+npx tsc -b ..................................... clean
+npx vitest run ................................. 96 passed (14 files)
+npm run build .................................. clean
+node --test bff_control / bff_journey .......... 14 + 10 passed
+pytest CP05 suites (previous gate) ............. 56 passed / 5 skipped
+
+Flags unchanged: TERM1_ACCEPTED=FALSE, GATE_SW_ACCEPTED=FALSE, GATE_FULL_ACCEPTED=FALSE,
+PHYSICAL_ENABLEMENT=FALSE. FRQ-SOAK-1..4 open. No merge, no force push, no deployment,
+no physical actuation.
+
+Not claimed
+-----------
+- the bench's climate cycle is not driven by ingested readings (no browser route to ingestion);
+- neither bench window moves: the farm holds for want of a feedback contract, and says so;
+- /reports prints what the farm recorded; where it has nothing, it says so rather than estimate.
+
+CP06 has not been started.

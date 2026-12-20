@@ -475,3 +475,70 @@ button, input, select, textarea { font: inherit; color: inherit; }
 @media (prefers-reduced-motion: reduce) {
   .chip { transition: none; }
 }
+
+/* ------------------------------------------------------------------ CP05-E report */
+/*
+ * The document is written for paper first. Everything here exists so that the browser's own
+ * print engine produces a correct file: an explicit page box, headings that do not split from
+ * their tables, table headers that repeat at the top of every page, and no interactive chrome
+ * printed on top of the record.
+ */
+.report {
+  background: var(--surface, #fff);
+  color: var(--text, #111);
+  border: 1px solid var(--line, #d5dbd2);
+  border-radius: 10px;
+  padding: var(--space-5, 24px);
+  margin-block-start: var(--space-4, 16px);
+}
+.report-head {
+  display: flex;
+  gap: var(--space-4, 16px);
+  justify-content: space-between;
+  align-items: flex-start;
+  border-block-end: 2px solid currentColor;
+  padding-block-end: var(--space-3, 12px);
+}
+.report-meta { margin: 2px 0; color: var(--text-muted, #4a544a); font-size: 0.92em; }
+.report-stamp { max-inline-size: 18rem; text-align: end; }
+.report-section { margin-block-start: var(--space-5, 24px); }
+.report-section > h2 {
+  font-size: 1.05rem;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  border-block-end: 1px solid var(--line, #d5dbd2);
+  padding-block-end: 4px;
+}
+.report-table { inline-size: 100%; border-collapse: collapse; font-size: 0.9em; }
+.report-table th, .report-table td {
+  text-align: start;
+  padding: 6px 8px;
+  border-block-end: 1px solid var(--line, #e3e8e1);
+  vertical-align: top;
+}
+.report-table thead th { background: var(--surface-2, #f3f6f2); font-weight: 600; }
+.report-chart { inline-size: 100%; max-inline-size: 34rem; block-size: auto; }
+.chart-label { font-size: 11px; fill: currentColor; }
+.chart-value { font-size: 11px; fill: currentColor; text-anchor: end; }
+.chart-track { fill: var(--surface-2, #eef2ed); }
+.report-foot { margin-block-start: var(--space-5, 24px); border-block-start: 1px solid var(--line, #d5dbd2);
+  padding-block-start: 6px; font-size: 0.85em; color: var(--text-muted, #4a544a); }
+
+@page { size: A4; margin: 18mm 15mm 20mm; }
+
+@media print {
+  .no-print, .topbar, .shell-sidebar, .nav-item, .skip-link, .seg, .scope-selector { display: none !important; }
+  .shell { display: block; }
+  .main, main { padding: 0 !important; margin: 0 !important; }
+  body, .report { background: #fff !important; color: #111 !important; }
+  .report { border: 0; border-radius: 0; padding: 0; margin: 0; }
+  .report-section { break-inside: avoid; page-break-inside: avoid; }
+  .report-section > h2 { break-after: avoid; page-break-after: avoid; }
+  .report-table thead { display: table-header-group; }
+  .report-table tr, .report-table tfoot { break-inside: avoid; page-break-inside: avoid; }
+  .report-head { break-after: avoid; page-break-after: avoid; }
+  .report-chart { break-inside: avoid; page-break-inside: avoid; }
+  .pill { border: 1px solid #999 !important; background: none !important; }
+  a[href]::after { content: ""; }
+  .row-item { break-inside: avoid; }
+}

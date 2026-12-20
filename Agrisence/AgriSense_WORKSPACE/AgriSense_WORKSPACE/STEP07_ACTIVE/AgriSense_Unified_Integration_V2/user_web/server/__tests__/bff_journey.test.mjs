@@ -126,7 +126,13 @@ const PREPLANTING = {
   ventilation: { device: "ventilation", status: "not_requested",
                  reason: "Ventilation is not evaluated during pre-planting.",
                  executed: false, simulation_only: true, physical_vent_command: false },
-  actual_crop_recommendations: [{ crop: "tomato", score: 0.61 }]
+  actual_crop_recommendations: [
+    { crop_id: "tomato", display_name: "Tomato", rank: 1, final_index: 20.0,
+      status: "partial_assessment",
+      key_reasons: ["1/5 applicable criteria evaluated; 4 criterion/criteria missing."] },
+    { crop_id: "cucumber", display_name: "Cucumber", rank: 2, final_index: 18.5,
+      status: "partial_assessment", key_reasons: [] }
+  ]
 };
 
 async function call(path, body) {
@@ -318,7 +324,16 @@ describe("a pre-planting journey's answer (UX-CP05-D)", () => {
       environment: "open_field", scenario: "plant_selected_crop", crop: "tomato",
       farm: "farm-a", plot: "plot-1"
     });
-    assert.deepEqual(result.body.recommendations, [{ crop: "tomato", score: 0.61 }]);
+    assert.deepEqual(result.body.recommendations.map((entry) => entry.crop),
+                     ["tomato", "cucumber"]);
+    const first = result.body.recommendations[0];
+    assert.equal(first.name, "Tomato");
+    assert.equal(first.rank, 1);
+    // The farm reports an advisory index, not a probability: the number travels as `score`
+    // only because it is the number, and the screen calls it an index.
+    assert.equal(first.score, 20);
+    assert.equal(first.status, "partial_assessment");
+    assert.equal(first.reasons.length, 1);
     const texts = result.body.limits.map((limit) => limit.text);
     assert.ok(texts.some((text) => /not a certified suitability score/.test(text)));
     assert.ok(texts.some((text) => /NOT evaluated/.test(text)));

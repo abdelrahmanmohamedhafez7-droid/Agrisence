@@ -72,12 +72,32 @@ describe("the journey request builder", () => {
       .toThrowError("CROP_REQUIRED");
   });
 
-  it("omits a blank soil value instead of sending zero", () => {
+  it("sends soil in the shape the farm reads, with the moment it was entered", () => {
+    // UX-CP05-E (Central finding): a flat `{ph, nitrogen, …}` was silently ignored by Rule 1,
+    // which answers `insufficient_data` with empty readings while the page shows the numbers.
     const body = declaration("open_field:plant_selected_crop");
-    const soil = body.soil as Record<string, number>;
-    expect(soil.ph).toBe(6.5);
-    expect("phosphorus" in soil).toBe(false);
-    expect("organic_matter" in soil).toBe(false);
+    const soil = body.soil as { timestamp: string; measurements: Record<string, number> };
+    expect(Object.keys(soil).sort()).toEqual(["measurements", "timestamp"]);
+    expect(Number.isNaN(Date.parse(soil.timestamp))).toBe(false);
+    expect(soil.measurements.ph).toBe(6.5);
+    expect(soil.measurements.nitrogen).toBe(40);
+    // Blanks are omitted, not sent as zero.
+    expect("phosphorus" in soil.measurements).toBe(false);
+    expect("organic_matter" in soil.measurements).toBe(false);
+  });
+
+  it("refuses a soil-based journey with no reading at all", () => {
+    expect(() => declaration("open_field:plant_selected_crop", { soil: {} }))
+      .toThrowError("SOIL_REQUIRED");
+  });
+
+  it("carries an outdoor reading only when the grower typed one", () => {
+    const silence = declaration("open_field:recommend_crop");
+    expect(silence.weather).toBeUndefined();
+    const declared = declaration("open_field:recommend_crop", { airTemperatureC: 24.5 });
+    const weather = declared.weather as { air_temperature_c: number; timestamp: string };
+    expect(weather.air_temperature_c).toBe(24.5);
+    expect(Number.isNaN(Date.parse(weather.timestamp))).toBe(false);
   });
 
   it("sends the declared scope on every journey", () => {

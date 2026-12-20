@@ -342,7 +342,8 @@ export type JourneyAnswer = {
   scenario: string;
   environment: string;
   provenance: string | null;
-  recommendations: { crop: string; score: number | null }[];
+  recommendations: { crop: string; name: string | null; rank: number | null;
+    score: number | null; status: string | null; reasons: string[] }[];
   skipped: string[];
   refusals: { code: string; message: string }[];
   climate: ClimateAnswer | null;

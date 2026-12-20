@@ -1,0 +1,150 @@
+[
+  {
+    "step": "signin",
+    "detail": {
+      "url": "http://127.0.0.1:8098/overview",
+      "title": "AgriSense Field Notebook"
+    },
+    "at": "2026-12-20T12:29:45.486Z"
+  },
+  {
+    "step": "journeys.plot",
+    "detail": {
+      "value": "farm-a:plot-2",
+      "label": "Open block — farm-a/plot-2"
+    },
+    "at": "2026-12-20T12:29:47.289Z"
+  },
+  {
+    "step": "journey.open_field",
+    "detail": {
+      "decision": true,
+      "rule1Shown": true,
+      "rule1Populated": true,
+      "recommendations": true,
+      "limitations": true,
+      "noActuation": true
+    },
+    "at": "2026-12-20T12:29:50.308Z"
+  },
+  {
+    "step": "irrigation.stage",
+    "detail": {
+      "value": "vegetative",
+      "label": "Vegetative"
+    },
+    "at": "2026-12-20T12:29:52.203Z"
+  },
+  {
+    "step": "irrigation.medium",
+    "detail": {
+      "value": "mineral_soil",
+      "label": "mineral_soil"
+    },
+    "at": "2026-12-20T12:29:52.217Z"
+  },
+  {
+    "step": "irrigation.advice",
+    "detail": {
+      "decision": "irrigate_recommended",
+      "reasons": true
+    },
+    "at": "2026-12-20T12:29:55.595Z"
+  },
+  {
+    "step": "irrigation.cycle",
+    "detail": {
+      "walked": [
+        "Acknowledge",
+        "Start (simulated)",
+        "Stop (simulated)",
+        "Confirm delivery"
+      ],
+      "states": [],
+      "simulatedFlag": true,
+      "noPhysicalClaim": true,
+      "deliveredOrUncertain": true
+    },
+    "at": "2026-12-20T12:30:03.676Z"
+  },
+  {
+    "step": "ventilation.windowA",
+    "detail": {
+      "reasonsText": "",
+      "rule3": true,
+      "noActuation": true
+    },
+    "at": "2026-12-20T12:30:10.192Z"
+  },
+  {
+    "step": "ventilation.movement",
+    "detail": "the farm held the movement for window A",
+    "at": "2026-12-20T12:30:10.306Z"
+  },
+  {
+    "step": "ventilation.windowA.after",
+    "detail": {
+      "text": []
+    },
+    "at": "2026-12-20T12:30:10.308Z"
+  },
+  {
+    "step": "ventilation.windowB",
+    "detail": {
+      "independent": true,
+      "uninitialized": true
+    },
+    "at": "2026-12-20T12:30:15.275Z"
+  },
+  {
+    "step": "report.en",
+    "detail": {
+      "sections": [
+        "The plot",
+        "Water",
+        "Air",
+        "What this document does not claim"
+      ],
+      "chart": 1,
+      "journeyCarried": true,
+      "limits": true
+    },
+    "at": "2026-12-20T12:30:17.939Z"
+  },
+  {
+    "step": "report.ar",
+    "detail": {
+      "dir": "rtl",
+      "arabic": true,
+      "sections": [
+        "القطعة",
+        "المياه",
+        "الهواء"
+      ]
+    },
+    "at": "2026-12-20T12:30:20.833Z"
+  },
+  {
+    "step": "lab",
+    "detail": {
+      "steps": [
+        "Rule 1 — soil",
+        "Irrigation — evaluation and simulated cycle",
+        "Window a — initialize, evaluate, move",
+        "Window b — initialize, evaluate, move",
+        "Camera",
+        "Alerts"
+      ],
+      "isolation": true,
+      "noActuation": true
+    },
+    "at": "2026-12-20T12:30:39.978Z"
+  },
+  {
+    "step": "responsive.narrow",
+    "detail": {
+      "horizontalOverflowPx": 0
+    },
+    "at": "2026-12-20T12:30:41.705Z"
+  }
+]

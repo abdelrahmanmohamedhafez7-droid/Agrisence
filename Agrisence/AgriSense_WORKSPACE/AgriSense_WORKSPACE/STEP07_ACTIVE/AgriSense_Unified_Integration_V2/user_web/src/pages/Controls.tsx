@@ -250,7 +250,15 @@ export function IrrigationPage() {
   const loadStatus = useCallback(async () => {
     if (!plot) { setStatus(null); return; }
     const result = await api.irrigationStatus({ farm: plot.farm, plot: plot.plot });
-    if (result.state === "ok") setStatus(result.data); else setFailure(result);
+    if (result.state !== "ok") { setFailure(result); return; }
+    setStatus(result.data);
+    // An open cycle outlives this tab. Without rehydrating it the grower can see that a
+    // simulated operation is open but has no control over it — and opening another is refused
+    // as incompatible. So the record's own last operation becomes the operation on screen.
+    const last = result.data.lastOperation;
+    const open = ["command_created", "command_acknowledged", "simulated_running",
+                  "awaiting_confirmation"];
+    if (last && open.includes(last.status ?? "")) setOperation(last);
   }, [plot]);
 
   useEffect(() => { void loadStatus(); }, [loadStatus]);
@@ -289,6 +297,9 @@ export function IrrigationPage() {
     setBusy(true); setFailure(null); setNotice(null);
     const result = await api.irrigationStep({
       farm: plot.farm, plot: plot.plot, operationId: operation.operationId, eventType,
+      // The farm demands fresh water-source evidence before a cycle may start. The only honest
+      // source in this notebook is the tank level the grower declared for this cycle.
+      tankLevelPct: asNumber(form.tankLevel),
       ...(eventType === "confirm" ? { deliveredMl: asNumber(delivered) } : {})
     });
     setBusy(false);
@@ -499,7 +510,8 @@ export function IrrigationPage() {
           <div className="inline" style={{ marginBlockStart: "var(--space-3)" }}>
             <NumberInput id="pump-delivered" label={t("irrigation.step.deliveredLabel")}
                          value={delivered} onChange={setDelivered} step="1" />
-            <Button size="sm" disabled={busy} data-action="pump-confirm"
+            {/* A confirmation without a delivered figure is a claim, not a reading. */}
+            <Button size="sm" disabled={busy || delivered.trim() === ""} data-action="pump-confirm"
                     onClick={() => { void step("confirm"); }}>{t("irrigation.step.confirm")}</Button>
           </div>
           <p className="hint">{t("control.simulationOnly")}</p>

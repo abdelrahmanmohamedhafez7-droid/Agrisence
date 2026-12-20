@@ -512,12 +512,24 @@ function journeyAnswer(body) {
   }
   const skipped = Array.isArray(body?.skipped_components)
     ? body.skipped_components.filter((entry) => typeof entry === "string") : [];
-  const recommendations = Array.isArray(body?.actual_crop_recommendations)
-    ? body.actual_crop_recommendations.slice(0, 5).map((entry) => ({
-        crop: String(entry?.crop ?? entry?.name ?? ""),
-        score: typeof entry?.score === "number" ? entry.score : null
-      })).filter((entry) => entry.crop)
-    : [];
+  // UX-CP05-E: the farm's recommendation entries name the crop `crop_id`, carry a display name,
+  // report the number as `final_index` (an advisory index, not a percentage) and attach the
+  // reasons and limits the ranking stands on. This used to read `entry.crop`/`entry.score`,
+  // both absent, so a list of five real recommendations reached the screen as an empty one.
+  const ranked = Array.isArray(body?.actual_crop_recommendations)
+    ? body.actual_crop_recommendations
+    : Array.isArray(body?.pre_planting?.results?.rule2?.ranked_crops)
+      ? body.pre_planting.results.rule2.ranked_crops : [];
+  const recommendations = ranked.slice(0, 5).map((entry) => ({
+    crop: String(entry?.crop_id ?? entry?.crop ?? entry?.display_name ?? ""),
+    name: typeof entry?.display_name === "string" ? entry.display_name : null,
+    rank: typeof entry?.rank === "number" ? entry.rank : null,
+    score: typeof entry?.final_index === "number" ? entry.final_index
+      : typeof entry?.score === "number" ? entry.score : null,
+    status: typeof entry?.status === "string" ? entry.status : null,
+    reasons: Array.isArray(entry?.key_reasons)
+      ? entry.key_reasons.filter((row) => typeof row === "string").slice(0, 3) : []
+  })).filter((entry) => entry.crop);
   return {
     environment: String(body?.environment ?? ""),
     scenario: String(body?.scenario ?? ""),
@@ -1698,7 +1710,7 @@ export function createBff({
 
   async function handleIrrigationTransition(req, res, session, id) {
     const read = await readObject(req, 4 * 1024, ["farm", "plot", "operationId", "eventType",
-      "deliveredMl", "note"]);
+      "deliveredMl", "tankLevelPct", "note"]);
     if (read.tooLarge) return send(res, 413, { detail: "the request is larger than this route accepts" });
     if (read.invalid) return send(res, 400, { detail: read.invalid });
     const scope = scopeOf(read.body);
@@ -1711,6 +1723,13 @@ export function createBff({
     }
     if (eventType === "confirm") {
       const parsed = numberField(read.body.deliveredMl, "delivered water", { min: 0, max: 1000000 });
+      if (parsed.invalid) return send(res, 422, { detail: parsed.invalid });
+    }
+    if (eventType === "start" || eventType === "stop") {
+      // The farm will not start a cycle without fresh water-source evidence, and the notebook
+      // has exactly one honest source for it: the tank level the grower typed. Missing it is a
+      // refusal to send, not a default of 100%.
+      const parsed = numberField(read.body.tankLevelPct, "tank level", { min: 0, max: 100 });
       if (parsed.invalid) return send(res, 422, { detail: parsed.invalid });
     }
     // The version the transition must fence against is the farm's, read now — never a
@@ -1737,6 +1756,13 @@ export function createBff({
       farm: scope.farm,
       plot: scope.plot
     };
+    if (eventType === "start" || eventType === "stop") {
+      body.evidence = {
+        water_source: { type: "tank", tank: { level_pct: {
+          value: read.body.tankLevelPct, unit: "%", timestamp: new Date().toISOString(),
+          quality: "ok" } } }
+      };
+    }
     if (eventType === "confirm") {
       // The delivery the grower recorded, with the operation's own authorised nominal flow
       // as the feedback figure: the notebook does not invent a measured flow.

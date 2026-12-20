@@ -50,6 +50,8 @@ export type JourneyInputs = Omit<JourneyDeclaration, "greenhouse" | "observation
    * readiness, the six-reading cadence, the model's limits and Rule 3's outcome.
    */
   runClimateCycle?: boolean;
+  /** An outdoor air temperature the grower declares, in °C. Absent, never defaulted. */
+  airTemperatureC?: string | number | null;
 };
 
 export function buildJourneyRequest(declaration: JourneyInputs,
@@ -66,12 +68,27 @@ export function buildJourneyRequest(declaration: JourneyInputs,
   if (declaration.stage) body.stage = declaration.stage;
 
   if (preset.requiresSoil) {
-    const soil: Record<string, number> = {};
+    // UX-CP05-E (Central finding): the workflow's soil object is
+    // `{ timestamp, measurements: { ph, ec, soil_moisture, soil_temperature, ... } }`.
+    // This builder used to send a flat `{ ph, nitrogen, ... }`, which Rule 1 does not read —
+    // the farm answered `insufficient_data` with empty readings while the page showed the
+    // grower's numbers as if they had been used. The nested shape is the contract; a reading
+    // with no time is not a reading, so the block carries the moment it was entered.
+    const measurements: Record<string, number> = {};
     for (const [key, value] of Object.entries(declaration.soil ?? {})) {
       const parsed = numberOrNull(value);
-      if (parsed !== null) soil[key] = parsed;
+      if (parsed !== null) measurements[key] = parsed;
     }
-    body.soil = soil;
+    if (Object.keys(measurements).length === 0) throw new Error("SOIL_REQUIRED");
+    body.soil = { timestamp: new Date().toISOString(), measurements };
+  }
+
+  // One optional outdoor reading, declared by the grower, with the same timestamp rule. It is
+  // the only way a journey here can be weather-scored; without it the farm reports that no
+  // weather was supplied rather than reaching for a provider of its own.
+  const airTemperature = numberOrNull(declaration.airTemperatureC);
+  if (airTemperature !== null) {
+    body.weather = { air_temperature_c: airTemperature, timestamp: new Date().toISOString() };
   }
 
   if (preset.requiresGreenhouse) {

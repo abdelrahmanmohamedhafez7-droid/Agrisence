@@ -9,32 +9,6 @@ import type { AccountView, TeamMemberView } from "../api/contract";
 import { teamRoleKey } from "../i18n/catalogue";
 import { Button, Card, FailurePanel, Field, PageHead, Pill, StatePanel } from "../components/ui";
 
-export function SimulationPage() {
-  const { t } = useI18n();
-  return (
-    <>
-      <PageHead title={t("simulation.title")} lede={t("simulation.lede")} eyebrow={t("nav.group.farm")} />
-      <Card>
-        <StatePanel kind="custom" title={t("simulation.disabled.title")}
-                    body={t("simulation.disabled.body")} tone="unavailable" />
-      </Card>
-    </>
-  );
-}
-
-export function ReportsPage() {
-  const { t } = useI18n();
-  return (
-    <>
-      <PageHead title={t("reports.title")} lede={t("reports.lede")} eyebrow={t("nav.group.account")} />
-      <Card>
-        <StatePanel kind="custom" title={t("reports.unavailable.title")}
-                    body={t("reports.unavailable.body")} tone="unavailable" />
-      </Card>
-    </>
-  );
-}
-
 export function SettingsPage() {
   const { t, locale, setLocale, formatDateTime } = useI18n();
   const { theme, setTheme, reducedMotion, setReducedMotion, systemPrefersReducedMotion } = usePreferences();

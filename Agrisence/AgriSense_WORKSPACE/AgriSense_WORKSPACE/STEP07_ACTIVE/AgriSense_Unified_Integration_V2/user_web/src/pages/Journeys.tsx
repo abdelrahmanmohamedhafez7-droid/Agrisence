@@ -8,20 +8,26 @@ import type { MessageKey } from "../i18n/catalogue";
 import { buildJourneyRequest, presetFor } from "../api/journeys";
 import { useI18n } from "../i18n/I18nProvider";
 import { useSession } from "../state/Session";
+import { rememberJourney } from "../state/lastJourney";
 import { Button, Card, FailurePanel, Field, PageHead, Pill, StatePanel } from "../components/ui";
 
 const STAGES = ["seedling", "vegetative", "flowering", "fruiting", "harvest"] as const;
 
-type SoilState = { ph: string; nitrogen: string; phosphorus: string; potassium: string;
-  organic_matter: string };
+type SoilKey = "ph" | "ec" | "soil_moisture" | "soil_temperature" | "nitrogen"
+  | "phosphorus" | "potassium" | "organic_matter";
 
-const BLANK_SOIL: SoilState = { ph: "", nitrogen: "", phosphorus: "", potassium: "",
-  organic_matter: "" };
+type SoilState = Record<SoilKey, string>;
+
+// The core four are what the farm's Rule 1 completeness is computed from; NPK and organic
+// matter are optional context, and the farm never scores NPK as independent evidence.
+const BLANK_SOIL: SoilState = { ph: "", ec: "", soil_moisture: "", soil_temperature: "",
+  nitrogen: "", phosphorus: "", potassium: "", organic_matter: "" };
 
 const SOIL_LABEL = {
-  ph: "journeys.soil.ph", nitrogen: "journeys.soil.nitrogen",
-  phosphorus: "journeys.soil.phosphorus", potassium: "journeys.soil.potassium",
-  organic_matter: "journeys.soil.organicMatter"
+  ph: "journeys.soil.ph", ec: "journeys.soil.ec",
+  soil_moisture: "journeys.soil.moisture", soil_temperature: "journeys.soil.temperature",
+  nitrogen: "journeys.soil.nitrogen", phosphorus: "journeys.soil.phosphorus",
+  potassium: "journeys.soil.potassium", organic_matter: "journeys.soil.organicMatter"
 } as const;
 
 const GH_NUMBER_FIELDS = [
@@ -404,6 +410,7 @@ export function JourneysPage() {
   const [plotKey, setPlotKey] = useState<string>("");
   const [characteristics, setCharacteristics] = useState<Record<string, string | number | boolean>>({});
   const [observations, setObservations] = useState({ air_temperature_c: "", relative_humidity_pct: "" });
+  const [outdoorTemperature, setOutdoorTemperature] = useState("");
   const [note, setNote] = useState("");
   const [runClimateCycle, setRunClimateCycle] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -476,6 +483,7 @@ export function JourneysPage() {
           ? Object.fromEntries(Object.entries(soil).map(
               ([key, value]) => [key, value === "" ? null : Number(value)]))
           : null,
+        airTemperatureC: outdoorTemperature.trim() === "" ? null : outdoorTemperature,
         greenhouse: preset.requiresGreenhouse ? characteristics : null,
         observations: preset.requiresObservations
           ? {
@@ -490,6 +498,8 @@ export function JourneysPage() {
       const result = await api.evaluateJourney(body);
       if (result.state === "ok") {
         setAnswer(result.data);
+        // The report is a document about an answer that already happened.
+        rememberJourney(result.data);
       } else setFailure(result);
     } catch (error) {
       const code = error instanceof Error ? error.message : "";
@@ -577,12 +587,19 @@ export function JourneysPage() {
             </Field>
           </div>
 
+          <Field id="journey-outdoor-temp" label={t("journeys.outdoor.label")}
+                 hint={t("journeys.outdoor.hint")}>
+            <input id="journey-outdoor-temp" className="input" inputMode="decimal"
+                   value={outdoorTemperature}
+                   onChange={(event) => setOutdoorTemperature(event.target.value)} />
+          </Field>
+
           {preset.requiresSoil ? (
             <div style={{ marginBlockStart: "var(--space-5)" }}>
               <h3>{t("journeys.soil.title")}</h3>
               <p className="card-sub">{t("journeys.soil.body")}</p>
               <div className="form-row" style={{ marginBlockStart: "var(--space-3)" }}>
-                {(["ph", "nitrogen", "phosphorus", "potassium", "organic_matter"] as const).map((key) => (
+                {(["ph", "ec", "soil_moisture", "soil_temperature"] as const).map((key) => (
                   <Field key={key} id={`soil-${key}`} label={t(SOIL_LABEL[key])}>
                     <input id={`soil-${key}`} className="input" inputMode="decimal"
                            value={soil[key]}
@@ -590,6 +607,17 @@ export function JourneysPage() {
                   </Field>
                 ))}
               </div>
+              <p className="hint">{t("journeys.soil.core")}</p>
+              <div className="form-row">
+                {(["nitrogen", "phosphorus", "potassium", "organic_matter"] as const).map((key) => (
+                  <Field key={key} id={`soil-${key}`} label={t(SOIL_LABEL[key])}>
+                    <input id={`soil-${key}`} className="input" inputMode="decimal"
+                           value={soil[key]}
+                           onChange={(event) => setSoil({ ...soil, [key]: event.target.value })} />
+                  </Field>
+                ))}
+              </div>
+              <p className="hint">{t("journeys.soil.optional")}</p>
             </div>
           ) : null}
 
@@ -845,15 +873,24 @@ export function JourneysPage() {
             {answer.recommendations.length ? (
               <div>
                 <p className="eyebrow">{t("journeys.answer.recommendations")}</p>
+                <p className="hint">{t("journeys.answer.scoreNote")}</p>
                 <ul className="list">
                   {answer.recommendations.map((entry) => (
-                    <li key={entry.crop} className="row-item">
+                    <li key={`${entry.rank ?? ""}:${entry.crop}`} className="row-item">
                       <span className="row-main">
-                        <span className="row-title">{cropLabel(entry.crop)}</span>
-                        <span className="row-meta mono">
-                          {entry.score === null ? t("common.unknown")
-                            : t("journeys.answer.score", { score: entry.score.toFixed(2) })}
+                        <span className="row-title">
+                          {entry.rank === null ? "" : `${entry.rank}. `}
+                          {entry.name ?? cropLabel(entry.crop)}
                         </span>
+                        <span className="row-meta mono">
+                          {entry.score === null
+                            ? t("journeys.answer.noIndex")
+                            : t("journeys.answer.score", { score: entry.score.toFixed(1) })}
+                          {entry.status ? ` · ${entry.status}` : ""}
+                        </span>
+                        {entry.reasons.map((reason) => (
+                          <span key={reason} className="row-meta">{reason}</span>
+                        ))}
                       </span>
                     </li>
                   ))}

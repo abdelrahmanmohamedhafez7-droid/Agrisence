@@ -189,6 +189,16 @@ describe("the irrigation page (UX-CP05-C)", () => {
   });
 });
 
+  it("gives the grower control of a cycle that was opened before the page was reloaded", async () => {
+    stub();
+    renderPage("irrigation");
+    // The record's own last operation is open (command_created): the lifecycle controls must
+    // belong to it, otherwise the grower can see an open cycle but can neither finish nor
+    // replace it, and opening another is refused as incompatible.
+    await waitFor(() => expect(screen.queryByText(/Acknowledge/)).toBeTruthy());
+    expect(screen.queryByText(/Start \(simulated\)/)).toBeTruthy();
+  });
+
 describe("the ventilation page (UX-CP05-C)", () => {
   it("asks about one window at a time and keeps the two apart", async () => {
     const calls = stub();
