@@ -1,0 +1,762 @@
+{
+  "generated_at_utc": "2026-12-20T11:31:40.136029+00:00",
+  "farm": "farm-a",
+  "plot": "plot-1",
+  "steps": {
+    "profiles": {
+      "status_code": 200,
+      "body": {
+        "mode": "software_only_simulation",
+        "verified": false,
+        "production_actuation_enabled": false,
+        "profiles": [
+          {
+            "profile_id": "peat_perlite_capacitive_calibrated",
+            "media": "peat_perlite",
+            "method": "capacitive_calibrated",
+            "unit": "%VWC",
+            "start": 35.0,
+            "target": 45.0,
+            "stop": 55.0,
+            "status": "provisional_unverified",
+            "verified": false,
+            "source": "Research placeholder for software simulation; NOT agronomist-verified. Provisional, documented only.",
+            "note": "Provisional simulation estimate for peat_perlite with a calibrated capacitance sensor. Never treat as verified."
+          },
+          {
+            "profile_id": "mineral_soil_capacitive_calibrated",
+            "media": "mineral_soil",
+            "method": "capacitive_calibrated",
+            "unit": "%VWC",
+            "start": 30.0,
+            "target": 40.0,
+            "stop": 50.0,
+            "status": "provisional_unverified",
+            "verified": false,
+            "source": "Research placeholder for software simulation; NOT agronomist-verified. Provisional, documented only.",
+            "note": "Provisional simulation estimate for mineral soil with a calibrated capacitance sensor. Never treat as verified."
+          }
+        ]
+      }
+    },
+    "describe_farm": {
+      "status_code": 200,
+      "body": {
+        "farm": "farm-a",
+        "label": "North field",
+        "timezone": "Africa/Cairo",
+        "revision": 1,
+        "described": true
+      }
+    },
+    "describe_plot": {
+      "status_code": 200,
+      "body": {
+        "farm": "farm-a",
+        "plot": "plot-1",
+        "environment": "greenhouse",
+        "revision": 1
+      }
+    },
+    "enrol_plot_operator": {
+      "status_code": 200,
+      "body": {
+        "user_id": "usr-ce46290eeb12e9f6",
+        "role": "OPERATOR",
+        "farm": "farm-a",
+        "plot": null
+      }
+    },
+    "team": {
+      "status_code": 200,
+      "body": {
+        "count": 1,
+        "scope": {
+          "farm": "farm-a",
+          "plot": "plot-1"
+        }
+      }
+    },
+    "start_crop": {
+      "status_code": 200,
+      "body": {
+        "crop_session_id": "cs_f9a4a15028948822",
+        "farm": "farm-a",
+        "plot": "plot-1",
+        "crop": "tomato",
+        "status": "ACTIVE"
+      }
+    },
+    "crop_profile": {
+      "status_code": 200,
+      "body": {
+        "metadata": {
+          "id": "tomato",
+          "display_name": "Tomato",
+          "scientific_name": "Lycopersicon esculentum",
+          "enabled": true,
+          "category": "vegetable",
+          "lifecycle": "annual",
+          "planting_season": "year-round",
+          "preferred_months": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12
+          ],
+          "supported_regions": [
+            "nile_delta",
+            "upper_egypt",
+            "fayoum",
+            "sinai",
+            "red_sea_coast"
+          ],
+          "frost_sensitive": true,
+          "data_status": "research_supported_unverified"
+        }
+      }
+    },
+    "rule4": {
+      "status_code": 200,
+      "body": {
+        "status": "monitoring_partial_without_image",
+        "executed_components": [
+          "rule4_team_irrigation"
+        ],
+        "skipped_components": [
+          "rule1_missing_soil_data",
+          "climate_model",
+          "rule3",
+          "disease_model_no_image",
+          "rule5_no_prediction"
+        ],
+        "safety": {
+          "actuator_execution_performed": false,
+          "pump_command_sent": false,
+          "automatic_treatment": false,
+          "hardware_connected": false
+        },
+        "rule4_independent": {
+          "rule": "4_irrigation_greenhouse",
+          "status": "needs_adjustment",
+          "reasons": [
+            "Moisture 25.0% VWC is below start threshold 30.0%. Recommended dose is 150.0 ml (estimated 85.7 s), subject to independent controller safety checks.",
+            "Software-only simulation: provisional thresholds; decision is advisory and must never be treated as production or physical actuation."
+          ],
+          "missing": [],
+          "references": [],
+          "details": {
+            "stage_validation": "profile_validated",
+            "threshold_profile_id": "mineral_soil_capacitive_calibrated",
+            "threshold_status": "provisional_simulation",
+            "water_source": {
+              "type": "tank",
+              "mode": "continuous_pct",
+              "level_pct": 80.0,
+              "freshness_seconds": 0.1,
+              "quality": "ok",
+              "source": null
+            },
+            "water_source_status": "available",
+            "crop": "tomato",
+            "stage": "vegetative",
+            "medium": "mineral_soil",
+            "method": "capacitive_calibrated",
+            "environment": "greenhouse",
+            "moisture_vwc_pct": 25.0,
+            "thresholds_pct_vwc": {
+              "start": 30.0,
+              "target": 40.0,
+              "stop": 50.0
+            },
+            "pump_on": false,
+            "requires_external_safety_interlocks": true,
+            "automatic_actuation": false,
+            "decision": "irrigate_recommended",
+            "dose_ml": 150.0,
+            "estimated_run_s": 85.7,
+            "wait_s": 300.0,
+            "irrigating_next": true,
+            "simulated": true,
+            "simulation": "software_only_simulation",
+            "approval_status": "provisional_unverified_not_for_production",
+            "approval_note": "Provisional simulation thresholds are research placeholders and are never production irrigation thresholds. Keep physical actuation disabled.",
+            "simulation_note": "Software-only simulation mode; decisions are advisory and simulated, never physical actions",
+            "simulation_threshold_profile_id": "mineral_soil_capacitive_calibrated",
+            "simulation_source": "Research placeholder for software simulation; NOT agronomist-verified. Provisional, documented only.",
+            "common_irrigation_architecture": "common_simulation_decision_v1"
+          },
+          "data_sources": [
+            "moisture",
+            "water_source:tank"
+          ],
+          "evaluated": true,
+          "pump_command_sent": false,
+          "independent_of_climate_model": true,
+          "farm": "farm-a",
+          "plot": "plot-1",
+          "state_source": "simulation_ledger",
+          "simulation_requested": true,
+          "simulated": true,
+          "environment": "greenhouse",
+          "irrigation_architecture": "common_simulation_decision_v1",
+          "client_state_claim": {
+            "provided": false,
+            "ignored_conflicts": [],
+            "authoritative_state_used": "simulation_ledger"
+          },
+          "idempotent_repeated_calls": true,
+          "simulation_projection": {
+            "resource_key": "v1:[\"farm-a\",\"plot-1\"]",
+            "resource_scope": {
+              "farm": "farm-a",
+              "plot": "plot-1"
+            },
+            "irrigation_day": "2026-12-20",
+            "timezone_name": "UTC",
+            "active_operation_id": null,
+            "active_operation_status": null,
+            "irrigating": false,
+            "active_operation": null,
+            "active_count": 0,
+            "total_operations": 0,
+            "reserved_today_ml": 0.0,
+            "delivered_today_ml": 0.0,
+            "uncertain_today_ml": 0.0,
+            "reserved_lifetime_ml": 0.0,
+            "delivered_lifetime_ml": 0.0,
+            "uncertain_lifetime_ml": 0.0,
+            "daily_used_ml": 0.0,
+            "current_cycle_number": null,
+            "current_cycle_status": null,
+            "cycle_active": false,
+            "closed_cycle_count": 0,
+            "carried_unresolved_uncertainty_ml": 0,
+            "current_cycle_budget_ml": null,
+            "current_cycle_usage_ml": 0.0,
+            "current_cycle_remaining_ml": null,
+            "current_cycle_reserved_ml": 0.0,
+            "current_cycle_delivered_ml": 0.0,
+            "current_cycle_uncertain_ml": 0.0,
+            "cycle_used_ml": 0.0,
+            "lifetime_used_ml": 0.0,
+            "lifetime_reserved_ml": 0.0,
+            "lifetime_delivered_ml": 0.0,
+            "lifetime_uncertain_ml": 0.0,
+            "last_dose_time": null,
+            "last_dose_ml": null,
+            "prev_moisture_vwc_pct": null,
+            "state_basis": "simulation_ledger"
+          },
+          "simulation_projection_note": "Simulated-history projection (active operation, reservation, delivered, uncertain, last dose, previous moisture, cooldown, cycle state). Never written to the production irrigation ledger.",
+          "effective_policy": {
+            "source": "first_operation",
+            "max_daily_ml": 400.0,
+            "max_cycle_ml": 300.0,
+            "max_run_s": 300.0,
+            "nominal_flow_ml_per_min": 105.0,
+            "tolerance_pct": 15.0,
+            "low_tank_pct": 5.0,
+            "tank_max_age_s": 600.0,
+            "wait_s": 300.0,
+            "min_response_pct": 0.5,
+            "active_cycle_budget_ml": null,
+            "carried_unresolved_uncertainty_ml": 0.0
+          },
+          "lifecycle_authorization": {
+            "endpoint": "/api/v1/pump-simulation/operations",
+            "method": "POST",
+            "required_flags": [
+              "simulation",
+              "simulation_confirmed"
+            ],
+            "flags_must_be_true": true,
+            "note": "Decision-only evaluation. The lifecycle operation is NOT created by this response; the caller must explicitly authorize it via POST /api/v1/pump-simulation/operations with the double opt-in (simulation=true and simulation_confirmed=true). The recommendation is advisory; it is never a physical actuation or an execution receipt.",
+            "recommended_dose_ml": 150.0,
+            "wait_s": 300.0
+          },
+          "replay_note": "Evaluate-only; no delivery confirmation is recorded here and no simulation lifecycle operation is created here. To authorize a lifecycle operation, POST to /api/v1/pump-simulation/operations with the software-only simulation double opt-in (simulation=true and simulation_confirmed=true)."
+        }
+      }
+    },
+    "pump_create": {
+      "status_code": 200,
+      "body": {
+        "status": "created",
+        "simulated": true,
+        "physical_pump_command": false,
+        "actuation_enabled": false
+      }
+    },
+    "pump_acknowledge": {
+      "status_code": 200,
+      "body": {
+        "status": "transition_recorded",
+        "simulated": true,
+        "physical_pump_command": false
+      }
+    },
+    "pump_start": {
+      "status_code": 200,
+      "body": {
+        "status": "transition_recorded",
+        "simulated": true,
+        "physical_pump_command": false
+      }
+    },
+    "pump_stop": {
+      "status_code": 200,
+      "body": {
+        "status": "transition_recorded",
+        "simulated": true,
+        "physical_pump_command": false
+      }
+    },
+    "pump_confirm": {
+      "status_code": 200,
+      "body": {
+        "status": "transition_recorded",
+        "simulated": true,
+        "physical_pump_command": false
+      }
+    },
+    "accounting": {
+      "status_code": 200,
+      "body": {
+        "accounting": {
+          "resource_key": "v1:[\"farm-a\",\"plot-1\"]",
+          "resource_scope": {
+            "farm": "farm-a",
+            "plot": "plot-1"
+          },
+          "today": "2026-12-20",
+          "reserved_today_ml": 0.0,
+          "delivered_today_ml": 0.0,
+          "uncertain_today_ml": 150.0,
+          "reserved_lifetime_ml": 0.0,
+          "delivered_lifetime_ml": 0.0,
+          "uncertain_lifetime_ml": 150.0,
+          "intended_reserved_ml": 0.0,
+          "delivered_ml": 0.0,
+          "uncertain_ml": 150.0,
+          "daily_used_ml": 150.0,
+          "current_cycle_number": 1,
+          "current_cycle_status": "active",
+          "current_cycle_budget_ml": 300.0,
+          "current_cycle_usage_ml": 150.0,
+          "current_cycle_remaining_ml": 150.0,
+          "current_cycle_reserved_ml": 0.0,
+          "current_cycle_delivered_ml": 0.0,
+          "current_cycle_uncertain_ml": 150.0,
+          "current_cycle": {
+            "cycle_number": 1,
+            "status": "active",
+            "budget_ml": 300.0,
+            "wait_s": 300.0,
+            "opened_at": "2026-12-20T11:31:40.569777+00:00",
+            "closed_at": null,
+            "completion_reason": null,
+            "unresolved_uncertainty_ml": 0.0,
+            "notes": null
+          },
+          "current_cycle_quantities_ml": 150.0,
+          "lifetime_quantities_ml": 150.0,
+          "lifetime_reserved_ml": 0.0,
+          "lifetime_delivered_ml": 0.0,
+          "lifetime_uncertain_ml": 150.0,
+          "cycle_quantities_ml": 150.0,
+          "lifetime_total_ml": 150.0,
+          "cycle_note": "Current-cycle quantities are scoped to the active persisted cycle; lifetime quantities sum all cycles. Neither is conflated with uncertainty (fail/fail-confirm/timeout) amounts.",
+          "non_terminal_operations": 0,
+          "terminal_operations": 1,
+          "timezone_name": "UTC",
+          "state_basis": "simulation_ledger"
+        },
+        "simulated": true,
+        "physical_pump_command": false,
+        "actuation_enabled": false
+      }
+    },
+    "history": {
+      "status_code": 200,
+      "body": {
+        "count": 1,
+        "simulated": true,
+        "physical_pump_command": false
+      }
+    },
+    "vent_initialize_a": {
+      "status_code": 200,
+      "body": {
+        "status": "initialized",
+        "state": {
+          "resource_key": "vent_v1:[\"farm-a\",\"plot-1\",\"a\"]",
+          "farm": "farm-a",
+          "plot": "plot-1",
+          "reported_state": "closed",
+          "reported_quality": "ok",
+          "initialization_timestamp": "2026-12-20T11:31:40.668745+00:00",
+          "state_version": 1,
+          "policy_identity": null,
+          "duplicate": false,
+          "event_recorded": {
+            "duplicate": false,
+            "note": "initialization recorded"
+          }
+        },
+        "simulated": true,
+        "physical_vent_command": false
+      }
+    },
+    "vent_evaluate_a": {
+      "status_code": 200,
+      "body": {
+        "status": "evaluated",
+        "decision": {
+          "schema_version": "1.0.0",
+          "controller_version": "1.0.0",
+          "resource_key": "vent_v1:[\"farm-a\",\"plot-1\",\"a\"]",
+          "scope": {
+            "farm": "farm-a",
+            "plot": "plot-1",
+            "window": "a"
+          },
+          "crop": "tomato",
+          "stage": "vegetative",
+          "environment": "greenhouse",
+          "vent_id": "vent",
+          "control_enabled": false,
+          "simulation": true,
+          "simulation_confirmed": true,
+          "simulation_confirmed_note": "read-only acknowledgment of the simulation lane; not a mutation authorization or a caller double opt-in",
+          "reference_now": "2026-12-20T11:31:40.680297+00:00",
+          "rule3_assessment": "frozen_registry_rule3",
+          "rule3_status": "insufficient_data",
+          "rule3_missing": [
+            "light",
+            "co2"
+          ],
+          "rule3_reasons": [
+            "Crop greenhouse thresholds are provisional/unverified; environment assessment is advisory, not a verified agronomic verdict.",
+            "temp is high (30.5; target 24\u201329 \u00b0C)",
+            "PPFD time series is missing; Lux cannot substitute for PPFD.",
+            "CO2: reading is missing or is not a Reading object"
+          ],
+          "rule3_targets": {
+            "t": [
+              24,
+              29
+            ],
+            "rh": [
+              60,
+              80
+            ]
+          },
+          "rule3_factors": {
+            "temp": "high",
+            "rh": "ok",
+            "light": "insufficient",
+            "co2": "insufficient",
+            "soil": "not_assessed"
+          },
+          "rule3_forecast": {
+            "ignored": "forecast is missing"
+          },
+          "humidity_demand": false,
+          "temperature_demand": false,
+          "advisory_recommendation": null,
+          "hold": false,
+          "active_ventilation_reasons": [],
+          "hysteresis": {
+            "band_c": 2.0,
+            "in_band": false,
+            "boundary": null,
+            "humidity_release_band_points": 5.0,
+            "humidity_in_band": false
+          },
+          "dwell_transition": {
+            "min_open_dwell_s": 300.0,
+            "min_closed_dwell_s": 300.0,
+            "min_transition_interval_s": 120.0,
+            "anti_chatter_interval_s": 30.0,
+            "last_transition_elapsed_s": 0.011552,
+            "last_command_attempt_elapsed_s": null,
+            "initialization_confirmed": true,
+            "missing_transition_history": false,
+            "blocked_reason": "minimum closed dwell not met (elapsed 0.0s < 300s); minimum transition interval not met (elapsed 0.0s < 120s); anti-chatter interval not met (elapsed 0.0s < 30s)"
+          },
+          "missing": [
+            "indoor_temperature",
+            "indoor_humidity",
+            "outdoor_temperature",
+            "outdoor_humidity",
+            "measurements"
+          ],
+          "measurement_safety": {
+            "indoor": {
+              "temp_ok": false,
+              "rh_ok": false,
+              "temp_value_c": null,
+              "rh_value_pct": null,
+              "temp_provenance": "notebook_simulation",
+              "rh_provenance": "notebook_simulation"
+            },
+            "outdoor": {
+              "temp_present": true,
+              "rh_present": true,
+              "temp_ok": false,
+              "rh_ok": false,
+              "temp_value_c": null,
+              "rh_value_pct": null
+            },
+            "weather_safety": {
+              "provided": true,
+              "provenance": null,
+              "hazard_state": null,
+              "quality": null,
+              "timestamp": null,
+              "scope_match": null,
+              "rain_mm": null,
+              "wind_speed_m_s": null,
+              "age_s": null,
+              "verified_safe": false,
+              "eligible_for_movement": false,
+              "synthetic": false,
+              "synthetic_fixture": false,
+              "reason": "weather safety provenance is missing or invalid"
+            }
+          },
+          "safety_gating": {
+            "temperature_interior": false,
+            "humidity_interior": false,
+            "outdoor_temp": false,
+            "outdoor_rh": false,
+            "weather_safety_verified": false,
+            "weather_movement_eligibility": false,
+            "forecast_available": false,
+            "transition_history_available": true,
+            "provisional_force_from_rule3": true
+          },
+          "forecast": {
+            "available": false,
+            "note": "forecast was not provided",
+            "temp_10m": null,
+            "rh_10m": null,
+            "early_warning_only": true,
+            "never_overrides_measured_conditions": true
+          },
+          "humidity_diagnostics": {
+            "inside_humidity_ratio_gkg": null,
+            "outside_humidity_ratio_gkg": null,
+            "delta_gkg": null,
+            "min_delta_gkg": 0.5,
+            "approximation": "buck-like saturation estimate (Rule 3-consistent); not calibrated"
+          },
+          "current_reported_state": {
+            "reported_state": "closed",
+            "reported_quality": "ok",
+            "last_transition_at": "2026-12-20T11:31:40.668745+00:00",
+            "initialization_confirmed": true,
+            "active_command": null,
+            "active_operations": [],
+            "awaiting_reconciliation": false,
+            "active_command_stale": false,
+            "last_command_attempt_at": null,
+            "active_ventilation_reasons": null,
+            "state_age_s": null
+          },
+          "active_command": null,
+          "estimated_position_state": "closed",
+          "position_trusted": true,
+          "trusted_current_position": "closed",
+          "historical_reported_position": "closed",
+          "position_distinction": "trusted_current_position",
+          "no_physical_commands": true,
+          "unsafe": true,
+          "safe_to_move": false,
+          "assessment_status": "insufficient_data",
+          "desired_state": null,
+          "desired_state_status": "unavailable",
+          "status": "blocked",
+          "proposed_movement": null,
+          "reasons": [
+            "indoor temperature: temp: provenance 'notebook_simulation' is not an explicitly labeled simulation context",
+            "indoor humidity: rh: provenance 'notebook_simulation' is not an explicitly labeled simulation context",
+            "outdoor temperature: temp: provenance 'notebook_simulation' is not an explicitly labeled simulation context",
+            "outdoor humidity: rh: provenance 'notebook_simulation' is not an explicitly labeled simulation context",
+            "missing or invalid indoor temperature/humidity evidence"
+          ],
+          "safety_blocked": true,
+          "safety_reasons": [
+            "indoor temperature evidence invalid (validity/freshness/quality): temp: provenance 'notebook_simulation' is not an explicitly labeled simulation context",
+            "indoor humidity evidence invalid (validity/freshness/quality): rh: provenance 'notebook_simulation' is not an explicitly labeled simulation context",
+            "outdoor temperature evidence invalid (validity/freshness/quality): temp: provenance 'notebook_simulation' is not an explicitly labeled simulation context",
+            "outdoor humidity evidence invalid (validity/freshness/quality): rh: provenance 'notebook_simulation' is not an explicitly labeled simulation context",
+            "weather safety is not eligible: weather safety provenance is missing or invalid",
+            "minimum closed dwell not met (elapsed 0.0s < 300s); minimum transition interval not met (elapsed 0.0s < 120s); anti-chatter interval not met (elapsed 0.0s < 30s)",
+            "indoor safety evidence or required Rule 3 factor is missing or invalid",
+            "outdoor temperature and humidity evidence must both be valid and fresh",
+            "weather is adverse or unknown: weather safety provenance is missing or invalid"
+          ],
+          "policy": {
+            "version": "1.0.0",
+            "provisional": true,
+            "open_temperature_c": 29.0,
+            "close_temperature_c": 24.0,
+            "hysteresis_band_c": 2.0,
+            "timing": {
+              "acknowledgment_deadline_s": 30.0,
+              "movement_deadline_s": 120.0,
+              "result_deadline_s": 300.0,
+              "min_open_dwell_s": 300.0,
+              "min_closed_dwell_s": 300.0,
+              "min_transition_interval_s": 120.0,
+              "anti_chatter_interval_s": 30.0
+            }
+          },
+          "hazard_assessment": {
+            "status": "blocked",
+            "protective_requirements": [],
+            "conflicting_requirements": false,
+            "preferred_protective_position": null,
+            "authorized_movement": null,
+            "confirmed_reported_position": "closed",
+            "historical_reported_position": "closed",
+            "position_distinction": "trusted_current_position",
+            "weather_state": "unknown",
+            "reasons": [
+              "indoor safety evidence or required Rule 3 factor is missing or invalid",
+              "outdoor temperature and humidity evidence must both be valid and fresh",
+              "weather is adverse or unknown: weather safety provenance is missing or invalid",
+              "indoor temperature evidence invalid (validity/freshness/quality): temp: provenance 'notebook_simulation' is not an explicitly labeled simulation context",
+              "indoor humidity evidence invalid (validity/freshness/quality): rh: provenance 'notebook_simulation' is not an explicitly labeled simulation context",
+              "outdoor temperature evidence invalid (validity/freshness/quality): temp: provenance 'notebook_simulation' is not an explicitly labeled simulation context",
+              "outdoor humidity evidence invalid (validity/freshness/quality): rh: provenance 'notebook_simulation' is not an explicitly labeled simulation context",
+              "weather safety is not eligible: weather safety provenance is missing or invalid",
+              "minimum closed dwell not met (elapsed 0.0s < 300s); minimum transition interval not met (elapsed 0.0s < 120s); anti-chatter interval not met (elapsed 0.0s < 30s)"
+            ],
+            "movement_gate_reasons": [
+              "indoor safety evidence or required Rule 3 factor is missing or invalid",
+              "outdoor temperature and humidity evidence must both be valid and fresh",
+              "weather is adverse or unknown: weather safety provenance is missing or invalid"
+            ],
+            "controller_proposed_movement": null,
+            "simulation_only": true,
+            "control_enabled": false,
+            "hardware_actuated": false
+          },
+          "preferred_protective_position": null,
+          "confirmed_reported_position": "closed",
+          "authorized_movement": null
+        },
+        "fault_assessment": {
+          "group": false,
+          "window": "a",
+          "issues": [],
+          "confirmed_simulated_position": "closed",
+          "historical_reported_position": "closed",
+          "feedback_status": "no_current_feedback_contract",
+          "feedback_freshness": "not_established",
+          "fault_history_resolution": "not_assessed",
+          "communication_status": "unavailable",
+          "communication_loss_confirmed": null,
+          "suspected_actuator_jam": "unknown",
+          "physical_fault_confirmed": null,
+          "movement_may_still_be_in_progress": null,
+          "awaiting_reconciliation": false,
+          "recovery_requirements": [
+            "obtain authoritative communication evidence; none is available"
+          ],
+          "automatic_retry_allowed": false,
+          "active_operations": [],
+          "last_terminal_operation": null,
+          "farm": "farm-a",
+          "plot": "plot-1",
+          "assessed_at": "2026-12-20T11:31:40.680297+00:00",
+          "simulation_only": true,
+          "control_enabled": false,
+          "hardware_actuated": false
+        },
+        "simulated": true,
+        "physical_vent_command": false
+      }
+    },
+    "vent_state_b": {
+      "status_code": 200,
+      "body": {
+        "state": {
+          "resource_key": "vent_v1:[\"farm-a\",\"plot-1\",\"b\"]",
+          "farm": "farm-a",
+          "plot": "plot-1",
+          "window": "b",
+          "state": "uninitialized",
+          "reported_state": "unknown",
+          "reported_quality": "unknown",
+          "last_confirmed_reported_state": null,
+          "initialization_confirmed": false,
+          "initialization_timestamp": null,
+          "last_confirmed_transition_at": null,
+          "last_command_attempt_at": null,
+          "desired_state": null,
+          "active_command": null,
+          "active_command_stale": false,
+          "awaiting_reconciliation": false,
+          "position_trusted": false,
+          "position_unknown_pending_reconciliation": false,
+          "active_ventilation_reasons": null,
+          "state_version": 0,
+          "policy_identity": null,
+          "active_operations": [],
+          "last_terminal_operation": null,
+          "initialization_evidence": null,
+          "legacy_reconciliation_pending": false,
+          "legacy_blocked_operations": [],
+          "manual_override": null
+        },
+        "simulated": true,
+        "physical_vent_command": false
+      }
+    }
+  },
+  "plot_record": {
+    "environment": "greenhouse",
+    "crop": "tomato",
+    "allowed_media": [
+      "mineral_soil",
+      "peat",
+      "peat_perlite",
+      "perlite",
+      "coco",
+      "rockwool"
+    ],
+    "moisture": [
+      "capacitance_generic",
+      "capacitance_calibrated",
+      "gravimetric"
+    ]
+  },
+  "checks": {
+    "rule4_evaluated": true,
+    "rule4_decision": "irrigate_recommended",
+    "rule4_pump_command_sent": false,
+    "rule4_profile": "mineral_soil_capacitive_calibrated",
+    "pump_created": "created",
+    "pump_confirm_status": 200,
+    "delivered_today_ml": 0.0,
+    "uncertain_today_ml": 150.0,
+    "daily_used_ml": 150.0,
+    "physical_pump_command": false,
+    "vent_rule3_status": "insufficient_data",
+    "vent_advisory": null,
+    "window_b_state": "uninitialized",
+    "window_b_position_trusted": false
+  }
+}

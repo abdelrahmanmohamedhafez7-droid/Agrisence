@@ -1,0 +1,65 @@
+UX-CP05 PACKET — the field notebook becomes the farm's own instrument
+=====================================================================
+Authorization: GC_M4_B05_UX_CP05_AUTHORIZATION_01  (+ CP05-A, + CP05-C)
+Branch: arena/92fe256e-agrisense   (local work branch: arena/92fe256e-agrisence)
+
+Commits
+-------
+12b8a685  UX-CP05-C: the irrigation and ventilation pages, on the simulation lane
+b48faaaa  UX-CP05-A: create accounts through the farm's own authority
+da852028  UX-CP05 P0: execute the pinned model, return the original record, read the plot
+8746ab36  UX-CP04 (previously published tip)
+
+What each slice settled
+-----------------------
+P0. The pinned model actually executes and the capture returns the record that was
+    analysed (not a fresh one), direct analysis is admitted through the capture-read
+    permission, and the screen's crop/environment come from the plot's own records.
+    services/g03/pin.py; stable_identity / crop_revalidator / upload_capture /
+    direct_analysis rewritten; Session.tsx and Shell.tsx corrected; test_g03_cp05_pins.py
+    and test_ux_cp05_environment.py added.
+
+A.  Accounts are created through the farm's own authority (identity.team() +
+    api_scope.list_team + GET /users), with the role wording resolved in both languages,
+    and the Settings card reporting the farm's real team instead of a placeholder.
+    tests/g01/test_ux_cp05_team.py (5), server/__tests__/bff_team.test.mjs (8),
+    src/__tests__/settings-team.test.tsx (3).
+
+C.  The two control pages, on the software-only lane; see cp05/CP05-C-report.md and
+    cp05/control-evidence.json (produced by cp05/run_control_evidence.py).
+
+Gates at 12b8a685
+-----------------
+pytest tests/r1 g01 g03 g04 g02 + M3 D/E + F02 callers ....... 960 passed, 31 skipped
+tests/g01/test_ux_cp05_control_routes.py + route_coverage ..... 20 passed
+node --test: bff 70, bff_boundary 29, observations 17,
+             bff_team 8, bff_control 14 ....................... all pass
+npx vitest run ............................................... 73 passed (11 files)
+npx tsc -b ; npm run build ................................... clean
+
+Live numbers (real backend, BFF's call order)
+---------------------------------------------
+Rule 4, tomato/greenhouse, 25.0 %VWC -> irrigate_recommended, profile
+mineral_soil_capacitive_calibrated, pump_command_sent false.
+Simulated cycle create->ack->start->stop->confirm: all 200, physical_pump_command false.
+Accounting after: delivered_today 0.0 ml, uncertain_today 150.0 ml, daily_used 150.0 ml.
+Rule 3, window A (initialized closed): insufficient_data, advisory null, no vent command.
+Window B: uninitialized, position_trusted false.
+
+Owed / not claimed
+------------------
+- No Chromium screenshot pass for the two control pages in this slice. Their behaviour is
+  covered by src/__tests__/control.test.tsx against a BFF-shaped stub; a screenshot pass
+  is owed with CP05-D. (The CP04 screenshots in ./screenshots/ are unchanged.)
+- Nothing on these pages moves water or air; every mutation is the software-only lane and
+  carries the farm's own physical_*_command:false.
+- Flags unchanged: TERM1_ACCEPTED=FALSE, GATE_SW_ACCEPTED=FALSE, GATE_FULL_ACCEPTED=FALSE,
+  PHYSICAL_ENABLEMENT=FALSE. FRQ-SOAK-1..4 open.
+
+Remaining in the authorised chain
+---------------------------------
+D  six journeys — journeyAnswer must project rule4_independent and ventilation.
+E  PDF reports, in-house Arabic shaping and bidi (no PDF stack available).
+B  Simulation Lab.
+F  UX cleanup.
+CP06 not started.

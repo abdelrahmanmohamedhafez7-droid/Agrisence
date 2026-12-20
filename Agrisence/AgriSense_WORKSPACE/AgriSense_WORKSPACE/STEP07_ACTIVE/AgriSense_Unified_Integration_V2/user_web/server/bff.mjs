@@ -1472,7 +1472,22 @@ export function createBff({
       farm: scope.farm,
       plot: scope.plot
     };
-    if (eventType === "confirm") body.evidence = { delivered_ml: read.body.deliveredMl };
+    if (eventType === "confirm") {
+      // The delivery the grower recorded, with the operation's own authorised nominal flow
+      // as the feedback figure: the notebook does not invent a measured flow.
+      const flow = current.json.operation.nominal_flow_ml_per_min;
+      // `quality: "ok"` is the farm's required declaration that this recorded delivery
+      // is trustworthy; the grower's recorded amount is not silently promoted without it.
+      body.evidence = {
+        delivered_ml: read.body.deliveredMl, quality: "ok",
+        // The moment this process recorded the delivery, not a time the page chose.
+        timestamp: new Date().toISOString(),
+        // The farm refuses a delivery that claims a calibration it does not have. This lane
+        // is a fixture, and says so rather than borrowing the pump's credibility.
+        calibration_provenance: "synthetic_fixture", synthetic: true
+      };
+      if (finite(flow)) body.evidence.flow_ml_per_min = flow;
+    }
     const result = await upstream(upstreamOrigin,
       `/api/v1/pump-simulation/operations/${encodeURIComponent(operationId)}/transitions`, {
         method: "POST", token: session.token,
