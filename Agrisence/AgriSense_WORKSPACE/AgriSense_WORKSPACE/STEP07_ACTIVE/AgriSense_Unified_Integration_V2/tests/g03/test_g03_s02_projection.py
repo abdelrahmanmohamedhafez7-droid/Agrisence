@@ -22,8 +22,10 @@ from services.g03 import projection as P
 from services.g03.census import OperationCensus
 from services.g03.constants import (EXECUTION_SYNTHETIC, OP_G03_OBJECT_READ, OP_G03_STATE_READ)
 from services.g03.errors import G03Unavailable
-from services.g03.model import SyntheticFixturePredictor
+from services.g03.model import SyntheticFixturePredictor, load_approved_pin
 from tests.g03 import _support as S
+
+REPO_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 
 @pytest.fixture()
@@ -74,8 +76,10 @@ def test_the_projection_distinguishes_every_state_of_one_capture(world, tmp_path
     assert published["label_visible"] is (
         published["stage"] == P.STAGE_RESULT_AVAILABLE)
     if published["stage"] == P.STAGE_RESULT_AVAILABLE:
-        assert published["result"]["label"] in lifecycle.pin.classes
-        assert published["result"]["model_version"] == lifecycle.pin.version
+        assert published["result"]["label"] in load_approved_pin(
+        REPO_ROOT, crop="cucumber").classes
+        assert published["result"]["model_version"] == load_approved_pin(
+            REPO_ROOT, crop="cucumber").version
         assert published["result"]["release_status"] == \
             "development_only_external_validation_pending"
         assert published["result"]["model_qualification_claimed"] is False
@@ -88,7 +92,7 @@ def test_an_unavailable_capture_is_projected_as_unavailable_with_its_reason(worl
     lifecycle.ingest(binding=world["binding"], raw_bytes=S.jpeg_bytes())
     lifecycle._approved_runtime = None          # drop the cache opened during ingest
 
-    def no_runtime(root):
+    def no_runtime(root, *, crop=None):
         raise G03Unavailable("approved runtime withheld by the projection control")
 
     import services.g03.lifecycle as lifecycle_module

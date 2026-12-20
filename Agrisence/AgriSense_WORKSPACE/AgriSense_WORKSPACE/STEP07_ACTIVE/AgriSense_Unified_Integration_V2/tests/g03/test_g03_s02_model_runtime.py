@@ -45,7 +45,7 @@ def _copy_model_tree(tmp_path) -> str:
 
 
 def _package_path(root: str) -> str:
-    load_approved_pin(root)                              # the pin must resolve
+    load_approved_pin(root, crop="cucumber")                              # the pin must resolve
     return os.path.join(root, "models", "cucumber", "v1")
 
 
@@ -60,7 +60,7 @@ def _registry_entry(root: str) -> dict:
 # 1. the registry, the manifest and the class map actually correspond
 # --------------------------------------------------------------------------- #
 def test_the_pinned_package_manifest_covers_every_artifact_it_claims():
-    pin = load_approved_pin(REPO_ROOT)
+    pin = load_approved_pin(REPO_ROOT, crop="cucumber")
     directory = _package_path(REPO_ROOT)
     manifest = package_manifest(directory)
     entry = _registry_entry(REPO_ROOT)
@@ -80,7 +80,7 @@ def test_the_pinned_package_manifest_covers_every_artifact_it_claims():
 
 
 def test_the_class_map_is_the_registry_class_set_and_is_frozen_for_reserved_test():
-    pin = load_approved_pin(REPO_ROOT)
+    pin = load_approved_pin(REPO_ROOT, crop="cucumber")
     directory = _package_path(REPO_ROOT)
     mapping = class_mapping(directory, pin)
     assert mapping["classes"] == list(pin.classes)
@@ -105,7 +105,7 @@ def test_a_tampered_weight_file_is_refused_rather_than_scored(tmp_path):
         handle.seek(64)
         handle.write(bytes([original[0] ^ 0xFF]))
     with pytest.raises(G03Refused) as refused:
-        ApprovedModelRuntime.open(root)
+        ApprovedModelRuntime.open(root, crop="cucumber")
     detail = (refused.value.detail or "").lower()
     assert "digest" in detail or "manifest" in detail or "correspond" in detail, detail
 
@@ -120,12 +120,12 @@ def test_a_reordered_class_map_is_refused_rather_than_reindexed(tmp_path):
     policy["classifier"]["classes"] = list(reversed(policy["classifier"]["classes"]))
     with open(path, "w", encoding="utf-8") as handle:
         json.dump(policy, handle)
-    pin = load_approved_pin(root)
+    pin = load_approved_pin(root, crop="cucumber")
     with pytest.raises(G03Refused) as refused:
         class_mapping(directory, pin)
     assert "disagree" in (refused.value.detail or "").lower()
     with pytest.raises(G03Refused):
-        ApprovedModelRuntime.open(root)
+        ApprovedModelRuntime.open(root, crop="cucumber")
 
 
 # --------------------------------------------------------------------------- #
@@ -155,9 +155,9 @@ def test_an_operational_prediction_carries_the_exact_image_and_runtime_identity(
                            byte_store=lifecycle.bytes)
     assert prediction["image_sha256"] == hashlib.sha256(stored).hexdigest()
     assert prediction["image_sha256"] == result["image"]["bytes_sha256"]
-    assert prediction["label"] in load_approved_pin(REPO_ROOT).classes
+    assert prediction["label"] in load_approved_pin(REPO_ROOT, crop="cucumber").classes
     provenance = payload["prediction_provenance"]
-    assert provenance["model_version"] == load_approved_pin(REPO_ROOT).version
+    assert provenance["model_version"] == load_approved_pin(REPO_ROOT, crop="cucumber").version
     assert provenance["policy_sha256"] and provenance["class_map_sha256"]
     assert provenance["package_manifest_sha256"]
     assert provenance["runtime"]["python"] and provenance["runtime"]["device"]
@@ -174,8 +174,8 @@ def test_an_operational_prediction_carries_the_exact_image_and_runtime_identity(
 
 def test_scoring_different_bytes_yields_a_different_image_digest(world, tmp_path):
     lifecycle = S.lifecycle(world, tmp_path)
-    pin = load_approved_pin(REPO_ROOT)
-    runtime = ApprovedModelRuntime.open(REPO_ROOT)
+    pin = load_approved_pin(REPO_ROOT, crop="cucumber")
+    runtime = ApprovedModelRuntime.open(REPO_ROOT, crop="cucumber")
     first = runtime.predict(image_bytes=S.jpeg_bytes(noise=3), pin=pin)
     second = runtime.predict(image_bytes=S.jpeg_bytes(noise=5), pin=pin)
     assert first["image_sha256"] != second["image_sha256"]
@@ -192,7 +192,7 @@ def test_scoring_different_bytes_yields_a_different_image_digest(world, tmp_path
 # 4. the runtime identity is reported, including where it deviates from the pin
 # --------------------------------------------------------------------------- #
 def test_the_runtime_identity_reports_its_own_deviations(world, tmp_path):
-    pin = load_approved_pin(REPO_ROOT)
+    pin = load_approved_pin(REPO_ROOT, crop="cucumber")
     directory = _package_path(REPO_ROOT)
     identity = model_runtime_identity(directory)
     assert identity["python"] and identity["implementation"] and identity["platform"]
@@ -239,7 +239,7 @@ def test_an_absent_runtime_produces_unavailability_and_claims_no_qualification(w
     lifecycle.predictor = None
     lifecycle.require_actual_prediction = True
 
-    def no_runtime(root):
+    def no_runtime(root, *, crop=None):
         raise G03Unavailable("approved runtime deliberately withheld by the control")
 
     import services.g03.lifecycle as lifecycle_module

@@ -1,0 +1,1 @@
+{"scheduleId":"camera-capture:farm-a:plot-1","revision":2,"intervalMinutes":1,"note":"a schedule produces a capture *request*. It does not capture anything itself."}

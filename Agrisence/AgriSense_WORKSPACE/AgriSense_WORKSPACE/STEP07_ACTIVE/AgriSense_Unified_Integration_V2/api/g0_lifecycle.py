@@ -87,6 +87,59 @@ def _g03_state_root(root: str) -> str:
 _CAMERA: dict[str, object] = {}
 
 
+def _registry_crops() -> list:
+    """The crops the model registry actually pins, read from the registry itself."""
+    import json
+    import os as _os
+
+    root = _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__)))
+    try:
+        with open(_os.path.join(root, "model_registry.json"), "rb") as handle:
+            registry = json.loads(handle.read().decode("utf-8"))
+    except OSError:
+        return []
+    return sorted((registry.get("models") or {}).keys())
+
+
+def _approved_pin_facts() -> dict:
+    """Every crop whose pin actually reads, so a broken pin becomes a refusal, not a crash."""
+    facts = {}
+    for crop in _registry_crops():
+        try:
+            facts[crop] = _pin_facts(crop)
+        except Exception:                              # noqa: BLE001 - reported by resolve()
+            continue
+    return facts
+
+
+def _pin_facts(crop: str) -> dict:
+    """The pin facts a crop binding records, or nothing when the crop is not approved."""
+    from services.g03.model import load_approved_pin
+
+    root = __import__("os").path.dirname(__import__("os").path.dirname(
+        __import__("os").path.abspath(__file__)))
+    pin = load_approved_pin(root, crop=crop)
+    return {"version": pin.version, "adapter_type": pin.adapter_type,
+            "implementation": _implementation_for(crop),
+            "weights_sha256": pin.weights_sha256, "registry_sha256": pin.registry_sha256,
+            "classes_sha256": pin.classes_sha256, "confidence_unit": pin.confidence_unit,
+            "release_status": pin.release_status}
+
+
+def _implementation_for(crop: str) -> str | None:
+    import json
+    import os as _os
+
+    root = _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__)))
+    with open(_os.path.join(root, "model_registry.json"), "rb") as handle:
+        registry = json.loads(handle.read().decode("utf-8"))
+    versions = (registry.get("models") or {}).get(crop) or {}
+    active = (registry.get("active") or {}).get(crop)
+    entry = versions.get(str(active)) if active is not None else (
+        next(iter(versions.values())) if len(versions) == 1 else None)
+    return (entry or {}).get("implementation")
+
+
 def _camera_lifecycle(root: str):
     """One lifecycle per allocation root: it holds no state, the store is the state."""
     lifecycle = _CAMERA.get(root)
@@ -172,23 +225,63 @@ def _g01_authority():
     return G01Authority(authority_db)
 
 
-def _allocation_scope(crop_id: str | None, device_id: str | None):
+#: What an allocation says when its scope declares no active growing season. It is not a crop
+#: name and must never be read as one; capture facts are attributed from their own binding.
+ALLOCATION_CROP_UNRESOLVED = "unresolved"
+
+
+def _scope_crop(actor, farm: str | None, plot: str | None,
+                crop_id: str | None = None) -> dict | None:
+    """The crop this scope is growing, from the authoritative crop session — never a default.
+
+    F-02. This route used to label every producer fact ``tomato`` because nobody had said
+    otherwise. Now the label comes from G01's own crop sessions for the scope the caller named;
+    when the scope declares no active crop, the caller is told so instead of being handed an
+    allocation for a crop nobody planted.
+    """
+    from services.g03.crop_binding import resolve_crop_only
+
+    if not farm:
+        # Nothing names a scope, so there is no crop to read -- and none is assumed.
+        return None
+    try:
+        return resolve_crop_only(sessions=_g01_authority().crop_sessions(actor),
+                                 farm=farm, plot=plot, requested_crop=crop_id)
+    except Exception as exc:                            # noqa: BLE001 - the service's own refusal
+        if str(getattr(exc, "code", "") or "") in ("CROP_IDENTITY_ABSENT",
+                                                   "CROP_SESSION_NOT_ACTIVE") \
+                and crop_id is None:
+            # The scope simply declares no growing season. G04 records the absence explicitly
+            # (`ALLOCATION_CROP_UNRESOLVED`) instead of borrowing a neighbour's crop; a
+            # *declared* crop that disagrees with the season is still refused below.
+            return None
+        raise _refuse(exc, prefix="g04-scope") from exc
+
+
+def _allocation_scope(crop_id: str | None, device_id: str | None, *, farm=None, plot=None,
+                      actor=None, resolved_crop: str | None = None):
     from services.g04.facts import AllocationScope
 
-    return AllocationScope(tenant_id=_tenant(),
-                           crop_id=(crop_id or os.environ.get("AGRISENSE_CAPTURE_CROP")
-                                    or "tomato").strip(),
+    crop = (resolved_crop or crop_id or os.environ.get("AGRISENSE_CAPTURE_CROP") or "").strip()
+    if not crop:
+        # No default and no crop literal. The scope declares no growing season, so the
+        # allocation says exactly that: `unresolved`. Capture-derived facts still carry the
+        # crop their own capture was bound to, so nothing is attributed to this label.
+        crop = ALLOCATION_CROP_UNRESOLVED
+    return AllocationScope(tenant_id=_tenant(), crop_id=crop,
                            device_id=(device_id or "studio-upload").strip())
 
 
-def _alert_lifecycle(store, actor, *, crop_id=None, device_id=None):
+def _alert_lifecycle(store, actor, *, crop_id=None, device_id=None, farm=None, plot=None,
+                     resolved_crop=None):
     from services.g04.authority import G04Authority
     from services.g04.lifecycle import AlertLifecycle
 
     root = _allocation_root()
     return AlertLifecycle(
         store,
-        allocation=_allocation_scope(crop_id, device_id),
+        allocation=_allocation_scope(crop_id, device_id, farm=farm, plot=plot, actor=actor,
+                                     resolved_crop=resolved_crop),
         authority=G04Authority(_SessionAuthority(_g01_authority(), actor),
                                label=f"g01-session:{getattr(actor, 'user_id', 'unknown')}"),
         clock=store.clock,
@@ -340,6 +433,7 @@ def list_capture_requests(farm: str | None = None, plot: str | None = None,
 @router.post("/api/v1/captures", tags=["G03 Capture"])
 async def upload_capture(file: UploadFile = File(...), request_id: str = Form(...),
                          media_type: str = Form("image/jpeg"),
+                         crop: str | None = Form(None),
                          actor=Depends(g01_scope.current_actor)):
     """Admit a provenance-recorded frame against a durable capture request."""
     store = _scheduler_store()
@@ -370,10 +464,27 @@ async def upload_capture(file: UploadFile = File(...), request_id: str = Form(..
         raise HTTPException(status_code=422, detail={"code": "CAPTURE_EMPTY"})
     lifecycle = _camera_lifecycle(_allocation_root())
     binding = (pending.get("detail") or {}).get("capture_binding") or {}
+    # F-02: which crop is this a picture of? Resolved from the authoritative crop session for
+    # the request's own scope, pinned to the model the registry approves for it. A caller may
+    # *declare* a crop, but a declaration that disagrees with the season is a refusal, not a
+    # second opinion. An upload with no resolvable crop is refused: it would otherwise be
+    # scored by whichever model the farm last loaded.
+    from services.g03.crop_binding import resolve
+
+    detail = pending.get("detail") or {}
+    farm = pending.get("farm") or detail.get("farm") or binding.get("farm")
+    plot = pending.get("plot") or detail.get("plot") or binding.get("plot")
+    try:
+        crop_binding = resolve(
+            sessions=_g01_authority().crop_sessions(actor),
+            farm=farm, plot=plot, requested_crop=crop,
+            registry_crops=_registry_crops(), approved_pins=_approved_pin_facts())
+    except Exception as exc:                           # noqa: BLE001 - the service's refusal
+        raise _refuse(exc, prefix="g03-crop") from exc
     try:
         result = await run_in_threadpool(
             lifecycle.ingest, binding=binding, raw_bytes=raw,
-            request_id=request_id, media_type=media_type)
+            request_id=request_id, media_type=media_type, crop_binding=crop_binding)
     except HTTPException:
         raise
     except Exception as exc:                           # noqa: BLE001 - the service's own refusal
@@ -384,7 +495,33 @@ async def upload_capture(file: UploadFile = File(...), request_id: str = Form(..
     result["physical_capture_claimed"] = False
     result["note"] = ("the frame was supplied by the operator; this is a durable upload "
                       "receipt, not a claim that a camera captured it")
+    result["crop_binding"] = crop_binding
     return result
+
+
+@router.get("/api/v1/captures/history", tags=["G03 Capture"])
+def capture_history(farm: str, plot: str | None = None, limit: int = 25,
+                    actor=Depends(g01_scope.current_actor)):
+    """The scope's durable captures, as G03 recorded them.
+
+    This is a read of the store's own rows, not a page-side log: the crop is the one the
+    capture was bound to (or ``UNBOUND`` for a legacy record), and the label is only present
+    when a settled result carries one.
+    """
+    farm_concrete, plot_concrete = _concrete_scope(farm, plot)
+    _rs.admit_scope(PERMISSION_CAPTURE_READ, farm_concrete, plot_concrete, actor=actor)
+    lifecycle = _camera_lifecycle(_allocation_root())
+    rows = lifecycle.store.capture_history(farm=farm_concrete, plot=plot_concrete,
+                                           limit=max(1, min(int(limit), 100)))
+    return {
+        "contract": CAPTURE_CONTRACT,
+        "scope_filter": {"farm": farm_concrete, "plot": plot_concrete},
+        "count": len(rows),
+        "captures": rows,
+        "physical_capture_claimed": False,
+        "note": ("each row is G03's own durable record; a capture the operator uploaded is "
+                 "not evidence that a camera captured it, and a label is not a diagnosis")
+    }
 
 
 @router.get("/api/v1/captures/{capture_id}", tags=["G03 Capture"])
@@ -583,7 +720,9 @@ async def sync_alerts(item: AlertSyncIn, actor=Depends(g01_scope.current_actor))
     _rs.admit_scope(PERMISSION_ALERT_ACT, item.farm, item.plot, actor=actor)
     root = _allocation_root()
     store = _alert_store(root)
-    lifecycle = _alert_lifecycle(store, actor)
+    scope_crop = _scope_crop(actor, item.farm, item.plot)
+    lifecycle = _alert_lifecycle(store, actor, farm=item.farm, plot=item.plot,
+                                 resolved_crop=(scope_crop or {}).get("crop"))
     is_global, scopes = _scope_of(actor)
 
     g02_result = {"admitted": [], "skipped": []}
@@ -672,7 +811,8 @@ def acknowledge_alert(alert_id: str, item: AlertActIn | None = None,
     store = _alert_store(_allocation_root())
     alert = _alert_or_404(store, alert_id, actor)
     _rs.admit_scope(PERMISSION_ALERT_ACT, *_alert_scope(alert), actor=actor)
-    lifecycle = _alert_lifecycle(store, actor)
+    lifecycle = _alert_lifecycle(store, actor, farm=alert.get("farm"),
+                                 plot=alert.get("plot"))
     try:
         result = lifecycle.acknowledge(alert_id, actor=actor.user_id,
                                        expected_version=(item.expected_version
@@ -698,7 +838,8 @@ def resolve_alert(alert_id: str, item: AlertActIn | None = None,
     store = _alert_store(_allocation_root())
     alert = _alert_or_404(store, alert_id, actor)
     _rs.admit_scope(PERMISSION_ALERT_ACT, *_alert_scope(alert), actor=actor)
-    lifecycle = _alert_lifecycle(store, actor)
+    lifecycle = _alert_lifecycle(store, actor, farm=alert.get("farm"),
+                                 plot=alert.get("plot"))
     try:
         result = lifecycle.resolve(alert_id, actor=actor.user_id,
                                    expected_version=(item.expected_version if item else None))

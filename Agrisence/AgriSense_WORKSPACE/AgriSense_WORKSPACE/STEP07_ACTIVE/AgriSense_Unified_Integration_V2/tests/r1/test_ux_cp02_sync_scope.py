@@ -99,6 +99,21 @@ def world(tmp_path_factory):
     store = SchedulerStore(str(allocation), environment="broker")
     store.install(now=_now())
 
+    # UX-CP04-A (F-02): every capture now resolves its crop from the real crop session for
+    # its own scope. Opening those seasons is the grower's normal act, and it keeps this
+    # control about scope selection rather than about crop identity.
+    # farm-a/plot-2 becomes an authoritative resource the way any scope does: someone is
+    # enrolled in it. Then each scope is sown on its own plot, so every capture resolves the
+    # crop of the ground it was taken on.
+    authority.enroll_user(owner, username="p0b-plot2", password=PASSWORD,
+                          farm="farm-a", plot="plot-2", role="OPERATOR")
+    seasons = ({"farm": "farm-a", "plot": "plot-1", "crop": "tomato"},
+               {"farm": "farm-a", "plot": "plot-2", "crop": "cucumber"},
+               {"farm": "farm-b", "plot": "plot-9", "crop": "tomato"})
+    for season in seasons:
+        opened = client.post("/api/v1/g01/crops/sessions", json=season, headers=owner_headers)
+        assert opened.status_code == 200, opened.text
+
     requests: dict[tuple[str, str], str] = {}
     captures: dict[tuple[str, str], str] = {}
     for index, scope in enumerate(SCOPES):
@@ -116,8 +131,7 @@ def world(tmp_path_factory):
                                         now=_now())
         requests[(scope["farm"], scope["plot"])] = record["request_id"]
 
-        # one real frame per request, through the real multipart route, then the real
-        # inference route — which on this host reports that the model runtime is absent
+        # one real frame per request, through the real multipart route
         uploaded = client.post("/api/v1/captures",
                                files={"file": ("frame.jpg", jpeg(), "image/jpeg")},
                                data={"request_id": record["request_id"],
@@ -126,6 +140,18 @@ def world(tmp_path_factory):
         assert uploaded.status_code == 200, uploaded.text
         capture_id = uploaded.json()["capture_id"]
         captures[(scope["farm"], scope["plot"])] = capture_id
+        if scope == FARM_A_PLOT_1:
+            # UX-CP04-A: this scope's inference runs after its durable frame was lost, which is
+            # a real failure the lifecycle settles as TERMINAL_FAILURE (STORED_BYTES_MISSING)
+            # rather than a made-up producer record. That gives G04 one honest degradation fact
+            # in this scope; the other two keep healthy, crop-bound captures that yield none.
+            # The fault is injected in the store, not in the assertion: the code that notices
+            # it is the same code that would notice it in production.
+            from api import g0_lifecycle as _lifecycle_route
+
+            lifecycle = _lifecycle_route._camera_lifecycle(str(allocation))
+            stored = lifecycle.store.receipt(capture_id)["identity"]["storage_object_key"]
+            os.remove(os.path.join(lifecycle.bytes.root, stored))
         ran = client.post(f"/api/v1/captures/{capture_id}/inference", headers=owner_headers)
         assert ran.status_code == 200, ran.text
 

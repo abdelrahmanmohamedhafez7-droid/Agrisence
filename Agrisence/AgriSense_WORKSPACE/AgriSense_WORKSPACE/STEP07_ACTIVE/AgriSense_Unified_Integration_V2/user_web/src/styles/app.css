@@ -126,7 +126,10 @@ button, input, select, textarea { font: inherit; color: inherit; }
   .nav { display: none; }
   .main { padding: var(--space-4) var(--space-4) 96px; }
   .bottomnav {
-    display: grid; grid-auto-flow: column; grid-auto-columns: 1fr;
+    /* Every mandatory destination stays reachable: the bar scrolls instead of dropping
+       entries, and each remains a real link with its own current-page state. */
+    display: grid; grid-auto-flow: column; grid-auto-columns: minmax(4.4rem, 1fr);
+    overflow-x: auto; overscroll-behavior-x: contain;
     position: sticky; inset-block-end: 0; z-index: 20;
     background: var(--bg-elevated); border-block-start: 1px solid var(--border);
     padding-block: var(--space-1);
@@ -289,6 +292,17 @@ button, input, select, textarea { font: inherit; color: inherit; }
 }
 .camera-stage video, .camera-stage img { inline-size: 100%; block-size: 100%; object-fit: cover; }
 .camera-controls { display: flex; gap: var(--space-2); flex-wrap: wrap; margin-block-start: var(--space-4); }
+/* A file picker has to look like the button it behaves as, without pretending to be one:
+   it is a label wrapping a visually hidden input, so the keyboard and screen reader paths
+   stay the ones the platform already gets right. */
+.button-like {
+  display: inline-flex; align-items: center; gap: var(--space-2); cursor: pointer;
+  padding: 0.55rem 0.9rem; border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md); background: var(--bg-elevated);
+  color: var(--text); font: inherit; font-size: var(--text-sm); font-weight: 600;
+}
+.button-like:hover { background: var(--bg-inset); }
+.button-like:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 /* -------------------------------------------------------------------- table */
 .list { display: flex; flex-direction: column; gap: var(--space-2); }

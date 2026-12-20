@@ -113,8 +113,32 @@ def authority(world):
     return G01Authority(os.path.join(world["root"], "authority.sqlite3"))
 
 
+def crop_binding(crop: str = "cucumber", *, session: str | None = None) -> dict:
+    """The crop identity a control exercises, stated rather than defaulted (F-02).
+
+    The lifecycle requires a bound crop; a control supplies the one it means. ``crop`` is the
+    authoritative crop session's crop, and ``session`` names the session it came from — the
+    same two values production resolves from G01's own crop sessions.
+    """
+    import hashlib
+
+    import rfc8785
+
+    from services.g03.crop_binding import BINDING_STATE_BOUND, CONTRACT
+
+    binding = {"contract": CONTRACT, "state": BINDING_STATE_BOUND, "crop": crop,
+               "crop_session_id": session or f"control:g03:{crop}",
+               "crop_session_ids": [session or f"control:g03:{crop}"],
+               "farm": "farm-a", "plot": "plot-1",
+               "resolved_at_utc": "2026-01-01T00:00:00+00:00",
+               "model": {"crop": crop}, "diagnosis_confirmed": False,
+               "physical_capture_claimed": False}
+    binding["binding_digest"] = hashlib.sha256(rfc8785.dumps(binding)).hexdigest()
+    return binding
+
+
 def lifecycle(world, tmp_path, *, predictor=None, clock=None, require_actual=True,
-              observer=None, name: str = "g03", **kwargs):
+              observer=None, name: str = "g03", crop: str = "cucumber", **kwargs):
     from services.g03.admission import TrustedClock
     from services.g03.lifecycle import CameraLifecycle
 
@@ -124,7 +148,8 @@ def lifecycle(world, tmp_path, *, predictor=None, clock=None, require_actual=Tru
                                 authority=authority(world), clock=clock or TrustedClock(),
                                 predictor=predictor, repo_root=repo_root,
                                 observer=observer,
-                                require_actual_prediction=require_actual, **kwargs)
+                                require_actual_prediction=require_actual,
+                                crop_binding_provider=lambda: crop_binding(crop), **kwargs)
 
 
 def revoke(world, *, reason: str = "g03 control revocation") -> None:
@@ -159,6 +184,7 @@ def lifecycle_at(*, allocation_root: str, g03_root: str, **kwargs):
 
     repo_root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
     kwargs.setdefault("require_actual_prediction", kwargs.pop("require_actual", True))
+    kwargs.setdefault("crop_binding_provider", lambda: crop_binding())
     return CameraLifecycle.open(allocation=allocation_root, g03_root=g03_root,
                                 authority=G01Authority(
                                     os.path.join(allocation_root, "authority.sqlite3")),

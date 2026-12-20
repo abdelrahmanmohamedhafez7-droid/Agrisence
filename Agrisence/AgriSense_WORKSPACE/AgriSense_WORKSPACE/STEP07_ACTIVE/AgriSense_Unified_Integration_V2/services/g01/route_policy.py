@@ -230,6 +230,8 @@ _set("POST", "/api/v1/g02/scheduler/schedules/{schedule_id}/enabled", HUMAN_AUTH
 # permission is held somewhere, and the handler proves it is held *here*.
 _set("GET", "/api/v1/captures/requests", HUMAN_AUTHENTICATED,
      "pending capture requests, filtered to the caller's own scope")
+_set("GET", "/api/v1/captures/history", HUMAN_AUTHENTICATED,
+     "the scope's durable capture records — crop binding, receipt digest and job state")
 _set("GET", "/api/v1/captures/{capture_id}", HUMAN_AUTHENTICATED,
      "durable capture receipt and inference status, bound to the receipt's own scope")
 for _template, _permission, _why in (

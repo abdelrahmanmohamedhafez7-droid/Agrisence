@@ -29,7 +29,14 @@ const ACCOUNT: NavEntry[] = [
   { route: "/settings", labelKey: "nav.settings", icon: "gear" }
 ];
 
-const BOTTOM: Route[] = ["/overview", "/journeys", "/camera", "/alerts", "/settings"];
+/**
+ * UX-CP04-D: the phone's navigation reaches **every** mandatory page, not the five that fit.
+ * The bar scrolls horizontally rather than hiding a destination behind a gesture nobody is
+ * told about, so setup, irrigation, ventilation, simulation and reports are one tap away on a
+ * phone as well as on a desktop.
+ */
+const BOTTOM: Route[] = ["/overview", "/journeys", "/camera", "/alerts", "/irrigation",
+                        "/ventilation", "/simulation", "/setup", "/reports", "/settings"];
 
 function ThemeToggle() {
   const { t } = useI18n();
@@ -173,7 +180,7 @@ export function Shell({ children, route }: { children: ReactNode; route: Route }
 
       <nav className="bottomnav" aria-label={t("brand.product")}>
         {BOTTOM.map((target) => {
-          const entry = [...WORK, ...ACCOUNT].find((item) => item.route === target);
+          const entry = [...WORK, ...FARM, ...ACCOUNT].find((item) => item.route === target);
           if (!entry) return null;
           const IconComponent = Icons[entry.icon];
           return (
@@ -190,8 +197,6 @@ export function Shell({ children, route }: { children: ReactNode; route: Route }
         <span>{t("footer.physical")}</span>
         <span aria-hidden="true">·</span>
         <span>{t("footer.version", { version: "0.1.0" })}</span>
-        <span aria-hidden="true">·</span>
-        <span className="mono">{ROUTES.includes(current) ? current : "/overview"}</span>
       </footer>
     </div>
   );

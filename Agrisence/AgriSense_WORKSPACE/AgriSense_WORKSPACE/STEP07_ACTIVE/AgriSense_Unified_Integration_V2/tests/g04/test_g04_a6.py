@@ -97,7 +97,9 @@ def test_the_population_is_pinned_so_a_control_flow_drift_fails():
     # and the absolute claim-expiry settlement opens the state database once per worker pass.
     # GC-G06-S01 R1: 56 -> 59, because the campaign declares the node's authoritative assignment
     # (write + readback) and the indicator reads that assignment rather than a caller's scope.
-    assert a6.G04_CAMPAIGN_OPENS == 59
+    # UX-CP04-A: 59 -> 61, because capture evidence reads the capture's own crop binding and the
+    # alert lifecycle resolves the scope's crop from G01's crop sessions (F-02: no tomato default).
+    assert a6.G04_CAMPAIGN_OPENS == 61
 
 
 def test_a_wrong_declaration_fails_the_same_reconciler(tmp_path):

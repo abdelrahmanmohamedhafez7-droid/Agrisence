@@ -27,6 +27,7 @@ from datetime import datetime, timezone
 import rfc8785
 
 from services.g03 import admission as admission_module
+from services.g03 import crop_binding as crop_binding_module
 from services.g03.bytes_store import ProtectedByteStore
 from services.g03.constants import (
     STATE_CLAIMED,
@@ -100,13 +101,19 @@ class CameraLifecycle:
     def __init__(self, *, allocation: str, g03_root: str, authority, clock=None,
                  predictor=None, environment: str = "broker", repo_root: str | None = None,
                  observer=None, require_actual_prediction: bool = DEFAULT_REQUIRE_ACTUAL,
-                 exclusion_timeout_s: float = 5.0, opener=None):
+                 exclusion_timeout_s: float = 5.0, opener=None, crop_binding_provider=None):
         from services.g03.g02_source import G02RequestSource
 
         self.allocation = os.path.abspath(str(allocation))
         self.environment = environment
         self.repo_root = os.path.abspath(str(repo_root or self.allocation))
         self.observers: list = []
+        #: F-02 seam. Production resolves each capture's crop from its authoritative crop
+        #: session and passes it to ``ingest``; a control or a qualification may supply the
+        #: binding it is exercising through this provider instead of the G01 session list.
+        #: There is NO default: absent provider plus absent binding is a refusal, so a
+        #: production caller that forgets the crop cannot silently get the cucumber model.
+        self._crop_binding_provider = crop_binding_provider
 
         def observe(operation_id: str, path: str) -> None:
             for observer_fn in self.observers:
@@ -127,7 +134,10 @@ class CameraLifecycle:
                               observer=observe, opener=opener)
         self.predictor = predictor
         self.require_actual_prediction = bool(require_actual_prediction)
-        self.pin: RegistryPin | None = None
+        #: F-02: one pin and one runtime PER CROP. A single field here would let the first
+        #: capture's crop decide the second capture's model.
+        self._pins: dict[str, RegistryPin] = {}
+        self._runtimes: dict[str, object] = {}
         #: GC-G03-S02: how long a protected effect may wait for the G01 store's writer
         #: exclusion before the effect is refused. A refusal is the correct outcome here: a
         #: protected effect may not be committed on a read whose exclusion was not held.
@@ -149,8 +159,18 @@ class CameraLifecycle:
 
     # -- 1..5: ingest ------------------------------------------------------ #
     def ingest(self, *, binding: dict, raw_bytes, request_id: str | None = None,
-               capture_id: str | None = None, media_type: str = "image/jpeg") -> dict:
-        """Admit, validate, store, commit a receipt and register the inference job."""
+               capture_id: str | None = None, media_type: str = "image/jpeg",
+               crop_binding: dict | None = None) -> dict:
+        """Admit, validate, store, commit a receipt and register the inference job.
+
+        ``crop_binding`` is the F-02 crop identity the caller resolved from the authoritative
+        crop session. It is **required**: a capture whose crop nobody resolved is a capture no
+        model may score, and admitting one would recreate exactly the defect this contract
+        exists to remove.
+        """
+        if crop_binding is None and self._crop_binding_provider is not None:
+            crop_binding = self._crop_binding_provider()
+        crop_binding = crop_binding_module.require_bound(crop_binding)
         moment = self.clock.utc()
         if request_id is None and capture_id is None:
             # a caller may address the capture by its server-derived identity, never by
@@ -175,7 +195,8 @@ class CameraLifecycle:
                                      caller="g03-capture-receipt") as (exclusion, _excluded):
                 result = self._commit_inside(exclusion, _excluded, admission=admission,
                                              binding=binding, evidence=evidence,
-                                             object_key=object_key, moment=moment)
+                                             object_key=object_key, moment=moment,
+                                             crop_binding=crop_binding)
         finally:
             # the interval is recorded whether it commits or refuses, and AFTER it is
             # released: an interval that claims to be held when it is not would be a lie in
@@ -187,7 +208,7 @@ class CameraLifecycle:
         return result
 
     def _commit_inside(self, exclusion, _excluded, *, admission, binding, evidence,
-                   object_key, moment):
+                   object_key, moment, crop_binding):
         """The guarded half of ingest: reread, revalidate, commit -- all inside the interval."""
         admission = admission_module.admit(self.source, request_id=admission.request_id,
                                            binding=binding, clock=self.clock,
@@ -208,7 +229,7 @@ class CameraLifecycle:
 
         receipt = self.store.commit_receipt(admission=admission, evidence=evidence,
                                             object_key=object_key, moment=moment,
-                                            precommit=precommit)
+                                            precommit=precommit, crop_binding=crop_binding)
         exclusion.effects_committed += 1
         exclusion.note("receipt-committed")
         recorded = self.store.receipt(admission.capture_id)
@@ -216,7 +237,7 @@ class CameraLifecycle:
         require_identity_fields(identity)
         stored = verify_stored(recorded or {"identity": identity}, byte_store=self.bytes)
 
-        pin, predictor = self._model_context()
+        pin, predictor = self._model_context(crop_binding.get("crop"), runtime=False)
         job_id = inference_job_id(receipt_id=receipt["receipt_id"],
                               capture_id=admission.capture_id, scope=admission.scope,
                               identity=identity,
@@ -239,6 +260,7 @@ class CameraLifecycle:
             "contract_version": CONTRACT_VERSION,
             "evidence_tier": "DURABLE_UPLOAD_RECEIPT",
             "physical_capture_claimed": False,
+            "crop_binding": crop_binding,
             "exclusion": self.last_exclusion}
 
     # -- exclusion --------------------------------------------------------- #
@@ -343,7 +365,22 @@ class CameraLifecycle:
                 payload={"failure_code": exc.code, "failure_detail": exc.detail},
                 caller="g03-inference-integrity", require_authority=False)
 
-        pin, predictor = self._model_context()
+        # F-02: the crop is the one recorded with the receipt. A legacy capture that recorded
+        # none is refused by name rather than scored by whatever model the process happens to
+        # hold -- and it keeps its history, unbound.
+        binding = self.store.crop_binding(job["capture_id"])
+        try:
+            binding = crop_binding_module.require_bound(binding)
+        except G03Refused as exc:
+            return self._publish(
+                job=job, attempt=attempt, state=STATE_UNAVAILABLE,
+                payload={"unavailable_reason": exc.code, "unavailable_detail": exc.detail,
+                         "crop_binding": crop_binding_module.unbound(
+                             capture_id=job["capture_id"], reason=exc.code),
+                         "execution_class": "NOT_EXECUTED"},
+                caller="g03-inference-unbound")
+        crop = binding["crop"]
+        pin, predictor = self._model_context(crop)
         if predictor is None or pin is None:
             return self._publish(
                 job=job, attempt=attempt, state=STATE_UNAVAILABLE,
@@ -487,7 +524,7 @@ class CameraLifecycle:
         }
 
     # -- model context ----------------------------------------------------- #
-    def _model_context(self):
+    def _model_context(self, crop: str | None = None, *, runtime: bool = True):
         """(pin, predictor): the approved runtime, a composed control predictor, or nothing.
 
         GC-G03-S02: the operational predictor is now the approved package executed by its own
@@ -496,25 +533,32 @@ class CameraLifecycle:
         correspondence checks fail, the outcome is a degraded state with the reason, never a
         label from somewhere else.
         """
-        if self.pin is None:
+        if not crop:
+            # no crop, no pin: the caller asked for a model without saying for what
+            return None, None
+        crop_n = str(crop).strip().lower()
+        if crop_n not in self._pins:
             try:
                 from services.g03.model import load_approved_pin
 
-                self.pin = load_approved_pin(self.repo_root)
-            except G03Refused:
-                self.pin = None
+                self._pins[crop_n] = load_approved_pin(self.repo_root, crop=crop_n)
+            except (G03Refused, G03Unavailable):
+                self._pins[crop_n] = None
+        pin = self._pins[crop_n]
+        if not runtime:
+            # Ingest needs the PIN (it names the model in the job identity); it does not need
+            # to open the runtime. Opening it there would mean every upload loaded the model.
+            return pin, None
         if self.predictor is not None:
-            return self.pin, self.predictor
-        if self.pin is None or not self.pin.runtime_available:
-            return self.pin, None
-        if self._approved_runtime is None:
+            return pin, self.predictor
+        if pin is None or not pin.runtime_available:
+            return pin, None
+        if crop_n not in self._runtimes:
             try:
-                self._approved_runtime = ApprovedModelRuntime.open(self.repo_root)
-            except G03Unavailable:
-                self._approved_runtime = None
-            except G03Refused:
-                self._approved_runtime = None
-        return self.pin, self._approved_runtime
+                self._runtimes[crop_n] = ApprovedModelRuntime.open(self.repo_root, crop=crop_n)
+            except (G03Unavailable, G03Refused):
+                self._runtimes[crop_n] = None
+        return pin, self._runtimes[crop_n]
 
     # -- recovery ---------------------------------------------------------- #
     def recover_missing_inference_jobs(self) -> list[dict]:
@@ -528,7 +572,10 @@ class CameraLifecycle:
         recovered = []
         for receipt in self.store.receipts_without_jobs():
             identity = receipt["identity"]
-            pin, _predictor = self._model_context()
+            binding = self.store.crop_binding(receipt["capture_id"])
+            # A recovered job names the model the capture's own binding pinned. An unbound
+            # legacy capture recovers as "unavailable" and is never scored.
+            pin, _predictor = self._model_context((binding or {}).get("crop"), runtime=False)
             job_id = inference_job_id(
                 receipt_id=receipt["receipt_id"], capture_id=receipt["capture_id"],
                 scope=identity["scope"], identity=identity,

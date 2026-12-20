@@ -104,6 +104,20 @@ def world(tmp_path_factory):
     from api.app import app
 
     client = TestClient(app)
+    # UX-CP04-A (F-02): a capture now carries the crop it is a picture of, resolved from the
+    # real crop session for its scope. These controls are about scope, not crops, so the
+    # fixture opens the season the way a grower does -- over the real G01 route.
+    owner_headers = {"Authorization": f"Bearer {owner_token}"}
+    # farm-a/plot-1 becomes an authoritative resource the way any scope does: someone is
+    # enrolled in it. The enrolment is the only reason the season below can be sown.
+    authority.enroll_user(owner, username="r1-grower-a", password=PASSWORD,
+                          farm="farm-a", plot="plot-1", role="OPERATOR")
+    seasons = ({"farm": "farm-a", "plot": "plot-1", "crop": "tomato"},
+               {"farm": "farm-b", "plot": "plot-9", "crop": "cucumber"})
+    for season in seasons:
+        opened = client.post("/api/v1/g01/crops/sessions", json=season, headers=owner_headers)
+        assert opened.status_code == 200, opened.text
+
     yield {
         "client": client, "authority": authority, "store": store,
         "allocation": str(allocation), "owner": owner, "operator": operator,
@@ -199,8 +213,15 @@ def test_inference_reports_what_the_runtime_actually_did(world):
     outcome = body["outcome"]
     assert outcome["state"], body
     status = body["status"]
-    assert status["state"] in ("completed", "unavailable", "inconclusive", "failed"), status
-    if status["state"] != "completed":
+    # UX-CP04-A: "available" is the state a *completed* inference reports, and it is reachable
+    # now that the crop's own runtime (not the cucumber default) actually executes on this
+    # host. The control still accepts a degraded outcome, but never a silent one.
+    assert status["state"] in ("available", "unavailable", "inconclusive", "failed"), status
+    if status["state"] == "available":
+        assert status.get("label"), status
+        assert status.get("confidence") is not None, status
+        assert status.get("diagnosis_confirmed") is False, status
+    else:
         # a degraded capture must say why, and must never carry an invented label
         assert status.get("label") is None
         assert status.get("reason"), status

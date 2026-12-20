@@ -1,0 +1,213 @@
+UX-CP04 PACKET — the camera, the capture history, the schedule and the alert sweep
+=================================================================================
+Checkpoint : UX-CP04 (A: crop binding / B: camera + history + direct analysis / C: alerts
+             and the capture schedule / D: the phone's navigation)
+Branch     : arena/92fe256e-agrisence, based on cf6ec59634987594c0a07ade0611f405cc4826ee
+Base tip   : 7b7d13525b36f47af104b8b29bcd8d6038541665 (UX-CP03-D)
+Date       : 2026-12-20 (session date 2026-12-17)
+Status     : implemented, live-probed, gate-green. Nothing in this checkpoint is claimed as
+             accepted: TERM1_ACCEPTED, GATE_SW_ACCEPTED, GATE_FULL_ACCEPTED and
+             PHYSICAL_ENABLEMENT all remain FALSE, and FRQ-SOAK-1..4 remain open.
+
+1. WHAT THIS CHECKPOINT CHANGES
+-------------------------------
+The notebook had a camera page, an alerts page and a place to look at a picture. It could
+not answer, from the farm's own records, four questions a grower actually asks:
+
+  * which crop was this frame analysed as, and was that decided here?  -> CP04-A
+  * what has this plot actually recorded, and did anything durable happen? -> CP04-B
+  * who produces the capture requests, and what happens to them?       -> CP04-C
+  * what does an alert mean when its producer has not recovered?       -> CP04-C
+  * can any of it be reached on a phone?                               -> CP04-D
+
+1.1 Crop binding (server, CP04-A)
+    services/g03/crop_binding.py (new) resolves the crop of a capture from the plot's own
+    ACTIVE crop session; services/g03/model.py / store.py / lifecycle.py record the binding
+    and its state (BOUND / UNBOUND) next to the capture, and api/g0_lifecycle.py exposes it
+    on GET /api/v1/captures/history. A capture whose plot had no active session stays
+    UNBOUND: the page says so rather than guessing a crop, and no label is invented for it.
+
+1.2 The camera page (CP04-B)
+    src/pages/Camera.tsx was rewritten around two paths that are never merged:
+      - "Analyse now":  POST /api/bff/analysis/direct. No capture request, no receipt, no
+        job, nothing durable. The frame prints "This was a direct analysis: nothing durable
+        was created, no capture request was used, and no camera is claimed to have taken the
+        picture", and carries durableCapture:false from the service.
+      - "Send the picture": POST /api/bff/captures against a chosen pending request, then
+        POST /api/bff/captures/:id/inference. A durable upload receipt and a registered
+        inference job are created; the page shows the receipt's digest, the job's state and
+        the model's prediction, never a diagnosis.
+    The crop is never chosen on the page: it is read from the plot's crop session, and the
+    page says "Read from the plot's own crop session".
+
+1.3 The alert sweep and the schedule (CP04-C)
+    GET  /api/bff/alerts/summary      counts, per state, in scope
+    POST /api/bff/alerts/sync         asks G04 to re-read its producers' records
+    GET  /api/bff/captures/schedules  schedules + pending capture requests + worker health
+    POST /api/bff/captures/schedules  arm a schedule {farm, plot?, intervalMinutes}
+    POST /api/bff/captures/schedules/:id/enabled   disable/enable (never deletes work)
+    The schedule card states, in both languages, that a schedule produces a *request* and
+    that an enabled schedule never claims an automatic physical capture.
+
+1.4 The phone's navigation (CP04-D)
+    src/styles/app.css .bottomnav is a horizontally scrollable grid with a minimum column
+    width, so a long route list cannot push an entry off-screen; src/__tests__/render.test.tsx
+    asserts every route in ROUTES is an <a href> in .bottomnav and that the footer carries no
+    internal path.
+
+2. LIVE EVIDENCE (real services, not a fixture)
+-----------------------------------------------
+Backend : uvicorn api.app:app on 127.0.0.1:5197 over /tmp/ux-cp01-notebook/allocation
+BFF     : node server/main.mjs on 127.0.0.1:5198 (NOTEBOOK_UPSTREAM=...:5197)
+Transcripts: docs/M3/central_integration/evidence/m4b05/ux/ux_cp04_live/ (01..33)
+Scripts    : ux_cp04_live/ux_cp04_live_evidence.sh, ux_cp04_live_capture.sh,
+             ux_cp04_live_refusals.sh — the exact commands that produced the transcripts.
+
+2.1 A schedule, written through the BFF and materialised by the real worker
+    POST /api/bff/captures/schedules {"farm":"farm-a","plot":"plot-1","intervalMinutes":15}
+      -> {"scheduleId":"camera-capture:farm-a:plot-1","revision":1,"intervalMinutes":15,
+          "note":"a schedule produces a capture *request*. It does not capture anything itself."}
+    python -m services.g02 --root .../allocation --environment broker --worker-id
+      cp04-evidence-worker --once
+      -> cycle cyc-53058c24cb03: materialized 1, claimed 1, blocked 1
+         job-bb9ee6f4b7fd3d1c4276818e "camera.capture.request" -> CAMERA_CONSUMER_UNAVAILABLE
+      -> cycle cyc-e7fb9e1cff28: materialized 3, blocked 3 (same code)
+    A second cycle (cyc-c00e108887be) reported recovered 2 handoffs; no job completed.
+    The request is durable and waits: "3 of 3 requests still waiting for a frame".
+
+2.2 A durable capture, and what the farm did with it
+    POST /api/bff/captures  (request cam-6aa278b1a66a3539dabf, real 700x525 JPEG)
+      -> captureId  capture:job-bb9ee6f4b7fd3d1c4276818e
+         receiptId  rcpt-0b91648961d6ff1a24c44d55
+         sha256     cd7df4ce1a96a39f9b9ca70aa6112543cfb1e25b81b93c06abc234d3144aafef
+         bytes 54465, bindingDigest 61e4be6222d8fc265d3d94c12d8ead15017e80cec01b403ab78cfe97dc8be47c
+         evidenceTier DURABLE_UPLOAD_RECEIPT, physicalCaptureClaimed false
+      -> jobId infjob-6887d451e382e147355cc3af366a3a2d, inferenceState PENDING
+    POST /api/bff/captures/<id>/inference
+      -> state SUCCEEDED, executionClass ACTUAL_APPROVED_MODEL_EXECUTION,
+         resultDigest e5556c961bb3446d013be091bf9d7d300142aff3f99cc657c1add216c564c61d,
+         label Tomato___Septoria_leaf_spot, confidence 0.5702572464942932,
+         note "a prediction is not a diagnosis and is not an authorization"
+    Re-delivery of the same frame against the same request
+      -> same capture, same receipt, same job, "idempotent": true. No second row.
+    GET /api/bff/captures?farm=farm-a&plot=plot-1
+      -> count 2: the capture above (cropBindingState BOUND, crop tomato, modelVersion
+         tomato-model-v1.0.0-integration, confidenceUnit probability) and the older
+         legacy capture (cropBindingState UNBOUND, crop null, jobState UNAVAILABLE_OR_DEGRADED,
+         reason MODEL_RUNTIME_UNAVAILABLE). The unbound row is shown as unbound.
+
+2.3 Direct analysis: the same frame, nothing durable
+    POST /api/bff/analysis/direct (farm-a / plot-1, greenhouse)
+      -> kind "direct", crop "tomato", label Tomato___Septoria_leaf_spot,
+         confidence 0.570257, confidenceUnit "probability",
+         modelVersion tomato-model-v1.0.0-integration,
+         releaseStatus validation_blocked_development_only,
+         rule5.status "insufficient_data" (result_type inconclusive, diagnosis_confirmed false,
+         agronomist_approved false, automatic_treatment false),
+         durableCapture false, physicalCaptureClaimed false, diagnosisConfirmed false,
+         limitations: "Experimental classification, not a confirmed diagnosis." etc.
+
+2.4 The alert sweep
+    POST /api/bff/alerts/sync  -> capturesConsidered 1, admittedCount 1, skippedCount 0,
+      delivery "disabled", admitted alert alr-5f3ee0d1917b427ea857 / inc-3d46f7b24447467ab204,
+      severity S2, factKind inference_degraded, sourceFamily g03.capture,
+      sourceRecordId capture:job-e0f96c616293322d505b5d66, occurrences 2.
+    GET /api/bff/alerts?farm=farm-a&plot=plot-1 -> the same row, state ACKNOWLEDGED,
+      ackedBy usr-eab66dd3f30a92ef, delivery disabled.
+    GET /api/bff/alerts/summary?farm=farm-a&plot=plot-1
+      -> counts {"ACTIVE":0,"ACKNOWLEDGED":1,"RESOLVED":0,"MUTED":0}, delivery disabled.
+    No notification was sent, and none is reported as sent.
+
+3. REFUSALS, TAKEN FROM THE RUNNING SERVICES
+--------------------------------------------
+  capture against an expired request   -> CAPTURE_EXPIRED ("the capture expired at
+                                          2026-12-20T00:12:11.295032+00:00")
+  upload declaring the wrong crop      -> CROP_IDENTITY_CONFLICT ("'cucumber' is not the
+                                          active crop for farm-a/plot-1 (tomato)")
+  upload against an unknown request    -> CAPTURE_REQUEST_UNKNOWN
+  acknowledge an already-acknowledged  -> ALERT_NOT_OPEN ("... is ACKNOWLEDGED")
+  resolve with no producer recovery    -> RECOVERY_UNRELATED_SOURCE, listing the two rejected
+                                          recovery events and why each does not satisfy the
+                                          contract (the alert is for 'capture:job-...',
+                                          the recovery is for 'job-...')
+  cucumber on the direct path          -> the farm's own blocker: "Cucumber v1 needs
+                                          ultralytics==8.4.192; install deployment
+                                          requirements. No classifier-only fallback is
+                                          permitted." The pin was not changed and no
+                                          classifier-only label was substituted.
+  history for a scope the caller lacks -> {"count":0,"captures":[]} — the read is filtered by
+                                          the caller's own authority; it is not a 4xx and
+                                          nothing outside the scope is disclosed.
+  a global principal with no place     -> the camera page refuses to guess: "Pick a concrete
+                                          farm and plot in the header; the notebook will not
+                                          guess one for you."
+
+4. THE SCREENS
+--------------
+docs/M3/central_integration/evidence/m4b05/ux/screenshots/ — 104 frames, 8 per screen
+(2 locales x 2 themes x 2 viewports), each a real Chromium against the real BFF.
+New this checkpoint: camera, camera-analysis, camera-schedule, alerts, alerts-swept
+(24 frames). screenshots.json carries, per frame, the screen text the run itself scraped —
+including "This was a direct analysis: nothing durable was created ..." and the schedule's
+"Saved: a request will be produced every 30 minutes."
+
+The camera and alert screens act inside one plot, so their frames are taken on a real
+farm-scoped owner, enrolled for this evidence through G01's own path
+(G01Authority.enroll_user): owner.house1 = usr-784df319010f44ea, OWNER at farm-a/plot-1
+(ux_cp04_live/31_house_owner_session.json, 32_enroll_house_owner.py). The allocation-wide
+owner's frames (login/dashboard/journeys/setup/settings/reports) are unchanged: the notebook
+refuses to guess a farm for a global principal, so a place-scoped screen cannot be honestly
+photographed with that account.
+
+5. UI COPY RULES, CHECKED IN THE FRAMES
+---------------------------------------
+  * confidence is labelled "Confidence: 57.0%" with "Confidence is the model's score for
+    this frame. It is not accuracy, not a confirmed diagnosis and not scientific validation."
+  * a prediction is never called a diagnosis; the service's own limitations are printed.
+  * the direct path says nothing durable was created; the durable path says the frame was
+    chosen from a file on the device, "no camera was involved", and the footer keeps
+    "This notebook never claims a physical action it did not take."
+  * the schedule card says "A schedule produces a request, not a picture", and the worker
+    line says "The farm reported no scheduler worker, so no request will be produced until
+    one runs" — true at the moment of the frame: for a place-scoped caller G02 shows a worker
+    only while it holds a visible lease.
+  * AR and EN are both first-class: every new key exists in both, and no AR string is a
+    copy of the EN one (catalogue.test.ts enforces it).
+
+6. GATES (all green on this tree)
+---------------------------------
+  pytest tests/r1 tests/g04 tests/g01 tests/g03 tests/g02     843 passed, 31 skipped
+  pytest tests/r1 tests/g04 tests/g01/test_route_coverage.py  214 passed, 5 skipped
+  pytest tests/g01/test_route_coverage.py                       15 passed
+  node --test server/__tests__/bff.test.mjs                    116 passed (22 suites)
+  node --test server/__tests__/bff_boundary.test.mjs            29 passed
+  node --test server/__tests__/observations.test.mjs            17 passed
+  npx vitest run                                       66 passed / 9 files
+  npx tsc -b                                                   clean
+  npm run build                        clean, index-CXJketc3.js 312.29 kB (gzip 90.89 kB)
+  node tools/screenshots.mjs          104 frames recorded, 0 console errors in the record
+
+7. WHAT IS NOT CLAIMED
+----------------------
+  * No physical camera was opened: the capture consumer is UNAVAILABLE in this deployment,
+    every automatic cycle reports CAMERA_CONSUMER_UNAVAILABLE, and the page prints that.
+  * No notification was delivered or attempted; delivery is "disabled" on every alert answer.
+  * No diagnosis, no accuracy, no agronomic recommendation: rule 5 stays insufficient_data.
+  * Cucumber image analysis does not run on this host (ultralytics pin). The pin was not
+    changed, and the refusal is shown rather than papered over with a classifier-only label.
+  * A schedule can be armed, revised and disabled; it cannot be deleted, and disabling it
+    does not delete work already accepted (the answer says so).
+  * The farm-scoped worker view is lease-scoped by G02, not a general process monitor.
+  * TERM1_ACCEPTED=FALSE, GATE_SW_ACCEPTED=FALSE, GATE_FULL_ACCEPTED=FALSE,
+    PHYSICAL_ENABLEMENT=FALSE; FRQ-SOAK-1..4 remain open. UX-CP05 has not been started.
+
+8. REPRODUCE
+------------
+  sh /tmp/ux-cp01-notebook/run-backend.sh                     # 5197
+  cd user_web && NOTEBOOK_UPSTREAM=http://127.0.0.1:5197 NOTEBOOK_PORT=5198 node server/main.mjs
+  Lane=.../AgriSense_Unified_Integration_V2
+  sh $Lane/docs/M3/central_integration/evidence/m4b05/ux/ux_cp04_live/ux_cp04_live_evidence.sh
+  sh $Lane/docs/M3/central_integration/evidence/m4b05/ux/ux_cp04_live/ux_cp04_live_capture.sh
+  sh $Lane/docs/M3/central_integration/evidence/m4b05/ux/ux_cp04_live/ux_cp04_live_refusals.sh
+  cd user_web && node tools/screenshots.mjs --username owner.house1 \
+    --password-file /tmp/ux-cp04-grower.json --only camera-analysis

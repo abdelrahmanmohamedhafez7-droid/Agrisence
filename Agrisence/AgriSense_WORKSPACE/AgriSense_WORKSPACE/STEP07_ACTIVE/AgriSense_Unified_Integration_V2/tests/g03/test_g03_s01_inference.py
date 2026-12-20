@@ -91,7 +91,7 @@ def test_the_approved_model_pin_reports_its_runtime_capability_honestly(world, t
     """
     import importlib.util
 
-    pin = load_approved_pin(REPO_ROOT)
+    pin = load_approved_pin(REPO_ROOT, crop="cucumber")
     assert pin.crop == "cucumber" and pin.version
     assert pin.weights_sha256 and len(pin.weights_sha256) == 64
     assert pin.release_status  # recorded, whatever it says
@@ -114,7 +114,7 @@ def test_the_operational_path_never_fabricates_a_prediction(world, tmp_path):
     """
     from services.g03.model import EXECUTION_ACTUAL, load_approved_pin
 
-    pin = load_approved_pin(REPO_ROOT)
+    pin = load_approved_pin(REPO_ROOT, crop="cucumber")
     lifecycle = S.lifecycle(world, tmp_path)          # operational: no control predictor
     result = lifecycle.ingest(binding=world["binding"], raw_bytes=S.jpeg_bytes())
     outcomes = lifecycle.drain(worker_id="g03-worker")
@@ -257,7 +257,7 @@ def test_an_approved_pin_that_drifts_is_refused(tmp_path):
     from services.g03.constants import MODEL_NOT_APPROVED
 
     with pytest.raises(G03Refused) as refused:
-        load_approved_pin(str(root))
+        load_approved_pin(str(root), crop="cucumber")
     assert refused.value.code == MODEL_NOT_APPROVED
 
 

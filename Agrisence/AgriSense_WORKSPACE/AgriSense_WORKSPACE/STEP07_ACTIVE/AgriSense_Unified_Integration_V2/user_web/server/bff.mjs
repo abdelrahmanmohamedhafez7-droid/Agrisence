@@ -304,6 +304,23 @@ const ROUTES = [
     auth: true, handler: "captureRequests" },
   { method: "POST", pattern: /^\/api\/bff\/captures$/, query: [], auth: true, handler: "upload",
     maxBody: 8 * 1024 * 1024, multipart: true },
+  { method: "GET", pattern: /^\/api\/bff\/captures$/, query: ["farm", "plot", "limit"],
+    auth: true, handler: "captureHistory" },
+  // UX-CP04-C: the durable camera schedule. These are the G02 scheduler's own definitions,
+  // read and toggled in one named scope; a request they produce is a request, never a
+  // photograph, and this BFF cannot run a worker.
+  { method: "GET", pattern: /^\/api\/bff\/captures\/schedules$/, query: ["farm", "plot"],
+    auth: true, handler: "schedules" },
+  { method: "POST", pattern: /^\/api\/bff\/captures\/schedules$/, query: [], auth: true,
+    handler: "scheduleUpsert", maxBody: 4 * 1024 },
+  { method: "POST", pattern: /^\/api\/bff\/captures\/schedules\/([^/]+)\/enabled$/, query: [],
+    auth: true, handler: "scheduleEnabled", maxBody: 2 * 1024 },
+  // UX-CP04-B: direct analysis of a frame the operator supplies. It is a *separate* route from
+  // the durable capture path on purpose: this one produces an answer and no durable capture,
+  // and the page says so. The crop is not a client field: the BFF resolves it from the scope's
+  // own active crop session and refuses when there is none or more than one.
+  { method: "POST", pattern: /^\/api\/bff\/analysis\/direct$/, query: [], auth: true,
+    handler: "directAnalysis", maxBody: 8 * 1024 * 1024, multipart: true },
   { method: "GET", pattern: /^\/api\/bff\/captures\/([^/]+)$/, query: [], auth: true,
     handler: "capture" },
   { method: "POST", pattern: /^\/api\/bff\/captures\/([^/]+)\/inference$/, query: [], auth: true,
@@ -313,6 +330,10 @@ const ROUTES = [
     auth: true, handler: "alerts" },
   { method: "GET", pattern: /^\/api\/bff\/alerts\/summary$/, query: ["farm", "plot"],
     auth: true, handler: "alertSummary" },
+  // UX-CP04-C: one explicit scope, one sweep. This is the only way a browser can ask G04 to
+  // look at what its producers actually recorded; it can admit nothing by itself.
+  { method: "POST", pattern: /^\/api\/bff\/alerts\/sync$/, query: [], auth: true,
+    handler: "alertSync", maxBody: 4 * 1024 },
   { method: "POST", pattern: /^\/api\/bff\/alerts\/([^/]+)\/acknowledge$/, query: [], auth: true,
     handler: "alertAction", action: "acknowledge" },
   { method: "POST", pattern: /^\/api\/bff\/alerts\/([^/]+)\/resolve$/, query: [], auth: true,
@@ -1435,6 +1456,269 @@ export function createBff({
         });
       }
 
+
+      if (route.handler === "schedules") {
+        const url = new URL(req.url, "http://bff.invalid");
+        const farm = (url.searchParams.get("farm") ?? "").trim();
+        const plot = (url.searchParams.get("plot") ?? "").trim();
+        if (!farm || farm === "*") {
+          return send(res, 400, { detail: "a concrete farm is required" });
+        }
+        if (plot === "*") return send(res, 400, { detail: "'*' is not a plot" });
+        const query = new URLSearchParams({ farm });
+        if (plot) query.set("plot", plot);
+        const result = await upstream(upstreamOrigin,
+          `/api/v1/g02/scheduler/status?${query.toString()}`, { token });
+        if (result.status === 401) return revokedAnswer(res, id);
+        if (result.status !== 200 || !result.json) {
+          return send(res, result.status === 200 ? 503 : result.status,
+            { detail: result.json?.detail ?? "the farm could not answer for its scheduler" });
+        }
+        const schedules = (result.json.schedules ?? [])
+          .filter((row) => row.job_family === "camera.capture.request")
+          .map((row) => ({
+            scheduleId: String(row.schedule_id ?? ""),
+            farm: row.farm ?? null, plot: row.plot ?? null,
+            intervalSeconds: typeof row.interval_s === "number" ? row.interval_s : null,
+            nextDueUtc: row.due_at_utc ?? null,
+            enabled: row.enabled === true || row.enabled === 1,
+            mode: row.mode ?? null,
+            revision: typeof row.revision === "number" ? row.revision : null
+          }));
+        const requests = (result.json.camera_requests ?? []).map((row) => ({
+          requestId: String(row.request_id ?? ""),
+          jobId: row.job_id ?? null,
+          state: row.state ?? null,
+          consumerState: row.consumer_state ?? null,
+          requestedAtUtc: row.requested_at_utc ?? null
+        }));
+        return send(res, 200, {
+          scope: { farm, plot: plot || null },
+          schedules,
+          requests,
+          // A worker is a process; its liveness is evidence that schedules are being run,
+          // not a claim that a camera exists.
+          workers: Array.isArray(result.json.workers)
+            ? result.json.workers.map((row) => ({
+                state: row.state ?? null,
+                lastHeartbeatUtc: row.last_heartbeat_utc ?? null,
+                cycles: typeof row.cycles === "number" ? row.cycles : null,
+                jobsCompleted: typeof row.jobs_completed === "number" ? row.jobs_completed : null,
+                jobsFailed: typeof row.jobs_failed === "number" ? row.jobs_failed : null
+              }))
+            : [],
+          physicalCaptureClaimed: false,
+          automaticPhysicalCapture: false
+        });
+      }
+
+      if (route.handler === "scheduleUpsert") {
+        const raw = await readBody(req, route.maxBody);
+        let body = null;
+        try { body = JSON.parse(raw.toString("utf8") || "{}"); } catch { body = null; }
+        const farm = typeof body?.farm === "string" ? body.farm.trim() : "";
+        const plot = typeof body?.plot === "string" ? body.plot.trim() : "";
+        const minutes = Number(body?.intervalMinutes);
+        if (!farm || farm === "*") return send(res, 400, { detail: "a concrete farm is required" });
+        if (plot === "*") return send(res, 400, { detail: "'*' is not a plot" });
+        if (!Number.isFinite(minutes) || minutes < 1 || minutes > 1440) {
+          return send(res, 422, { detail: "the interval must be between 1 and 1440 minutes" });
+        }
+        // One definition per scope: the id is derived, so asking twice revises rather than
+        // accumulating. A job materialized from it runs under the caller's own grant.
+        const scheduleId = `camera-capture:${farm}:${plot || "farm"}`;
+        const answer = await upstream(upstreamOrigin, "/api/v1/g02/scheduler/schedules", {
+          method: "POST", token, contentType: "application/json",
+          body: JSON.stringify({ farm, ...(plot ? { plot } : {}), schedule_id: scheduleId,
+                                 job_family: "camera.capture.request", mode: "automate",
+                                 interval_s: Math.round(minutes * 60), due_in_s: minutes * 60,
+                                 payload: { scope: { farm, ...(plot ? { plot } : {}) } } })
+        });
+        if (answer.status === 401) return revokedAnswer(res, id);
+        if (answer.status !== 200 || !answer.json) {
+          return send(res, answer.status === 200 ? 503 : answer.status,
+            { detail: answer.json?.detail ?? "the farm refused this schedule" });
+        }
+        return send(res, 200, {
+          scheduleId: String(answer.json.schedule_id ?? scheduleId),
+          revision: answer.json.revision ?? null,
+          intervalMinutes: Math.round(minutes),
+          note: "a schedule produces a capture *request*. It does not capture anything itself."
+        });
+      }
+
+      if (route.handler === "scheduleEnabled") {
+        const raw = await readBody(req, route.maxBody);
+        let body = null;
+        try { body = JSON.parse(raw.toString("utf8") || "{}"); } catch { body = null; }
+        if (typeof body?.enabled !== "boolean") {
+          return send(res, 422, { detail: "enabled must be true or false" });
+        }
+        const answer = await upstream(upstreamOrigin,
+          `/api/v1/g02/scheduler/schedules/${encodeURIComponent(routeParam)}/enabled`, {
+            method: "POST", token, contentType: "application/json",
+            body: JSON.stringify({ enabled: body.enabled })
+          });
+        if (answer.status === 401) return revokedAnswer(res, id);
+        if (answer.status !== 200) {
+          return send(res, answer.status, { detail: answer.json?.detail
+            ?? "the farm refused this change" });
+        }
+        return send(res, 200, {
+          scheduleId: String(routeParam), enabled: body.enabled,
+          revision: answer.json?.revision ?? null,
+          note: body.enabled
+            ? "enabled: the farm's worker will ask for a frame when the schedule falls due"
+            : "disabled: no new request will be produced, and accepted work is not deleted"
+        });
+      }
+
+      if (route.handler === "captureHistory") {
+        const url = new URL(req.url, "http://bff.invalid");
+        const farm = (url.searchParams.get("farm") ?? "").trim();
+        const plot = (url.searchParams.get("plot") ?? "").trim();
+        const limit = (url.searchParams.get("limit") ?? "").trim();
+        if (!farm || farm === "*") {
+          return send(res, 400, { detail: "a concrete farm is required" });
+        }
+        if (plot === "*") return send(res, 400, { detail: "'*' is not a plot" });
+        const query = new URLSearchParams({ farm });
+        if (plot) query.set("plot", plot);
+        if (limit) query.set("limit", limit);
+        const result = await upstream(upstreamOrigin,
+          `/api/v1/captures/history?${query.toString()}`, { token });
+        if (result.status === 401) return revokedAnswer(res, id);
+        if (result.status !== 200 || !result.json) {
+          return send(res, result.status === 200 ? 503 : result.status,
+            { detail: result.json?.detail ?? "the farm could not answer" });
+        }
+        const rows = Array.isArray(result.json.captures) ? result.json.captures : [];
+        return send(res, 200, {
+          scope: { farm: result.json.scope_filter?.farm ?? farm,
+                   plot: result.json.scope_filter?.plot ?? (plot || null) },
+          count: rows.length,
+          // Each row is G03's own durable record. `crop: null` means the capture recorded no
+          // crop (a legacy record); it is never filled in from what the plot grows today.
+          captures: rows.map((row) => ({
+            captureId: String(row.capture_id ?? ""),
+            requestId: row.request_id ?? null,
+            admittedAtUtc: row.admitted_at_utc ?? null,
+            receiptId: row.receipt_id ?? null,
+            bytesSha256: row.bytes_sha256 ?? null,
+            byteLength: typeof row.byte_length === "number" ? row.byte_length : null,
+            jobId: row.job_id ?? null,
+            jobState: row.job_state ?? null,
+            reason: row.reason ?? null,
+            crop: row.crop_binding?.crop ?? null,
+            cropBindingState: row.crop_binding?.state ?? "UNBOUND",
+            modelVersion: row.crop_binding?.model_version ?? null,
+            label: row.label ?? null,
+            confidence: typeof row.confidence === "number" ? row.confidence : null,
+            confidenceUnit: row.confidence_unit ?? null
+          })),
+          physicalCaptureClaimed: false
+        });
+      }
+
+      if (route.handler === "directAnalysis") {
+        const raw = await readBody(req, route.maxBody);
+        const type = String(req.headers["content-type"] ?? "");
+        if (!type.toLowerCase().startsWith("multipart/form-data")) {
+          return send(res, 415, { detail: "direct analysis accepts a multipart image upload" });
+        }
+        let form;
+        try {
+          form = await new Request("http://bff.invalid/analysis", {
+            method: "POST", headers: { "content-type": type }, body: raw
+          }).formData();
+        } catch {
+          return send(res, 400, { detail: "the upload could not be read" });
+        }
+        const farm = String(form.get("farm") ?? "").trim();
+        const plot = String(form.get("plot") ?? "").trim();
+        const setting = String(form.get("setting") ?? "greenhouse").trim();
+        const stage = String(form.get("stage") ?? "").trim();
+        const file = form.get("file");
+        if (!farm || farm === "*") return send(res, 400, { detail: "a concrete farm is required" });
+        if (!(file && typeof file === "object" && typeof file.arrayBuffer === "function")) {
+          return send(res, 422, { detail: "an image file is required" });
+        }
+        if (setting !== "greenhouse" && setting !== "open_field") {
+          return send(res, 422, { detail: "setting must be greenhouse or open_field" });
+        }
+        // The crop comes from the authority's record of what this ground is growing. A client
+        // that names a crop does not get to choose one; a scope with no season (or two) is
+        // refused by name, exactly as the capture path refuses it.
+        const seasons = await upstream(upstreamOrigin, "/api/v1/g01/crops/sessions", { token });
+        if (seasons.status === 401) return revokedAnswer(res, id);
+        if (seasons.status !== 200 || !Array.isArray(seasons.json?.crop_sessions)) {
+          return send(res, 503, { detail: "the farm could not answer for its crop sessions" });
+        }
+        const wanted = (value) => String(value ?? "").trim().toLowerCase();
+        const inScope = seasons.json.crop_sessions.filter((row) => {
+          if (wanted(row.farm) !== wanted(farm)) return false;
+          const rowPlot = wanted(row.plot);
+          if (!plot) return rowPlot === "" || rowPlot === "*";
+          return rowPlot === "" || rowPlot === "*" || rowPlot === wanted(plot);
+        });
+        const active = inScope.filter((row) => wanted(row.status) === "active");
+        const crops = [...new Set(active.map((row) => String(row.crop ?? "").trim()))]
+          .filter(Boolean).sort();
+        if (!inScope.length) {
+          return send(res, 422, { detail: { code: "CROP_IDENTITY_ABSENT",
+            detail: "this scope declares no crop session, so there is no crop to analyse for" } });
+        }
+        if (!active.length) {
+          return send(res, 422, { detail: { code: "CROP_SESSION_NOT_ACTIVE",
+            detail: "every crop session for this scope has ended" } });
+        }
+        if (crops.length !== 1) {
+          return send(res, 409, { detail: { code: "CROP_IDENTITY_CONFLICT",
+            detail: `this scope has ${crops.length} active crops (${crops.join(", ")}); `
+              + "the analysis needs one" } });
+        }
+        const crop = crops[0];
+        const forward = new FormData();
+        forward.append("file", new Blob([Buffer.from(await file.arrayBuffer())],
+          { type: file.type || "image/jpeg" }), file.name || "frame.jpg");
+        forward.append("crop_type", crop);
+        forward.append("setting", setting);
+        if (stage) forward.append("stage", stage);
+        const answer = await upstream(upstreamOrigin, "/api/v1/disease/predict",
+          { method: "POST", token, body: forward });
+        if (answer.status === 401) return revokedAnswer(res, id);
+        if (answer.status !== 200 || !answer.json) {
+          // The model's own refusal is the answer: it names the blocker (a missing runtime pin,
+          // an unsupported crop) and is shown as `unavailable`, never replaced with a guess.
+          const detail = answer.json?.detail ?? "the analysis could not run";
+          return send(res, answer.status === 200 ? 503 : answer.status, {
+            code: "ANALYSIS_UNAVAILABLE",
+            crop,
+            detail: typeof detail === "string" ? detail : "the analysis could not run"
+          });
+        }
+        const prediction = answer.json.prediction ?? {};
+        return send(res, 200, {
+          kind: "direct",
+          crop,
+          label: prediction.predicted_class ?? null,
+          rawLabel: prediction.raw_predicted_class ?? null,
+          confidence: typeof prediction.confidence === "number" ? prediction.confidence : null,
+          confidenceUnit: "probability",
+          status: prediction.status ?? null,
+          modelVersion: prediction.model_version ?? null,
+          releaseStatus: prediction.model_release_status ?? null,
+          rule5: answer.json.rule_5 ?? null,
+          limitations: Array.isArray(answer.json.limitations) ? answer.json.limitations : [],
+          imageValidation: answer.json.image_validation ?? null,
+          // Two statements the page repeats rather than infers: the operator supplied the
+          // frame, and a confidence is not a diagnosis.
+          physicalCaptureClaimed: false,
+          diagnosisConfirmed: false,
+          durableCapture: false
+        });
+      }
+
       if (route.handler === "upload") {
         const body = await readBody(req, route.maxBody);
         const result = await upstream(upstreamOrigin, "/api/v1/captures", {
@@ -1496,6 +1780,42 @@ export function createBff({
           confidence: typeof status.confidence === "number" ? status.confidence : null,
           inferenceState: status.inference_state ?? null,
           attempt: typeof status.attempt === "number" ? status.attempt : null
+        });
+      }
+
+      if (route.handler === "alertSync") {
+        const raw = await readBody(req, route.maxBody);
+        let body = null;
+        try { body = JSON.parse(raw.toString("utf8") || "{}"); } catch { body = null; }
+        const farm = typeof body?.farm === "string" ? body.farm.trim() : "";
+        const plot = typeof body?.plot === "string" ? body.plot.trim() : "";
+        if (!farm || farm === "*") {
+          return send(res, 400, { detail: "a concrete farm scope is required to sync alerts" });
+        }
+        if (plot === "*") return send(res, 400, { detail: "'*' is not a plot" });
+        const answer = await upstream(upstreamOrigin, "/api/v1/alerts/sync", {
+          method: "POST", token,
+          body: JSON.stringify(plot ? { farm, plot } : { farm }),
+          contentType: "application/json"
+        });
+        if (answer.status === 401) return revokedAnswer(res, id);
+        if (answer.status !== 200 || !answer.json) {
+          return send(res, answer.status === 200 ? 503 : answer.status,
+            { detail: answer.json?.detail ?? "the farm could not sweep its producer evidence" });
+        }
+        const admitted = Array.isArray(answer.json.admitted) ? answer.json.admitted : [];
+        const skipped = Array.isArray(answer.json.skipped) ? answer.json.skipped : [];
+        return send(res, 200, {
+          contract: answer.json.contract ?? null,
+          scope: answer.json.scope_filter ?? { farm, plot: plot || null },
+          capturesConsidered: typeof answer.json.captures_considered === "number"
+            ? answer.json.captures_considered : null,
+          admittedCount: admitted.length,
+          skippedCount: skipped.length,
+          // The sweep's own statement about delivery: an admitted alert is a durable row, a
+          // notification is an intent, and nothing is sent from here.
+          delivery: answer.json.delivery ?? null,
+          admitted: admitted.map((row) => alertView(row))
         });
       }
 

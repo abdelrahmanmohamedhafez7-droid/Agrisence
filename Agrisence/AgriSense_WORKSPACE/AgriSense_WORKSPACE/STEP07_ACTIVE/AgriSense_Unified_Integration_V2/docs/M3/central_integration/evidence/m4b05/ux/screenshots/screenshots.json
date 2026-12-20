@@ -39,7 +39,9 @@
     "viewport": "desktop",
     "dir": "ltr",
     "lang": "en",
-    "console": []
+    "console": [
+      "error: Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ]
   },
   {
     "file": "../docs/M3/central_integration/evidence/m4b05/ux/screenshots/alerts-en-light-desktop.png",
@@ -49,7 +51,9 @@
     "viewport": "desktop",
     "dir": "ltr",
     "lang": "en",
-    "console": []
+    "console": [
+      "error: Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ]
   },
   {
     "file": "../docs/M3/central_integration/evidence/m4b05/ux/screenshots/setup-en-light-desktop.png",
@@ -121,7 +125,9 @@
     "viewport": "desktop",
     "dir": "ltr",
     "lang": "en",
-    "console": []
+    "console": [
+      "error: Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ]
   },
   {
     "file": "../docs/M3/central_integration/evidence/m4b05/ux/screenshots/alerts-en-dark-desktop.png",
@@ -131,7 +137,9 @@
     "viewport": "desktop",
     "dir": "ltr",
     "lang": "en",
-    "console": []
+    "console": [
+      "error: Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ]
   },
   {
     "file": "../docs/M3/central_integration/evidence/m4b05/ux/screenshots/setup-en-dark-desktop.png",
@@ -203,7 +211,9 @@
     "viewport": "desktop",
     "dir": "rtl",
     "lang": "ar",
-    "console": []
+    "console": [
+      "error: Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ]
   },
   {
     "file": "../docs/M3/central_integration/evidence/m4b05/ux/screenshots/alerts-ar-light-desktop.png",
@@ -213,7 +223,9 @@
     "viewport": "desktop",
     "dir": "rtl",
     "lang": "ar",
-    "console": []
+    "console": [
+      "error: Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ]
   },
   {
     "file": "../docs/M3/central_integration/evidence/m4b05/ux/screenshots/setup-ar-light-desktop.png",
@@ -285,7 +297,9 @@
     "viewport": "desktop",
     "dir": "rtl",
     "lang": "ar",
-    "console": []
+    "console": [
+      "error: Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ]
   },
   {
     "file": "../docs/M3/central_integration/evidence/m4b05/ux/screenshots/alerts-ar-dark-desktop.png",
@@ -295,7 +309,9 @@
     "viewport": "desktop",
     "dir": "rtl",
     "lang": "ar",
-    "console": []
+    "console": [
+      "error: Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ]
   },
   {
     "file": "../docs/M3/central_integration/evidence/m4b05/ux/screenshots/setup-ar-dark-desktop.png",
@@ -367,7 +383,9 @@
     "viewport": "mobile",
     "dir": "ltr",
     "lang": "en",
-    "console": []
+    "console": [
+      "error: Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ]
   },
   {
     "file": "../docs/M3/central_integration/evidence/m4b05/ux/screenshots/alerts-en-light-mobile.png",
@@ -377,7 +395,9 @@
     "viewport": "mobile",
     "dir": "ltr",
     "lang": "en",
-    "console": []
+    "console": [
+      "error: Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ]
   },
   {
     "file": "../docs/M3/central_integration/evidence/m4b05/ux/screenshots/setup-en-light-mobile.png",
@@ -449,7 +469,9 @@
     "viewport": "mobile",
     "dir": "ltr",
     "lang": "en",
-    "console": []
+    "console": [
+      "error: Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ]
   },
   {
     "file": "../docs/M3/central_integration/evidence/m4b05/ux/screenshots/alerts-en-dark-mobile.png",
@@ -459,7 +481,9 @@
     "viewport": "mobile",
     "dir": "ltr",
     "lang": "en",
-    "console": []
+    "console": [
+      "error: Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ]
   },
   {
     "file": "../docs/M3/central_integration/evidence/m4b05/ux/screenshots/setup-en-dark-mobile.png",
@@ -531,7 +555,9 @@
     "viewport": "mobile",
     "dir": "rtl",
     "lang": "ar",
-    "console": []
+    "console": [
+      "error: Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ]
   },
   {
     "file": "../docs/M3/central_integration/evidence/m4b05/ux/screenshots/alerts-ar-light-mobile.png",
@@ -541,7 +567,9 @@
     "viewport": "mobile",
     "dir": "rtl",
     "lang": "ar",
-    "console": []
+    "console": [
+      "error: Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ]
   },
   {
     "file": "../docs/M3/central_integration/evidence/m4b05/ux/screenshots/setup-ar-light-mobile.png",
@@ -613,7 +641,9 @@
     "viewport": "mobile",
     "dir": "rtl",
     "lang": "ar",
-    "console": []
+    "console": [
+      "error: Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ]
   },
   {
     "file": "../docs/M3/central_integration/evidence/m4b05/ux/screenshots/alerts-ar-dark-mobile.png",
@@ -623,7 +653,9 @@
     "viewport": "mobile",
     "dir": "rtl",
     "lang": "ar",
-    "console": []
+    "console": [
+      "error: Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ]
   },
   {
     "file": "../docs/M3/central_integration/evidence/m4b05/ux/screenshots/setup-ar-dark-mobile.png",
@@ -846,5 +878,317 @@
     "lang": "ar",
     "console": [],
     "climateAnswer": "دورة المناخ\ncompleted\n\nداخل القطعة (مقيس)\n\nحرارة الهواء\n١٨٫٧\n°C\nمن مخزن المناخ\nالرطوبة النسبية\n٧٨٫٨\n%RH\nمن مخزن المناخ\n\nتنبؤ النموذج\n\nحرارة الهواء المتوقعة\n١٨٫٧ °C\nالرطوبة المتوقعة\n٧٩٫٣ %RH\nالطريقة\npersistence_fallback\n\nالمدخلات: legacy_scalar_unverified · التوافق العلمي: not_established. هذه المدخلات لا تثبت قياسات مادية معتمدة، فلا يترتب عليها أي تشغيل.\n\nنتيجة القاعدة ٣\n\ninsufficient_data\n\nCrop greenhouse thresholds are provisional/unverified; environment assessment is advisory, not a verified agronomic verdict.\ntemp is low (18.7; target 24–29 °C)\nPPFD time series is missing; Lux cannot substitute for PPFD.\n\nمدخلات أبلغت القاعدة عن غيابها: light\n\nطقس الخارج (سياق، وليس قياسًا لهذه القطعة)\n\nmissing\n\nno weather supplied and no weather_source configured\n\nطقس المزوّد يصف السماء، ولا يُستخدم أبدًا كقياس داخلي.\n\nالتهوية\n\nblocked · غير منفَّذ\n\nSimulation advisory only; no movement operation or hardware command is issued.\n\nتوصية فقط. لا يُرسَل أي أمر مضخة أو نافذة من هذا الدفتر."
+  },
+  {
+    "file": "../docs/M3/central_integration/evidence/m4b05/ux/screenshots/camera-analysis-en-light-desktop.png",
+    "screen": "camera-analysis",
+    "locale": "en",
+    "theme": "light",
+    "viewport": "desktop",
+    "dir": "ltr",
+    "lang": "en",
+    "console": [
+      "error: Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ],
+    "actionText": "Analysis of the frame you supplied\nDirect analysis\nTomato\nModel tomato-model-v1.0.0-integration\n\nThe registered model's most likely class: Tomato___Septoria_leaf_spot\n\nConfidence: 57.0%\n\nConfidence is the model's score for this frame. It is not accuracy, not a confirmed diagnosis and not scientific validation.\n\nThis was a direct analysis: nothing durable was created, no capture request was used, and no camera is claimed to have taken the picture.\n\nA prediction is not a diagnosis and is not an authorisation.\n\nExperimental classification, not a confirmed diagnosis.\nGuidance reviewed=false is not specialist-approved.\nNo pesticide, fertilizer dose, or device actuation is generated from image predictions.\nModel release status: validation_blocked_development_only. Not a guarantee of diagnosis.\n\nRelease status: validation_blocked_development_only"
+  },
+  {
+    "file": "../docs/M3/central_integration/evidence/m4b05/ux/screenshots/camera-analysis-en-dark-desktop.png",
+    "screen": "camera-analysis",
+    "locale": "en",
+    "theme": "dark",
+    "viewport": "desktop",
+    "dir": "ltr",
+    "lang": "en",
+    "console": [
+      "error: Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ],
+    "actionText": "Analysis of the frame you supplied\nDirect analysis\nTomato\nModel tomato-model-v1.0.0-integration\n\nThe registered model's most likely class: Tomato___Septoria_leaf_spot\n\nConfidence: 57.0%\n\nConfidence is the model's score for this frame. It is not accuracy, not a confirmed diagnosis and not scientific validation.\n\nThis was a direct analysis: nothing durable was created, no capture request was used, and no camera is claimed to have taken the picture.\n\nA prediction is not a diagnosis and is not an authorisation.\n\nExperimental classification, not a confirmed diagnosis.\nGuidance reviewed=false is not specialist-approved.\nNo pesticide, fertilizer dose, or device actuation is generated from image predictions.\nModel release status: validation_blocked_development_only. Not a guarantee of diagnosis.\n\nRelease status: validation_blocked_development_only"
+  },
+  {
+    "file": "../docs/M3/central_integration/evidence/m4b05/ux/screenshots/camera-analysis-ar-light-desktop.png",
+    "screen": "camera-analysis",
+    "locale": "ar",
+    "theme": "light",
+    "viewport": "desktop",
+    "dir": "rtl",
+    "lang": "ar",
+    "console": [
+      "error: Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ],
+    "actionText": "تحليل الصورة التي قدمتها\nتحليل مباشر\nTomato\nالنموذج tomato-model-v1.0.0-integration\n\nأرجح فئة لدى النموذج المسجّل: Tomato___Septoria_leaf_spot\n\nالثقة: 57.0%\n\nالثقة هي درجة النموذج لهذه الصورة، وليست دقة ولا تشخيصًا مؤكدًا ولا تحققًا علميًا.\n\nكان هذا تحليلًا مباشرًا: لم يُنشأ سجل دائم، ولم يُستخدم طلب تصوير، ولا يُدّعى أن كاميرا التقطت الصورة.\n\nالتوقع ليس تشخيصًا وليس تصريحًا.\n\nExperimental classification, not a confirmed diagnosis.\nGuidance reviewed=false is not specialist-approved.\nNo pesticide, fertilizer dose, or device actuation is generated from image predictions.\nModel release status: validation_blocked_development_only. Not a guarantee of diagnosis.\n\nحالة الإصدار: validation_blocked_development_only"
+  },
+  {
+    "file": "../docs/M3/central_integration/evidence/m4b05/ux/screenshots/camera-analysis-ar-dark-desktop.png",
+    "screen": "camera-analysis",
+    "locale": "ar",
+    "theme": "dark",
+    "viewport": "desktop",
+    "dir": "rtl",
+    "lang": "ar",
+    "console": [
+      "error: Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ],
+    "actionText": "تحليل الصورة التي قدمتها\nتحليل مباشر\nTomato\nالنموذج tomato-model-v1.0.0-integration\n\nأرجح فئة لدى النموذج المسجّل: Tomato___Septoria_leaf_spot\n\nالثقة: 57.0%\n\nالثقة هي درجة النموذج لهذه الصورة، وليست دقة ولا تشخيصًا مؤكدًا ولا تحققًا علميًا.\n\nكان هذا تحليلًا مباشرًا: لم يُنشأ سجل دائم، ولم يُستخدم طلب تصوير، ولا يُدّعى أن كاميرا التقطت الصورة.\n\nالتوقع ليس تشخيصًا وليس تصريحًا.\n\nExperimental classification, not a confirmed diagnosis.\nGuidance reviewed=false is not specialist-approved.\nNo pesticide, fertilizer dose, or device actuation is generated from image predictions.\nModel release status: validation_blocked_development_only. Not a guarantee of diagnosis.\n\nحالة الإصدار: validation_blocked_development_only"
+  },
+  {
+    "file": "../docs/M3/central_integration/evidence/m4b05/ux/screenshots/camera-analysis-en-light-mobile.png",
+    "screen": "camera-analysis",
+    "locale": "en",
+    "theme": "light",
+    "viewport": "mobile",
+    "dir": "ltr",
+    "lang": "en",
+    "console": [
+      "error: Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ],
+    "actionText": "Analysis of the frame you supplied\nDirect analysis\nTomato\nModel tomato-model-v1.0.0-integration\n\nThe registered model's most likely class: Tomato___Septoria_leaf_spot\n\nConfidence: 57.0%\n\nConfidence is the model's score for this frame. It is not accuracy, not a confirmed diagnosis and not scientific validation.\n\nThis was a direct analysis: nothing durable was created, no capture request was used, and no camera is claimed to have taken the picture.\n\nA prediction is not a diagnosis and is not an authorisation.\n\nExperimental classification, not a confirmed diagnosis.\nGuidance reviewed=false is not specialist-approved.\nNo pesticide, fertilizer dose, or device actuation is generated from image predictions.\nModel release status: validation_blocked_development_only. Not a guarantee of diagnosis.\n\nRelease status: validation_blocked_development_only"
+  },
+  {
+    "file": "../docs/M3/central_integration/evidence/m4b05/ux/screenshots/camera-analysis-en-dark-mobile.png",
+    "screen": "camera-analysis",
+    "locale": "en",
+    "theme": "dark",
+    "viewport": "mobile",
+    "dir": "ltr",
+    "lang": "en",
+    "console": [
+      "error: Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ],
+    "actionText": "Analysis of the frame you supplied\nDirect analysis\nTomato\nModel tomato-model-v1.0.0-integration\n\nThe registered model's most likely class: Tomato___Septoria_leaf_spot\n\nConfidence: 57.0%\n\nConfidence is the model's score for this frame. It is not accuracy, not a confirmed diagnosis and not scientific validation.\n\nThis was a direct analysis: nothing durable was created, no capture request was used, and no camera is claimed to have taken the picture.\n\nA prediction is not a diagnosis and is not an authorisation.\n\nExperimental classification, not a confirmed diagnosis.\nGuidance reviewed=false is not specialist-approved.\nNo pesticide, fertilizer dose, or device actuation is generated from image predictions.\nModel release status: validation_blocked_development_only. Not a guarantee of diagnosis.\n\nRelease status: validation_blocked_development_only"
+  },
+  {
+    "file": "../docs/M3/central_integration/evidence/m4b05/ux/screenshots/camera-analysis-ar-light-mobile.png",
+    "screen": "camera-analysis",
+    "locale": "ar",
+    "theme": "light",
+    "viewport": "mobile",
+    "dir": "rtl",
+    "lang": "ar",
+    "console": [
+      "error: Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ],
+    "actionText": "تحليل الصورة التي قدمتها\nتحليل مباشر\nTomato\nالنموذج tomato-model-v1.0.0-integration\n\nأرجح فئة لدى النموذج المسجّل: Tomato___Septoria_leaf_spot\n\nالثقة: 57.0%\n\nالثقة هي درجة النموذج لهذه الصورة، وليست دقة ولا تشخيصًا مؤكدًا ولا تحققًا علميًا.\n\nكان هذا تحليلًا مباشرًا: لم يُنشأ سجل دائم، ولم يُستخدم طلب تصوير، ولا يُدّعى أن كاميرا التقطت الصورة.\n\nالتوقع ليس تشخيصًا وليس تصريحًا.\n\nExperimental classification, not a confirmed diagnosis.\nGuidance reviewed=false is not specialist-approved.\nNo pesticide, fertilizer dose, or device actuation is generated from image predictions.\nModel release status: validation_blocked_development_only. Not a guarantee of diagnosis.\n\nحالة الإصدار: validation_blocked_development_only"
+  },
+  {
+    "file": "../docs/M3/central_integration/evidence/m4b05/ux/screenshots/camera-analysis-ar-dark-mobile.png",
+    "screen": "camera-analysis",
+    "locale": "ar",
+    "theme": "dark",
+    "viewport": "mobile",
+    "dir": "rtl",
+    "lang": "ar",
+    "console": [
+      "error: Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ],
+    "actionText": "تحليل الصورة التي قدمتها\nتحليل مباشر\nTomato\nالنموذج tomato-model-v1.0.0-integration\n\nأرجح فئة لدى النموذج المسجّل: Tomato___Septoria_leaf_spot\n\nالثقة: 57.0%\n\nالثقة هي درجة النموذج لهذه الصورة، وليست دقة ولا تشخيصًا مؤكدًا ولا تحققًا علميًا.\n\nكان هذا تحليلًا مباشرًا: لم يُنشأ سجل دائم، ولم يُستخدم طلب تصوير، ولا يُدّعى أن كاميرا التقطت الصورة.\n\nالتوقع ليس تشخيصًا وليس تصريحًا.\n\nExperimental classification, not a confirmed diagnosis.\nGuidance reviewed=false is not specialist-approved.\nNo pesticide, fertilizer dose, or device actuation is generated from image predictions.\nModel release status: validation_blocked_development_only. Not a guarantee of diagnosis.\n\nحالة الإصدار: validation_blocked_development_only"
+  },
+  {
+    "file": "../docs/M3/central_integration/evidence/m4b05/ux/screenshots/camera-schedule-en-light-desktop.png",
+    "screen": "camera-schedule",
+    "locale": "en",
+    "theme": "light",
+    "viewport": "desktop",
+    "dir": "ltr",
+    "lang": "en",
+    "console": [
+      "error: Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ],
+    "actionText": "Camera schedule\nReload\n\nA schedule asks the farm's worker to produce a capture request at an interval. The request waits for a frame someone supplies: nothing here takes a photograph, and no device is activated.\n\nAsk for a frame every\n5 minutes\n15 minutes\n30 minutes\n60 minutes\n240 minutes\nSave schedule\n\nSaved: a request will be produced every 30 minutes.\n\nEvery 30 minutes\nNext due 20 Dec 2026, 10:43\nEnabled\nDisable\n\n6 of 6 requests still waiting for a frame\n\nThe farm reported no scheduler worker, so no request will be produced until one runs.\n\nA schedule produces a request, not a picture. An enabled schedule never claims an automatic physical capture."
+  },
+  {
+    "file": "../docs/M3/central_integration/evidence/m4b05/ux/screenshots/camera-schedule-en-dark-desktop.png",
+    "screen": "camera-schedule",
+    "locale": "en",
+    "theme": "dark",
+    "viewport": "desktop",
+    "dir": "ltr",
+    "lang": "en",
+    "console": [
+      "error: Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ],
+    "actionText": "Camera schedule\nReload\n\nA schedule asks the farm's worker to produce a capture request at an interval. The request waits for a frame someone supplies: nothing here takes a photograph, and no device is activated.\n\nAsk for a frame every\n5 minutes\n15 minutes\n30 minutes\n60 minutes\n240 minutes\nSave schedule\n\nSaved: a request will be produced every 30 minutes.\n\nEvery 30 minutes\nNext due 20 Dec 2026, 10:43\nEnabled\nDisable\n\n6 of 6 requests still waiting for a frame\n\nThe farm reported no scheduler worker, so no request will be produced until one runs.\n\nA schedule produces a request, not a picture. An enabled schedule never claims an automatic physical capture."
+  },
+  {
+    "file": "../docs/M3/central_integration/evidence/m4b05/ux/screenshots/camera-schedule-ar-light-desktop.png",
+    "screen": "camera-schedule",
+    "locale": "ar",
+    "theme": "light",
+    "viewport": "desktop",
+    "dir": "rtl",
+    "lang": "ar",
+    "console": [
+      "error: Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ],
+    "actionText": "جدولة الكاميرا\nإعادة التحميل\n\nالجدولة تطلب من عامل المزرعة إنتاج طلب تصوير كل فترة. الطلب ينتظر صورة يقدمها شخص: لا شيء هنا يلتقط صورة، ولا يُشغَّل أي جهاز.\n\nاطلب صورة كل\n٥ دقيقة\n١٥ دقيقة\n٣٠ دقيقة\n٦٠ دقيقة\n٢٤٠ دقيقة\nاحفظ الجدولة\n\nحُفظت: سيُنتج طلب كل ٣٠ دقيقة.\n\nكل ٣٠ دقيقة\nالاستحقاق التالي ٢٠‏/١٢‏/٢٠٢٦، ١٠:٤٣ ص\nممكّنة\nعطّل\n\n٦ من ٦ طلبًا ما زال ينتظر صورة\n\nلم تبلغ المزرعة عن عامل جدولة، لذا لن يُنتج أي طلب حتى يعمل أحدهم.\n\nالجدولة تنتج طلبًا لا صورة. الجدولة الممكّنة لا تدّعي أبدًا التقاطًا فيزيائيًا تلقائيًا."
+  },
+  {
+    "file": "../docs/M3/central_integration/evidence/m4b05/ux/screenshots/camera-schedule-ar-dark-desktop.png",
+    "screen": "camera-schedule",
+    "locale": "ar",
+    "theme": "dark",
+    "viewport": "desktop",
+    "dir": "rtl",
+    "lang": "ar",
+    "console": [
+      "error: Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ],
+    "actionText": "جدولة الكاميرا\nإعادة التحميل\n\nالجدولة تطلب من عامل المزرعة إنتاج طلب تصوير كل فترة. الطلب ينتظر صورة يقدمها شخص: لا شيء هنا يلتقط صورة، ولا يُشغَّل أي جهاز.\n\nاطلب صورة كل\n٥ دقيقة\n١٥ دقيقة\n٣٠ دقيقة\n٦٠ دقيقة\n٢٤٠ دقيقة\nاحفظ الجدولة\n\nحُفظت: سيُنتج طلب كل ٣٠ دقيقة.\n\nكل ٣٠ دقيقة\nالاستحقاق التالي ٢٠‏/١٢‏/٢٠٢٦، ١٠:٤٣ ص\nممكّنة\nعطّل\n\n٦ من ٦ طلبًا ما زال ينتظر صورة\n\nلم تبلغ المزرعة عن عامل جدولة، لذا لن يُنتج أي طلب حتى يعمل أحدهم.\n\nالجدولة تنتج طلبًا لا صورة. الجدولة الممكّنة لا تدّعي أبدًا التقاطًا فيزيائيًا تلقائيًا."
+  },
+  {
+    "file": "../docs/M3/central_integration/evidence/m4b05/ux/screenshots/camera-schedule-en-light-mobile.png",
+    "screen": "camera-schedule",
+    "locale": "en",
+    "theme": "light",
+    "viewport": "mobile",
+    "dir": "ltr",
+    "lang": "en",
+    "console": [
+      "error: Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ],
+    "actionText": "Camera schedule\nReload\n\nA schedule asks the farm's worker to produce a capture request at an interval. The request waits for a frame someone supplies: nothing here takes a photograph, and no device is activated.\n\nAsk for a frame every\n5 minutes\n15 minutes\n30 minutes\n60 minutes\n240 minutes\nSave schedule\n\nSaved: a request will be produced every 30 minutes.\n\nEvery 30 minutes\nNext due 20 Dec 2026, 10:43\nEnabled\nDisable\n\n6 of 6 requests still waiting for a frame\n\nThe farm reported no scheduler worker, so no request will be produced until one runs.\n\nA schedule produces a request, not a picture. An enabled schedule never claims an automatic physical capture."
+  },
+  {
+    "file": "../docs/M3/central_integration/evidence/m4b05/ux/screenshots/camera-schedule-en-dark-mobile.png",
+    "screen": "camera-schedule",
+    "locale": "en",
+    "theme": "dark",
+    "viewport": "mobile",
+    "dir": "ltr",
+    "lang": "en",
+    "console": [
+      "error: Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ],
+    "actionText": "Camera schedule\nReload\n\nA schedule asks the farm's worker to produce a capture request at an interval. The request waits for a frame someone supplies: nothing here takes a photograph, and no device is activated.\n\nAsk for a frame every\n5 minutes\n15 minutes\n30 minutes\n60 minutes\n240 minutes\nSave schedule\n\nSaved: a request will be produced every 30 minutes.\n\nEvery 30 minutes\nNext due 20 Dec 2026, 10:43\nEnabled\nDisable\n\n6 of 6 requests still waiting for a frame\n\nThe farm reported no scheduler worker, so no request will be produced until one runs.\n\nA schedule produces a request, not a picture. An enabled schedule never claims an automatic physical capture."
+  },
+  {
+    "file": "../docs/M3/central_integration/evidence/m4b05/ux/screenshots/camera-schedule-ar-light-mobile.png",
+    "screen": "camera-schedule",
+    "locale": "ar",
+    "theme": "light",
+    "viewport": "mobile",
+    "dir": "rtl",
+    "lang": "ar",
+    "console": [
+      "error: Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ],
+    "actionText": "جدولة الكاميرا\nإعادة التحميل\n\nالجدولة تطلب من عامل المزرعة إنتاج طلب تصوير كل فترة. الطلب ينتظر صورة يقدمها شخص: لا شيء هنا يلتقط صورة، ولا يُشغَّل أي جهاز.\n\nاطلب صورة كل\n٥ دقيقة\n١٥ دقيقة\n٣٠ دقيقة\n٦٠ دقيقة\n٢٤٠ دقيقة\nاحفظ الجدولة\n\nحُفظت: سيُنتج طلب كل ٣٠ دقيقة.\n\nكل ٣٠ دقيقة\nالاستحقاق التالي ٢٠‏/١٢‏/٢٠٢٦، ١٠:٤٣ ص\nممكّنة\nعطّل\n\n٦ من ٦ طلبًا ما زال ينتظر صورة\n\nلم تبلغ المزرعة عن عامل جدولة، لذا لن يُنتج أي طلب حتى يعمل أحدهم.\n\nالجدولة تنتج طلبًا لا صورة. الجدولة الممكّنة لا تدّعي أبدًا التقاطًا فيزيائيًا تلقائيًا."
+  },
+  {
+    "file": "../docs/M3/central_integration/evidence/m4b05/ux/screenshots/camera-schedule-ar-dark-mobile.png",
+    "screen": "camera-schedule",
+    "locale": "ar",
+    "theme": "dark",
+    "viewport": "mobile",
+    "dir": "rtl",
+    "lang": "ar",
+    "console": [
+      "error: Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ],
+    "actionText": "جدولة الكاميرا\nإعادة التحميل\n\nالجدولة تطلب من عامل المزرعة إنتاج طلب تصوير كل فترة. الطلب ينتظر صورة يقدمها شخص: لا شيء هنا يلتقط صورة، ولا يُشغَّل أي جهاز.\n\nاطلب صورة كل\n٥ دقيقة\n١٥ دقيقة\n٣٠ دقيقة\n٦٠ دقيقة\n٢٤٠ دقيقة\nاحفظ الجدولة\n\nحُفظت: سيُنتج طلب كل ٣٠ دقيقة.\n\nكل ٣٠ دقيقة\nالاستحقاق التالي ٢٠‏/١٢‏/٢٠٢٦، ١٠:٤٣ ص\nممكّنة\nعطّل\n\n٦ من ٦ طلبًا ما زال ينتظر صورة\n\nلم تبلغ المزرعة عن عامل جدولة، لذا لن يُنتج أي طلب حتى يعمل أحدهم.\n\nالجدولة تنتج طلبًا لا صورة. الجدولة الممكّنة لا تدّعي أبدًا التقاطًا فيزيائيًا تلقائيًا."
+  },
+  {
+    "file": "../docs/M3/central_integration/evidence/m4b05/ux/screenshots/alerts-swept-en-light-desktop.png",
+    "screen": "alerts-swept",
+    "locale": "en",
+    "theme": "light",
+    "viewport": "desktop",
+    "dir": "ltr",
+    "lang": "en",
+    "console": [
+      "error: Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ],
+    "actionText": "Image analysis could not run on this host\nFrom a camera capture · First seen 20 Dec 2026, 00:03 · Seen 11 times\nNo diagnosis was produced: the analysis runtime is not available on this host.\nAcknowledged 20 Dec 2026, 00:03\nSeverity S2\nAcknowledged\nResolve\nA service reported a condition that needs attention\nFrom a farm service · First seen 20 Dec 2026, 10:12 · Seen 9 times\nSeverity S2\nActive\nAcknowledge\nA service reported a condition that needs attention\nFrom a farm service · First seen 20 Dec 2026, 10:12 · Seen 9 times\nSeverity S2\nActive\nAcknowledge\nA service reported a condition that needs attention\nFrom a farm service · First seen 20 Dec 2026, 10:12 · Seen 9 times\nSeverity S2\nActive\nAcknowledge\nA service reported a condition that needs attention\nFrom a farm service · First seen 20 Dec 2026, 10:12 · Seen 9 times\nSeverity S2\nActive\nAcknowledge"
+  },
+  {
+    "file": "../docs/M3/central_integration/evidence/m4b05/ux/screenshots/alerts-swept-en-dark-desktop.png",
+    "screen": "alerts-swept",
+    "locale": "en",
+    "theme": "dark",
+    "viewport": "desktop",
+    "dir": "ltr",
+    "lang": "en",
+    "console": [
+      "error: Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ],
+    "actionText": "Image analysis could not run on this host\nFrom a camera capture · First seen 20 Dec 2026, 00:03 · Seen 12 times\nNo diagnosis was produced: the analysis runtime is not available on this host.\nAcknowledged 20 Dec 2026, 00:03\nSeverity S2\nAcknowledged\nResolve\nA service reported a condition that needs attention\nFrom a farm service · First seen 20 Dec 2026, 10:12 · Seen 10 times\nSeverity S2\nActive\nAcknowledge\nA service reported a condition that needs attention\nFrom a farm service · First seen 20 Dec 2026, 10:12 · Seen 10 times\nSeverity S2\nActive\nAcknowledge\nA service reported a condition that needs attention\nFrom a farm service · First seen 20 Dec 2026, 10:12 · Seen 10 times\nSeverity S2\nActive\nAcknowledge\nA service reported a condition that needs attention\nFrom a farm service · First seen 20 Dec 2026, 10:12 · Seen 10 times\nSeverity S2\nActive\nAcknowledge"
+  },
+  {
+    "file": "../docs/M3/central_integration/evidence/m4b05/ux/screenshots/alerts-swept-ar-light-desktop.png",
+    "screen": "alerts-swept",
+    "locale": "ar",
+    "theme": "light",
+    "viewport": "desktop",
+    "dir": "rtl",
+    "lang": "ar",
+    "console": [
+      "error: Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ],
+    "actionText": "تعذّر تحليل الصورة على هذه المضيفة\nمن صورة كاميرا · أول ظهور ٢٠‏/١٢‏/٢٠٢٦، ١٢:٠٣ ص · ظهرت ١٣ مرة\nلم يصدر أي تشخيص: وقت التشغيل التحليلي غير متاح على هذه المضيفة.\nأُقرّ به ٢٠‏/١٢‏/٢٠٢٦، ١٢:٠٣ ص\nالخطورة S2\nمُقرّ به\nحلّ\nأبلغت خدمة عن حالة تحتاج إلى انتباه\nمن خدمة في المزرعة · أول ظهور ٢٠‏/١٢‏/٢٠٢٦، ١٠:١٢ ص · ظهرت ١١ مرة\nالخطورة S2\nنشط\nإقرار\nأبلغت خدمة عن حالة تحتاج إلى انتباه\nمن خدمة في المزرعة · أول ظهور ٢٠‏/١٢‏/٢٠٢٦، ١٠:١٢ ص · ظهرت ١١ مرة\nالخطورة S2\nنشط\nإقرار\nأبلغت خدمة عن حالة تحتاج إلى انتباه\nمن خدمة في المزرعة · أول ظهور ٢٠‏/١٢‏/٢٠٢٦، ١٠:١٢ ص · ظهرت ١١ مرة\nالخطورة S2\nنشط\nإقرار\nأبلغت خدمة عن حالة تحتاج إلى انتباه\nمن خدمة في المزرعة · أول ظهور ٢٠‏/١٢‏/٢٠٢٦، ١٠:١٢ ص · ظهرت ١١ مرة\nالخطورة S2\nنشط\nإقرار"
+  },
+  {
+    "file": "../docs/M3/central_integration/evidence/m4b05/ux/screenshots/alerts-swept-ar-dark-desktop.png",
+    "screen": "alerts-swept",
+    "locale": "ar",
+    "theme": "dark",
+    "viewport": "desktop",
+    "dir": "rtl",
+    "lang": "ar",
+    "console": [
+      "error: Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ],
+    "actionText": "تعذّر تحليل الصورة على هذه المضيفة\nمن صورة كاميرا · أول ظهور ٢٠‏/١٢‏/٢٠٢٦، ١٢:٠٣ ص · ظهرت ١٤ مرة\nلم يصدر أي تشخيص: وقت التشغيل التحليلي غير متاح على هذه المضيفة.\nأُقرّ به ٢٠‏/١٢‏/٢٠٢٦، ١٢:٠٣ ص\nالخطورة S2\nمُقرّ به\nحلّ\nأبلغت خدمة عن حالة تحتاج إلى انتباه\nمن خدمة في المزرعة · أول ظهور ٢٠‏/١٢‏/٢٠٢٦، ١٠:١٢ ص · ظهرت ١٢ مرة\nالخطورة S2\nنشط\nإقرار\nأبلغت خدمة عن حالة تحتاج إلى انتباه\nمن خدمة في المزرعة · أول ظهور ٢٠‏/١٢‏/٢٠٢٦، ١٠:١٢ ص · ظهرت ١٢ مرة\nالخطورة S2\nنشط\nإقرار\nأبلغت خدمة عن حالة تحتاج إلى انتباه\nمن خدمة في المزرعة · أول ظهور ٢٠‏/١٢‏/٢٠٢٦، ١٠:١٢ ص · ظهرت ١٢ مرة\nالخطورة S2\nنشط\nإقرار\nأبلغت خدمة عن حالة تحتاج إلى انتباه\nمن خدمة في المزرعة · أول ظهور ٢٠‏/١٢‏/٢٠٢٦، ١٠:١٢ ص · ظهرت ١٢ مرة\nالخطورة S2\nنشط\nإقرار"
+  },
+  {
+    "file": "../docs/M3/central_integration/evidence/m4b05/ux/screenshots/alerts-swept-en-light-mobile.png",
+    "screen": "alerts-swept",
+    "locale": "en",
+    "theme": "light",
+    "viewport": "mobile",
+    "dir": "ltr",
+    "lang": "en",
+    "console": [
+      "error: Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ],
+    "actionText": "Image analysis could not run on this host\nFrom a camera capture · First seen 20 Dec 2026, 00:03 · Seen 15 times\nNo diagnosis was produced: the analysis runtime is not available on this host.\nAcknowledged 20 Dec 2026, 00:03\nSeverity S2\nAcknowledged\nResolve\nA service reported a condition that needs attention\nFrom a farm service · First seen 20 Dec 2026, 10:12 · Seen 13 times\nSeverity S2\nActive\nAcknowledge\nA service reported a condition that needs attention\nFrom a farm service · First seen 20 Dec 2026, 10:12 · Seen 13 times\nSeverity S2\nActive\nAcknowledge\nA service reported a condition that needs attention\nFrom a farm service · First seen 20 Dec 2026, 10:12 · Seen 13 times\nSeverity S2\nActive\nAcknowledge\nA service reported a condition that needs attention\nFrom a farm service · First seen 20 Dec 2026, 10:12 · Seen 13 times\nSeverity S2\nActive\nAcknowledge"
+  },
+  {
+    "file": "../docs/M3/central_integration/evidence/m4b05/ux/screenshots/alerts-swept-en-dark-mobile.png",
+    "screen": "alerts-swept",
+    "locale": "en",
+    "theme": "dark",
+    "viewport": "mobile",
+    "dir": "ltr",
+    "lang": "en",
+    "console": [
+      "error: Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ],
+    "actionText": "Image analysis could not run on this host\nFrom a camera capture · First seen 20 Dec 2026, 00:03 · Seen 16 times\nNo diagnosis was produced: the analysis runtime is not available on this host.\nAcknowledged 20 Dec 2026, 00:03\nSeverity S2\nAcknowledged\nResolve\nA service reported a condition that needs attention\nFrom a farm service · First seen 20 Dec 2026, 10:12 · Seen 14 times\nSeverity S2\nActive\nAcknowledge\nA service reported a condition that needs attention\nFrom a farm service · First seen 20 Dec 2026, 10:12 · Seen 14 times\nSeverity S2\nActive\nAcknowledge\nA service reported a condition that needs attention\nFrom a farm service · First seen 20 Dec 2026, 10:12 · Seen 14 times\nSeverity S2\nActive\nAcknowledge\nA service reported a condition that needs attention\nFrom a farm service · First seen 20 Dec 2026, 10:12 · Seen 14 times\nSeverity S2\nActive\nAcknowledge"
+  },
+  {
+    "file": "../docs/M3/central_integration/evidence/m4b05/ux/screenshots/alerts-swept-ar-light-mobile.png",
+    "screen": "alerts-swept",
+    "locale": "ar",
+    "theme": "light",
+    "viewport": "mobile",
+    "dir": "rtl",
+    "lang": "ar",
+    "console": [
+      "error: Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ],
+    "actionText": "تعذّر تحليل الصورة على هذه المضيفة\nمن صورة كاميرا · أول ظهور ٢٠‏/١٢‏/٢٠٢٦، ١٢:٠٣ ص · ظهرت ١٧ مرة\nلم يصدر أي تشخيص: وقت التشغيل التحليلي غير متاح على هذه المضيفة.\nأُقرّ به ٢٠‏/١٢‏/٢٠٢٦، ١٢:٠٣ ص\nالخطورة S2\nمُقرّ به\nحلّ\nأبلغت خدمة عن حالة تحتاج إلى انتباه\nمن خدمة في المزرعة · أول ظهور ٢٠‏/١٢‏/٢٠٢٦، ١٠:١٢ ص · ظهرت ١٥ مرة\nالخطورة S2\nنشط\nإقرار\nأبلغت خدمة عن حالة تحتاج إلى انتباه\nمن خدمة في المزرعة · أول ظهور ٢٠‏/١٢‏/٢٠٢٦، ١٠:١٢ ص · ظهرت ١٥ مرة\nالخطورة S2\nنشط\nإقرار\nأبلغت خدمة عن حالة تحتاج إلى انتباه\nمن خدمة في المزرعة · أول ظهور ٢٠‏/١٢‏/٢٠٢٦، ١٠:١٢ ص · ظهرت ١٥ مرة\nالخطورة S2\nنشط\nإقرار\nأبلغت خدمة عن حالة تحتاج إلى انتباه\nمن خدمة في المزرعة · أول ظهور ٢٠‏/١٢‏/٢٠٢٦، ١٠:١٢ ص · ظهرت ١٥ مرة\nالخطورة S2\nنشط\nإقرار"
+  },
+  {
+    "file": "../docs/M3/central_integration/evidence/m4b05/ux/screenshots/alerts-swept-ar-dark-mobile.png",
+    "screen": "alerts-swept",
+    "locale": "ar",
+    "theme": "dark",
+    "viewport": "mobile",
+    "dir": "rtl",
+    "lang": "ar",
+    "console": [
+      "error: Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ],
+    "actionText": "تعذّر تحليل الصورة على هذه المضيفة\nمن صورة كاميرا · أول ظهور ٢٠‏/١٢‏/٢٠٢٦، ١٢:٠٣ ص · ظهرت ١٨ مرة\nلم يصدر أي تشخيص: وقت التشغيل التحليلي غير متاح على هذه المضيفة.\nأُقرّ به ٢٠‏/١٢‏/٢٠٢٦، ١٢:٠٣ ص\nالخطورة S2\nمُقرّ به\nحلّ\nأبلغت خدمة عن حالة تحتاج إلى انتباه\nمن خدمة في المزرعة · أول ظهور ٢٠‏/١٢‏/٢٠٢٦، ١٠:١٢ ص · ظهرت ١٦ مرة\nالخطورة S2\nنشط\nإقرار\nأبلغت خدمة عن حالة تحتاج إلى انتباه\nمن خدمة في المزرعة · أول ظهور ٢٠‏/١٢‏/٢٠٢٦، ١٠:١٢ ص · ظهرت ١٦ مرة\nالخطورة S2\nنشط\nإقرار\nأبلغت خدمة عن حالة تحتاج إلى انتباه\nمن خدمة في المزرعة · أول ظهور ٢٠‏/١٢‏/٢٠٢٦، ١٠:١٢ ص · ظهرت ١٦ مرة\nالخطورة S2\nنشط\nإقرار\nأبلغت خدمة عن حالة تحتاج إلى انتباه\nمن خدمة في المزرعة · أول ظهور ٢٠‏/١٢‏/٢٠٢٦، ١٠:١٢ ص · ظهرت ١٦ مرة\nالخطورة S2\nنشط\nإقرار"
   }
 ]

@@ -1,0 +1,1 @@
+{"count":1,"farms":[{"farm":"farm-a","label":"North field","timezone":"Africa/Cairo","described":true,"revision":1,"role":"OWNER","characteristics":{},"plots":[{"plot":"plot-1","label":"House 1","environment":"greenhouse","revision":1,"characteristics":{"ventilation_capacity_m3_h":18000,"ventilation_type":"ridge","wind_shield_installed":true,"window_area_sqm":42.5}}]}]}

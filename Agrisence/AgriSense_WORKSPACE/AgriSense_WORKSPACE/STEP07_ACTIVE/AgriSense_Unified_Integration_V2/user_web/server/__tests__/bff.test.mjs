@@ -137,11 +137,15 @@ before(async () => {
       ] });
     }
     if (req.method === "GET" && req.url === "/api/v1/g01/crops/sessions") {
-      return json(res, 200, { count: 2, crop_sessions: [
+      return json(res, 200, { count: 3, crop_sessions: [
         { crop_session_id: "cs-1", farm: "farm-a", plot: "plot-1", crop: "tomato",
           status: "ACTIVE", started_at: 1700000000, ended_at: null, revision: 1 },
         { crop_session_id: "cs-2", farm: "farm-b", plot: "plot-9", crop: "garlic",
-          status: "ACTIVE", started_at: 1700000100, ended_at: null, revision: 1 }
+          status: "ACTIVE", started_at: 1700000100, ended_at: null, revision: 1 },
+        // UX-CP04-B: a second live season on the same ground, so the analysis path's
+        // "which crop do you mean?" refusal is exercised through the real route.
+        { crop_session_id: "cs-3", farm: "farm-b", plot: "plot-9", crop: "cucumber",
+          status: "ACTIVE", started_at: 1700000200, ended_at: null, revision: 1 }
       ] });
     }
     if (req.method === "POST" && req.url === "/api/v1/g01/crops/sessions") {
@@ -172,6 +176,61 @@ before(async () => {
                      scope: { farm: "farm-a", plot: "plot-1" } }]
       });
     }
+    // UX-CP04-B: the scope's durable capture record, and the crop-specific prediction endpoint.
+    if (req.method === "GET" && req.url.startsWith("/api/v1/captures/history")) {
+      const url = new URL(req.url, "http://upstream.invalid");
+      const farm = url.searchParams.get("farm");
+      const plot = url.searchParams.get("plot");
+      if (farm === "farm-empty") {
+        return json(res, 200, { contract: "g0-capture-http/1", count: 0, captures: [],
+          scope_filter: { farm, plot }, physical_capture_claimed: false });
+      }
+      return json(res, 200, {
+        contract: "g0-capture-http/1", count: 2,
+        scope_filter: { farm, plot }, physical_capture_claimed: false,
+        captures: [
+          { capture_id: "capture:job-1", request_id: "cam-1",
+            admitted_at_utc: "2026-12-17T08:00:00Z", scope: { farm, plot },
+            receipt_id: "rcpt-1", bytes_sha256: "a".repeat(64), byte_length: 6,
+            job_id: "infjob-1", job_state: "SUCCEEDED", reason: null,
+            crop_binding: { state: "BOUND", crop: "tomato",
+                            model_version: "tomato-model-v1.0.0-integration",
+                            confidence_unit: "probability" },
+            label: "Tomato___Septoria_leaf_spot", confidence: 0.5702,
+            confidence_unit: "probability" },
+          { capture_id: "capture:legacy", request_id: null,
+            admitted_at_utc: "2026-12-16T08:00:00Z", scope: { farm, plot },
+            receipt_id: "rcpt-0", bytes_sha256: "c".repeat(64), byte_length: 6,
+            job_id: "infjob-0", job_state: "UNAVAILABLE_OR_DEGRADED",
+            reason: "CROP_IDENTITY_ABSENT",
+            crop_binding: { state: "UNBOUND", crop: null, model_version: null,
+                            confidence_unit: null },
+            label: null, confidence: null, confidence_unit: null }
+        ]
+      });
+    }
+    if (req.method === "POST" && req.url === "/api/v1/disease/predict") {
+      // The body is multipart; the fields are asserted, and the frame is not re-read.
+      if (!body.includes('name="crop_type"') || !body.includes("tomato")) {
+        return json(res, 422, { detail: "crop_type must be cucumber or tomato" });
+      }
+      if (body.includes("needs-ultralytics")) {
+        return json(res, 503, { detail: "Cucumber v1 needs ultralytics==8.4.192; install "
+          + "deployment requirements. No classifier-only fallback is permitted." });
+      }
+      return json(res, 200, {
+        prediction: { crop_type: "tomato", predicted_class: "Tomato___Septoria_leaf_spot",
+                      raw_predicted_class: "Tomato___Septoria_leaf_spot",
+                      rule_label: "septoria_leaf_spot", confidence: 0.570257,
+                      status: "classified", model_version: "tomato-model-v1.0.0-integration",
+                      model_release_status: "validation_blocked_development_only" },
+        image_validation: { valid: true, original_width: 700, original_height: 525,
+                            format: "JPEG",
+                            content_check: { contentless: false, luminance_stddev: 20.871 } },
+        rule_5: { guidance: [{ action: "remove affected leaves", reviewed: false }] },
+        limitations: ["Experimental classification, not a confirmed diagnosis."]
+      });
+    }
     if (req.method === "GET" && req.url === "/api/v1/captures/cap-1") {
       return json(res, 200, {
         contract: "g0-capture-http/1",
@@ -192,6 +251,27 @@ before(async () => {
         status: { attempt: 1, capture_id: "cap-1", inference_state: "UNAVAILABLE_OR_DEGRADED",
                   state: "unavailable", label: null, confidence: null },
         note: "a prediction is not a diagnosis and is not an authorization"
+      });
+    }
+    if (req.method === "POST" && req.url === "/api/v1/alerts/sync") {
+      const parsed = JSON.parse(body || "{}");
+      if (!parsed.farm) {
+        return json(res, 400, { detail: "an explicit farm scope is required" });
+      }
+      return json(res, 200, {
+        contract: "g0-alert-http/1", delivery: "disabled",
+        scope_filter: { farm: parsed.farm, plot: parsed.plot ?? null },
+        captures_considered: 3,
+        admitted: parsed.farm === "farm-empty" ? [] : [{
+          alert_id: "alr-sync-1", incident_id: "inc-9", state: "ACTIVE", severity: "S1",
+          fact_kind: "inference_degraded", source_family: "g03.capture",
+          source_record_id: "capture:job-1", source_state: "UNAVAILABLE_OR_DEGRADED",
+          scope: { farm: parsed.farm, plot: parsed.plot ?? null }, occurrences: 1,
+          state_version: 0, first_seen_utc: "2026-12-17T10:00:00Z",
+          last_seen_utc: "2026-12-17T10:00:00Z"
+        }],
+        skipped: [{ reason: "NOT_DEGRADED" }],
+        note: "an admitted alert is G04's own durable row"
       });
     }
     if (req.method === "GET" && req.url.startsWith("/api/v1/alerts/summary")) {
@@ -949,7 +1029,8 @@ describe("the farm and plot record (UX-CP02-B)", () => {
     const cookie = cookieFrom(signedIn);
     const all = await (await fetch(`${appOrigin}/api/bff/crop-sessions`, { headers: { cookie } }))
       .json();
-    assert.deepEqual(all.cropSessions.map((row) => row.cropSessionId), ["cs-1", "cs-2"]);
+    assert.deepEqual(all.cropSessions.map((row) => row.cropSessionId),
+                     ["cs-1", "cs-2", "cs-3"]);
     const one = await (await fetch(`${appOrigin}/api/bff/crop-sessions?farm=farm-a&plot=plot-1`,
       { headers: { cookie } })).json();
     assert.deepEqual(one.cropSessions.map((row) => row.cropSessionId), ["cs-1"]);
@@ -1093,5 +1174,194 @@ describe("the climate branch, forwarded and projected (UX-CP03-C)", () => {
     const body = await response.json();
     assert.equal(body.climate.requested, false);
     assert.equal(body.climate.prediction, null);
+  });
+});
+
+describe("the durable capture record and direct analysis (UX-CP04-B)", () => {
+  let cookie;
+
+  const signIn = async () => {
+    const response = await fetch(`${appOrigin}/api/bff/session`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-notebook-request": "1",
+                 Origin: appOrigin },
+      body: JSON.stringify({ username: "operator-b", password: PASSWORD })
+    });
+    const header = response.headers.get("set-cookie") ?? "";
+    return header.split(";")[0];
+  };
+
+  const form = ({ farm = "farm-a", plot = "plot-1", bytes = "frame-bytes",
+                  name = "frame.jpg" } = {}) => {
+    const data = new FormData();
+    data.append("farm", farm);
+    data.append("plot", plot);
+    data.append("file", new Blob([bytes], { type: "image/jpeg" }), name);
+    return data;
+  };
+
+  const post = (body) => fetch(`${appOrigin}/api/bff/analysis/direct`, {
+    method: "POST", headers: { cookie, "x-notebook-request": "1", Origin: appOrigin },
+    body
+  });
+
+  beforeEach(async () => {
+    cookie = await signIn();
+    calls.length = 0;
+  });
+
+  it("returns the scope's own durable captures, crop and digest included", async () => {
+    const response = await fetch(
+      `${appOrigin}/api/bff/captures?farm=farm-a&plot=plot-1`,
+      { headers: { cookie, Origin: appOrigin } });
+    assert.equal(response.status, 200);
+    const body = await response.json();
+    assert.equal(body.count, 2);
+    assert.equal(body.physicalCaptureClaimed, false);
+    const [bound, legacy] = body.captures;
+    assert.equal(bound.crop, "tomato");
+    assert.equal(bound.cropBindingState, "BOUND");
+    assert.equal(bound.label, "Tomato___Septoria_leaf_spot");
+    assert.equal(bound.confidenceUnit, "probability");
+    assert.equal(bound.bytesSha256.length, 64);
+    // a legacy capture is reported as unbound, never back-filled with today's crop
+    assert.equal(legacy.crop, null);
+    assert.equal(legacy.cropBindingState, "UNBOUND");
+    assert.equal(legacy.label, null);
+    // the upstream was asked for the scope that was named, and nothing wildcarded
+    const asked = calls.find((call) => call.url.startsWith("/api/v1/captures/history"));
+    assert.equal(asked.url, "/api/v1/captures/history?farm=farm-a&plot=plot-1");
+  });
+
+  it("refuses a wildcard scope before the farm is asked", async () => {
+    for (const query of ["farm=*", "farm=farm-a&plot=*", "plot=plot-1"]) {
+      const before = calls.length;
+      const response = await fetch(`${appOrigin}/api/bff/captures?${query}`,
+        { headers: { cookie, Origin: appOrigin } });
+      assert.equal(response.status, 400, query);
+      assert.equal(calls.length, before, "a wildcard scope must not reach the farm");
+    }
+  });
+
+  it("answers direct analysis with the crop the scope is actually growing", async () => {
+    const response = await post(form());
+    assert.equal(response.status, 200);
+    const body = await response.json();
+    assert.equal(body.kind, "direct");
+    assert.equal(body.crop, "tomato");
+    assert.equal(body.label, "Tomato___Septoria_leaf_spot");
+    assert.equal(body.confidence, 0.570257);
+    assert.equal(body.confidenceUnit, "probability");
+    assert.equal(body.durableCapture, false);
+    assert.equal(body.physicalCaptureClaimed, false);
+    assert.equal(body.diagnosisConfirmed, false);
+    assert.ok(Array.isArray(body.limitations) && body.limitations.length);
+    // the browser never chose the crop: the BFF read it from the crop session
+    const forwarded = calls.find((call) => call.url === "/api/v1/disease/predict");
+    assert.ok(forwarded, "the prediction endpoint was called");
+    assert.match(forwarded.contentType, /multipart\/form-data/);
+    assert.match(forwarded.body, /name="crop_type"\r\n\r\ntomato/);
+  });
+
+  it("refuses a scope with no crop session, and one with two", async () => {
+    // farm-a/plot-1 has one active season; farm-a/plot-2 has none
+    const absent = await post(form({ plot: "plot-2" }));
+    assert.equal(absent.status, 422);
+    assert.equal((await absent.json()).detail.code, "CROP_IDENTITY_ABSENT");
+
+    // farm-b/plot-9 has two live seasons: the analysis refuses to pick one for the grower
+    const before = calls.length;
+    const spread = await post(form({ farm: "farm-b", plot: "plot-9" }));
+    assert.equal(spread.status, 409);
+    assert.equal((await spread.json()).detail.code, "CROP_IDENTITY_CONFLICT");
+    assert.equal(calls.length, before + 1, "the conflict is decided before the model is asked");
+  });
+
+  it("reports the model's own refusal instead of a label", async () => {
+    const response = await post(form({ bytes: "needs-ultralytics" }));
+    assert.equal(response.status, 503);
+    const body = await response.json();
+    assert.equal(body.code, "ANALYSIS_UNAVAILABLE");
+    assert.equal(body.crop, "tomato");
+    assert.match(body.detail, /ultralytics==8\.4\.192/);
+    assert.equal(body.label, undefined);
+  });
+
+  it("refuses a request that is not a multipart image upload", async () => {
+    const before = calls.length;
+    const response = await fetch(`${appOrigin}/api/bff/analysis/direct`, {
+      method: "POST",
+      headers: { cookie, "Content-Type": "application/json", "x-notebook-request": "1",
+                 Origin: appOrigin },
+      body: JSON.stringify({ farm: "farm-a", plot: "plot-1" })
+    });
+    assert.equal(response.status, 415);
+    assert.equal(calls.length, before);
+  });
+
+  it("needs a session before either route answers", async () => {
+    const record = await fetch(`${appOrigin}/api/bff/captures?farm=farm-a&plot=plot-1`,
+      { headers: { Origin: appOrigin } });
+    assert.equal(record.status, 401);
+    const analysis = await fetch(`${appOrigin}/api/bff/analysis/direct`, {
+      method: "POST", headers: { "x-notebook-request": "1", Origin: appOrigin },
+      body: form()
+    });
+    assert.equal(analysis.status, 401);
+  });
+});
+
+describe("the alert sweep (UX-CP04-C)", () => {
+  let cookie;
+
+  beforeEach(async () => {
+    const response = await fetch(`${appOrigin}/api/bff/session`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-notebook-request": "1",
+                 Origin: appOrigin },
+      body: JSON.stringify({ username: "operator-b", password: PASSWORD })
+    });
+    cookie = (response.headers.get("set-cookie") ?? "").split(";")[0];
+    calls.length = 0;
+  });
+
+  const sync = (body) => fetch(`${appOrigin}/api/bff/alerts/sync`, {
+    method: "POST",
+    headers: { cookie, "Content-Type": "application/json", "x-notebook-request": "1",
+               Origin: appOrigin },
+    body: JSON.stringify(body)
+  });
+
+  it("sweeps exactly the scope it was given and reports what was admitted", async () => {
+    const response = await sync({ farm: "farm-a", plot: "plot-1" });
+    assert.equal(response.status, 200);
+    const body = await response.json();
+    assert.equal(body.admittedCount, 1);
+    assert.equal(body.skippedCount, 1);
+    assert.equal(body.capturesConsidered, 3);
+    assert.equal(body.delivery, "disabled");
+    assert.equal(body.admitted[0].severity, "S1");
+    assert.equal(body.admitted[0].sourceFamily, "g03.capture");
+    const forwarded = calls.find((call) => call.url === "/api/v1/alerts/sync");
+    assert.deepEqual(JSON.parse(forwarded.body), { farm: "farm-a", plot: "plot-1" });
+  });
+
+  it("refuses a wildcard or absent scope before the farm is asked", async () => {
+    for (const body of [{}, { farm: "*" }, { farm: "farm-a", plot: "*" }, { plot: "plot-1" }]) {
+      const before = calls.length;
+      const response = await sync(body);
+      assert.equal(response.status, 400, JSON.stringify(body));
+      assert.equal(calls.length, before, "a wildcard sweep must not reach the farm");
+    }
+  });
+
+  it("needs a session", async () => {
+    const response = await fetch(`${appOrigin}/api/bff/alerts/sync`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-notebook-request": "1",
+                 Origin: appOrigin },
+      body: JSON.stringify({ farm: "farm-a" })
+    });
+    assert.equal(response.status, 401);
   });
 });

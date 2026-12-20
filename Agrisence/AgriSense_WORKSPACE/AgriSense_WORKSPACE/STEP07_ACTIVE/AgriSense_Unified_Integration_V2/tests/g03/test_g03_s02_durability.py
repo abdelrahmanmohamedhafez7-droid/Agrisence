@@ -220,7 +220,7 @@ def test_the_recovered_job_identity_is_the_one_ingest_would_have_written(world, 
     identity = receipt["identity"]
     from services.g03.lifecycle import inference_job_id
 
-    pin, _predictor = lifecycle._model_context()
+    pin, _predictor = lifecycle._model_context("cucumber")
     expected = inference_job_id(receipt_id=receipt["receipt_id"],
                                 capture_id=world["binding"]["capture_id"],
                                 scope=identity["scope"], identity=identity,

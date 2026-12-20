@@ -516,6 +516,11 @@ def g03_capture_evidence(g03_state_root: str, capture_id: str, *, opener=None) -
     job = (capture or {}).get("inference")
     identity = (receipt or {}).get("identity") or {}
     stage = stage_of(capture, job)
+    # F-02: the crop and model this capture was actually bound to at receipt time. G04 reads
+    # the capture's own record; it never infers the crop from what the farm grows today, and a
+    # legacy capture that recorded none stays explicitly unbound.
+    binding = store.crop_binding(capture_id)
+    model = (binding or {}).get("model") or {}
     return {
         "evidence_version": "g04-capture-evidence/1",
         "capture_id": capture_id,
@@ -528,7 +533,17 @@ def g03_capture_evidence(g03_state_root: str, capture_id: str, *, opener=None) -
                      "durable": True,
                      "scope": identity.get("scope") or {}}
                     if receipt else None),
-        "derived_from": ["g03_capture", "g03_receipt"],
+        "crop_binding": ({"state": binding.get("state"), "crop": binding.get("crop"),
+                          "crop_session_id": binding.get("crop_session_id"),
+                          "binding_digest": binding.get("binding_digest"),
+                          "model": {"version": model.get("version"),
+                                    "adapter_type": model.get("adapter_type"),
+                                    "confidence_unit": model.get("confidence_unit"),
+                                    "weights_sha256": model.get("weights_sha256"),
+                                    "release_status": model.get("release_status")}}
+                         if binding else {"state": "UNBOUND", "crop": None,
+                                          "model": None}),
+        "derived_from": ["g03_capture", "g03_receipt", "g03_capture_crop"],
         "read_operation": C.OP_G03_STATE_READ,        # the id G03's own opener emits
         "read_attribution": "G03 (delegated)",
         "source": "g03-durable-store",
@@ -555,6 +570,9 @@ def g03_facts(evidence: dict | None, *, allocation: AllocationScope,
     if stage not in (STAGE_UNAVAILABLE, STAGE_FAILED, STAGE_INCONCLUSIVE):
         return []
     scope = (evidence.get("receipt") or {}).get("scope") or {}
+    binding = evidence.get("crop_binding") or {"state": "UNBOUND", "crop": None, "model": None}
+    bound_crop = binding.get("crop") if binding.get("state") == "BOUND" else None
+    model = binding.get("model") or {}
     return [ProducerFact(
         kind="inference_degraded", farm=str(scope.get("farm") or ""),
         plot=str(scope.get("plot") or ""), source_family="g03.capture",
@@ -565,6 +583,19 @@ def g03_facts(evidence: dict | None, *, allocation: AllocationScope,
                     "evidence_version": evidence.get("evidence_version"),
                     "degraded_reason": g03_degraded_reason(evidence),
                     "job_state": evidence.get("job_state"),
+                    # The capture's own crop, or an explicit absence. `allocation_crop` is
+                    # what the scope grows now, recorded beside it so a mismatch is visible
+                    # instead of silently rewriting the capture's identity.
+                    "crop": bound_crop,
+                    "crop_binding_state": binding.get("state"),
+                    "crop_provenance_absent": bound_crop is None,
+                    "allocation_crop": allocation.crop_id,
+                    "crop_conflict": bool(bound_crop and allocation.crop_id
+                                          and bound_crop != allocation.crop_id),
+                    "model": {"version": model.get("version"),
+                              "adapter_type": model.get("adapter_type"),
+                              "confidence_unit": model.get("confidence_unit")}
+                    if model else None,
                     "evidence": {"capture_id": evidence.get("capture_id"),
                                  "receipt_sha256": (evidence.get("receipt") or {}).get(
                                      "bytes_sha256"),

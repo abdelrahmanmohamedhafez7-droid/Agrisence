@@ -176,6 +176,18 @@ export type AlertView = {
   resolutionEvidenceId: string | null;
 };
 
+/** `POST /alerts/sync` — what one explicit sweep of the producers' own records admitted. */
+export type AlertSyncView = {
+  contract: string | null;
+  scope: { farm: string | null; plot: string | null } | null;
+  capturesConsidered: number | null;
+  admittedCount: number;
+  skippedCount: number;
+  /** `disabled` on this host: an alert is a durable record, a notification is only an intent. */
+  delivery: string | null;
+  admitted: AlertView[];
+};
+
 export type AlertSummaryView = {
   contract: string | null;
   counts: Record<string, number>;
@@ -427,4 +439,87 @@ export type VentilationStatusView = {
     suspectedActuatorJam: string | null;
     issues: unknown[];
   } | null;
+};
+
+/** `GET /captures` — the scope's durable capture records, newest first (UX-CP04-B). */
+export type CaptureHistoryRow = {
+  captureId: string;
+  requestId: string | null;
+  admittedAtUtc: string | null;
+  receiptId: string | null;
+  bytesSha256: string | null;
+  byteLength: number | null;
+  jobId: string | null;
+  jobState: string | null;
+  reason: string | null;
+  /** the crop the capture was bound to, or null when it recorded none (a legacy record) */
+  crop: string | null;
+  cropBindingState: string;
+  modelVersion: string | null;
+  label: string | null;
+  confidence: number | null;
+  confidenceUnit: string | null;
+};
+
+export type CaptureHistoryView = {
+  scope: FarmScope;
+  count: number;
+  captures: CaptureHistoryRow[];
+  physicalCaptureClaimed: boolean;
+};
+
+/**
+ * `POST /analysis/direct` — an answer about a frame the operator supplied.
+ *
+ * `durableCapture: false` is the point of the route: nothing was admitted, no request was
+ * consumed, and no camera is claimed to have taken the picture. `confidence` is a model
+ * score in `confidenceUnit`, never an accuracy and never a diagnosis.
+ */
+export type DirectAnalysisView = {
+  kind: "direct";
+  crop: string;
+  label: string | null;
+  rawLabel: string | null;
+  confidence: number | null;
+  confidenceUnit: string | null;
+  status: string | null;
+  modelVersion: string | null;
+  releaseStatus: string | null;
+  rule5: unknown;
+  limitations: string[];
+  imageValidation: unknown;
+  physicalCaptureClaimed: boolean;
+  diagnosisConfirmed: boolean;
+  durableCapture: boolean;
+};
+
+/** `GET /captures/schedules` — the scope's own camera schedule and the requests it produced. */
+export type CameraScheduleView = {
+  scheduleId: string;
+  farm: string | null;
+  plot: string | null;
+  intervalSeconds: number | null;
+  nextDueUtc: string | null;
+  enabled: boolean;
+  mode: string | null;
+  revision: number | null;
+};
+
+export type SchedulerWorkerView = {
+  state: string | null;
+  lastHeartbeatUtc: string | null;
+  cycles: number | null;
+  jobsCompleted: number | null;
+  jobsFailed: number | null;
+};
+
+export type CaptureSchedulesView = {
+  scope: FarmScope;
+  schedules: CameraScheduleView[];
+  requests: { requestId: string; jobId: string | null; state: string | null;
+              consumerState: string | null; requestedAtUtc: string | null }[];
+  workers: SchedulerWorkerView[];
+  physicalCaptureClaimed: boolean;
+  /** always false: a schedule asks for a frame, it never takes one */
+  automaticPhysicalCapture: boolean;
 };

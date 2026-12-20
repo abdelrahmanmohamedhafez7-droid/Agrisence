@@ -86,6 +86,29 @@ def preserved_cp01_record(repo_root: str, evidence_dir: str) -> dict:
             "scope": CP01_SCOPE}
 
 
+def _qualification_crop_binding() -> dict:
+    """The cucumber identity this qualification exercises, stated rather than defaulted.
+
+    The runner qualifies the approved cucumber package, so it binds that crop explicitly: the
+    same binding shape an operator's capture gets from its crop session, with the session id
+    naming the qualification itself rather than a grower's season.
+    """
+    import hashlib
+
+    import rfc8785
+
+    from services.g03.crop_binding import BINDING_STATE_BOUND, CONTRACT
+
+    binding = {"contract": CONTRACT, "state": BINDING_STATE_BOUND, "crop": "cucumber",
+               "crop_session_id": "qualification:g03-s02-a06", "crop_session_ids":
+               ["qualification:g03-s02-a06"], "farm": "qualification", "plot": "qualification",
+               "resolved_at_utc": "2026-01-01T00:00:00+00:00",
+               "model": {"crop": "cucumber"},
+               "diagnosis_confirmed": False, "physical_capture_claimed": False}
+    binding["binding_digest"] = hashlib.sha256(rfc8785.dumps(binding)).hexdigest()
+    return binding
+
+
 def _failure_cases(lifecycle, world, support) -> list[dict]:
     """Drive the refusal paths too: an A6 population that only counts the happy path is a wish."""
     from services.g03.errors import G03Refused
@@ -128,7 +151,8 @@ def cp02_lifecycle_census(repo_root: str) -> dict:
         census = OperationCensus(campaign_id="g03-a06-native-cp02")
         lifecycle = _support.lifecycle(world, root_path, observer=census)
         ingested = lifecycle.ingest(binding=world["binding"],
-                                    raw_bytes=_support.jpeg_bytes(noise=7))
+                                    raw_bytes=_support.jpeg_bytes(noise=7),
+                                    crop_binding=_qualification_crop_binding())
         outcomes = lifecycle.drain(worker_id="g03-s02-a06-worker")
         status = lifecycle.status(ingested["capture_id"])
         reconciled = lifecycle.reconcile()
@@ -137,7 +161,7 @@ def cp02_lifecycle_census(repo_root: str) -> dict:
         payload = (row or {}).get("payload") or {}
         prediction = payload.get("prediction") or {}
         provenance = payload.get("prediction_provenance") or {}
-        pin = load_approved_pin(repo_root)
+        pin = load_approved_pin(repo_root, crop="cucumber")
         package = os.path.join(repo_root, "models", "cucumber", "v1")
         first = outcomes[0] if outcomes else {}
         return {

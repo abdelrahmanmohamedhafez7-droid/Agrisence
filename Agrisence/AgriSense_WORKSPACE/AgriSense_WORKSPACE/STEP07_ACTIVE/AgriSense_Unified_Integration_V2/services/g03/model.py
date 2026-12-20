@@ -49,6 +49,11 @@ class RegistryPin:
     runtime_available: bool
     missing_modules: tuple
     release_status: str = "unknown"
+    #: What the registry says one unit of confidence means for THIS crop. Carried so a screen
+    #: cannot read a probability as a percent, and so a result names the unit it was published
+    #: in rather than assuming the cucumber convention.
+    confidence_unit: str = "unknown"
+    adapter_type: str = "unknown"
 
     def describe(self) -> dict:
         return {"crop": self.crop, "key": self.key, "version": self.version,
@@ -57,7 +62,9 @@ class RegistryPin:
                 "classes_sha256": self.classes_sha256,
                 "runtime_available": self.runtime_available,
                 "missing_modules": list(self.missing_modules),
-                "release_status": self.release_status}
+                "release_status": self.release_status,
+                "confidence_unit": self.confidence_unit,
+                "adapter_type": self.adapter_type}
 
 
 class Predictor(Protocol):
@@ -80,8 +87,17 @@ def _missing_modules() -> tuple:
                  if importlib.util.find_spec(name) is None)
 
 
-def load_approved_pin(root: str, *, crop: str = "cucumber") -> RegistryPin:
-    """Read and verify the repository's active registry entry for one crop."""
+def load_approved_pin(root: str, *, crop: str) -> RegistryPin:
+    """Read and verify the repository's active registry entry for exactly one crop.
+
+    ``crop`` has no default on purpose. A default here is how a tomato capture came to be
+    scored by the cucumber package: the caller forgot to say which crop it meant, and the
+    boundary answered anyway. The crop is now mandatory, and an unknown one is refused by
+    name before any artifact is touched.
+    """
+    if not isinstance(crop, str) or not crop.strip():
+        raise G03Refused(MODEL_NOT_APPROVED, "no crop was named, so no model can be pinned")
+    crop = crop.strip().lower()
     root = os.path.abspath(str(root))
     registry_path = os.path.join(root, REGISTRY_NAME)
     if not os.path.isfile(registry_path):
@@ -102,12 +118,25 @@ def load_approved_pin(root: str, *, crop: str = "cucumber") -> RegistryPin:
     if expected and expected != weights_sha:
         raise G03Refused(MODEL_NOT_APPROVED,
                          f"the weights digest drifted: registry {expected}, disk {weights_sha}")
-    classes = tuple(entry.get("classes") or entry.get("class_names") or ())
+    classes = tuple(entry.get("classes") or ())
     classes_sha = None
-    class_names = entry.get("class_names_path")
+    # The registry names the class map either as a path (`class_names_path`) or as the file
+    # itself (`class_names`). Both are files on disk that G03 hashes; neither is trusted because
+    # it was declared.
+    class_names = entry.get("class_names_path") or (
+        entry.get("class_names") if isinstance(entry.get("class_names"), str) else None)
     if class_names:
-        path = os.path.join(root, class_names)
-        classes_sha = _sha256_file(path) if os.path.isfile(path) else None
+        path = class_names if os.path.isabs(class_names) else os.path.join(root, class_names)
+        if not os.path.isfile(path):
+            raise G03Refused(MODEL_NOT_APPROVED,
+                             f"the pinned class map is absent: {path}")
+        on_disk = json.loads(open(path, "rb").read().decode("utf-8-sig"))
+        if list(on_disk) != list(classes):
+            raise G03Refused(
+                MODEL_NOT_APPROVED,
+                f"the registry's class map and the class file disagree for {crop}: file "
+                f"{list(on_disk)} vs registry {list(classes)}")
+        classes_sha = _sha256_file(path)
     missing = _missing_modules()
     return RegistryPin(crop=crop, key=entry.get("key") or crop,
                        version=str(entry.get("version", "")),
@@ -115,7 +144,9 @@ def load_approved_pin(root: str, *, crop: str = "cucumber") -> RegistryPin:
                        weights_path=weights_path, weights_sha256=weights_sha,
                        classes=classes, classes_sha256=classes_sha,
                        runtime_available=not missing, missing_modules=missing,
-                       release_status=str(entry.get("release_status") or "unspecified"))
+                       release_status=str(entry.get("release_status") or "unspecified"),
+                       confidence_unit=str(entry.get("confidence_unit") or "unspecified"),
+                       adapter_type=str(entry.get("adapter_type") or "unspecified"))
 
 
 def _active_entry(registry: dict, crop: str) -> dict:
@@ -216,7 +247,7 @@ def class_mapping(directory: str, pin: RegistryPin) -> dict:
             "model_version": policy.get("model_version")}
 
 
-def _load_implementation(directory: str):
+def _load_implementation(directory: str, *, required_class: str = "CucumberHybrid"):
     """Import the package's own inference module, with its directory importable.
 
     The package's module imports ``portable_preprocessing`` by bare name, which is how the
@@ -248,10 +279,121 @@ def _load_implementation(directory: str):
                 sys.path.remove(directory)
             except ValueError:
                 pass
-    if not hasattr(module, "CucumberHybrid"):
-        raise G03Unavailable(MODEL_RUNTIME_UNAVAILABLE,
-                             "the approved implementation does not expose CucumberHybrid")
+    if not hasattr(module, required_class):
+        raise G03Unavailable(
+            MODEL_RUNTIME_UNAVAILABLE,
+            f"the approved implementation does not expose {required_class}")
     return module
+
+
+class TomatoRuntime:
+    """The approved tomato package: EfficientNet-B0 classifier, executed as the package declares.
+
+    The registry pins ``agrisense/adapters.py`` + ``best_finetuned_model.pth`` +
+    ``class_names.json`` and states the preprocessing in words (224×224, ImageNet
+    normalization, 10 classes prefixed ``Tomato___``). This class executes exactly that,
+    against the *same* verified artifacts the pin names, and never borrows the cucumber
+    fusion runtime: the two models do not share an architecture, a class vocabulary or a
+    confidence unit, so running one as if it were the other would produce a label that no
+    artifact supports.
+    """
+
+    execution_class = EXECUTION_ACTUAL
+
+    def __init__(self, pin: RegistryPin, *, classes: list, directory: str, runtime: dict):
+        self.pin = pin
+        self.classes = list(classes)
+        self.directory = directory
+        self.runtime = runtime
+        self._model = None
+        self._transform = None
+
+    def model(self):
+        """Load the pinned weights once, into the architecture the registry names."""
+        if self._model is not None:
+            return self._model
+        import json as _json
+
+        import torch
+        from torch import nn
+        from torchvision import models, transforms
+
+        from services.g03.errors import G03Unavailable
+
+        try:
+            model = models.efficientnet_b0(weights=None)
+            model.classifier[1] = nn.Linear(model.classifier[1].in_features, len(self.classes))
+            state = torch.load(self.pin.weights_path, map_location="cpu", weights_only=True)
+            model.load_state_dict(state, strict=True)
+            model.eval()
+        except Exception as exc:  # noqa: BLE001 - an unloadable artifact is an unavailability
+            raise G03Unavailable(
+                MODEL_RUNTIME_UNAVAILABLE,
+                f"the approved tomato artifacts could not be loaded: "
+                f"{type(exc).__name__}: {exc}") from exc
+        self._model = model
+        self._transform = transforms.Compose([
+            transforms.Resize((224, 224)),
+            transforms.ToTensor(),
+            transforms.Normalize([0.485, 0.456, 0.406], [0.229, 0.224, 0.225])
+        ])
+        del _json
+        return self._model
+
+    def predict(self, image) -> dict:
+        import torch
+
+        model = self.model()
+        tensor = self._transform(image.convert("RGB")).unsqueeze(0)
+        with torch.inference_mode():
+            probabilities = torch.softmax(model(tensor), dim=1)[0]
+        value, index = torch.max(probabilities, 0)
+        return {"predicted_class": self.classes[int(index)],
+                "confidence": float(value),
+                "status": "accepted",
+                "model_version": self.pin.version}
+
+
+def _open_tomato(root: str, entry: dict, pin: RegistryPin) -> "ApprovedModelRuntime":
+    """Verify the tomato package correspondence, then build its runtime."""
+    import json as _json
+
+    implementation = entry.get("implementation")
+    if not implementation:
+        raise G03Refused(MODEL_NOT_APPROVED,
+                         "the tomato registry entry names no inference implementation")
+    path = implementation if os.path.isabs(implementation) \
+        else os.path.join(os.path.abspath(str(root)), implementation)
+    if not os.path.isfile(path):
+        raise G03Refused(MODEL_NOT_APPROVED,
+                         f"the pinned tomato implementation is absent: {path}")
+    class_file = entry.get("class_names") or entry.get("class_names_path")
+    if not class_file:
+        raise G03Refused(MODEL_NOT_APPROVED,
+                         "the tomato registry entry pins no class map")
+    class_path = class_file if os.path.isabs(class_file) \
+        else os.path.join(os.path.abspath(str(root)), class_file)
+    classes = _json.loads(open(class_path, "rb").read().decode("utf-8-sig"))
+    if list(classes) != list(pin.classes):
+        raise G03Refused(
+            MODEL_NOT_APPROVED,
+            f"the tomato class file and the registry disagree: {list(classes)} vs "
+            f"{list(pin.classes)}")
+    runtime = model_runtime_identity(os.path.dirname(path))
+    runtime = {**runtime, "implementation": implementation}
+    predictor = TomatoRuntime(pin, classes=classes, directory=os.path.dirname(path),
+                              runtime=runtime)
+    mapping = {"classes": list(classes),
+               "classes_sha256": pin.classes_sha256
+               or hashlib.sha256(_json.dumps(list(classes)).encode()).hexdigest(),
+               "policy_sha256": pin.classes_sha256,
+               "policy_status": "registry_declared_class_map",
+               "model_version": pin.version}
+    return ApprovedModelRuntime(pin, directory=os.path.dirname(path), implementation=None,
+                                manifest={"manifest_sha256": None, "package_version": None,
+                                          "files": {}, "reserved_test_accessed": None,
+                                          "unknown_disease_detector_validated": None},
+                                mapping=mapping, predictor=predictor)
 
 
 class ApprovedModelRuntime:
@@ -271,23 +413,40 @@ class ApprovedModelRuntime:
     execution_class = EXECUTION_ACTUAL
 
     def __init__(self, pin: RegistryPin, *, directory: str, implementation, manifest: dict,
-                 mapping: dict):
+                 mapping: dict, predictor=None):
         self.pin = pin
         self.directory = directory
         self._module = implementation
+        #: A package that ships architecture instead of an inference module (the tomato
+        #: classifier) supplies its own predictor. Either way the object executed is bound to
+        #: the artifacts the pin verified, and to nothing else.
+        self._predictor = predictor
         self.manifest = manifest
         self.mapping = mapping
         self._model = None
         self.runtime = model_runtime_identity(directory)
 
     @classmethod
-    def open(cls, root: str, *, crop: str = "cucumber") -> "ApprovedModelRuntime":
+    def open(cls, root: str, *, crop: str) -> "ApprovedModelRuntime":
+        """Open the approved runtime for exactly the crop named, or refuse.
+
+        Two crops, two packages, two architectures. A cucumber capture is executed by the
+        frozen fusion package; a tomato capture is executed by the EfficientNet classifier the
+        tomato entry pins. Neither is ever constructed for the other's artifacts.
+        """
         pin = load_approved_pin(root, crop=crop)
+        entry = _active_entry(_registry(root), crop)
+        if pin.adapter_type.startswith("tomato"):
+            return _open_tomato(root, entry, pin)
         if not pin.runtime_available:
             raise G03Unavailable(MODEL_RUNTIME_UNAVAILABLE,
                                  f"the approved artifacts are pinned, but the execution runtime "
                                  f"is absent: {list(pin.missing_modules)}")
-        entry = _active_entry(_registry(root), crop)
+        if pin.adapter_type not in ("cucumber_hybrid_v1", "python_plugin_v1"):
+            raise G03Refused(
+                MODEL_NOT_APPROVED,
+                f"the registry declares adapter {pin.adapter_type!r} for {crop}, which this "
+                f"runtime does not implement; no model was executed")
         directory = _package_dir(root, entry.get("implementation"))
         manifest = package_manifest(directory)
         mapping = class_mapping(directory, pin)
@@ -302,6 +461,8 @@ class ApprovedModelRuntime:
     # -- execution --------------------------------------------------------- #
     def model(self):
         """Load the package's pipeline once per process; never a substitute pipeline."""
+        if self._predictor is not None:
+            return self._predictor
         if self._model is None:
             try:
                 self._model = self._module.CucumberHybrid(package_dir=self.directory)
@@ -360,7 +521,10 @@ class ApprovedModelRuntime:
             "label": None if inconclusive else label,
             "confidence": None if inconclusive else float(confidence),
             "inconclusive": inconclusive,
-            "confidence_unit": "percent",
+            # The unit the registry declares for THIS crop: cucumber publishes percent, tomato
+            # publishes probability. A screen that renames one as the other turns 0.57 into
+            # "0.57%" or "57%", and either is a claim the artifact never made.
+            "confidence_unit": pin.confidence_unit,
             "model_version": raw.get("model_version") or pin.version,
             "raw_status": raw.get("status"),
             "image_sha256": digest,

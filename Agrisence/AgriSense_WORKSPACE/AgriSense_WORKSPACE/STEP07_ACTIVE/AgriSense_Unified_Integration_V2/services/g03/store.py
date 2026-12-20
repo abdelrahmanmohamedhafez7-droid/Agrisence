@@ -97,6 +97,19 @@ SCHEMA = (
   attempted_identity_json TEXT NOT NULL,
   recorded_at_utc TEXT NOT NULL
 )""",
+    #: F-02. The capture's crop identity and the model that was pinned for it, written once
+    #: inside the receipt transaction. Additive: no P6 binding field is stored or read here.
+    """CREATE TABLE IF NOT EXISTS g03_capture_crop (
+  capture_id TEXT PRIMARY KEY,
+  contract TEXT NOT NULL,
+  state TEXT NOT NULL,
+  crop TEXT,
+  crop_session_id TEXT,
+  binding_json TEXT NOT NULL,
+  binding_digest TEXT NOT NULL,
+  resolved_at_utc TEXT NOT NULL,
+  FOREIGN KEY(capture_id) REFERENCES g03_capture(capture_id)
+)""",
     """CREATE TABLE IF NOT EXISTS g03_inference_job (
   job_id TEXT PRIMARY KEY,
   capture_id TEXT NOT NULL,
@@ -333,7 +346,7 @@ class G03Store:
         }
 
     def commit_receipt(self, *, admission, evidence, object_key: str, moment: datetime,
-                       precommit=None) -> dict:
+                       precommit=None, crop_binding=None) -> dict:
         """Commit the image row and the receipt, or return the receipt that already exists.
 
         A conflict is durable *and* non-destructive: the audit row is committed in its own
@@ -386,6 +399,20 @@ class G03Store:
                     (admission.capture_id, "image/jpeg", evidence.byte_length,
                      evidence.bytes_sha256, object_key, evidence.width, evidence.height,
                      evidence.decoder, _iso(moment)))
+                if crop_binding:
+                    # The crop identity commits with the receipt, in the same transaction: a
+                    # receipt can never exist whose crop was recorded some other time (or not
+                    # at all) because a second process died in between.
+                    connection.execute(
+                        "INSERT INTO g03_capture_crop (capture_id, contract, state, crop,"
+                        " crop_session_id, binding_json, binding_digest, resolved_at_utc)"
+                        " VALUES (?,?,?,?,?,?,?,?) ON CONFLICT(capture_id) DO NOTHING",
+                        (admission.capture_id, crop_binding.get("contract"),
+                         crop_binding.get("state"), crop_binding.get("crop"),
+                         crop_binding.get("crop_session_id"),
+                         json.dumps(crop_binding, sort_keys=True),
+                         crop_binding.get("binding_digest"),
+                         crop_binding.get("resolved_at_utc") or _iso(moment)))
                 connection.execute(
                     "INSERT INTO g03_receipt (receipt_id, capture_id, identity_json,"
                     " identity_digest, identity_policy, receipt_at_utc) VALUES (?,?,?,?,?,?)",
@@ -455,6 +482,18 @@ class G03Store:
             row = connection.execute("SELECT * FROM g03_inference_job WHERE job_id=?",
                                      (job_id,)).fetchone()
         return _row(row)
+
+    def crop_binding(self, capture_id: str) -> dict | None:
+        """The crop identity recorded for one capture, or None when it was never recorded."""
+        connection = self._read()
+        try:
+            row = connection.execute(
+                "SELECT * FROM g03_capture_crop WHERE capture_id=?", (capture_id,)).fetchone()
+        finally:
+            connection.close()
+        if row is None:
+            return None
+        return json.loads(row["binding_json"])
 
     def job(self, job_id: str) -> dict | None:
         connection = self._read()
@@ -764,6 +803,67 @@ class G03Store:
             return None
         return {**_row(row), "payload": json.loads(row["payload_json"])}
 
+    # -- history ------------------------------------------------------------ #
+    def capture_history(self, *, farm: str, plot: str | None = None,
+                        limit: int = 25) -> list[dict]:
+        """The durable capture record for one scope, newest first — one read, no invention.
+
+        Every row is what G03 itself wrote: the admission, the receipt's digest, the crop the
+        capture was bound to and the job's own state. A capture with no crop row reports
+        ``UNBOUND``; a capture whose job has not settled reports the job state verbatim.
+        """
+        connection = self._read()
+        try:
+            rows = connection.execute(
+                "SELECT c.capture_id, c.request_id, c.admitted_at_utc, c.scope_json,"
+                " r.receipt_id, r.identity_json, j.job_id, j.state, j.last_reason,"
+                " k.binding_json, res.payload_json"
+                " FROM g03_capture c"
+                " LEFT JOIN g03_receipt r ON r.capture_id = c.capture_id"
+                " LEFT JOIN g03_inference_job j ON j.capture_id = c.capture_id"
+                " LEFT JOIN g03_capture_crop k ON k.capture_id = c.capture_id"
+                " LEFT JOIN g03_inference_result res ON res.job_id = j.job_id"
+                " ORDER BY c.admitted_at_utc DESC, c.capture_id DESC LIMIT ?",
+                (int(max(1, min(int(limit), 200))) * 8,)).fetchall()
+        finally:
+            connection.close()
+        wanted_plot = None if plot in (None, "") else str(plot).strip().lower()
+        out = []
+        for row in rows:
+            try:
+                scope = json.loads(row["scope_json"] or "{}")
+            except ValueError:
+                continue
+            if str(scope.get("farm") or "").strip().lower() != str(farm).strip().lower():
+                continue
+            if wanted_plot is not None and str(scope.get("plot") or "").strip().lower()                     != wanted_plot:
+                continue
+            binding = json.loads(row["binding_json"]) if row["binding_json"] else None
+            payload = json.loads(row["payload_json"]) if row["payload_json"] else {}
+            prediction = (payload or {}).get("prediction") or {}
+            identity = json.loads(row["identity_json"]) if row["identity_json"] else {}
+            out.append({
+                "capture_id": row["capture_id"], "request_id": row["request_id"],
+                "admitted_at_utc": row["admitted_at_utc"], "scope": scope,
+                "receipt_id": row["receipt_id"],
+                "bytes_sha256": identity.get("bytes_sha256"),
+                "byte_length": identity.get("byte_length"),
+                "job_id": row["job_id"], "job_state": row["state"],
+                "reason": row["last_reason"],
+                "crop_binding": {"state": (binding or {}).get("state", "UNBOUND"),
+                                 "crop": (binding or {}).get("crop"),
+                                 "model_version": ((binding or {}).get("model") or {}).get(
+                                     "version"),
+                                 "confidence_unit": ((binding or {}).get("model") or {}).get(
+                                     "confidence_unit")},
+                "label": prediction.get("label"),
+                "confidence": prediction.get("confidence"),
+                "confidence_unit": prediction.get("confidence_unit"),
+            })
+            if len(out) >= int(limit):
+                break
+        return out
+
     # -- reporting ---------------------------------------------------------- #
     def status(self, capture_id: str) -> dict:
         """The status DTO: an explicit state, never a collapsed "done"."""
@@ -778,9 +878,20 @@ class G03Store:
                     "confidence": None, "receipt_id": (capture["receipt"] or {}).get(
                         "receipt_id")}
         result = self.result(job["job_id"])
+        binding = self.crop_binding(capture_id)
         base = {"capture_id": capture_id, "job_id": job["job_id"],
                 "receipt_id": job["receipt_id"], "inference_state": job["state"],
-                "attempt": job["attempt"]}
+                "attempt": job["attempt"],
+                # A reader must be able to tell a tomato result from a cucumber one without
+                # trusting the page. Legacy captures report "UNBOUND" -- never a crop.
+                "crop_binding": {"state": (binding or {}).get("state", "UNBOUND"),
+                                 "crop": (binding or {}).get("crop"),
+                                 "crop_session_id": (binding or {}).get("crop_session_id"),
+                                 "contract": (binding or {}).get("contract"),
+                                 "model_version": (binding or {}).get("model", {}).get("version")
+                                 if binding else None,
+                                 "weights_sha256": (binding or {}).get("model", {}).get(
+                                     "weights_sha256") if binding else None}}
         if job["state"] == STATE_SUCCEEDED and result is not None:
             prediction = result["payload"].get("prediction") or {}
             return {**base, "state": STATUS_AVAILABLE, "label": prediction.get("label"),

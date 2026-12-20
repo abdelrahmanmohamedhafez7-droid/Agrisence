@@ -52,8 +52,12 @@ G04_CAMPAIGN = "g04-alerts-a6"
 #: before anything is claimed -- a late notification is settled, never delivered late.
 #: GC-G06-S01 R1 raised it 56 -> 59: the campaign now declares the node's authoritative assignment
 #: (one write plus the readback that confirms it) and the indicator reads that assignment instead of
-#: trusting a caller-supplied scope.)
-G04_CAMPAIGN_OPENS = 59
+#: trusting a caller-supplied scope.
+#: UX-CP04-A raised it 59 -> 61: capture evidence now reads the capture's own crop binding (one
+#: extra G03 durable read) and the alert lifecycle resolves the scope's crop from G01's crop
+#: sessions instead of assuming tomato (one extra delegated read). The crop is *read*, not
+#: invented, so the reconciliation grew by exactly those two reads.)
+G04_CAMPAIGN_OPENS = 61
 
 
 def g04_population_sources() -> dict:

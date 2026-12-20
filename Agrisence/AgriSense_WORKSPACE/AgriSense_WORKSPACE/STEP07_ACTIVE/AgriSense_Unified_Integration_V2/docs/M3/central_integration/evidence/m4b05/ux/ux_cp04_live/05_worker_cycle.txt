@@ -1,0 +1,1 @@
+{"G02_CYCLE": {"blocked": 0, "claimed": 0, "clock_regressed": false, "completed": 0, "cycle_id": "cyc-c00e108887be", "deferred": 0, "failed": 0, "handoffs_repaired": 0, "jobs": [], "materialized": 0, "occurrence_duplicates": 0, "recovered": 2, "stopped": false, "worker_id": "cp04-evidence-worker"}}

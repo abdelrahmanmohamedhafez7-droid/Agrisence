@@ -171,6 +171,46 @@ export const api = {
     if (scope.plot && scope.farm !== "*") form.set("plot", scope.plot);
     return call<import("./contract").UploadReceiptView>("/captures", { method: "POST", body: form });
   },
+  captureSchedules: (scope: ScopeQuery) => {
+    const params = new URLSearchParams();
+    if (scope.farm !== "*") params.set("farm", scope.farm);
+    if (scope.plot && scope.farm !== "*") params.set("plot", scope.plot);
+    return call<import("./contract").CaptureSchedulesView>(
+      `/captures/schedules?${params.toString()}`);
+  },
+  saveCaptureSchedule: (scope: ScopeQuery, intervalMinutes: number) =>
+    call<{ scheduleId: string; revision: number | null; intervalMinutes: number; note: string }>(
+      "/captures/schedules", {
+        method: "POST",
+        body: JSON.stringify({ farm: scope.farm, plot: scope.plot ?? null,
+                               intervalMinutes })
+      }),
+  setCaptureScheduleEnabled: (scheduleId: string, enabled: boolean) =>
+    call<{ scheduleId: string; enabled: boolean; revision: number | null; note: string }>(
+      `/captures/schedules/${encodeURIComponent(scheduleId)}/enabled`, {
+        method: "POST", body: JSON.stringify({ enabled })
+      }),
+  captureHistory: (scope: ScopeQuery, limit = 20) => {
+    const params = new URLSearchParams();
+    if (scope.farm !== "*") params.set("farm", scope.farm);
+    if (scope.plot && scope.farm !== "*") params.set("plot", scope.plot);
+    params.set("limit", String(limit));
+    return call<import("./contract").CaptureHistoryView>(`/captures?${params.toString()}`);
+  },
+  /**
+   * Direct analysis of a frame the operator supplies. The crop is not sent: the BFF resolves
+   * it from the scope's own crop session, so this page cannot ask for a crop the ground is
+   * not growing. The answer carries no durable capture — that is the other button.
+   */
+  analyseDirectly: (file: Blob, scope: ScopeQuery, setting: "greenhouse" | "open_field") => {
+    const form = new FormData();
+    form.set("file", file, "analysis.jpg");
+    form.set("setting", setting);
+    form.set("farm", scope.farm);
+    if (scope.plot) form.set("plot", scope.plot);
+    return call<import("./contract").DirectAnalysisView>("/analysis/direct",
+      { method: "POST", body: form });
+  },
   runInference: (captureId: string) =>
     call<import("./contract").InferenceView>(
       `/captures/${encodeURIComponent(captureId)}/inference`, { method: "POST" }),
@@ -180,6 +220,13 @@ export const api = {
     return call<{ alerts: import("./contract").AlertView[] }>(
       state ? `${base}&state=${encodeURIComponent(state)}` : base);
   },
+  syncAlerts: (scope: ScopeQuery) =>
+    call<import("./contract").AlertSyncView>("/alerts/sync", {
+      method: "POST",
+      body: JSON.stringify(scope.farm === "*"
+        ? { farm: scope.farm }
+        : { farm: scope.farm, ...(scope.plot ? { plot: scope.plot } : {}) })
+    }),
   alertSummary: (scope: ScopeQuery) =>
     call<import("./contract").AlertSummaryView>(scopePath("/alerts/summary", scope)),
   acknowledge: (alertId: string, version: number | null) =>
