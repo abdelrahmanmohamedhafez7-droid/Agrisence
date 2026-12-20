@@ -1,0 +1,96 @@
+UX-CP03 — EVIDENCE PACKET (the Term-1 Field Notebook, working over the farm's own records)
+Centre: UX-CP03 · branch `arena/92fe256e-agrisense` · base `cf6ec596`
+Published chain: … → 6ba900d4 (A) → 53f7b688 (B) → 7975d12c (C) → this document's commit (D)
+
+0. STOP POINT
+-------------
+UX-CP04 has not been started. Nothing outside the notebook's own surface was touched: the
+tracked state database is unchanged, `/api/v1/readings` remains device authority and is never
+proxied to a browser, and the neighbour branch and `origin/main` are untouched. Flags are
+unchanged: TERM1_ACCEPTED=FALSE, GATE_SW_ACCEPTED=FALSE, GATE_FULL_ACCEPTED=FALSE,
+PHYSICAL_ENABLEMENT=FALSE. FRQ-SOAK-1..4 remain open.
+
+1. WHAT THIS CHECKPOINT DID, IN ORDER
+-------------------------------------
+  A  accepted history   — an append-only ledger of every reading the ingestion path accepted,
+                          with its instant, canonical units and per-value provenance; a bounded,
+                          scope-bound read route; the notebook's first real dashboard data.
+                                                                              (6ba900d4)
+  B  working dashboard  — Overview recomposed over the ledger, the pump simulation's accounting
+                          and the ventilation state machine: selection instead of guessing,
+                          freshness from the farm's own cadence, synthetic values labelled,
+                          cadence breaks drawn as breaks, absences stated with a reason, and a
+                          gap-aware accessible chart.
+                                                                              (53f7b688)
+  C  climate cycle      — the workflow contract's `run_climate_cycle`, which the notebook had
+                          dropped: the request field, the route projection, and an answer block
+                          that shows the prediction and its method, the input compatibility that
+                          forbids actuation, Rule 3's verdict and missing inputs, the
+                          controllers as recommendation-only, and provider weather in its own
+                          block. Four defects fell out of running it: a rejected declaration
+                          answered 500 (now 422 with the engine's words), the journey route cut
+                          the answer off at 15 s (now 60 s, with the page saying why it waits),
+                          the BFF dropped a refusal's reason, and the ventilation status was
+                          blank when the farm stated it as `decision.status`.
+                                                                              (7975d12c)
+  D  UX pass            — an 80-frame census of ten screens in two languages, two themes and
+                          two viewports; the frames are catalogued with their direction,
+                          language and console tail. No product defect survived the review;
+                          one evidence defect was fixed in the screenshot tool (a filtered run
+                          overwrote the catalogue instead of merging into it).
+                                                                              (this commit)
+
+2. THE DOCUMENT SET (all under `docs/M3/central_integration/evidence/m4b05/ux/`)
+---------------------------------------------------------------
+  ux_cp03_A_PACKET.txt        the ledger, its refusals, and the route that reads it
+  ux_cp03_A_live.txt          live readback of the ledger
+  ux_cp03_A_migration.md      what the additive table does to an existing runtime database
+  ux_cp03_B_PACKET.txt        the dashboard, its honesty controls, and its four fixes
+  ux_cp03_B_live.txt          live readback of the dashboard's routes
+  ux_cp03_C_PACKET.txt        the climate cycle, its contract, its four fixes
+  ux_cp03_C_live.txt          live readback: completed cycle, unticked journey, refusal,
+                              empty buffer, restored demonstration series
+  ux_cp03_D_ux_pass.txt       the 80-frame census and what it reviewed
+  screenshots/                80 PNG + screenshots.json (catalogue, merged across runs)
+  ux_cp03_PACKET.txt          this document
+
+3. WHAT THE NOTEBOOK IS NOW
+---------------------------
+A grower selects a farm, a plot and a window; the notebook reads the farm's own records and
+shows them — values with units, sources and ages; a break where the farm went quiet; an
+absence with a reason instead of a zero; a synthetic sample labelled as demonstration data on
+its own tile; inside air and outside weather in separate blocks. A journey is sent as drafted,
+the farm decides, and the answer is shown in the farm's words: the decision, the crops it
+recommended, the components it skipped and why, and — when asked for — its own climate cycle,
+with the limits the farm attached to it. The notebook performs nothing physical and says so on
+every screen that could be mistaken for a control room.
+
+4. THE CONTROLS THAT HOLD IT THERE
+----------------------------------
+  pytest tests/r1 tests/g04 tests/g01/test_route_coverage.py   219 passed
+  node --test server/__tests__/bff.test.mjs                     60 pass
+  node --test server/__tests__/bff_boundary.test.mjs            29 pass
+  node --test server/__tests__/observations.test.mjs            17 pass
+  npx vitest run                                                50 passed (7 files)
+  npx tsc -b / npm run build                                    clean / clean
+
+  New in this checkpoint: tests/r1/test_ux_cp03_climate_refusal.py (3), the BFF's climate and
+  refusal controls (6), src/__tests__/journeys-climate.test.tsx (5), the builder's climate
+  controls (3), and UX-CP03-A's observation controls (17) carried from A.
+
+5. THE LIMITS THIS CHECKPOINT KEEPS
+-----------------------------------
+- No value is invented, interpolated, smoothed or estimated. A missing metric is a dash with a
+  reason; the only numbers on screen are the farm's, with their units and sources.
+- Zero is labelled, never coloured as a status.
+- Provider weather describes the sky, never the air inside the plot.
+- `farm=*` is never requested and never rendered as a farm name; a global principal chooses a
+  concrete farm and plot.
+- The growth-stage list is the five canonical stages, not a per-crop list: the notebook's crop
+  route does not expose the profile catalogue's stage sets, so an inapplicable stage is
+  answered by the farm in its own words (422) instead of being silently filtered client-side.
+- Demonstration data enters only through the local adapter tool (`--reset-demo`) and is
+  labelled `synthetic_demo` on every surface that shows it.
+
+NEXT
+  UX-CP04 — not started, as instructed.

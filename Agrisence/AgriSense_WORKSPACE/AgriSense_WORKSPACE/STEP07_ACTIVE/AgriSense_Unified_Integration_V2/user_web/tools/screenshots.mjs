@@ -60,8 +60,11 @@ const SHOTS = [
     fullPage: true },
   // The same screen when the buffer does not yet hold six cadenced readings: the farm's
   // refusal to predict, in its own words.
+  // Opt-in only: the frame is only honest while the buffer is empty, so the operator empties
+  // it first and asks for this shot alone. A census run would otherwise show two identical
+  // frames and call one of them "awaiting".
   { name: "journey-climate-awaiting", path: "/journeys", auth: true, action: "climate",
-    fullPage: true }
+    fullPage: true, optIn: true }
 ];
 
 /**
@@ -145,6 +148,7 @@ try {
 
         for (const shot of SHOTS) {
           if (only && shot.name !== only) continue;
+          if (shot.optIn && shot.name !== only) continue;
           await page.goto(`${origin}${shot.path}`, { waitUntil: "networkidle" });
           if (shot.selectFirstPlace) {
             const chip = page.locator(".chip").first();

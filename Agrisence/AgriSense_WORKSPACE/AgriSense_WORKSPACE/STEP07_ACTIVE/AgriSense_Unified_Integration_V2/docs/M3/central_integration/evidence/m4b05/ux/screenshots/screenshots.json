@@ -767,9 +767,7 @@
     "viewport": "desktop",
     "dir": "ltr",
     "lang": "en",
-    "console": [
-      "error: Failed to load resource: the server responded with a status of 401 (Unauthorized)"
-    ],
+    "console": [],
     "climateAnswer": "Climate cycle\ncompleted\n\nINSIDE THE PLOT (MEASURED)\n\nAir temperature\n18.7\n°C\nFrom the climate buffer\nRelative humidity\n78.8\n%RH\nFrom the climate buffer\n\nMODEL PREDICTION\n\nPredicted air temperature\n18.7 °C\nPredicted humidity\n79.3 %RH\nMethod\npersistence_fallback\n\nInputs: legacy_scalar_unverified · scientific compatibility: not_established. These inputs do not establish commissioned physical measurements, so no actuation follows from them.\n\nRULE 3 OUTCOME\n\ninsufficient_data\n\nCrop greenhouse thresholds are provisional/unverified; environment assessment is advisory, not a verified agronomic verdict.\ntemp is low (18.7; target 24–29 °C)\nPPFD time series is missing; Lux cannot substitute for PPFD.\n\nInputs the rule reported missing: light\n\nOUTSIDE WEATHER (CONTEXT, NOT A MEASUREMENT OF THIS PLOT)\n\nmissing\n\nno weather supplied and no weather_source configured\n\nProvider weather describes the sky. It is never used as an indoor measurement.\n\nVENTILATION\n\nblocked · not executed\n\nSimulation advisory only; no movement operation or hardware command is issued.\n\nRecommendation only. No pump or window command is sent from this notebook."
   },
   {
@@ -780,9 +778,7 @@
     "viewport": "desktop",
     "dir": "ltr",
     "lang": "en",
-    "console": [
-      "error: Failed to load resource: the server responded with a status of 401 (Unauthorized)"
-    ],
+    "console": [],
     "climateAnswer": "Climate cycle\ncompleted\n\nINSIDE THE PLOT (MEASURED)\n\nAir temperature\n18.7\n°C\nFrom the climate buffer\nRelative humidity\n78.8\n%RH\nFrom the climate buffer\n\nMODEL PREDICTION\n\nPredicted air temperature\n18.7 °C\nPredicted humidity\n79.3 %RH\nMethod\npersistence_fallback\n\nInputs: legacy_scalar_unverified · scientific compatibility: not_established. These inputs do not establish commissioned physical measurements, so no actuation follows from them.\n\nRULE 3 OUTCOME\n\ninsufficient_data\n\nCrop greenhouse thresholds are provisional/unverified; environment assessment is advisory, not a verified agronomic verdict.\ntemp is low (18.7; target 24–29 °C)\nPPFD time series is missing; Lux cannot substitute for PPFD.\n\nInputs the rule reported missing: light\n\nOUTSIDE WEATHER (CONTEXT, NOT A MEASUREMENT OF THIS PLOT)\n\nmissing\n\nno weather supplied and no weather_source configured\n\nProvider weather describes the sky. It is never used as an indoor measurement.\n\nVENTILATION\n\nblocked · not executed\n\nSimulation advisory only; no movement operation or hardware command is issued.\n\nRecommendation only. No pump or window command is sent from this notebook."
   },
   {
@@ -793,9 +789,7 @@
     "viewport": "desktop",
     "dir": "rtl",
     "lang": "ar",
-    "console": [
-      "error: Failed to load resource: the server responded with a status of 401 (Unauthorized)"
-    ],
+    "console": [],
     "climateAnswer": "دورة المناخ\ncompleted\n\nداخل القطعة (مقيس)\n\nحرارة الهواء\n١٨٫٧\n°C\nمن مخزن المناخ\nالرطوبة النسبية\n٧٨٫٨\n%RH\nمن مخزن المناخ\n\nتنبؤ النموذج\n\nحرارة الهواء المتوقعة\n١٨٫٧ °C\nالرطوبة المتوقعة\n٧٩٫٣ %RH\nالطريقة\npersistence_fallback\n\nالمدخلات: legacy_scalar_unverified · التوافق العلمي: not_established. هذه المدخلات لا تثبت قياسات مادية معتمدة، فلا يترتب عليها أي تشغيل.\n\nنتيجة القاعدة ٣\n\ninsufficient_data\n\nCrop greenhouse thresholds are provisional/unverified; environment assessment is advisory, not a verified agronomic verdict.\ntemp is low (18.7; target 24–29 °C)\nPPFD time series is missing; Lux cannot substitute for PPFD.\n\nمدخلات أبلغت القاعدة عن غيابها: light\n\nطقس الخارج (سياق، وليس قياسًا لهذه القطعة)\n\nmissing\n\nno weather supplied and no weather_source configured\n\nطقس المزوّد يصف السماء، ولا يُستخدم أبدًا كقياس داخلي.\n\nالتهوية\n\nblocked · غير منفَّذ\n\nSimulation advisory only; no movement operation or hardware command is issued.\n\nتوصية فقط. لا يُرسَل أي أمر مضخة أو نافذة من هذا الدفتر."
   },
   {
@@ -806,9 +800,7 @@
     "viewport": "desktop",
     "dir": "rtl",
     "lang": "ar",
-    "console": [
-      "error: Failed to load resource: the server responded with a status of 401 (Unauthorized)"
-    ],
+    "console": [],
     "climateAnswer": "دورة المناخ\ncompleted\n\nداخل القطعة (مقيس)\n\nحرارة الهواء\n١٨٫٧\n°C\nمن مخزن المناخ\nالرطوبة النسبية\n٧٨٫٨\n%RH\nمن مخزن المناخ\n\nتنبؤ النموذج\n\nحرارة الهواء المتوقعة\n١٨٫٧ °C\nالرطوبة المتوقعة\n٧٩٫٣ %RH\nالطريقة\npersistence_fallback\n\nالمدخلات: legacy_scalar_unverified · التوافق العلمي: not_established. هذه المدخلات لا تثبت قياسات مادية معتمدة، فلا يترتب عليها أي تشغيل.\n\nنتيجة القاعدة ٣\n\ninsufficient_data\n\nCrop greenhouse thresholds are provisional/unverified; environment assessment is advisory, not a verified agronomic verdict.\ntemp is low (18.7; target 24–29 °C)\nPPFD time series is missing; Lux cannot substitute for PPFD.\n\nمدخلات أبلغت القاعدة عن غيابها: light\n\nطقس الخارج (سياق، وليس قياسًا لهذه القطعة)\n\nmissing\n\nno weather supplied and no weather_source configured\n\nطقس المزوّد يصف السماء، ولا يُستخدم أبدًا كقياس داخلي.\n\nالتهوية\n\nblocked · غير منفَّذ\n\nSimulation advisory only; no movement operation or hardware command is issued.\n\nتوصية فقط. لا يُرسَل أي أمر مضخة أو نافذة من هذا الدفتر."
   },
   {
@@ -819,9 +811,7 @@
     "viewport": "mobile",
     "dir": "ltr",
     "lang": "en",
-    "console": [
-      "error: Failed to load resource: the server responded with a status of 401 (Unauthorized)"
-    ],
+    "console": [],
     "climateAnswer": "Climate cycle\ncompleted\n\nINSIDE THE PLOT (MEASURED)\n\nAir temperature\n18.7\n°C\nFrom the climate buffer\nRelative humidity\n78.8\n%RH\nFrom the climate buffer\n\nMODEL PREDICTION\n\nPredicted air temperature\n18.7 °C\nPredicted humidity\n79.3 %RH\nMethod\npersistence_fallback\n\nInputs: legacy_scalar_unverified · scientific compatibility: not_established. These inputs do not establish commissioned physical measurements, so no actuation follows from them.\n\nRULE 3 OUTCOME\n\ninsufficient_data\n\nCrop greenhouse thresholds are provisional/unverified; environment assessment is advisory, not a verified agronomic verdict.\ntemp is low (18.7; target 24–29 °C)\nPPFD time series is missing; Lux cannot substitute for PPFD.\n\nInputs the rule reported missing: light\n\nOUTSIDE WEATHER (CONTEXT, NOT A MEASUREMENT OF THIS PLOT)\n\nmissing\n\nno weather supplied and no weather_source configured\n\nProvider weather describes the sky. It is never used as an indoor measurement.\n\nVENTILATION\n\nblocked · not executed\n\nSimulation advisory only; no movement operation or hardware command is issued.\n\nRecommendation only. No pump or window command is sent from this notebook."
   },
   {
@@ -832,9 +822,7 @@
     "viewport": "mobile",
     "dir": "ltr",
     "lang": "en",
-    "console": [
-      "error: Failed to load resource: the server responded with a status of 401 (Unauthorized)"
-    ],
+    "console": [],
     "climateAnswer": "Climate cycle\ncompleted\n\nINSIDE THE PLOT (MEASURED)\n\nAir temperature\n18.7\n°C\nFrom the climate buffer\nRelative humidity\n78.8\n%RH\nFrom the climate buffer\n\nMODEL PREDICTION\n\nPredicted air temperature\n18.7 °C\nPredicted humidity\n79.3 %RH\nMethod\npersistence_fallback\n\nInputs: legacy_scalar_unverified · scientific compatibility: not_established. These inputs do not establish commissioned physical measurements, so no actuation follows from them.\n\nRULE 3 OUTCOME\n\ninsufficient_data\n\nCrop greenhouse thresholds are provisional/unverified; environment assessment is advisory, not a verified agronomic verdict.\ntemp is low (18.7; target 24–29 °C)\nPPFD time series is missing; Lux cannot substitute for PPFD.\n\nInputs the rule reported missing: light\n\nOUTSIDE WEATHER (CONTEXT, NOT A MEASUREMENT OF THIS PLOT)\n\nmissing\n\nno weather supplied and no weather_source configured\n\nProvider weather describes the sky. It is never used as an indoor measurement.\n\nVENTILATION\n\nblocked · not executed\n\nSimulation advisory only; no movement operation or hardware command is issued.\n\nRecommendation only. No pump or window command is sent from this notebook."
   },
   {
@@ -845,9 +833,7 @@
     "viewport": "mobile",
     "dir": "rtl",
     "lang": "ar",
-    "console": [
-      "error: Failed to load resource: the server responded with a status of 401 (Unauthorized)"
-    ],
+    "console": [],
     "climateAnswer": "دورة المناخ\ncompleted\n\nداخل القطعة (مقيس)\n\nحرارة الهواء\n١٨٫٧\n°C\nمن مخزن المناخ\nالرطوبة النسبية\n٧٨٫٨\n%RH\nمن مخزن المناخ\n\nتنبؤ النموذج\n\nحرارة الهواء المتوقعة\n١٨٫٧ °C\nالرطوبة المتوقعة\n٧٩٫٣ %RH\nالطريقة\npersistence_fallback\n\nالمدخلات: legacy_scalar_unverified · التوافق العلمي: not_established. هذه المدخلات لا تثبت قياسات مادية معتمدة، فلا يترتب عليها أي تشغيل.\n\nنتيجة القاعدة ٣\n\ninsufficient_data\n\nCrop greenhouse thresholds are provisional/unverified; environment assessment is advisory, not a verified agronomic verdict.\ntemp is low (18.7; target 24–29 °C)\nPPFD time series is missing; Lux cannot substitute for PPFD.\n\nمدخلات أبلغت القاعدة عن غيابها: light\n\nطقس الخارج (سياق، وليس قياسًا لهذه القطعة)\n\nmissing\n\nno weather supplied and no weather_source configured\n\nطقس المزوّد يصف السماء، ولا يُستخدم أبدًا كقياس داخلي.\n\nالتهوية\n\nblocked · غير منفَّذ\n\nSimulation advisory only; no movement operation or hardware command is issued.\n\nتوصية فقط. لا يُرسَل أي أمر مضخة أو نافذة من هذا الدفتر."
   },
   {
@@ -858,9 +844,7 @@
     "viewport": "mobile",
     "dir": "rtl",
     "lang": "ar",
-    "console": [
-      "error: Failed to load resource: the server responded with a status of 401 (Unauthorized)"
-    ],
+    "console": [],
     "climateAnswer": "دورة المناخ\ncompleted\n\nداخل القطعة (مقيس)\n\nحرارة الهواء\n١٨٫٧\n°C\nمن مخزن المناخ\nالرطوبة النسبية\n٧٨٫٨\n%RH\nمن مخزن المناخ\n\nتنبؤ النموذج\n\nحرارة الهواء المتوقعة\n١٨٫٧ °C\nالرطوبة المتوقعة\n٧٩٫٣ %RH\nالطريقة\npersistence_fallback\n\nالمدخلات: legacy_scalar_unverified · التوافق العلمي: not_established. هذه المدخلات لا تثبت قياسات مادية معتمدة، فلا يترتب عليها أي تشغيل.\n\nنتيجة القاعدة ٣\n\ninsufficient_data\n\nCrop greenhouse thresholds are provisional/unverified; environment assessment is advisory, not a verified agronomic verdict.\ntemp is low (18.7; target 24–29 °C)\nPPFD time series is missing; Lux cannot substitute for PPFD.\n\nمدخلات أبلغت القاعدة عن غيابها: light\n\nطقس الخارج (سياق، وليس قياسًا لهذه القطعة)\n\nmissing\n\nno weather supplied and no weather_source configured\n\nطقس المزوّد يصف السماء، ولا يُستخدم أبدًا كقياس داخلي.\n\nالتهوية\n\nblocked · غير منفَّذ\n\nSimulation advisory only; no movement operation or hardware command is issued.\n\nتوصية فقط. لا يُرسَل أي أمر مضخة أو نافذة من هذا الدفتر."
   }
 ]

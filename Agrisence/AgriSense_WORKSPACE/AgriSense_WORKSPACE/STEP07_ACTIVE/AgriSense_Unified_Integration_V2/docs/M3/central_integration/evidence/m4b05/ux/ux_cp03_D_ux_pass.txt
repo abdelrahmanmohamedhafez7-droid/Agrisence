@@ -1,0 +1,50 @@
+UX-CP03-D — THE UX PASS (80-frame census, and what it caught)
+DECISION_ID: GC_M4_B05_UX_CP03_AUTHORIZATION_01
+Branch: arena/92fe256e-agrisense
+Basis: UX-CP03-C climate cycle (commit 7975d12c)
+
+WHAT THE CENSUS IS
+Ten screens, each captured by real Chromium against the real BFF and the real farm, in English
+and Arabic, light and dark, desktop (1440×900) and mobile (390×844 @2x): 80 frames, listed in
+`screenshots/screenshots.json` with the language, direction, viewport and the tail of each
+page's console log. Every authenticated frame belongs to a session opened through the real
+login form. No frame is a mock-up, and no value in any frame was chosen by the script.
+
+  login · dashboard · journey-input · journey-climate · camera · alerts · setup · settings ·
+  report · journey-climate-awaiting
+
+The last one is opt-in (`--only journey-climate-awaiting`) and was taken with the plot's
+cadence buffer emptied, because a frame called "awaiting" is only honest when the farm really
+is waiting. Both climate frames were taken after the farm answered, never during the wait.
+
+WHAT THE REVIEW LOOKED AT, AND WHAT IT FOUND
+  * City/scope, numerals and direction in Arabic: the climate answer's tiles and the
+    prediction block both use the locale's numerals (١٨٫٧ °C, ٧٩٫٣ %RH) — the two frames agree,
+    and the RTL layout puts the indoor temperature block on the reading side without
+    reordering the two measurements.
+  * The farm's own sentences stay in the farm's language. `insufficient_data`, `blocked`,
+    `persistence_fallback`, `legacy_scalar_unverified` and Rule 3's reasons appear verbatim in
+    the Arabic frame, because translating a system's verdict into prose the user's language
+    invites the reader to trust a paraphrase. The page's own copy around them is Arabic.
+  * Mobile: the answer's blocks stack in one column; the two-measurement grid becomes one
+    column; nothing is clipped and no number wraps away from its unit.
+  * Dark: the metric tiles, the block rules and the warning pills keep contrast; the
+    "not executed" line is legible in both themes.
+  * Honesty, frame by frame: a null prediction renders as an em dash in the empty state and
+    the whole prediction block is absent while awaiting; the outside-weather block never sits
+    inside the indoor block; the "no pump/window command" sentence is present on every frame
+    that shows a climate answer.
+
+DEFECTS FOUND IN THIS PASS
+  None beyond the four already found and fixed while building UX-CP03-C (the 500→422 mapping,
+  the 15-second journey cut, the dropped refusal sentence, and the blank ventilation status).
+  One evidence defect was found and fixed instead, in the tool rather than the product: a
+  filtered run (`--only`) used to overwrite `screenshots.json`, erasing the catalogue of the
+  frames it had not taken. It now merges by screen/locale/theme/viewport, so a partial run
+  updates its own entries and leaves the rest of the record intact — this is why the census
+  holds 80 entries after several filtered runs.
+
+WHAT THE CENSUS DOES NOT PROVE
+  A screenshot is a claim about one frame at one moment, not a test. The behavioural controls
+  are the suites: pytest 219, BFF 60 + 29 + 17, vitest 50. The frames are the evidence that
+  the same build, the same data and the same farm produced the words the tests assert on.
