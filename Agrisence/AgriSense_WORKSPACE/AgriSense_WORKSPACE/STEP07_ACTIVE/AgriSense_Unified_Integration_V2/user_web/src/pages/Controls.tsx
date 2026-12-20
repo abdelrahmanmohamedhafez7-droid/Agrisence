@@ -30,7 +30,8 @@ type WindowId = "a" | "b";
 
 type PlotChoice = {
   key: string; farm: string; plot: string;
-  environment: "open_field" | "greenhouse"; crop: string | null; described: boolean;
+  /** The shelter the plot's record declares — or null when it declares none. */
+  environment: "open_field" | "greenhouse" | null; crop: string | null; described: boolean;
 };
 
 function usePlots() {
@@ -50,9 +51,11 @@ function usePlots() {
           && row.status === "ACTIVE");
         rows.push({
           key: `${farm.farm}::${plot.plot}`, farm: farm.farm, plot: plot.plot,
-          // A plot whose record does not say how it is sheltered is not offered as
-          // either kind: `open_field` is only used when the record says so.
-          environment: plot.environment === "greenhouse" ? "greenhouse" : "open_field",
+          // A plot whose record does not say how it is sheltered is not offered as either
+          // kind. UX-CP05-C review: this used to fall back to `open_field`, which meant an
+          // undeclared plot was silently evaluated as an open field.
+          environment: plot.environment === "greenhouse" || plot.environment === "open_field"
+            ? plot.environment : null,
           crop: live.length === 1 ? live[0]?.crop ?? null : null,
           described: plot.environment !== null && plot.environment !== undefined
         });
@@ -95,7 +98,9 @@ function PlotPicker({ choices, selected, onSelect }: {
               }}>
         {choices.map((row) => (
           <option key={row.key} value={row.key}>
-            {`${row.farm} · ${row.plot} — ${t(`control.environment.${row.environment}` as const)}`}
+            {`${row.farm} · ${row.plot} — ${row.environment === null
+              ? t("control.environment.undeclared")
+              : t(`control.environment.${row.environment}` as const)}`}
           </option>
         ))}
       </select>
@@ -164,7 +169,7 @@ function DecisionPanel({ title, status, decision, reasons, missing, extra }: {
 /* --------------------------------------------------------------------- irrigation */
 
 const BLANK_IRRIGATION = {
-  stage: "vegetative" as (typeof STAGES)[number],
+  stage: "" as "" | (typeof STAGES)[number],
   moisture: "", doseMl: "150", tankLevel: "80",
   maxDaily: "400", maxCycle: "300", maxRun: "300", flow: "105"
 };
@@ -204,10 +209,13 @@ export function IrrigationPage() {
   }, []);
 
   useEffect(() => {
-    if (!plot || !plot.crop) { setCropProfile(null); return; }
+    // No declared shelter, or no crop session on the plot: there is no crop profile to ask
+    // about, and asking one about "open_field" would decide the shelter here.
+    const shelter = plot?.environment ?? null;
+    if (!plot || !plot.crop || !shelter) { setCropProfile(null); return; }
     let live = true;
     void (async () => {
-      const result = await api.cropProfile(plot.crop as string, plot.environment);
+      const result = await api.cropProfile(plot.crop as string, shelter);
       if (!live) return;
       if (result.state === "ok") setCropProfile(result.data); else setCropProfile(null);
     })();
@@ -215,21 +223,29 @@ export function IrrigationPage() {
   }, [plot]);
 
   const pairs = useMemo(() => {
-    const allowed = new Set(cropProfile?.media ?? []);
-    return profiles.filter((row) => row.media !== null && (allowed.size === 0 || allowed.has(row.media)));
+    const documented = cropProfile?.media ?? [];
+    if (documented.length === 0) return [];
+    const allowed = new Set(documented);
+    return profiles.filter((row) => row.media !== null && allowed.has(row.media));
   }, [profiles, cropProfile]);
 
+  // The medium and the method are the grower's choice among what is documented — never a
+  // default the page picked, and never a moisture reading the page invented from a threshold.
   useEffect(() => {
-    const first = pairs[0];
-    if (!first) { setMedium(""); setMethod(""); return; }
-    if (pairs.some((row) => row.media === medium && row.method === method)) return;
-    setMedium(first.media ?? "");
-    setMethod(first.method ?? "");
-    if (typeof first.start === "number") {
-      const start = first.start;
-      setForm((current) => ({ ...current, moisture: String(Math.max(0, start - 5)) }));
+    if (!pairs.some((row) => row.media === medium && row.method === method)) {
+      setMedium("");
+      setMethod("");
     }
   }, [pairs, medium, method]);
+
+  // A result belongs to the inputs that produced it. When the plot, the stage, the medium or
+  // the method changes, the old answer is gone: it described a different question.
+  useEffect(() => {
+    setAdvice(null);
+    setOperation(null);
+    setDelivered("");
+    setNotice(null);
+  }, [plot?.key, form.stage, medium, method]);
 
   const loadStatus = useCallback(async () => {
     if (!plot) { setStatus(null); return; }
@@ -353,14 +369,22 @@ export function IrrigationPage() {
 
         <Card>
           <div className="card-head"><h2>{t("irrigation.inputs")}</h2></div>
+          {!plot?.environment ? (
+            <p className="hint" role="status">{t("control.shelterUnknown")}</p>
+          ) : null}
           <Field id="irr-stage" label={t("control.stage")} hint={t("control.stage.hint")}>
             <select id="irr-stage" className="input" value={form.stage}
-                    onChange={(event) => setForm({ ...form, stage: event.target.value as (typeof STAGES)[number] })}>
-              {(cropProfile?.stages?.length ? cropProfile.stages : STAGES).map((value) => (
+                    onChange={(event) => setForm({
+                      ...form, stage: event.target.value as "" | (typeof STAGES)[number] })}>
+              <option value="">{t("control.choose")}</option>
+              {(cropProfile?.stages ?? []).map((value) => (
                 <option key={value} value={value}>{t(`journeys.stage.${value}` as never) as string}</option>
               ))}
             </select>
           </Field>
+          {plot?.environment && cropProfile && cropProfile.stages.length === 0 ? (
+            <p className="hint" role="status">{t("control.stagesUndocumented")}</p>
+          ) : null}
           <Field id="irr-medium" label={t("irrigation.medium")} hint={t("irrigation.medium.hint")}>
             <select id="irr-medium" className="input" value={medium}
                     onChange={(event) => {
@@ -368,7 +392,9 @@ export function IrrigationPage() {
                       setMedium(event.target.value);
                       if (found?.method) setMethod(found.method);
                     }}>
-              {pairs.length === 0 ? <option value="">{t("control.noProfile")}</option> : null}
+              {pairs.length === 0
+                ? <option value="">{t("control.noProfile")}</option>
+                : <option value="">{t("control.choose")}</option>}
               {pairs.map((row) => (
                 <option key={row.profileId ?? `${row.media}-${row.method}`} value={row.media ?? ""}>
                   {row.media ?? ""}
@@ -382,6 +408,7 @@ export function IrrigationPage() {
                          : t("irrigation.moisture.hint")}
                        value={form.moisture}
                        onChange={(value) => setForm({ ...form, moisture: value })} />
+          <p className="hint">{t("control.moistureSynthetic")}</p>
           <NumberInput id="irr-dose" label={t("irrigation.dose")} value={form.doseMl}
                        onChange={(value) => setForm({ ...form, doseMl: value })} step="1" />
           <NumberInput id="irr-tank" label={t("irrigation.tank")} value={form.tankLevel}
@@ -507,7 +534,10 @@ export function VentilationPage() {
   }, [plot, windowId]);
 
   useEffect(() => { void loadStatus(); }, [loadStatus]);
-  useEffect(() => { setEvaluation(null); setOperation(null); setNotice(null); }, [windowId, plot?.key]);
+  // A window's answer belongs to that window, that plot and that stage. Changing any of them
+  // discards it — an old movement must never be acknowledged against a new window.
+  useEffect(() => { setEvaluation(null); setOperation(null); setNotice(null); },
+            [windowId, plot?.key, form.stage]);
 
   const body = useMemo(() => (plot === null ? null : {
     farm: plot.farm, plot: plot.plot, window: windowId, stage: form.stage,

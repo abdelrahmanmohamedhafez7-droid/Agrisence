@@ -70,7 +70,7 @@ const VENT_STATUS = { scope: SCOPE, window: "a", assessedAtUtc: "2026-12-17T09:0
   fault: { feedbackStatus: "unavailable", feedbackFreshness: "not_established",
            communicationStatus: "unavailable", suspectedActuatorJam: "unknown", issues: [] } };
 
-function stub(overrides: { advice?: unknown } = {}) {
+function stub(overrides: { advice?: unknown; shelter?: string | null } = {}) {
   const calls: { url: string; init?: RequestInit }[] = [];
   vi.stubGlobal("fetch", vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
     const url = String(input);
@@ -79,7 +79,13 @@ function stub(overrides: { advice?: unknown } = {}) {
       new Response(JSON.stringify(body), { status,
         headers: { "Content-Type": "application/json" } });
     if (url.includes("/api/bff/session")) return reply(SESSION);
-    if (url.includes("/api/bff/farms")) return reply(FARMS);
+    if (url.includes("/api/bff/farms")) {
+      if (overrides.shelter === null) {
+        return reply({ count: 1, farms: [{ farm: "farm-a", described: true, plots: [
+          { plot: "plot-1", environment: null, characteristics: {} }] }] });
+      }
+      return reply(FARMS);
+    }
     if (url.includes("/api/bff/crop-sessions")) return reply(SESSIONS);
     if (url.includes("/api/bff/irrigation/profiles")) return reply(PROFILES);
     if (url.includes("/api/bff/crop-profile")) return reply(CROP_PROFILE);
@@ -121,17 +127,49 @@ describe("the irrigation page (UX-CP05-C)", () => {
     expect(document.body.textContent ?? "").toMatch(/records a simulated operation with its own accounting/i);
   });
 
-  it("offers only the medium the crop allows and the farm documents a profile for", async () => {
+  it("offers only the medium and the stages the crop documents, and chooses neither", async () => {
     stub();
     renderPage("irrigation");
     await screen.findByText("sim-1");
     const select = document.getElementById("irr-medium") as HTMLSelectElement;
-    await waitFor(() => expect(select.options.length).toBe(1));
-    expect(Array.from(select.options).map((option) => option.value)).toEqual(["mineral_soil"]);
+    await waitFor(() => expect(select.options.length).toBe(2));
+    // A placeholder, then the one documented pair. Nothing is pre-selected for the grower.
+    expect(Array.from(select.options).map((option) => option.value)).toEqual(["", "mineral_soil"]);
+    expect(select.value).toBe("");
     const stage = document.getElementById("irr-stage") as HTMLSelectElement;
-    const stageValues: string[] = [];
-    for (const option of Array.from(stage.options)) stageValues.push(option.value);
-    expect(stageValues).toEqual(["vegetative", "fruiting"]);
+    expect(Array.from(stage.options).map((option) => option.value))
+      .toEqual(["", "vegetative", "fruiting"]);
+    expect(stage.value).toBe("");
+  });
+
+  it("does not fill in a moisture reading of its own", async () => {
+    stub();
+    renderPage("irrigation");
+    await screen.findByText("sim-1");
+    const moisture = document.getElementById("irr-moisture") as HTMLInputElement;
+    expect(moisture.value).toBe("");
+    expect(document.body.textContent ?? "").toMatch(/Synthetic input/);
+  });
+
+  it("forgets an answer when the question changes", async () => {
+    stub();
+    renderPage("irrigation");
+    await screen.findByText("sim-1");
+    fireEvent.click(screen.getByRole("button", { name: /ask rule 4/i }));
+    await waitFor(() => expect(screen.getByText(/below start threshold/i)).toBeTruthy());
+    fireEvent.change(document.getElementById("irr-stage") as HTMLSelectElement,
+                    { target: { value: "fruiting" } });
+    await waitFor(() => expect(screen.queryByText(/below start threshold/i)).toBeNull());
+  });
+
+  it("asks nothing about a plot whose shelter its record never declared", async () => {
+    const calls = stub({ shelter: null });
+    renderPage("irrigation");
+    await waitFor(() => expect(screen.getByText(/does not say whether it is an open field/i))
+      .toBeTruthy());
+    expect(calls.some((call) => call.url.includes("/api/bff/crop-profile"))).toBe(false);
+    const stage = document.getElementById("irr-stage") as HTMLSelectElement;
+    expect(Array.from(stage.options).map((option) => option.value)).toEqual([""]);
   });
 
   it("asks Rule 4 and prints the decision, its reason and the plot's own crop", async () => {

@@ -173,6 +173,12 @@ before(async () => {
         { farm: "farm-a", plot: "plot-1", role: "OWNER", permissions: ["workflow:evaluate"] }] });
     }
     if (req.url === "/api/v1/g01/farms") return json(res, 200, FARMS);
+    if (req.url === "/api/v1/captures" && req.method === "POST") {
+      return json(res, 200, { capture_id: "cap-1", receipt_id: "rcpt-1",
+        capture_identity: "sha256:abc", job_id: "job-1", request_id: "cam-1",
+        inference_state: "PENDING", idempotent: true,
+        image: { bytes_sha256: "abc", byte_length: 4, width: 1, height: 1 } });
+    }
     if (req.url === "/api/v1/workflow/evaluate") return json(res, 200, answerBody);
     return json(res, 404, { detail: "not found" });
   });
@@ -334,6 +340,31 @@ describe("a pre-planting journey's answer (UX-CP05-D)", () => {
     assert.equal(result.body.irrigation, null);
     assert.equal(result.body.ventilation, null);
     assert.equal(result.body.safety, null);
+  });
+
+  it("forwards an upload unchanged, and reports the farm's own replay flag", async () => {
+    answerBody = {};
+    const form = new FormData();
+    form.append("request_id", "cam-1");
+    form.append("media_type", "image/jpeg");
+    form.append("file", new Blob([new Uint8Array([1, 2, 3, 4])], { type: "image/jpeg" }),
+                "leaf.jpg");
+    const response = await fetch(`${appOrigin}/api/bff/captures`, {
+      method: "POST",
+      headers: { cookie, "x-notebook-request": "1", Origin: appOrigin },
+      body: form
+    });
+    assert.equal(response.status, 200, await response.clone().text());
+    const body = await response.json();
+    // The bridge adds no request id of its own: the receipt is the farm's.
+    assert.equal(body.captureId, "cap-1");
+    assert.equal(body.receiptId, "rcpt-1");
+    assert.equal(body.idempotent, true);
+    const forwarded = calls.filter((call) => call.url === "/api/v1/captures").at(-1);
+    assert.ok(forwarded, "the upload must cross the boundary");
+    assert.equal(forwarded.method, "POST");
+    assert.match(forwarded.body, /cam-1/);
+    assert.match(forwarded.body, /leaf\.jpg/);
   });
 
   it("does not hand the browser the upstream body, or the endpoints inside it", async () => {
