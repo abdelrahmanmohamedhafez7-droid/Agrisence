@@ -1,0 +1,104 @@
+UX-CP02 — EVIDENCE PACKET (Term-1 Field Notebook prototype)
+Centre: UX-CP02 · branch `arena/92fe256e-agrisense` · base `cf6ec596`
+Published chain: … → 7d718323 (P0) → 8a6b30ad (CP02-A) → 30816fb8 (CP02-B) → 9fdcee54 (CP02-C)
+                → CP02-D (this document's commit)
+
+0. STOP POINT
+-------------
+UX-CP03 has not been started. No file outside UX-CP02's scope was touched; the neighbour
+branch `…-agrisence` (e36181b0) and `origin/main` are untouched. The tracked state database
+`data/agrisense_state.sqlite3` is unchanged (`3bd8b718…`); the G01 schema version moved to 8
+only inside the disposable `/tmp` allocation used for live probes.
+
+1. WHAT THIS CHECKPOINT DID, IN ORDER
+-------------------------------------
+  P0-A  exposure boundary  — the BFF's Host/origin/target/body/query refusals, one revocation
+                             answer, 29 boundary controls.              (7d718323)
+  P0-B  sync scope         — `_selected(...)` on both sync paths, masked
+                             `CAPTURE_NOT_IN_SELECTED_SCOPE`, `in_selection` in version skips,
+                             `_concrete_scope` on the alert summary.      (7d718323)
+  P0-C  api projection     — `alertView()`, act-body translation, typed contract/client,
+                             alerts and camera screens.                  (7d718323)
+  A     account lifecycle  — `GET /g01/me/capabilities`, `POST /g01/me/password` on G01's own
+                             authority; notebook account view, password card, permissions
+                             card.                                       (8a6b30ad)
+  B     farm/plot/greenhouse — `g01_farms`, `g01_plots`, schema v8, three G01 routes,
+                             `/api/bff/farms`, `/api/bff/crops`, crop sessions, Farm setup
+                             screen.                                     (30816fb8)
+  C     journey integrity  — the fabricated greenhouse/observation defaults deleted, inputs
+                             read from the plot's record, the whole answer (recommendations,
+                             skipped, provenance, refusals) rendered.     (9fdcee54)
+  D     UX pass            — 64 census screenshots, one defect found and fixed (wildcard shown
+                             as a scope name), packet.                   (this commit)
+
+2. THE DOCUMENT SET (all under `docs/M3/central_integration/evidence/m4b05/ux/`)
+-------------------------------------------------------------------------------
+  ux_cp02_p0a_exposure_boundary.txt   the exposure policy and its 29 refusals
+  ux_cp02_p0b_sync_scope.txt          scope selection on sync, and what a skip means
+  ux_cp02_p0c_api_projection.txt      the projections, field by field
+  ux_cp02_contract_probe.txt          a probe against the real contract, then deleted
+  ux_cp02_p0c_real_probe.txt          live projection transcript
+  ux_cp02_p0c_real_probe_operator.txt the same as an Operator
+  ux_cp02_a_account_lifecycle.txt     the account surface, its controls, its limits
+  ux_cp02_aprobe_real_account.txt     live transcript: wrong password, revocation, old/new
+  ux_cp02_b_farm_plot_setup.txt       the record, the migration, the refusals, negative control
+  ux_cp02_bprobe_real_setup.txt       live transcript: describe farm/plot, crop session
+  ux_cp02_c_journey_integrity.txt     the two journey defects and their controls
+  ux_cp02_cprobe_real_journey.txt     live transcript: insufficient_data, skipped components
+  ux_cp02_d_ux_pass.txt               the UX pass, screens, and the defect it found
+  screenshots/ (64 png + screenshots.json)
+
+3. SUITE STATE AT THIS COMMIT
+-----------------------------
+  pytest tests/r1 tests/g04                 185 passed
+  pytest tests/g01 (incl. backup/migration) 376 passed, 20 skipped
+  pytest tests/r1/test_ux_cp02_account.py     9 passed
+  pytest tests/r1/test_ux_cp02_setup.py      14 passed
+  pytest tests/r1/test_ux_cp02_sync_scope.py  8 passed
+  pytest tests/g01/test_route_coverage.py    15 passed   (95 routes, 0 unclassified)
+  server/__tests__/bff.test.mjs              54 passed
+  server/__tests__/bff_boundary.test.mjs     29 passed
+  user_web vitest                            34 passed
+  tsc -b / vite build                        clean
+
+  Route census: 95 — HUMAN_AUTHENTICATED 47, HUMAN_PERMISSION_ENFORCED 30, PUBLIC_EXPLICIT 8,
+  HUMAN_RESOURCE_SCOPED 5, TRUSTED_INTERNAL_ENFORCED 3, DEVICE_AUTHORITY 2.
+
+4. WHAT A GROWER CAN NOW DO THAT THEY COULD NOT (Term-1 prototype scope)
+------------------------------------------------------------------------
+  * See what their account may do, from the authority's own matrix, and change their own
+    password with the current one — which ends every other session of that account.
+  * Name and describe their farm and its plots, record whether a plot is an open field or a
+    greenhouse and, for a greenhouse, declare its structure — once, on the farm's own record,
+    with an edit conflict that says "reload and try again" instead of overwriting.
+  * Start and end a crop on a plot from the farm's own catalogue.
+  * Run any of the six journeys against a chosen plot, with the greenhouse structure taken from
+    that plot's record, and read back the farm's decision, its recommended crops, the
+    components it did not run, and its refusals.
+  * Alert triage with the version fence the farm actually enforces (409 shown as a conflict,
+    not a silent retry).
+
+5. GAPS RECORDED FOR CENTRAL (not worked around in the notebook)
+---------------------------------------------------------------
+  G-1  No readings route exists, so no screen can show a measured value; the monitoring
+       journey's indoor readings are typed by the grower. Filling that with a default was the
+       CP02-C defect and is now refused instead.
+  G-2  No device list / binding read surface, so no screen can show which device is bound
+       where; `/api/v1/g01/devices` writes only.
+  G-3  No report endpoint; `/reports` states that the farm serves no report rather than
+       composing one client-side.
+  G-4  No actuation route exists on a human surface; irrigation/ventilation screens show the
+       farm's device-authority state and make no claim of control.
+  G-5  An OPERATOR cannot upload a G03 image (`device:manage` is OWNER-only → 422
+       `AUTHORITY_NOT_HELD`). The notebook shows the farm's refusal; the authority question is
+       Central's.
+  G-6  F-02 `services/g03/lifecycle.py:503,512` — CP04. F-04 no `/api/v1/climate/*` — CP03.
+  G-7  `engineering_gui/tests/browser` still pins `@playwright/test@1.49.1` while the notebook
+       uses 1.55.1; reported, not edited.
+
+6. DEPLOYMENT HONESTY (unchanged)
+---------------------------------
+  TERM1_ACCEPTED=FALSE · GATE_SW_ACCEPTED=FALSE · GATE_FULL_ACCEPTED=FALSE ·
+  PHYSICAL_ENABLEMENT=FALSE · FRQ-SOAK-1..4 open · G04 campaign pin 59/60.
+  Nothing in this checkpoint claims a physical capture, a model result, TLS, or multi-user
+  operation. The notebook ran on loopback with one owner account and one operator account.

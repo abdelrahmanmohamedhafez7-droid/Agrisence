@@ -98,7 +98,11 @@ export function SettingsPage() {
           <ul className="list">
             <li className="row-item">
               <span className="row-title">{t("settings.scope")}</span>
-              <span className="mono">{scope ? `${scope.farm}${scope.plot ? ` · ${scope.plot}` : ""}` : "—"}</span>
+              <span className="mono">
+                {!scope ? "—"
+                  : scope.farm === "*" ? t("settings.permissions.global")
+                    : `${scope.farm}${scope.plot ? ` · ${scope.plot}` : ""}`}
+              </span>
             </li>
             <li className="row-item">
               <span className="row-title">{t("settings.session")}</span>
@@ -231,8 +235,11 @@ function PermissionsCard() {
           <li key={`${scope.farm ?? "global"}:${scope.plot ?? "*"}`} className="row-item">
             <span className="row-main">
               <span className="row-title">
-                {scope.farm ? `${scope.farm}${scope.plot ? ` · ${scope.plot}` : ""}`
-                  : t("settings.permissions.global")}
+                {/* `*` is the authority's word for "every farm", not a name — and a grower
+                    is never shown a wildcard where a scope belongs. */}
+                {scope.farm === "*" ? t("settings.permissions.global")
+                  : scope.farm ? `${scope.farm}${scope.plot ? ` · ${scope.plot}` : ""}`
+                    : t("settings.permissions.global")}
               </span>
               <span className="row-meta">
                 {accountRoleKey(scope.role) ? t(accountRoleKey(scope.role)!) : scope.role}

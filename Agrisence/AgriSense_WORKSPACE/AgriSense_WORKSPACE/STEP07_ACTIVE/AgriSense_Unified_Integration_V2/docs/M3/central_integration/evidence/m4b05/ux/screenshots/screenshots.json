@@ -1,6 +1,6 @@
 [
   {
-    "file": "/tmp/ux-cp01-notebook/shots/login-en-light-desktop.png",
+    "file": "../docs/M3/central_integration/evidence/m4b05/ux/screenshots/login-en-light-desktop.png",
     "screen": "login",
     "locale": "en",
     "theme": "light",
@@ -12,7 +12,7 @@
     ]
   },
   {
-    "file": "/tmp/ux-cp01-notebook/shots/dashboard-en-light-desktop.png",
+    "file": "../docs/M3/central_integration/evidence/m4b05/ux/screenshots/dashboard-en-light-desktop.png",
     "screen": "dashboard",
     "locale": "en",
     "theme": "light",
@@ -22,7 +22,7 @@
     "console": []
   },
   {
-    "file": "/tmp/ux-cp01-notebook/shots/journey-input-en-light-desktop.png",
+    "file": "../docs/M3/central_integration/evidence/m4b05/ux/screenshots/journey-input-en-light-desktop.png",
     "screen": "journey-input",
     "locale": "en",
     "theme": "light",
@@ -32,7 +32,7 @@
     "console": []
   },
   {
-    "file": "/tmp/ux-cp01-notebook/shots/camera-en-light-desktop.png",
+    "file": "../docs/M3/central_integration/evidence/m4b05/ux/screenshots/camera-en-light-desktop.png",
     "screen": "camera",
     "locale": "en",
     "theme": "light",
@@ -42,7 +42,37 @@
     "console": []
   },
   {
-    "file": "/tmp/ux-cp01-notebook/shots/report-en-light-desktop.png",
+    "file": "../docs/M3/central_integration/evidence/m4b05/ux/screenshots/alerts-en-light-desktop.png",
+    "screen": "alerts",
+    "locale": "en",
+    "theme": "light",
+    "viewport": "desktop",
+    "dir": "ltr",
+    "lang": "en",
+    "console": []
+  },
+  {
+    "file": "../docs/M3/central_integration/evidence/m4b05/ux/screenshots/setup-en-light-desktop.png",
+    "screen": "setup",
+    "locale": "en",
+    "theme": "light",
+    "viewport": "desktop",
+    "dir": "ltr",
+    "lang": "en",
+    "console": []
+  },
+  {
+    "file": "../docs/M3/central_integration/evidence/m4b05/ux/screenshots/settings-en-light-desktop.png",
+    "screen": "settings",
+    "locale": "en",
+    "theme": "light",
+    "viewport": "desktop",
+    "dir": "ltr",
+    "lang": "en",
+    "console": []
+  },
+  {
+    "file": "../docs/M3/central_integration/evidence/m4b05/ux/screenshots/report-en-light-desktop.png",
     "screen": "report",
     "locale": "en",
     "theme": "light",
@@ -52,7 +82,7 @@
     "console": []
   },
   {
-    "file": "/tmp/ux-cp01-notebook/shots/login-en-dark-desktop.png",
+    "file": "../docs/M3/central_integration/evidence/m4b05/ux/screenshots/login-en-dark-desktop.png",
     "screen": "login",
     "locale": "en",
     "theme": "dark",
@@ -64,7 +94,7 @@
     ]
   },
   {
-    "file": "/tmp/ux-cp01-notebook/shots/dashboard-en-dark-desktop.png",
+    "file": "../docs/M3/central_integration/evidence/m4b05/ux/screenshots/dashboard-en-dark-desktop.png",
     "screen": "dashboard",
     "locale": "en",
     "theme": "dark",
@@ -74,7 +104,7 @@
     "console": []
   },
   {
-    "file": "/tmp/ux-cp01-notebook/shots/journey-input-en-dark-desktop.png",
+    "file": "../docs/M3/central_integration/evidence/m4b05/ux/screenshots/journey-input-en-dark-desktop.png",
     "screen": "journey-input",
     "locale": "en",
     "theme": "dark",
@@ -84,7 +114,7 @@
     "console": []
   },
   {
-    "file": "/tmp/ux-cp01-notebook/shots/camera-en-dark-desktop.png",
+    "file": "../docs/M3/central_integration/evidence/m4b05/ux/screenshots/camera-en-dark-desktop.png",
     "screen": "camera",
     "locale": "en",
     "theme": "dark",
@@ -94,7 +124,37 @@
     "console": []
   },
   {
-    "file": "/tmp/ux-cp01-notebook/shots/report-en-dark-desktop.png",
+    "file": "../docs/M3/central_integration/evidence/m4b05/ux/screenshots/alerts-en-dark-desktop.png",
+    "screen": "alerts",
+    "locale": "en",
+    "theme": "dark",
+    "viewport": "desktop",
+    "dir": "ltr",
+    "lang": "en",
+    "console": []
+  },
+  {
+    "file": "../docs/M3/central_integration/evidence/m4b05/ux/screenshots/setup-en-dark-desktop.png",
+    "screen": "setup",
+    "locale": "en",
+    "theme": "dark",
+    "viewport": "desktop",
+    "dir": "ltr",
+    "lang": "en",
+    "console": []
+  },
+  {
+    "file": "../docs/M3/central_integration/evidence/m4b05/ux/screenshots/settings-en-dark-desktop.png",
+    "screen": "settings",
+    "locale": "en",
+    "theme": "dark",
+    "viewport": "desktop",
+    "dir": "ltr",
+    "lang": "en",
+    "console": []
+  },
+  {
+    "file": "../docs/M3/central_integration/evidence/m4b05/ux/screenshots/report-en-dark-desktop.png",
     "screen": "report",
     "locale": "en",
     "theme": "dark",
@@ -104,7 +164,7 @@
     "console": []
   },
   {
-    "file": "/tmp/ux-cp01-notebook/shots/login-ar-light-desktop.png",
+    "file": "../docs/M3/central_integration/evidence/m4b05/ux/screenshots/login-ar-light-desktop.png",
     "screen": "login",
     "locale": "ar",
     "theme": "light",
@@ -116,7 +176,7 @@
     ]
   },
   {
-    "file": "/tmp/ux-cp01-notebook/shots/dashboard-ar-light-desktop.png",
+    "file": "../docs/M3/central_integration/evidence/m4b05/ux/screenshots/dashboard-ar-light-desktop.png",
     "screen": "dashboard",
     "locale": "ar",
     "theme": "light",
@@ -126,7 +186,7 @@
     "console": []
   },
   {
-    "file": "/tmp/ux-cp01-notebook/shots/journey-input-ar-light-desktop.png",
+    "file": "../docs/M3/central_integration/evidence/m4b05/ux/screenshots/journey-input-ar-light-desktop.png",
     "screen": "journey-input",
     "locale": "ar",
     "theme": "light",
@@ -136,7 +196,7 @@
     "console": []
   },
   {
-    "file": "/tmp/ux-cp01-notebook/shots/camera-ar-light-desktop.png",
+    "file": "../docs/M3/central_integration/evidence/m4b05/ux/screenshots/camera-ar-light-desktop.png",
     "screen": "camera",
     "locale": "ar",
     "theme": "light",
@@ -146,7 +206,37 @@
     "console": []
   },
   {
-    "file": "/tmp/ux-cp01-notebook/shots/report-ar-light-desktop.png",
+    "file": "../docs/M3/central_integration/evidence/m4b05/ux/screenshots/alerts-ar-light-desktop.png",
+    "screen": "alerts",
+    "locale": "ar",
+    "theme": "light",
+    "viewport": "desktop",
+    "dir": "rtl",
+    "lang": "ar",
+    "console": []
+  },
+  {
+    "file": "../docs/M3/central_integration/evidence/m4b05/ux/screenshots/setup-ar-light-desktop.png",
+    "screen": "setup",
+    "locale": "ar",
+    "theme": "light",
+    "viewport": "desktop",
+    "dir": "rtl",
+    "lang": "ar",
+    "console": []
+  },
+  {
+    "file": "../docs/M3/central_integration/evidence/m4b05/ux/screenshots/settings-ar-light-desktop.png",
+    "screen": "settings",
+    "locale": "ar",
+    "theme": "light",
+    "viewport": "desktop",
+    "dir": "rtl",
+    "lang": "ar",
+    "console": []
+  },
+  {
+    "file": "../docs/M3/central_integration/evidence/m4b05/ux/screenshots/report-ar-light-desktop.png",
     "screen": "report",
     "locale": "ar",
     "theme": "light",
@@ -156,7 +246,7 @@
     "console": []
   },
   {
-    "file": "/tmp/ux-cp01-notebook/shots/login-ar-dark-desktop.png",
+    "file": "../docs/M3/central_integration/evidence/m4b05/ux/screenshots/login-ar-dark-desktop.png",
     "screen": "login",
     "locale": "ar",
     "theme": "dark",
@@ -168,7 +258,7 @@
     ]
   },
   {
-    "file": "/tmp/ux-cp01-notebook/shots/dashboard-ar-dark-desktop.png",
+    "file": "../docs/M3/central_integration/evidence/m4b05/ux/screenshots/dashboard-ar-dark-desktop.png",
     "screen": "dashboard",
     "locale": "ar",
     "theme": "dark",
@@ -178,7 +268,7 @@
     "console": []
   },
   {
-    "file": "/tmp/ux-cp01-notebook/shots/journey-input-ar-dark-desktop.png",
+    "file": "../docs/M3/central_integration/evidence/m4b05/ux/screenshots/journey-input-ar-dark-desktop.png",
     "screen": "journey-input",
     "locale": "ar",
     "theme": "dark",
@@ -188,7 +278,7 @@
     "console": []
   },
   {
-    "file": "/tmp/ux-cp01-notebook/shots/camera-ar-dark-desktop.png",
+    "file": "../docs/M3/central_integration/evidence/m4b05/ux/screenshots/camera-ar-dark-desktop.png",
     "screen": "camera",
     "locale": "ar",
     "theme": "dark",
@@ -198,7 +288,37 @@
     "console": []
   },
   {
-    "file": "/tmp/ux-cp01-notebook/shots/report-ar-dark-desktop.png",
+    "file": "../docs/M3/central_integration/evidence/m4b05/ux/screenshots/alerts-ar-dark-desktop.png",
+    "screen": "alerts",
+    "locale": "ar",
+    "theme": "dark",
+    "viewport": "desktop",
+    "dir": "rtl",
+    "lang": "ar",
+    "console": []
+  },
+  {
+    "file": "../docs/M3/central_integration/evidence/m4b05/ux/screenshots/setup-ar-dark-desktop.png",
+    "screen": "setup",
+    "locale": "ar",
+    "theme": "dark",
+    "viewport": "desktop",
+    "dir": "rtl",
+    "lang": "ar",
+    "console": []
+  },
+  {
+    "file": "../docs/M3/central_integration/evidence/m4b05/ux/screenshots/settings-ar-dark-desktop.png",
+    "screen": "settings",
+    "locale": "ar",
+    "theme": "dark",
+    "viewport": "desktop",
+    "dir": "rtl",
+    "lang": "ar",
+    "console": []
+  },
+  {
+    "file": "../docs/M3/central_integration/evidence/m4b05/ux/screenshots/report-ar-dark-desktop.png",
     "screen": "report",
     "locale": "ar",
     "theme": "dark",
@@ -208,7 +328,7 @@
     "console": []
   },
   {
-    "file": "/tmp/ux-cp01-notebook/shots/login-en-light-mobile.png",
+    "file": "../docs/M3/central_integration/evidence/m4b05/ux/screenshots/login-en-light-mobile.png",
     "screen": "login",
     "locale": "en",
     "theme": "light",
@@ -220,7 +340,7 @@
     ]
   },
   {
-    "file": "/tmp/ux-cp01-notebook/shots/dashboard-en-light-mobile.png",
+    "file": "../docs/M3/central_integration/evidence/m4b05/ux/screenshots/dashboard-en-light-mobile.png",
     "screen": "dashboard",
     "locale": "en",
     "theme": "light",
@@ -230,7 +350,7 @@
     "console": []
   },
   {
-    "file": "/tmp/ux-cp01-notebook/shots/journey-input-en-light-mobile.png",
+    "file": "../docs/M3/central_integration/evidence/m4b05/ux/screenshots/journey-input-en-light-mobile.png",
     "screen": "journey-input",
     "locale": "en",
     "theme": "light",
@@ -240,7 +360,7 @@
     "console": []
   },
   {
-    "file": "/tmp/ux-cp01-notebook/shots/camera-en-light-mobile.png",
+    "file": "../docs/M3/central_integration/evidence/m4b05/ux/screenshots/camera-en-light-mobile.png",
     "screen": "camera",
     "locale": "en",
     "theme": "light",
@@ -250,7 +370,37 @@
     "console": []
   },
   {
-    "file": "/tmp/ux-cp01-notebook/shots/report-en-light-mobile.png",
+    "file": "../docs/M3/central_integration/evidence/m4b05/ux/screenshots/alerts-en-light-mobile.png",
+    "screen": "alerts",
+    "locale": "en",
+    "theme": "light",
+    "viewport": "mobile",
+    "dir": "ltr",
+    "lang": "en",
+    "console": []
+  },
+  {
+    "file": "../docs/M3/central_integration/evidence/m4b05/ux/screenshots/setup-en-light-mobile.png",
+    "screen": "setup",
+    "locale": "en",
+    "theme": "light",
+    "viewport": "mobile",
+    "dir": "ltr",
+    "lang": "en",
+    "console": []
+  },
+  {
+    "file": "../docs/M3/central_integration/evidence/m4b05/ux/screenshots/settings-en-light-mobile.png",
+    "screen": "settings",
+    "locale": "en",
+    "theme": "light",
+    "viewport": "mobile",
+    "dir": "ltr",
+    "lang": "en",
+    "console": []
+  },
+  {
+    "file": "../docs/M3/central_integration/evidence/m4b05/ux/screenshots/report-en-light-mobile.png",
     "screen": "report",
     "locale": "en",
     "theme": "light",
@@ -260,7 +410,7 @@
     "console": []
   },
   {
-    "file": "/tmp/ux-cp01-notebook/shots/login-en-dark-mobile.png",
+    "file": "../docs/M3/central_integration/evidence/m4b05/ux/screenshots/login-en-dark-mobile.png",
     "screen": "login",
     "locale": "en",
     "theme": "dark",
@@ -272,7 +422,7 @@
     ]
   },
   {
-    "file": "/tmp/ux-cp01-notebook/shots/dashboard-en-dark-mobile.png",
+    "file": "../docs/M3/central_integration/evidence/m4b05/ux/screenshots/dashboard-en-dark-mobile.png",
     "screen": "dashboard",
     "locale": "en",
     "theme": "dark",
@@ -282,7 +432,7 @@
     "console": []
   },
   {
-    "file": "/tmp/ux-cp01-notebook/shots/journey-input-en-dark-mobile.png",
+    "file": "../docs/M3/central_integration/evidence/m4b05/ux/screenshots/journey-input-en-dark-mobile.png",
     "screen": "journey-input",
     "locale": "en",
     "theme": "dark",
@@ -292,7 +442,7 @@
     "console": []
   },
   {
-    "file": "/tmp/ux-cp01-notebook/shots/camera-en-dark-mobile.png",
+    "file": "../docs/M3/central_integration/evidence/m4b05/ux/screenshots/camera-en-dark-mobile.png",
     "screen": "camera",
     "locale": "en",
     "theme": "dark",
@@ -302,7 +452,37 @@
     "console": []
   },
   {
-    "file": "/tmp/ux-cp01-notebook/shots/report-en-dark-mobile.png",
+    "file": "../docs/M3/central_integration/evidence/m4b05/ux/screenshots/alerts-en-dark-mobile.png",
+    "screen": "alerts",
+    "locale": "en",
+    "theme": "dark",
+    "viewport": "mobile",
+    "dir": "ltr",
+    "lang": "en",
+    "console": []
+  },
+  {
+    "file": "../docs/M3/central_integration/evidence/m4b05/ux/screenshots/setup-en-dark-mobile.png",
+    "screen": "setup",
+    "locale": "en",
+    "theme": "dark",
+    "viewport": "mobile",
+    "dir": "ltr",
+    "lang": "en",
+    "console": []
+  },
+  {
+    "file": "../docs/M3/central_integration/evidence/m4b05/ux/screenshots/settings-en-dark-mobile.png",
+    "screen": "settings",
+    "locale": "en",
+    "theme": "dark",
+    "viewport": "mobile",
+    "dir": "ltr",
+    "lang": "en",
+    "console": []
+  },
+  {
+    "file": "../docs/M3/central_integration/evidence/m4b05/ux/screenshots/report-en-dark-mobile.png",
     "screen": "report",
     "locale": "en",
     "theme": "dark",
@@ -312,7 +492,7 @@
     "console": []
   },
   {
-    "file": "/tmp/ux-cp01-notebook/shots/login-ar-light-mobile.png",
+    "file": "../docs/M3/central_integration/evidence/m4b05/ux/screenshots/login-ar-light-mobile.png",
     "screen": "login",
     "locale": "ar",
     "theme": "light",
@@ -324,7 +504,7 @@
     ]
   },
   {
-    "file": "/tmp/ux-cp01-notebook/shots/dashboard-ar-light-mobile.png",
+    "file": "../docs/M3/central_integration/evidence/m4b05/ux/screenshots/dashboard-ar-light-mobile.png",
     "screen": "dashboard",
     "locale": "ar",
     "theme": "light",
@@ -334,7 +514,7 @@
     "console": []
   },
   {
-    "file": "/tmp/ux-cp01-notebook/shots/journey-input-ar-light-mobile.png",
+    "file": "../docs/M3/central_integration/evidence/m4b05/ux/screenshots/journey-input-ar-light-mobile.png",
     "screen": "journey-input",
     "locale": "ar",
     "theme": "light",
@@ -344,7 +524,7 @@
     "console": []
   },
   {
-    "file": "/tmp/ux-cp01-notebook/shots/camera-ar-light-mobile.png",
+    "file": "../docs/M3/central_integration/evidence/m4b05/ux/screenshots/camera-ar-light-mobile.png",
     "screen": "camera",
     "locale": "ar",
     "theme": "light",
@@ -354,7 +534,37 @@
     "console": []
   },
   {
-    "file": "/tmp/ux-cp01-notebook/shots/report-ar-light-mobile.png",
+    "file": "../docs/M3/central_integration/evidence/m4b05/ux/screenshots/alerts-ar-light-mobile.png",
+    "screen": "alerts",
+    "locale": "ar",
+    "theme": "light",
+    "viewport": "mobile",
+    "dir": "rtl",
+    "lang": "ar",
+    "console": []
+  },
+  {
+    "file": "../docs/M3/central_integration/evidence/m4b05/ux/screenshots/setup-ar-light-mobile.png",
+    "screen": "setup",
+    "locale": "ar",
+    "theme": "light",
+    "viewport": "mobile",
+    "dir": "rtl",
+    "lang": "ar",
+    "console": []
+  },
+  {
+    "file": "../docs/M3/central_integration/evidence/m4b05/ux/screenshots/settings-ar-light-mobile.png",
+    "screen": "settings",
+    "locale": "ar",
+    "theme": "light",
+    "viewport": "mobile",
+    "dir": "rtl",
+    "lang": "ar",
+    "console": []
+  },
+  {
+    "file": "../docs/M3/central_integration/evidence/m4b05/ux/screenshots/report-ar-light-mobile.png",
     "screen": "report",
     "locale": "ar",
     "theme": "light",
@@ -364,7 +574,7 @@
     "console": []
   },
   {
-    "file": "/tmp/ux-cp01-notebook/shots/login-ar-dark-mobile.png",
+    "file": "../docs/M3/central_integration/evidence/m4b05/ux/screenshots/login-ar-dark-mobile.png",
     "screen": "login",
     "locale": "ar",
     "theme": "dark",
@@ -376,7 +586,7 @@
     ]
   },
   {
-    "file": "/tmp/ux-cp01-notebook/shots/dashboard-ar-dark-mobile.png",
+    "file": "../docs/M3/central_integration/evidence/m4b05/ux/screenshots/dashboard-ar-dark-mobile.png",
     "screen": "dashboard",
     "locale": "ar",
     "theme": "dark",
@@ -386,7 +596,7 @@
     "console": []
   },
   {
-    "file": "/tmp/ux-cp01-notebook/shots/journey-input-ar-dark-mobile.png",
+    "file": "../docs/M3/central_integration/evidence/m4b05/ux/screenshots/journey-input-ar-dark-mobile.png",
     "screen": "journey-input",
     "locale": "ar",
     "theme": "dark",
@@ -396,7 +606,7 @@
     "console": []
   },
   {
-    "file": "/tmp/ux-cp01-notebook/shots/camera-ar-dark-mobile.png",
+    "file": "../docs/M3/central_integration/evidence/m4b05/ux/screenshots/camera-ar-dark-mobile.png",
     "screen": "camera",
     "locale": "ar",
     "theme": "dark",
@@ -406,7 +616,37 @@
     "console": []
   },
   {
-    "file": "/tmp/ux-cp01-notebook/shots/report-ar-dark-mobile.png",
+    "file": "../docs/M3/central_integration/evidence/m4b05/ux/screenshots/alerts-ar-dark-mobile.png",
+    "screen": "alerts",
+    "locale": "ar",
+    "theme": "dark",
+    "viewport": "mobile",
+    "dir": "rtl",
+    "lang": "ar",
+    "console": []
+  },
+  {
+    "file": "../docs/M3/central_integration/evidence/m4b05/ux/screenshots/setup-ar-dark-mobile.png",
+    "screen": "setup",
+    "locale": "ar",
+    "theme": "dark",
+    "viewport": "mobile",
+    "dir": "rtl",
+    "lang": "ar",
+    "console": []
+  },
+  {
+    "file": "../docs/M3/central_integration/evidence/m4b05/ux/screenshots/settings-ar-dark-mobile.png",
+    "screen": "settings",
+    "locale": "ar",
+    "theme": "dark",
+    "viewport": "mobile",
+    "dir": "rtl",
+    "lang": "ar",
+    "console": []
+  },
+  {
+    "file": "../docs/M3/central_integration/evidence/m4b05/ux/screenshots/report-ar-dark-mobile.png",
     "screen": "report",
     "locale": "ar",
     "theme": "dark",

@@ -1,0 +1,85 @@
+UX-CP02-D — THE UX PASS: WHAT THE SCREENS SHOW, AND WHAT THEY REFUSE TO SHOW
+Centre: UX-CP02 · branch arena/92fe256e-agrisense · base 9fdcee54 (CP02-C)
+Status: UX evidence for the three screens this checkpoint changed, plus the pass over them.
+
+1. WHAT THE PASS LOOKED AT
+--------------------------
+Eight screens were rendered from the live stack — real BFF (5198) → real backend (5197) → a
+real G01 authority allocation — in English and Arabic, light and dark, desktop (1440×900) and
+mobile (390×844, 2×). 64 screenshots, `screenshots.json` alongside them:
+
+  login · dashboard (/overview) · journey-input (/journeys) · camera · alerts ·
+  setup (/setup) · settings (/settings) · report (/reports)
+
+`tools/screenshots.mjs` signs in through the real form in every context, so each
+authenticated shot is a shot of a genuinely authenticated session. Nothing was staged: the
+farm/plot shown on `/setup` is the record written during CP02-B's live probe, and the settings
+card lists the permissions G01 reported.
+
+2. WHAT THE NEW SCREENS SHOW
+----------------------------
+`/setup` (Farm setup, under FARM CONTROLS)
+  * Two forms: describe a farm (identifier, name, time zone) and describe a plot (identifier,
+    name, kind). Choosing "Greenhouse" reveals the structure fieldset with the sentence
+    "These are what you declare about the structure, not measurements. Leave a field blank if
+    you do not know it — a blank is honest and a zero is not."
+  * Below them, the farms this account may see. A farm with a record shows its name, time
+    zone, revision and its plots with environment pills and the declared structure values in
+    the grower's own words; a farm without a record shows "This farm has no record yet", a
+    "not described" pill, and the line "Your membership is real; the farm's own details have
+    not been entered. Nothing is filled in for you."
+  * Each plot offers a crop picker fed by the farm's catalogue (a disabled crop reads
+    "not available on this farm" rather than vanishing) and a Start/End control once a crop
+    session is live.
+
+`/settings` (Account)
+  * "Your password" — current, new, repeat, with the 12-character rule stated before
+    submission, and the sentence that a change signs out other devices (which is what G01
+    actually does: every other session of that user ends).
+  * "What you may do here" — the authority's own scopes and a count per scope, with the role
+    named. A scope the authority calls `*` is rendered as "All farms" / "كل المزارع", never as
+    a wildcard character. This was found *in this pass*: the first render printed `*` to the
+    grower; the fix is in this commit and the regenerated screenshot shows the word.
+
+`/journeys` (Field journeys)
+  * Plot selector fed by the farm record; choosing a plot prefills the greenhouse structure
+    from that plot's declared values, leaving undeclared fields empty, with the line "Only
+    what the plot's record declares is sent. A blank field is left out, not filled with a
+    plausible number."
+  * The answer panel: decision (verbatim), recommended crops under their catalogue names with
+    scores, the components the farm skipped, provenance, refusals with codes — and the
+    sentence "An evaluation is advice from the farm's models. It turns nothing on, and the
+    notebook cannot make it."
+
+3. DEFECTS FOUND IN THE PASS
+----------------------------
+One, fixed here rather than logged:
+
+  D-1  `/settings` printed the authority's wildcard `*` as the scope name for a global owner
+       (`Static.tsx`, scope rows and the "Scope held" line). A grower should never be shown a
+       token that means "all farms" as if it were the name of a farm. Both places now render
+       `t("settings.permissions.global")` — "All farms" / "كل المزارع" — and
+       `screenshots.json` was regenerated afterwards, so the evidence shows the corrected
+       screen, not the defect.
+
+No other visual regression appeared across the 64 renders; the eight `console` entries in
+`screenshots.json` are the login screen's own anonymous `GET /api/bff/session` probe answering
+401, which is the expected answer before sign-in, not an error.
+
+4. LAYOUT / DIRECTION / LANGUAGE
+-------------------------------
+  * `dir="rtl"` and `lang="ar"` are set on the document for Arabic in every one of the 32
+    Arabic renders; numbers, dates and revisions stay in Latin digits inside RTL text.
+  * Dark and light are both rendered from the same DOM with no layout difference.
+  * Mobile keeps the bottom navigation and full-width controls; no control is clipped at
+    390 px in any of the 16 mobile renders.
+
+5. LIMITS / NOT CLAIMED
+-----------------------
+  - These are screenshots of a loopback deployment with one owner account. That is not a
+    claim of multi-user operation, of TLS, or of a public deployment.
+  - The notebook still shows no live readings: there is no readings route (Central's gap,
+    recorded in the packet). The screens that would show them are honest about their absence
+    rather than filling the space.
+  - No screen in this pass claims a physical action: camera uploads say what they are, and the
+    journey line says an evaluation performs nothing.

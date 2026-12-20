@@ -44,6 +44,11 @@ const SHOTS = [
   { name: "dashboard", path: "/overview", auth: true },
   { name: "journey-input", path: "/journeys", auth: true },
   { name: "camera", path: "/camera", auth: true },
+  { name: "alerts", path: "/alerts", auth: true },
+  // UX-CP02: the screens this checkpoint changed. Each one reads a real route and shows only
+  // what the farm answered — an undeclared farm, or an unrun component, is visible as such.
+  { name: "setup", path: "/setup", auth: true },
+  { name: "settings", path: "/settings", auth: true },
   { name: "report", path: "/reports", auth: true }
 ];
 
