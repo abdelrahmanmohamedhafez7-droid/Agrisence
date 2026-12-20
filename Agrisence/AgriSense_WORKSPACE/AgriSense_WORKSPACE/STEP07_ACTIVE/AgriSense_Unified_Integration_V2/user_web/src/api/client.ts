@@ -96,6 +96,10 @@ export type ScopeQuery = { farm: string; plot?: string | null };
 
 function scopePath(path: string, scope: ScopeQuery | null): string {
   if (!scope) return path;
+  // `*` is the authority's spelling of the global lane, not a farm a browser may name.
+  // A global principal asks for nothing in particular: the BFF then sends no filter at
+  // all, which is the one request the backend reads as "every scope I may see".
+  if (scope.farm === "*") return path;
   const params = new URLSearchParams({ farm: scope.farm });
   if (scope.plot) params.set("plot", scope.plot);
   return `${path}?${params.toString()}`;
@@ -121,9 +125,12 @@ export const api = {
     form.set("file", file, "field-note.jpg");
     form.set("media_type", file.type || "image/jpeg");
     if (requestId) form.set("request_id", requestId);
-    form.set("farm", scope.farm);
-    if (scope.plot) form.set("plot", scope.plot);
-    return call<import("./contract").CaptureView>("/captures", { method: "POST", body: form });
+    // The scope is the page's selection, and the BFF is the only place it is applied.
+    // G03 requires a `request_id`; a frame with no pending request is refused by the farm
+    // and this page shows that refusal rather than inventing an id.
+    if (scope.farm !== "*") form.set("farm", scope.farm);
+    if (scope.plot && scope.farm !== "*") form.set("plot", scope.plot);
+    return call<import("./contract").UploadReceiptView>("/captures", { method: "POST", body: form });
   },
   runInference: (captureId: string) =>
     call<import("./contract").InferenceView>(
@@ -136,14 +143,14 @@ export const api = {
   },
   alertSummary: (scope: ScopeQuery) =>
     call<import("./contract").AlertSummaryView>(scopePath("/alerts/summary", scope)),
-  acknowledge: (alertId: string, version: number) =>
+  acknowledge: (alertId: string, version: number | null) =>
     call<import("./contract").AlertView>(
       `/alerts/${encodeURIComponent(alertId)}/acknowledge`,
-      { method: "POST", body: JSON.stringify({ version }) }),
-  resolve: (alertId: string, version: number) =>
+      { method: "POST", body: JSON.stringify(version === null ? {} : { version }) }),
+  resolve: (alertId: string, version: number | null) =>
     call<import("./contract").AlertView>(
       `/alerts/${encodeURIComponent(alertId)}/resolve`,
-      { method: "POST", body: JSON.stringify({ version }) }),
+      { method: "POST", body: JSON.stringify(version === null ? {} : { version }) }),
 
   evaluateJourney: (body: unknown) =>
     call<import("./contract").JourneyAnswer>("/journeys", {

@@ -7,14 +7,16 @@
  * It serves the built application and the BFF on ONE origin. There is no second origin, no
  * CORS header, and no environment variable that puts a backend address into the browser.
  *
- * The upstream must be loopback. An owner who wants the notebook on a LAN address puts a
- * reverse proxy in front of *this* process; the process itself will not become reachable
- * from a network interface it was not told about.
+ * The upstream must be loopback, and so is the bind: the Term-1 local profile is a process
+ * on the owner's own machine. An operator who wants the notebook on a LAN address opts in
+ * explicitly (`NOTEBOOK_ALLOW_NON_LOOPBACK=1` plus the hosts it may answer), or puts a
+ * reverse proxy in front of a loopback process. The default is not reachable.
  */
 import { createServer } from "node:http";
 import { fileURLToPath } from "node:url";
 import { dirname, resolve } from "node:path";
 import { createBff } from "./bff.mjs";
+import { ExposureRefused, localOrigin, resolveExposure } from "./exposure.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const APP = resolve(HERE, "..");
@@ -42,19 +44,25 @@ if (upstream.protocol !== "http:" && upstream.protocol !== "https:") {
   fail("NOTEBOOK_UPSTREAM must be http or https");
 }
 
-const port = Number(process.env.NOTEBOOK_PORT ?? 5198);
-const host = process.env.NOTEBOOK_HOST ?? "0.0.0.0";
-const allowedHosts = (process.env.NOTEBOOK_ALLOWED_HOSTS ?? "127.0.0.1,localhost,[::1]")
-  .split(",").map((entry) => entry.trim()).filter(Boolean);
+let exposure;
+try {
+  exposure = resolveExposure(process.env);
+} catch (error) {
+  if (error instanceof ExposureRefused) fail(error.message);
+  throw error;
+}
+
 const secureCookie = process.env.NOTEBOOK_SECURE_COOKIE === "true";
 const ttl = Number(process.env.NOTEBOOK_SESSION_TTL_SECONDS ?? 8 * 60 * 60);
 
 const bff = createBff({
   upstreamOrigin: `${upstream.protocol}//${upstream.host}`,
   distDir: process.env.NOTEBOOK_DIST ?? resolve(APP, "dist"),
-  allowedHosts,
+  allowedHosts: exposure.allowedHosts,
   sessionTtlSeconds: ttl,
   secureCookie,
+  port: exposure.port,
+  expectedScheme: secureCookie ? "https" : "http",
   logger: (event, detail) => {
     // Structured, and deliberately free of tokens, cookies and credentials.
     process.stdout.write(`${JSON.stringify({ at: new Date().toISOString(), event, ...detail })}\n`);
@@ -71,12 +79,19 @@ const server = createServer((req, res) => {
   });
 });
 
-server.listen(port, host, () => {
+// A client that resets a connection must not take the notebook down with it.
+server.on("clientError", (error, socket) => {
+  if (socket.writable) socket.end("HTTP/1.1 400 Bad Request\r\nConnection: close\r\n\r\n");
+});
+
+server.listen(exposure.port, exposure.host, () => {
   process.stdout.write(JSON.stringify({
     at: new Date().toISOString(), event: "listening",
-    origin: `http://${host === "0.0.0.0" ? "127.0.0.1" : host}:${port}`,
+    origin: localOrigin(exposure),
+    bind: exposure.host,
+    exposure: exposure.nonLoopback ? "non-loopback-authorized" : "loopback",
     upstream: `${upstream.protocol}//${upstream.host}`,
-    allowedHosts, secureCookie, sessionTtlSeconds: ttl
+    allowedHosts: exposure.allowedHosts, secureCookie, sessionTtlSeconds: ttl
   }) + "\n");
 });
 

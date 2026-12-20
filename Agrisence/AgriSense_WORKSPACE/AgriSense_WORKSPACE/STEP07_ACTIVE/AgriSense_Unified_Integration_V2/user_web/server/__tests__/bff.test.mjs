@@ -74,21 +74,67 @@ before(async () => {
       return json(res, 200, { status: "revoked" });
     }
     if (req.method === "GET" && req.url.startsWith("/api/v1/captures/requests")) {
-      return json(res, 200, { requests: [{ request_id: "cam-1", job_id: "job-1",
-        state: "PENDING", requested_at_utc: "2026-12-17T08:00:00Z",
-        scope: { farm: "farm-a", plot: "plot-1" } }] });
+      return json(res, 200, {
+        contract: "g0-capture-http/1",
+        note: "a request is the scheduler's intent; nothing here claims a photograph",
+        physical_capture_claimed: false,
+        scope_filter: { farm: "farm-a", plot: "plot-1" },
+        requests: [{ request_id: "cam-1", job_id: "job-1",
+                     capture_identity: "camera:job-1", consumer_state: "UNAVAILABLE",
+                     state: "pending_consumer",
+                     requested_at_utc: "2026-12-17T08:00:00Z",
+                     scope: { farm: "farm-a", plot: "plot-1" } }]
+      });
+    }
+    if (req.method === "GET" && req.url === "/api/v1/captures/cap-1") {
+      return json(res, 200, {
+        contract: "g0-capture-http/1",
+        evidence_tier: "DURABLE_UPLOAD_RECEIPT",
+        physical_capture_claimed: false,
+        receipt_scope: { farm: "farm-a", plot: "plot-1" },
+        capture: { attempt: 1, capture_id: "cap-1", confidence: null,
+                   inference_state: "UNAVAILABLE_OR_DEGRADED", job_id: "infjob-1",
+                   label: null, receipt_id: "rcpt-1", reason: "MODEL_RUNTIME_UNAVAILABLE",
+                   state: "pending" }
+      });
+    }
+    if (req.method === "POST" && req.url === "/api/v1/captures/cap-1/inference") {
+      return json(res, 200, {
+        capture_id: "cap-1", job_id: "infjob-1",
+        outcome: { state: "UNAVAILABLE_OR_DEGRADED", reason: "MODEL_RUNTIME_UNAVAILABLE",
+                   execution_class: null, result_digest: null, exclusion: {} },
+        status: { attempt: 1, capture_id: "cap-1", inference_state: "UNAVAILABLE_OR_DEGRADED",
+                  state: "unavailable", label: null, confidence: null },
+        note: "a prediction is not a diagnosis and is not an authorization"
+      });
     }
     if (req.method === "GET" && req.url.startsWith("/api/v1/alerts/summary")) {
-      return json(res, 200, { counts: { ACTIVE: 2, ACKNOWLEDGED: 0, RESOLVED: 0, MUTED: 0 } });
+      return json(res, 200, { contract: "g0-alert-http/1",
+        counts: { ACTIVE: 2, ACKNOWLEDGED: 0, RESOLVED: 0, MUTED: 0 },
+        scope_filter: { farm: "farm-a", plot: "plot-1" }, delivery: "disabled" });
     }
     if (req.method === "GET" && req.url.startsWith("/api/v1/alerts")) {
-      return json(res, 200, { alerts: [{ alert_id: "alr-1", state: "ACTIVE", severity: "S1",
-        fact_kind: "g02_terminal_failure", farm_id: "farm-a", plot_id: "plot-1",
-        raised_at_utc: "2026-12-17T08:00:00Z", version: 3 }] });
+      return json(res, 200, { contract: "g0-alert-http/1", delivery: "disabled",
+        scope_filter: { farm: "farm-a", plot: "plot-1" },
+        alerts: [{ alert_id: "alr-1", incident_id: "inc-1", state: "ACTIVE", severity: "S2",
+          fact_kind: "inference_degraded", source_family: "g03.capture",
+          source_record_id: "cap-1", source_state: "UNAVAILABLE_OR_DEGRADED",
+          scope: { farm: "farm-a", plot: "plot-1" }, occurrences: 2,
+          state_version: 0, first_seen_utc: "2026-12-17T08:00:00Z",
+          last_seen_utc: "2026-12-17T09:00:00Z", acked_utc: null, acked_by: null,
+          resolved_utc: null, resolved_by: null, resolution_evidence_id: null }] });
     }
     if (req.method === "POST" && req.url === "/api/v1/captures") {
-      return json(res, 201, { capture_id: "cap-1", state: "RECEIVED",
-                              receipt_sha256: "a".repeat(64) });
+      return json(res, 200, {
+        capture_id: "capture:job-1", capture_identity: "camera:job-1",
+        receipt_id: "rcpt-1", job_id: "infjob-1", request_id: "cam-1",
+        inference_state: "PENDING", inference_identity: "inference:infjob-1",
+        binding_digest: "b".repeat(64), evidence_tier: "DURABLE_UPLOAD_RECEIPT",
+        physical_capture_claimed: false, idempotent: false,
+        image: { byte_length: 6, bytes_sha256: "a".repeat(64), width: 160, height: 160,
+                 object_key: "captures/capture:job-1.jpg", stored_readback_bytes: 6 },
+        exclusion: { excluded: false, reason: null }
+      });
     }
     if (req.method === "POST" && req.url === "/api/v1/workflow/evaluate") {
       const parsed = JSON.parse(body || "{}");
@@ -101,9 +147,27 @@ before(async () => {
           [{ crop: "tomato", score: 0.81 }] });
     }
     if (req.method === "POST" && req.url === "/api/v1/alerts/alr-1/acknowledge") {
-      return json(res, 200, { alert: { alert_id: "alr-1", state: "ACKNOWLEDGED",
-        severity: "S1", fact_kind: "g02_terminal_failure", farm_id: "farm-a",
-        plot_id: "plot-1", version: 4 } });
+      const parsed = JSON.parse(body || "{}");
+      // G04's own gate, reproduced: `AlertActIn` is extra="forbid" and the field is
+      // `expected_version`. A body naming `version` is refused here exactly as it is there.
+      if ("version" in parsed) {
+        return json(res, 422, { detail: [{ type: "extra_forbidden", loc: ["body", "version"],
+                                           msg: "Extra inputs are not permitted" }] });
+      }
+      if (parsed.expected_version !== 0) {
+        return json(res, 409, { detail: { code: "STATE_CONFLICT",
+          boundary: "g04-acknowledge", detail: "the alert has moved on" } });
+      }
+      return json(res, 200, { contract: "g0-alert-http/1",
+        result: { state: "ACKNOWLEDGED" },
+        alert: { alert_id: "alr-1", incident_id: "inc-1", state: "ACKNOWLEDGED",
+          severity: "S2", fact_kind: "inference_degraded", source_family: "g03.capture",
+          source_record_id: "cap-1", source_state: "UNAVAILABLE_OR_DEGRADED",
+          scope: { farm: "farm-a", plot: "plot-1" }, occurrences: 2,
+          state_version: 1, first_seen_utc: "2026-12-17T08:00:00Z",
+          last_seen_utc: "2026-12-17T09:00:00Z", acked_utc: "2026-12-17T09:05:00Z",
+          acked_by: "usr-operator-b", resolved_utc: null, resolved_by: null,
+          resolution_evidence_id: null } });
     }
     return json(res, 404, { detail: "no such route" });
   });
@@ -347,28 +411,103 @@ describe("the proxy carries the session and forwards the scope", () => {
   it("projects a capture request without its internal fields", async () => {
     const response = await withSession("/api/bff/capture-requests?farm=farm-a");
     const body = await response.json();
+    // The consumer's own state travels beside the request's state: "pending_consumer"
+    // and "UNAVAILABLE" are both true, and only one of them is about the request.
     assert.deepEqual(Object.keys(body.requests[0]).sort(),
-      ["jobId", "requestId", "requestedAtUtc", "scope", "state"]);
+      ["captureIdentity", "consumerState", "jobId", "requestId", "requestedAtUtc",
+       "scope", "state"]);
+    assert.equal(body.physicalCaptureClaimed, false);
+    assert.ok(!JSON.stringify(body).includes("capture_binding"));
   });
 
-  it("projects an alert list and its summary", async () => {
+  it("projects an alert list and its summary from the rows G04 serves", async () => {
     const list = await withSession("/api/bff/alerts?farm=farm-a&state=ACTIVE");
     const listBody = await list.json();
-    assert.equal(listBody.alerts[0].alertId, "alr-1");
-    assert.equal(listBody.alerts[0].state, "ACTIVE");
+    const alert = listBody.alerts[0];
+    assert.equal(alert.alertId, "alr-1");
+    assert.equal(alert.state, "ACTIVE");
+    assert.equal(alert.factKind, "inference_degraded");
+    assert.equal(alert.sourceState, "UNAVAILABLE_OR_DEGRADED");
+    assert.deepEqual(alert.scope, { farm: "farm-a", plot: "plot-1" });
+    // CP02 P0-C: the fence is `state_version`, the timestamps are the farm's own, and
+    // nothing is invented where the row has no value.
+    assert.equal(alert.version, 0);
+    assert.equal(alert.firstSeenUtc, "2026-12-17T08:00:00Z");
+    assert.equal(alert.occurrences, 2);
+    assert.equal(alert.ackedUtc, null);
+    assert.equal(alert.confidence, undefined);
     const summary = await withSession("/api/bff/alerts/summary?farm=farm-a");
-    assert.deepEqual((await summary.json()).counts, { ACTIVE: 2, ACKNOWLEDGED: 0,
-                                                      RESOLVED: 0, MUTED: 0 });
+    const summaryBody = await summary.json();
+    assert.deepEqual(summaryBody.counts, { ACTIVE: 2, ACKNOWLEDGED: 0,
+                                           RESOLVED: 0, MUTED: 0 });
+    assert.equal(summaryBody.delivery, "disabled");
+    assert.ok(!("ready" in summaryBody), "the BFF must not claim a readiness it was not told");
   });
 
-  it("acknowledges an alert through the farm's own route", async () => {
+  it("acknowledges an alert through the farm's own route, in the farm's own field", async () => {
     const response = await withSession("/api/bff/alerts/alr-1/acknowledge", {
-      method: "POST", body: JSON.stringify({ version: 3 })
+      method: "POST", body: JSON.stringify({ version: 0 })
     });
+    const raw = await response.text();
+    assert.equal(response.status, 200, raw);
+    const body = JSON.parse(raw);
+    assert.equal(body.state, "ACKNOWLEDGED");
+    // and the fence advanced: the next act must use this version
+    assert.equal(body.version, 1);
+    const act = calls.find((call) => call.method === "POST"
+      && call.url === "/api/v1/alerts/alr-1/acknowledge");
+    assert.deepEqual(JSON.parse(act.body), { expected_version: 0 });
+  });
+
+  it("refuses an act that names an unknown field, without asking the farm", async () => {
+    const signedIn = await login();
+    const cookie = cookieFrom(signedIn);
+    calls = [];
+    const response = await fetch(`${appOrigin}/api/bff/alerts/alr-1/acknowledge`, {
+      method: "POST", headers: { ...HEADERS, cookie },
+      body: JSON.stringify({ version: 0, note: "resolved by hand" })
+    });
+    assert.equal(response.status, 400);
+    assert.equal(calls.length, 0, "an act G04 would refuse is refused here first");
+  });
+
+  it("lets the farm decide when an act names no version at all", async () => {
+    const signedIn = await login();
+    const cookie = cookieFrom(signedIn);
+    calls = [];
+    const response = await fetch(`${appOrigin}/api/bff/alerts/alr-1/acknowledge`, {
+      method: "POST", headers: { ...HEADERS, cookie }, body: "{}"
+    });
+    const act = calls.find((call) => call.method === "POST"
+      && call.url === "/api/v1/alerts/alr-1/acknowledge");
+    // G04 requires expected_version === 0 for this row, so a fence-less act is a conflict,
+    // not a success: the point is that the BFF forwarded the absence honestly.
+    assert.equal(response.status, 409, await response.text());
+    assert.equal(act.body, "");
+  });
+
+  it("reports the capture's own receipt, not a manufactured state", async () => {
+    const response = await withSession("/api/bff/captures/cap-1");
     assert.equal(response.status, 200);
     const body = await response.json();
-    assert.equal(body.state, "ACKNOWLEDGED");
-    assert.equal(body.version, 4);
+    assert.equal(body.captureId, "cap-1");
+    assert.equal(body.receiptId, "rcpt-1");
+    assert.equal(body.inferenceState, "UNAVAILABLE_OR_DEGRADED");
+    assert.equal(body.label, null);
+    assert.equal(body.confidence, null);
+    assert.equal(body.physicalCaptureClaimed, false);
+    assert.deepEqual(body.scope, { farm: "farm-a", plot: "plot-1" });
+  });
+
+  it("reports an unavailable inference as unavailable, never as a diagnosis", async () => {
+    const response = await withSession("/api/bff/captures/cap-1/inference", { method: "POST" });
+    assert.equal(response.status, 200);
+    const body = await response.json();
+    assert.equal(body.state, "UNAVAILABLE_OR_DEGRADED");
+    assert.equal(body.reason, "MODEL_RUNTIME_UNAVAILABLE");
+    assert.equal(body.label, null, "a 200 is not a label");
+    assert.equal(body.confidence, null);
+    assert.ok(!("available" in body), "no boolean may turn an absence into a feature");
   });
 
   it("uploads a frame as multipart without touching its bytes", async () => {
@@ -381,9 +520,19 @@ describe("the proxy carries the session and forwards the scope", () => {
     const response = await fetch(`${appOrigin}/api/bff/captures`, {
       method: "POST", headers: { "x-notebook-request": "1", cookie }, body: form
     });
-    assert.equal(response.status, 201);
-    const body = await response.json();
-    assert.equal(body.captureId, "cap-1");
+    const raw = await response.text();
+    assert.equal(response.status, 200, raw);
+    const body = JSON.parse(raw);
+    // CP02 P0-C: the upload answer is flat, and every field is the farm's own.
+    assert.equal(body.captureId, "capture:job-1");
+    assert.equal(body.receiptId, "rcpt-1");
+    assert.equal(body.jobId, "infjob-1");
+    assert.equal(body.inferenceState, "PENDING");
+    assert.equal(body.evidenceTier, "DURABLE_UPLOAD_RECEIPT");
+    assert.equal(body.image.byteLength, 6);
+    assert.equal(body.image.bytesSha256, "a".repeat(64));
+    assert.ok(!("state" in body), "no state was reported, so none may be invented");
+    assert.ok(!("receiptSha256" in body));
     const upstreamCall = calls.find((call) => call.method === "POST"
       && call.url === "/api/v1/captures");
     assert.match(upstreamCall.contentType, /^multipart\/form-data/);

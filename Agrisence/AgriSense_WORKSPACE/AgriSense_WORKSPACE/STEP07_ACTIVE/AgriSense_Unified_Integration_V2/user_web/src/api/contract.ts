@@ -27,39 +27,107 @@ export type ContextView = {
   degraded: { reason: string } | null;
 };
 
+/**
+ * These mirror what the backend actually serves (UX-CP02 P0-C). Anything absent there is
+ * `null` here: a null the page can render as "not reported" is honest, an invented default
+ * is not. The `version` on an alert is G04's `state_version`, the token an act fences with.
+ */
 export type CaptureRequestView = {
   requestId: string;
   jobId: string | null;
-  state: string;
+  captureIdentity: string | null;
+  consumerState: string | null;
+  state: string | null;
   requestedAtUtc: string | null;
   scope: FarmScope;
 };
 
+/** `GET /captures/:id` — a capture's own receipt state, never a diagnosis. */
 export type CaptureView = {
   captureId: string;
-  state: string;
-  receiptSha256: string | null;
-  acceptedAtUtc: string | null;
+  receiptId: string | null;
+  jobId: string | null;
+  state: string | null;
+  inferenceState: string | null;
+  label: string | null;
+  confidence: number | null;
+  reason: string | null;
+  attempt: number | null;
+  evidenceTier: string | null;
+  physicalCaptureClaimed: boolean | null;
+  scope: FarmScope;
 };
 
+/** `POST /captures` — the durable upload receipt, flat the way G03 serves it. */
+export type UploadReceiptView = {
+  captureId: string;
+  captureIdentity: string | null;
+  receiptId: string | null;
+  jobId: string | null;
+  requestId: string | null;
+  inferenceState: string | null;
+  inferenceIdentity: string | null;
+  bindingDigest: string | null;
+  evidenceTier: string | null;
+  physicalCaptureClaimed: boolean | null;
+  idempotent: boolean | null;
+  image: {
+    bytesSha256: string | null;
+    byteLength: number | null;
+    width: number | null;
+    height: number | null;
+  };
+  exclusion: unknown;
+};
+
+/**
+ * `POST /captures/:id/inference` — `state` is the runtime's own outcome
+ * (`UNAVAILABLE_OR_DEGRADED` when no model is installed). A 200 here means the request was
+ * served, not that the model ran, so the page must read `state` and never the status code.
+ */
 export type InferenceView = {
-  available: boolean;
-  status: string;
+  captureId: string | null;
+  jobId: string | null;
+  state: string | null;
   reason: string | null;
-  modelVersion: string | null;
+  executionClass: string | null;
+  resultDigest: string | null;
+  exclusion: unknown;
+  note: string | null;
+  label: string | null;
+  confidence: number | null;
+  inferenceState: string | null;
+  attempt: number | null;
 };
 
 export type AlertView = {
   alertId: string;
-  state: "ACTIVE" | "ACKNOWLEDGED" | "RESOLVED" | "MUTED" | string;
-  severity: string;
-  summary: string;
+  incidentId: string | null;
+  state: "ACTIVE" | "ACKNOWLEDGED" | "RESOLVED" | "MUTED" | string | null;
+  severity: string | null;
+  factKind: string | null;
+  sourceFamily: string | null;
+  sourceRecordId: string | null;
+  sourceState: string | null;
   scope: FarmScope;
-  raisedAtUtc: string | null;
-  version: number;
+  occurrences: number | null;
+  /** G04 `state_version`, 0-based: the fence the next act must send back. */
+  version: number | null;
+  firstSeenUtc: string | null;
+  lastSeenUtc: string | null;
+  ackedUtc: string | null;
+  ackedBy: string | null;
+  resolvedUtc: string | null;
+  resolvedBy: string | null;
+  resolutionEvidenceId: string | null;
 };
 
-export type AlertSummaryView = { counts: Record<string, number>; ready: boolean };
+export type AlertSummaryView = {
+  contract: string | null;
+  counts: Record<string, number>;
+  scopeFilter: { farm: string | null; plot: string | null } | null;
+  delivery: string | null;
+};
 
 export type JourneyAnswer = {
   decision: string;

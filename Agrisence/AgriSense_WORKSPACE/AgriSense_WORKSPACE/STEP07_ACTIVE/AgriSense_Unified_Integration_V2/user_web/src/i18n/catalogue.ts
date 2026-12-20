@@ -40,6 +40,7 @@ const en = {
   "common.sending": "Sending…",
   "common.close": "Close",
   "common.none": "None",
+  "common.unknown": "Not reported",
   "common.optional": "optional",
   "common.required": "required",
   "common.scope": "Scope",
@@ -184,6 +185,13 @@ const en = {
   "camera.requests.empty": "No capture request is waiting in this scope.",
   "camera.sent": "Picture sent",
   "camera.sent.body": "The service accepted the upload and returned a receipt identifier.",
+  "camera.sent.receipt": "Receipt {id}",
+  "camera.receipt.image": "Stored image: {bytes} bytes",
+  "camera.analysis.state": "Analysis finished",
+  "camera.analysis.attempt": "Attempt {count}",
+  "camera.analysis.unavailable": "The analysis runtime is not available on this host, so no diagnosis was produced. The photo is still stored as evidence.",
+  "camera.analysis.label": "The runtime reported: {label}",
+  "camera.analysis.note": "A prediction is not a diagnosis and is not an authorisation.",
   "camera.previewAlt": "Live camera preview of the plot",
 
   "irrigation.title": "Irrigation",
@@ -217,6 +225,16 @@ const en = {
   "alerts.resolved": "Resolved",
   "alerts.conflict": "Someone else changed this alert first. Reloaded, nothing was overwritten.",
   "alerts.actionUnavailable": "This host disabled alert actions for this account.",
+  "alerts.fact.g02_terminal_failure": "A scheduled job stopped and did not finish",
+  "alerts.fact.g02_outcome_uncertain": "A scheduled job finished without a clear outcome",
+  "alerts.fact.inference_degraded": "Image analysis could not run on this host",
+  "alerts.fact.other": "A service reported a condition that needs attention",
+  "alerts.factLabel": "What happened",
+  "alerts.occurrences": "Seen {count} times",
+  "alerts.firstSeen": "First seen",
+  "alerts.version": "Version {version}",
+  "alerts.inferenceUnavailable": "No diagnosis was produced: the analysis runtime is not available on this host.",
+  "alerts.evidenceMissing": "This alert cannot be resolved yet: the service that raised it has recorded no recovery.",
 
   "reports.title": "Reports",
   "reports.lede": "Season and inspection reports you can download and hand to someone else.",
@@ -273,6 +291,7 @@ const ar: Record<MessageKey, string> = {
   "common.sending": "جارٍ الإرسال…",
   "common.close": "إغلاق",
   "common.none": "لا شيء",
+  "common.unknown": "غير مُبلَّغ",
   "common.optional": "اختياري",
   "common.required": "مطلوب",
   "common.scope": "النطاق",
@@ -417,6 +436,13 @@ const ar: Record<MessageKey, string> = {
   "camera.requests.empty": "لا يوجد طلب تصوير منتظر في هذا النطاق.",
   "camera.sent": "أُرسلت الصورة",
   "camera.sent.body": "قبلت الخدمة الصورة وأعادت معرّف إيصال.",
+  "camera.sent.receipt": "إيصال {id}",
+  "camera.receipt.image": "الصورة المحفوظة: {bytes} بايت",
+  "camera.analysis.state": "انتهى التحليل",
+  "camera.analysis.attempt": "المحاولة {count}",
+  "camera.analysis.unavailable": "وقت التشغيل التحليلي غير متاح على هذه المضيفة، لذلك لم يصدر أي تشخيص. الصورة محفوظة كدليل.",
+  "camera.analysis.label": "أبلغ وقت التشغيل: {label}",
+  "camera.analysis.note": "التوقع ليس تشخيصًا وليس تصريحًا.",
   "camera.previewAlt": "معاينة حيّة للكاميرا على القطعة",
 
   "irrigation.title": "الري",
@@ -450,6 +476,16 @@ const ar: Record<MessageKey, string> = {
   "alerts.resolved": "حُلّ",
   "alerts.conflict": "غيّر شخص آخر هذا التنبيه قبلك. أُعيد التحميل، ولم يُستبدل شيء.",
   "alerts.actionUnavailable": "عطّل هذا المضيف إجراءات التنبيه لهذا الحساب.",
+  "alerts.fact.g02_terminal_failure": "توقفت مهمة مجدولة ولم تكتمل",
+  "alerts.fact.g02_outcome_uncertain": "انتهت مهمة مجدولة دون نتيجة واضحة",
+  "alerts.fact.inference_degraded": "تعذّر تحليل الصورة على هذه المضيفة",
+  "alerts.fact.other": "أبلغت خدمة عن حالة تحتاج إلى انتباه",
+  "alerts.factLabel": "ما حدث",
+  "alerts.occurrences": "ظهرت {count} مرة",
+  "alerts.firstSeen": "أول ظهور",
+  "alerts.version": "الإصدار {version}",
+  "alerts.inferenceUnavailable": "لم يصدر أي تشخيص: وقت التشغيل التحليلي غير متاح على هذه المضيفة.",
+  "alerts.evidenceMissing": "لا يمكن حلّ هذا التنبيه بعد: الخدمة التي أطلقته لم تسجّل أي تعافٍ.",
 
   "reports.title": "التقارير",
   "reports.lede": "تقارير الموسم والفحص التي يمكنك تنزيلها وتسليمها لغيرك.",
@@ -492,6 +528,16 @@ export const ALERT_STATES = ["ACTIVE", "ACKNOWLEDGED", "RESOLVED", "MUTED"] as c
 export type AlertState = (typeof ALERT_STATES)[number];
 
 /** A state the interface does not know is not invented as a translation: it falls back. */
+/** Fact kinds are the service's vocabulary; a grower sees the sentence, not the token. */
+export function alertFactKey(kind: string | null): MessageKey {
+  switch (kind) {
+    case "g02_terminal_failure": return "alerts.fact.g02_terminal_failure";
+    case "g02_outcome_uncertain": return "alerts.fact.g02_outcome_uncertain";
+    case "inference_degraded": return "alerts.fact.inference_degraded";
+    default: return "alerts.fact.other";
+  }
+}
+
 export function alertStateKey(state: string): MessageKey {
   const known = (ALERT_STATES as readonly string[]).includes(state)
     ? (state as AlertState) : "MUTED";

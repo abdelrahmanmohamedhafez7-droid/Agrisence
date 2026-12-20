@@ -3,7 +3,7 @@ import { api } from "../api/client";
 import type { Failure } from "../api/client";
 import type { AlertView } from "../api/contract";
 import { useI18n } from "../i18n/I18nProvider";
-import { alertStateKey } from "../i18n/catalogue";
+import { alertFactKey, alertStateKey } from "../i18n/catalogue";
 import { useSession } from "../state/Session";
 import { Button, Card, FailurePanel, PageHead, Pill, StatePanel } from "../components/ui";
 
@@ -32,6 +32,8 @@ export function AlertsPage() {
   const act = async (alert: AlertView, action: "ack" | "resolve") => {
     setBusyId(alert.alertId);
     setActionFailure(null);
+    // The fence is the version this page actually saw. If the farm reported none, the act
+    // names none: inventing a 0 would be a fence against a version nobody observed.
     const result = action === "ack"
       ? await api.acknowledge(alert.alertId, alert.version)
       : await api.resolve(alert.alertId, alert.version);
@@ -72,14 +74,23 @@ export function AlertsPage() {
             {alerts.map((alert) => (
               <li key={alert.alertId} className="row-item">
                 <span className="row-main">
-                  <span className="row-title">{alert.summary}</span>
+                  <span className="row-title">{t(alertFactKey(alert.factKind))}</span>
                   <span className="row-meta">
-                    {alert.alertId} · {formatDateTime(alert.raisedAtUtc)} · v{formatNumber(alert.version)}
+                    {t("alerts.firstSeen")} {formatDateTime(alert.firstSeenUtc)}
+                    {alert.occurrences && alert.occurrences > 1
+                      ? ` · ${t("alerts.occurrences", { count: formatNumber(alert.occurrences) })}`
+                      : ""}
+                    {alert.version !== null
+                      ? ` · ${t("alerts.version", { version: formatNumber(alert.version) })}`
+                      : ""}
                   </span>
+                  {alert.factKind === "inference_degraded" ? (
+                    <span className="row-meta">{t("alerts.inferenceUnavailable")}</span>
+                  ) : null}
                 </span>
                 <span className="inline">
-                  <Pill tone={TONE[alert.state] ?? "muted"}>
-                    {t(alertStateKey(alert.state))}
+                  <Pill tone={TONE[alert.state ?? ""] ?? "muted"}>
+                    {t(alertStateKey(alert.state ?? ""))}
                   </Pill>
                   {alert.state === "ACTIVE" ? (
                     <Button size="sm" disabled={busyId === alert.alertId}

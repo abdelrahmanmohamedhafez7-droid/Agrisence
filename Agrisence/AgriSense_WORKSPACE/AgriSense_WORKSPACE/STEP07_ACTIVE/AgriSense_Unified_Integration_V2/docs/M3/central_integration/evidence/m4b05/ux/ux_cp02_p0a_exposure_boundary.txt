@@ -1,0 +1,127 @@
+UX-CP02 P0 (A) — THE LOCAL EXPOSURE AND SESSION BOUNDARY, CORRECTED
+Centre: UX-CP02 · branch arena/92fe256e-agrisense · base fe1b228d (CP01-D)
+Status: corrective evidence. Nothing in this change set is a feature.
+
+1. WHAT WAS WRONG
+-----------------
+CP01-D built the same-origin BFF. Central's P0 review named five gaps; all five were real
+and each is now a control:
+
+  (a) exposure. `server/main.mjs` defaulted `NOTEBOOK_HOST` to `0.0.0.0`, so the shipped
+      notebook was reachable on every interface while its own header comment claimed it
+      "will not become reachable from a network interface it was not told about".
+  (b) Host. `hostAllowed` stripped `:\d+` and compared the remainder, so the port was never
+      checked; the default `localhost` entry also matched `localhost.evil.example`.
+  (c) origin. `sameOrigin` compared only `parsed.host` — scheme was not compared, and an
+      origin carrying userinfo was accepted as long as the host matched.
+  (d) request surface. `decodeURIComponent` was applied to route ids inside the handlers, so
+      a malformed escape (`%zz`) rejected into the generic 502 "the farm could not be
+      reached", and an encoded separator was decoded into whatever it decoded to. Duplicate
+      query parameters (`?farm=a&farm=b`) were silently collapsed by `URLSearchParams.get`.
+      A malformed cookie (`fn_session=%zz`) threw out of `readCookie` into a 500.
+  (e) logout. `handleLogout` awaited `DELETE /api/v1/g01/sessions/current`, ignored the
+      result, dropped the local session and answered 204 with a cleared cookie. If G01 had
+      refused or the call had failed, the browser was told it signed out while the bearer
+      token was still live at the farm.
+  (f) one more, found while writing (d)'s controls: a body over the route limit threw
+      `BODY_TOO_LARGE` from inside `handleLogin`, which was reached with `return
+      handleLogin(...)` — the promise left the `try` block unawaited, so a 16 KB sign-in
+      body produced an internal error and, through `main.mjs`, a 500. Body reading also
+      stopped mid-stream, leaving the sender writing into an undrained socket (a hang, not
+      a 413).
+
+2. WHAT CHANGED
+---------------
+  * NEW `server/exposure.mjs` — `resolveExposure(env)` decides where the process may be
+    reachable *before* a socket is opened. Default bind is `127.0.0.1:5198`. A non-loopback
+    bind is refused with `ExposureRefused` unless the operator sets
+    `NOTEBOOK_ALLOW_NON_LOOPBACK=1` **and** names the hosts it may answer in
+    `NOTEBOOK_ALLOWED_HOSTS`; the loopback default is not that authorisation. Ports are
+    validated. `localOrigin()` reports the real origin for the log line.
+  * `server/main.mjs` uses it, passes the listening port and the expected scheme to the BFF,
+    logs `exposure: "loopback" | "non-loopback-authorized"`, and survives a client that
+    resets a connection (`server.on("clientError")`).
+  * `server/bff.mjs`:
+      - Host: strict parse (`[::1]`/name + optional port), refuses whitespace, `@`, `/`,
+        `?`, `#`, comma, a trailing dot, and any port other than the one this process
+        listens on.
+      - Origin: exact scheme + authority against the request's own Host, `Origin: null`
+        refused, userinfo refused, an origin carrying a path/search/hash refused.
+      - Request target: must start with `/`, be under 4 KB, carry no NUL; resolved inside a
+        try/catch, so a malformed target is 400 and never an internal error.
+      - Route ids: decoded exactly once, then validated against `^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$`;
+        a segment containing `%2f`, `%5c` or `%00` is not an id at all. (A browser
+        percent-encodes the colon in `capture:job-…`, so a blanket "%" refusal broke every
+        capture page — that was found by the real probe below and fixed before commit.)
+      - Query: duplicate keys, empty values and undeclared keys are 400 before any upstream
+        call.
+      - Cookie: parsed defensively; an undecodable or oversized cookie is *no session*
+        (401), never an exception.
+      - Bodies: drained and discarded when over the limit, then 413 — the sender is not left
+        writing into a socket nobody reads.
+      - All handlers run inside one try/catch and are awaited, so no rejection escapes as an
+        internal error.
+      - One revocation answer (`401 {"detail":"the farm revoked this session"}` with the
+        cookie cleared) for session, context, capture requests, capture, inference, alerts,
+        summary, alert acts and journeys.
+      - Logout: 204 **only** when G01 confirmed the revocation (200/204), or when G01 says
+        401 (already gone — authoritative, same outcome). A failure answers
+        503 "the farm did not confirm the revocation; the session is still open", keeps the
+        local session and does not clear the cookie.
+  * Unchanged on purpose: HttpOnly, host-only, SameSite=Strict cookie; in-process bearer
+    map; no CORS header; the CSP and `frame-ancestors 'none'`; the typed route table; the
+    CSRF header; every scope decision still made by G01/G03/G04.
+
+3. CONTROLS (server/__tests__/bff_boundary.test.mjs — 29 tests, real HTTP upstream)
+-----------------------------------------------------------------------------------
+A real `node:http` upstream stands in for the farm and records every call, so "no upstream
+contact" is observed rather than asserted. `fetch` cannot forge `Host`, so the Host controls
+speak HTTP directly.
+
+  exposure      5 controls: loopback default; unauthorised non-loopback refused (0.0.0.0,
+                192.168.1.20, ::); authorised-but-unnamed refused; authorised-and-named
+                admitted and reported; invalid ports refused.
+  host          3 controls: this origin with and without port; a port this process does not
+                listen on → 421; five lookalike hosts (trailing dot, `.evil.example`,
+                `127.0.0.1@evil.example`, plain foreign) → 421, zero upstream calls.
+  origin        3 controls: exact scheme+authority admitted; https, a different port, `null`,
+                userinfo, an origin with a path and a foreign origin → 403, zero upstream
+                calls; `sec-fetch-site: cross-site` with no Origin → 403.
+  target/ids    4 controls: absolute-form target → 400, no upstream; a colon id decoded once
+                and forwarded as the declared id; four separator/NUL forms → 404 with no
+                upstream call; five non-ids (`has space`, `-leading`, `a/b`, `%zz`) → 404.
+  query         1 control: repeated, empty and undeclared parameters → 400, no upstream.
+  cookie/body   3 controls: five unparseable cookies → 401 with no upstream call; malformed
+                sign-in JSON → 400, no upstream; a 20 KB sign-in body → 413, no upstream.
+  logout        3 controls: confirmed revocation → 204 + cleared cookie + the local session
+                gone; a farm that answers 500 → 503, cookie kept, detail says the session is
+                still open, and `GET /api/bff/session` still answers 200; a farm that answers
+                401 → 204 + cleared cookie.
+  revocation    8 controls, one per functional route: each answers 401 with the same detail,
+                clears the cookie, and leaves no local session behind.
+
+4. REAL OBSERVATIONS (the running notebook against the running backend, not a fake upstream)
+---------------------------------------------------------------------------------------------
+  - The process logs `{"origin":"http://127.0.0.1:5198","bind":"127.0.0.1","exposure":"loopback"}`.
+  - Sign-in, session, context, capture requests, upload, capture status, inference, alerts,
+    summary, acknowledge, refuse-on-stale and journeys all answer through the real stack;
+    the transcript is `ux_cp02_p0c_real_probe.txt`.
+  - Sign-out answers 204 with a cleared cookie; the same cookie afterwards answers 401.
+  - The preview environment can still reach the notebook when the operator explicitly sets
+    `NOTEBOOK_ALLOW_NON_LOOPBACK=1` and names the hosts; the default is loopback.
+
+5. SUITES
+---------
+  server/__tests__/bff_boundary.test.mjs : 29 passed
+  server/__tests__/bff.test.mjs          : 32 passed
+  pytest tests/r1 tests/g04              : 162 passed
+  user_web frontend                      : 30 passed, tsc clean, vite build clean
+
+6. LIMITS / NOT CLAIMED
+-----------------------
+  - The BFF does not authenticate the browser beyond the opaque cookie; G01 remains the only
+    authority, and every scope question is still answered there.
+  - Non-loopback exposure is *authorisable*, not enabled by default, and this change adds no
+    TLS, no proxy configuration and no multi-user server mode.
+  - The 8 KB cookie cap and the 8x body-drain cap are operational limits, not security
+    proofs; a client that exceeds them gets a predictable 4xx and the connection closed.

@@ -8,6 +8,7 @@
  *
  * Everything else is refusal:
  *   - a request whose Host is not on the loopback/typed allowlist      -> 421
+ *   - a request target or cookie that cannot be parsed                  -> 4xx, no upstream
  *   - a state-changing request from another origin, or without the
  *     notebook's own request header                                    -> 403
  *   - a path outside the typed table below (including /api/v1/**)      -> 404, no upstream
@@ -28,6 +29,24 @@ const SESSION_BYTES = 32;
 const DEFAULT_TTL_SECONDS = 8 * 60 * 60;
 const UPSTREAM_TIMEOUT_MS = 15_000;
 const CSRF_HEADER = "x-notebook-request";
+// A route id is an opaque domain key: capture:job-…, infjob-…, alr…, usr… . A browser
+// percent-encodes the colon, so an id is decoded exactly once and then validated; a segment
+// that encodes a separator or a NUL is not an id at all and is refused as "not found"
+// rather than being decoded into a second, unintended upstream path.
+const ROUTE_ID = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/;
+const ENCODED_SEPARATOR = /%(2f|5c|00)/i;
+
+function routeIdFrom(raw) {
+  if (typeof raw !== "string" || !raw || raw.length > 512) return null;
+  if (ENCODED_SEPARATOR.test(raw)) return null;
+  let decoded;
+  try {
+    decoded = decodeURIComponent(raw);
+  } catch {
+    return null;
+  }
+  return ROUTE_ID.test(decoded) ? decoded : null;
+}
 
 const MIME = {
   ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8",
@@ -67,6 +86,17 @@ async function upstream(origin, path, { method = "GET", token, body, contentType
 }
 
 /* -------------------------------------------------------------- projections */
+//
+// UX-CP02 P0 (C): these read the shapes the backend actually returns, which were captured
+// from the running application (`docs/M3/.../ux/ux_cp02_contract_probe.txt`) rather than
+// assumed. Three rules hold throughout:
+//   * a value that is not in the response is `null`, never a plausible invention
+//     (`state: "RECEIVED"`, `receipt_sha256`, `available: false`, `ready: true` were all
+//     fabricated defaults of the CP01 projection and are gone);
+//   * the fencing token is G04's `state_version`, and it is forwarded untouched;
+//   * a degraded or unavailable outcome keeps its own name: nothing here decides that a
+//     capture was diagnosed, or that a model ran.
+
 
 function sessionView(session, me) {
   const memberships = (me?.memberships ?? []).map((row) => ({
@@ -81,6 +111,32 @@ function sessionView(session, me) {
     },
     memberships: memberships.map(({ farm, plot }) => ({ farm, plot })),
     expiresAtUtc: new Date(session.expiresAt).toISOString()
+  };
+}
+
+/** One alert row, in the shape `_public_alert` actually serves. */
+function alertView(row) {
+  return {
+    alertId: String(row.alert_id ?? ""),
+    incidentId: row.incident_id ?? null,
+    state: row.state ?? null,
+    severity: row.severity ?? null,
+    factKind: row.fact_kind ?? null,
+    sourceFamily: row.source_family ?? null,
+    sourceRecordId: row.source_record_id ?? null,
+    sourceState: row.source_state ?? null,
+    scope: { farm: row.scope?.farm ?? null, plot: row.scope?.plot ?? null },
+    occurrences: typeof row.occurrences === "number" ? row.occurrences : null,
+    // `state_version` is G04's optimistic-concurrency token, 0-based. It is what an act
+    // must send back as `expected_version`; it is not the number of times anything happened.
+    version: typeof row.state_version === "number" ? row.state_version : null,
+    firstSeenUtc: row.first_seen_utc ?? null,
+    lastSeenUtc: row.last_seen_utc ?? null,
+    ackedUtc: row.acked_utc ?? null,
+    ackedBy: row.acked_by ?? null,
+    resolvedUtc: row.resolved_utc ?? null,
+    resolvedBy: row.resolved_by ?? null,
+    resolutionEvidenceId: row.resolution_evidence_id ?? null
   };
 }
 
@@ -159,11 +215,17 @@ export function createBff({
   allowedHosts = ["127.0.0.1", "localhost", "[::1]"],
   sessionTtlSeconds = DEFAULT_TTL_SECONDS,
   secureCookie = false,
+  port = null,
+  expectedScheme = "http",
   now = () => Date.now(),
   logger = () => {}
 } = {}) {
   if (!upstreamOrigin) throw new Error("upstreamOrigin is required");
   if (!distDir) throw new Error("distDir is required");
+  if (port !== null && !Number.isInteger(Number(port))) throw new Error("port must be an integer");
+  if (expectedScheme !== "http" && expectedScheme !== "https") {
+    throw new Error("expectedScheme must be http or https");
+  }
 
   const sessions = new Map();   // opaque id -> { token, userId, role, expiresAt }
   const root = resolve(distDir);
@@ -177,10 +239,19 @@ export function createBff({
 
   function readCookie(req) {
     const header = req.headers.cookie;
-    if (!header) return null;
+    // A cookie the BFF cannot parse is not an error page: it is the absence of a session,
+    // and it must not become an internal error or an upstream call.
+    if (typeof header !== "string" || header.length > 8192) return null;
     for (const part of header.split(";")) {
-      const [name, ...rest] = part.trim().split("=");
-      if (name === COOKIE_NAME) return decodeURIComponent(rest.join("="));
+      const index = part.indexOf("=");
+      if (index <= 0) continue;
+      if (part.slice(0, index).trim() !== COOKIE_NAME) continue;
+      const raw = part.slice(index + 1).trim();
+      try {
+        return decodeURIComponent(raw);
+      } catch {
+        return null;
+      }
     }
     return null;
   }
@@ -212,20 +283,44 @@ export function createBff({
   }
 
   function hostAllowed(req) {
-    const host = String(req.headers.host ?? "");
-    const bare = host.replace(/:\d+$/, "");
-    return allowedHosts.includes(bare);
+    const host = String(req.headers.host ?? "").trim();
+    // The Host header is an untrusted string. Parse it strictly before it is compared,
+    // and never let it reach URL construction unexamined: `new URL("/", "http://" + host)`
+    // with a crafted host is how a request target escapes the origin it claims.
+    if (!host || /[\s/\\@?#,]/.test(host)) return false;
+    const match = /^(\[[0-9a-fA-F:.]+\]|[A-Za-z0-9.-]+)(?::(\d{1,5}))?$/.exec(host);
+    if (!match) return false;
+    const bare = match[1];
+    const declared = match[2];
+    if (endswithDot(bare)) return false;
+    if (!allowedHosts.includes(bare)) return false;
+    // A host that names a different port names a different origin. When this process
+    // knows the port it listens on, the two must agree.
+    if (declared !== undefined && port !== null && Number(declared) !== Number(port)) return false;
+    return true;
+  }
+
+  function endswithDot(host) {
+    return host.endsWith(".");
   }
 
   function sameOrigin(req) {
     const origin = req.headers.origin;
-    if (origin) {
+    if (origin !== undefined) {
+      // `Origin: null`, an opaque origin and a different scheme are all refusals, not
+      // "no origin". Only an exact scheme+authority match to this request's own Host
+      // passes, and an origin that carries credentials is never one a browser sends.
+      if (typeof origin !== "string" || origin === "null") return false;
+      let parsed;
       try {
-        const parsed = new URL(origin);
-        if (parsed.host !== String(req.headers.host ?? "")) return false;
+        parsed = new URL(origin);
       } catch {
         return false;
       }
+      if (parsed.protocol !== `${expectedScheme}:`) return false;
+      if (parsed.username || parsed.password) return false;
+      if (parsed.pathname !== "/" || parsed.search || parsed.hash) return false;
+      if (parsed.host !== String(req.headers.host ?? "")) return false;
     }
     const site = req.headers["sec-fetch-site"];
     if (site && site !== "same-origin" && site !== "none") return false;
@@ -235,20 +330,36 @@ export function createBff({
   async function readBody(req, limit) {
     const chunks = [];
     let size = 0;
+    let tooLarge = false;
+    // A refusal that stops reading mid-body leaves the sender writing into a socket nobody
+    // drains, and the browser sees a hang rather than a 413. Consume the body, keep none of
+    // it, and refuse afterwards; the cap is only there so a pathological stream cannot be
+    // used to occupy the process.
     for await (const chunk of req) {
       size += chunk.length;
-      if (size > limit) {
-        const error = new Error("BODY_TOO_LARGE");
-        error.code = "BODY_TOO_LARGE";
-        throw error;
-      }
-      chunks.push(chunk);
+      if (size > limit) tooLarge = true;
+      if (tooLarge) chunks.length = 0;
+      else chunks.push(chunk);
+      if (size > limit * 8) break;
+    }
+    if (tooLarge) {
+      const error = new Error("BODY_TOO_LARGE");
+      error.code = "BODY_TOO_LARGE";
+      throw error;
     }
     return Buffer.concat(chunks);
   }
 
   function dropSession(id) {
     if (id) sessions.delete(id);
+  }
+
+  // One shape for "the farm no longer honours this session", wherever it is learned. The
+  // cookie is cleared too: a dead local session should not keep presenting itself.
+  function revokedAnswer(res, id) {
+    dropSession(id);
+    return send(res, 401, { detail: "the farm revoked this session" },
+      { "Set-Cookie": cookieHeader("", 0) });
   }
 
   /* ------------------------------------------------------------ static files */
@@ -258,7 +369,9 @@ export function createBff({
       return send(res, 405, { detail: "method not allowed" }, { Allow: "GET, HEAD" });
     }
     const candidate = normalize(join(root, pathname));
-    let file = candidate.startsWith(root) ? candidate : null;
+    // `/srv/app/dist` and `/srv/app/dist-elsewhere` share a prefix; only the first is ours.
+    const inside = candidate === root || candidate.startsWith(root.endsWith("/") ? root : `${root}/`);
+    let file = inside ? candidate : null;
     if (file && existsSync(file) && statSync(file).isFile()) {
       // served as-is
     } else if (pathname.startsWith("/assets/")) {
@@ -319,27 +432,51 @@ export function createBff({
     return send(res, 200, view, { "Set-Cookie": cookieHeader(id, ttl) });
   }
 
-  async function handleSession(req, res, session) {
+  async function handleSession(req, res, session, id) {
     if (!session) return send(res, 401, { detail: "no session" });
     const me = await upstream(upstreamOrigin, "/api/v1/g01/me", { token: session.token });
-    if (me.status === 401) return send(res, 401, { detail: "the farm revoked this session" });
+    if (me.status === 401) return revokedAnswer(res, id);
     if (me.status !== 200 || !me.json) return send(res, 503, { detail: "the farm is unavailable" });
     return send(res, 200, sessionView(session, me.json));
   }
 
   async function handleLogout(req, res, session, id) {
-    if (session) {
-      await upstream(upstreamOrigin, "/api/v1/g01/sessions/current",
+    if (!session) {
+      // Nothing to revoke: the browser is told the cookie is gone, which is the truth.
+      return send(res, 204, undefined, { "Set-Cookie": cookieHeader("", 0) });
+    }
+    let result;
+    try {
+      result = await upstream(upstreamOrigin, "/api/v1/g01/sessions/current",
         { method: "DELETE", token: session.token });
+    } catch (error) {
+      // Signing out is a promise that the farm's session ended. If it cannot be kept, say
+      // so and leave the session in place: a green "signed out" over a live token is the
+      // one wrong answer available here.
+      logger("session.revoke_uncharacterised", { message: String(error?.message ?? error) });
+      return send(res, 503, {
+        detail: "the farm did not confirm the revocation; the session is still open"
+      });
+    }
+    if (result.status === 401) {
+      // G01 already considers it gone: authoritative, and the same outcome.
+      logger("session.already_revoked", {});
+      return send(res, 204, undefined, { "Set-Cookie": cookieHeader("", 0) });
+    }
+    if (result.status !== 200 && result.status !== 204) {
+      logger("session.revoke_refused", { status: result.status });
+      return send(res, 503, {
+        detail: "the farm did not confirm the revocation; the session is still open"
+      });
     }
     dropSession(id);
     logger("session.closed", {});
     return send(res, 204, undefined, { "Set-Cookie": cookieHeader("", 0) });
   }
 
-  async function handleContext(req, res, session) {
+  async function handleContext(req, res, session, id) {
     const me = await upstream(upstreamOrigin, "/api/v1/g01/me", { token: session.token });
-    if (me.status === 401) return send(res, 401, { detail: "the farm revoked this session" });
+    if (me.status === 401) return revokedAnswer(res, id);
     if (me.status !== 200 || !me.json) return send(res, 503, { detail: "the farm is unavailable" });
     const memberships = me.json.memberships ?? [];
     const farms = new Map();
@@ -362,8 +499,14 @@ export function createBff({
 
   function forwardQuery(search, allowed) {
     const params = new URLSearchParams(search);
-    for (const key of params.keys()) {
+    const seen = new Set();
+    for (const [key, value] of params) {
       if (!allowed.includes(key)) return { ok: false, detail: `unknown query parameter: ${key}` };
+      // `?farm=a&farm=b` is ambiguous, and `URLSearchParams.get` would silently answer
+      // `a`. Refusing the request is the only answer that cannot be read as a filter.
+      if (seen.has(key)) return { ok: false, detail: `the query parameter is repeated: ${key}` };
+      seen.add(key);
+      if (value === "") return { ok: false, detail: `the query parameter is empty: ${key}` };
     }
     const kept = new URLSearchParams();
     for (const key of allowed) {
@@ -377,9 +520,21 @@ export function createBff({
   /* ------------------------------------------------------------------ dispatch */
   async function handle(req, res) {
     sweep();
-    const url = new URL(req.url ?? "/", `http://${req.headers.host ?? "127.0.0.1"}`);
 
+    // Host first: the request target below is resolved against it, so it has to be a host
+    // this process is willing to be before anything else looks at the request.
     if (!hostAllowed(req)) return send(res, 421, { detail: "host not allowed" });
+
+    const target = typeof req.url === "string" ? req.url : "";
+    if (!target.startsWith("/") || target.length > 4096 || target.includes("\u0000")) {
+      return send(res, 400, { detail: "malformed request target" });
+    }
+    let url;
+    try {
+      url = new URL(target, `${expectedScheme}://${req.headers.host}`);
+    } catch {
+      return send(res, 400, { detail: "malformed request target" });
+    }
 
     if (!url.pathname.startsWith("/api/")) {
       return serveStatic(req, res, url.pathname);
@@ -388,11 +543,13 @@ export function createBff({
     const route = ROUTES.find((entry) => entry.pattern.test(url.pathname)
       && entry.method === req.method);
     if (!route) {
-      const known = ROUTES.some((entry) => entry.pattern.test(url.pathname));
+      const declared = DECLARED_METHODS.get(
+        ROUTES.find((entry) => entry.pattern.test(url.pathname))?.pattern.source);
       // A path the notebook never declared is *not found*, never "forbidden": a 403 would
       // confirm that something is there.
-      return send(res, known ? 405 : 404,
-        { detail: known ? "method not allowed" : "not found" });
+      return send(res, declared ? 405 : 404,
+        { detail: declared ? "method not allowed" : "not found" },
+        declared ? { Allow: [...declared, "HEAD"].join(", ") } : {});
     }
 
     if (req.method !== "GET" && req.method !== "HEAD") {
@@ -404,6 +561,17 @@ export function createBff({
       return send(res, 403, { detail: "cross-origin request refused" });
     }
 
+    // The table's patterns are literal, so an encoded separator (`%2f`, `%5c`, `%00`) only
+    // ever produced a path that happened to match. It does not match anything now: no
+    // route decodes an id, and no id is ever passed through to upstream unvalidated.
+    const match = route.pattern.exec(url.pathname);
+    if (!match) return send(res, 404, { detail: "not found" });
+    let routeParam = null;
+    if (match.length > 1) {
+      routeParam = routeIdFrom(match[1]);
+      if (!routeParam) return send(res, 404, { detail: "not found" });
+    }
+
     const query = forwardQuery(url.search, route.query ?? []);
     if (!query.ok) return send(res, 400, { detail: query.detail });
 
@@ -411,43 +579,53 @@ export function createBff({
     const session = id ? sessions.get(id) : null;
     if (session && session.expiresAt <= now()) {
       dropSession(id);
-      return send(res, 401, { detail: "the session has expired" });
+      return send(res, 401, { detail: "the session has expired" },
+        { "Set-Cookie": cookieHeader("", 0) });
     }
 
-    const match = route.pattern.exec(url.pathname);
-
-    switch (route.handler) {
-      case "session":
-        return handleSession(req, res, session);
-      case "login":
-        return handleLogin(req, res);
-      case "logout":
-        return handleLogout(req, res, session, id);
-      case "context":
-        if (!session) return send(res, 401, { detail: "no session" });
-        return handleContext(req, res, session);
-      default:
-        break;
-    }
-
-    if (!session) return send(res, 401, { detail: "no session" });
-
-    const token = session.token;
-
+    // Every handler below reads a body, parses a cookie or talks upstream. One boundary
+    // catches all of it: a body-size violation must answer 413, not become an internal
+    // error, and it must do so on the routes that run before any session is looked at too.
     try {
+      switch (route.handler) {
+        case "session":
+        return await handleSession(req, res, session, id);
+        case "login":
+          return await handleLogin(req, res);
+        case "logout":
+          return await handleLogout(req, res, session, id);
+        case "context":
+          if (!session) return send(res, 401, { detail: "no session" });
+          return await handleContext(req, res, session, id);
+        default:
+          break;
+      }
+
+      if (!session) return send(res, 401, { detail: "no session" });
+
+      const token = session.token;
+
       if (route.handler === "captureRequests") {
         const result = await upstream(upstreamOrigin,
           `/api/v1/captures/requests${query.text}`, { token });
-        if (result.status === 401) { dropSession(id); return send(res, 401, { detail: "revoked" }); }
+        if (result.status === 401) return revokedAnswer(res, id);
         if (result.status !== 200 || !result.json) {
           return send(res, result.status === 200 ? 503 : result.status,
             { detail: result.json?.detail ?? "the farm could not answer" });
         }
         return send(res, 200, {
+          contract: result.json.contract ?? null,
+          physicalCaptureClaimed: result.json.physical_capture_claimed ?? null,
+          scopeFilter: result.json.scope_filter ?? null,
           requests: (result.json.requests ?? []).map((row) => ({
             requestId: String(row.request_id ?? ""),
             jobId: row.job_id ?? null,
-            state: String(row.state ?? ""),
+            captureIdentity: row.capture_identity ?? null,
+            // The producer's own word for how far the consumer got, kept separate from the
+            // request's own `state`: "pending_consumer" and "UNAVAILABLE" are both true and
+            // they mean different things.
+            consumerState: row.consumer_state ?? null,
+            state: row.state ?? null,
             requestedAtUtc: row.requested_at_utc ?? null,
             scope: { farm: row.scope?.farm ?? null, plot: row.scope?.plot ?? null }
           }))
@@ -456,17 +634,29 @@ export function createBff({
 
       if (route.handler === "capture") {
         const result = await upstream(upstreamOrigin,
-          `/api/v1/captures/${encodeURIComponent(decodeURIComponent(match[1]))}`, { token });
-        if (result.status === 401) { dropSession(id); return send(res, 401, { detail: "revoked" }); }
+          `/api/v1/captures/${encodeURIComponent(routeParam)}`, { token });
+        if (result.status === 401) return revokedAnswer(res, id);
         if (result.status !== 200 || !result.json) {
           return send(res, result.status === 200 ? 503 : result.status,
             { detail: result.json?.detail ?? "the farm could not answer" });
         }
+        const snapshot = result.json.capture ?? {};
         return send(res, 200, {
-          captureId: String(result.json.capture_id ?? result.json.capture?.capture_id ?? ""),
-          state: String(result.json.state ?? result.json.capture?.state ?? ""),
-          receiptSha256: result.json.receipt_sha256 ?? result.json.receipt?.sha256 ?? null,
-          acceptedAtUtc: result.json.accepted_at_utc ?? null
+          captureId: String(snapshot.capture_id ?? ""),
+          receiptId: snapshot.receipt_id ?? null,
+          jobId: snapshot.job_id ?? null,
+          state: snapshot.state ?? null,
+          inferenceState: snapshot.inference_state ?? null,
+          // A label is reported only where G03 recorded one. `confidence: null` means the
+          // runtime produced nothing to be confident about, and is shown as such.
+          label: snapshot.label ?? null,
+          confidence: typeof snapshot.confidence === "number" ? snapshot.confidence : null,
+          reason: snapshot.reason ?? null,
+          attempt: typeof snapshot.attempt === "number" ? snapshot.attempt : null,
+          evidenceTier: result.json.evidence_tier ?? null,
+          physicalCaptureClaimed: result.json.physical_capture_claimed ?? null,
+          scope: { farm: result.json.receipt_scope?.farm ?? null,
+                   plot: result.json.receipt_scope?.plot ?? null }
         });
       }
 
@@ -476,88 +666,144 @@ export function createBff({
           method: "POST", token, body,
           contentType: req.headers["content-type"] ?? "application/octet-stream"
         });
-        if (result.status === 401) { dropSession(id); return send(res, 401, { detail: "revoked" }); }
+        if (result.status === 401) return revokedAnswer(res, id);
         if (result.status !== 200 && result.status !== 201) {
           return send(res, result.status, { detail: result.json?.detail ?? "the upload was refused" });
         }
+        // The upload answer is flat: the receipt, the image's own digest and the inference
+        // job are siblings, not a nested `capture`. The receipt is what makes the frame
+        // evidence; `inference_state: "PENDING"` is not a diagnosis and is not shown as one.
         return send(res, result.status, {
-          captureId: String(result.json?.capture_id ?? result.json?.capture?.capture_id ?? ""),
-          state: String(result.json?.state ?? "RECEIVED"),
-          receiptSha256: result.json?.receipt_sha256 ?? null,
-          acceptedAtUtc: result.json?.accepted_at_utc ?? null
+          captureId: String(result.json?.capture_id ?? ""),
+          captureIdentity: result.json?.capture_identity ?? null,
+          receiptId: result.json?.receipt_id ?? null,
+          jobId: result.json?.job_id ?? null,
+          requestId: result.json?.request_id ?? null,
+          inferenceState: result.json?.inference_state ?? null,
+          inferenceIdentity: result.json?.inference_identity ?? null,
+          bindingDigest: result.json?.binding_digest ?? null,
+          evidenceTier: result.json?.evidence_tier ?? null,
+          physicalCaptureClaimed: result.json?.physical_capture_claimed ?? null,
+          idempotent: result.json?.idempotent ?? null,
+          image: {
+            bytesSha256: result.json?.image?.bytes_sha256 ?? null,
+            byteLength: typeof result.json?.image?.byte_length === "number"
+              ? result.json.image.byte_length : null,
+            width: result.json?.image?.width ?? null,
+            height: result.json?.image?.height ?? null
+          },
+          exclusion: result.json?.exclusion ?? null
         });
       }
 
       if (route.handler === "inference") {
         const result = await upstream(upstreamOrigin,
-          `/api/v1/captures/${encodeURIComponent(decodeURIComponent(match[1]))}/inference`,
+          `/api/v1/captures/${encodeURIComponent(routeParam)}/inference`,
           { method: "POST", token });
-        if (result.status === 401) { dropSession(id); return send(res, 401, { detail: "revoked" }); }
+        if (result.status === 401) return revokedAnswer(res, id);
         if (result.status !== 200) {
           return send(res, result.status, { detail: result.json?.detail ?? "inference refused" });
         }
+        const outcome = result.json?.outcome ?? {};
+        const status = result.json?.status ?? {};
         return send(res, 200, {
-          available: Boolean(result.json?.available ?? result.json?.inference_available),
-          status: String(result.json?.status ?? ""),
-          reason: result.json?.reason ?? null,
-          modelVersion: result.json?.model_version ?? null
+          captureId: result.json?.capture_id ?? null,
+          jobId: result.json?.job_id ?? null,
+          // outcome.state is the runtime's own word (`UNAVAILABLE_OR_DEGRADED` on a host
+          // with no model). 200 means "the request was served", nothing more.
+          state: outcome.state ?? null,
+          reason: outcome.reason ?? null,
+          executionClass: outcome.execution_class ?? null,
+          resultDigest: outcome.result_digest ?? null,
+          exclusion: outcome.exclusion ?? null,
+          note: result.json?.note ?? null,
+          label: status.label ?? null,
+          confidence: typeof status.confidence === "number" ? status.confidence : null,
+          inferenceState: status.inference_state ?? null,
+          attempt: typeof status.attempt === "number" ? status.attempt : null
         });
       }
 
       if (route.handler === "alerts" || route.handler === "alertSummary") {
         const path = route.handler === "alerts" ? "/api/v1/alerts" : "/api/v1/alerts/summary";
         const result = await upstream(upstreamOrigin, `${path}${query.text}`, { token });
-        if (result.status === 401) { dropSession(id); return send(res, 401, { detail: "revoked" }); }
+        if (result.status === 401) return revokedAnswer(res, id);
         if (result.status !== 200 || !result.json) {
           return send(res, result.status === 200 ? 503 : result.status,
             { detail: result.json?.detail ?? "the farm could not answer" });
         }
         if (route.handler === "alertSummary") {
-          return send(res, 200, { counts: result.json.counts ?? {}, ready: true });
+          return send(res, 200, {
+            contract: result.json.contract ?? null,
+            counts: result.json.counts ?? {},
+            scopeFilter: result.json.scope_filter ?? null,
+            delivery: result.json.delivery ?? null
+          });
         }
         return send(res, 200, {
-          alerts: (result.json.alerts ?? []).map((row) => ({
-            alertId: String(row.alert_id ?? row.id ?? ""),
-            state: String(row.state ?? ""),
-            severity: String(row.severity ?? ""),
-            summary: String(row.summary ?? row.fact_kind ?? row.title ?? ""),
-            scope: { farm: row.farm_id ?? row.scope?.farm ?? null,
-                     plot: row.plot_id ?? row.scope?.plot ?? null },
-            raisedAtUtc: row.raised_at_utc ?? row.created_at_utc ?? null,
-            version: Number(row.version ?? 0)
-          }))
+          contract: result.json.contract ?? null,
+          scopeFilter: result.json.scope_filter ?? null,
+          delivery: result.json.delivery ?? null,
+          alerts: (result.json.alerts ?? []).map((row) => alertView(row))
         });
       }
 
       if (route.handler === "alertAction") {
         const body = await readBody(req, 8 * 1024);
-        const alertId = encodeURIComponent(decodeURIComponent(match[1]));
+        const alertId = encodeURIComponent(routeParam);
+        // The browser names the version it saw; G04's `AlertActIn` is `extra="forbid"` and
+        // calls it `expected_version`. Forwarding the browser's body verbatim answered 422
+        // `extra_forbidden` for every act, so the translation is done here, once, and an act
+        // that names no version is refused here rather than guessed at.
+        let expectedVersion;
+        if (body.length) {
+          let act = null;
+          try {
+            act = JSON.parse(body.toString("utf8"));
+          } catch {
+            return send(res, 400, { detail: "the act body is not JSON" });
+          }
+          if (!act || typeof act !== "object" || Array.isArray(act)) {
+            return send(res, 400, { detail: "the act body must be an object" });
+          }
+          const unknown = Object.keys(act).filter(
+            (key) => key !== "version" && key !== "expectedVersion");
+          if (unknown.length) {
+            return send(res, 400, { detail: `the act carries no such field: ${unknown[0]}` });
+          }
+          expectedVersion = act.expectedVersion ?? act.version;
+          if (expectedVersion !== undefined && expectedVersion !== null) {
+            const fence = Number(expectedVersion);
+            if (!Number.isInteger(fence) || fence < 0) {
+              return send(res, 400, { detail: "the expected version is not a version" });
+            }
+            expectedVersion = fence;
+          } else {
+            expectedVersion = undefined;
+          }
+        }
+        const actBody = expectedVersion === undefined
+          ? undefined
+          : Buffer.from(JSON.stringify({ expected_version: expectedVersion }), "utf8");
         const result = await upstream(upstreamOrigin,
           `/api/v1/alerts/${alertId}/${route.action}`,
-          { method: "POST", token, body: body.length ? body : undefined,
-            contentType: body.length ? "application/json" : undefined });
-        if (result.status === 401) { dropSession(id); return send(res, 401, { detail: "revoked" }); }
+          { method: "POST", token, body: actBody,
+            contentType: actBody ? "application/json" : undefined });
+        if (result.status === 401) return revokedAnswer(res, id);
         if (result.status !== 200) {
           return send(res, result.status,
             { detail: result.json?.detail ?? "the action was refused" });
         }
-        const row = result.json?.alert ?? result.json ?? {};
-        return send(res, 200, {
-          alertId: String(row.alert_id ?? row.id ?? ""),
-          state: String(row.state ?? ""),
-          severity: String(row.severity ?? ""),
-          summary: String(row.summary ?? row.fact_kind ?? row.title ?? ""),
-          scope: { farm: row.farm_id ?? null, plot: row.plot_id ?? null },
-          raisedAtUtc: row.raised_at_utc ?? row.created_at_utc ?? null,
-          version: Number(row.version ?? 0)
-        });
+        // Acknowledgement and resolution answer with the whole alert row, re-projected.
+        // The version the next act must fence against is the one the farm just returned.
+        return send(res, 200, alertView(result.json?.alert ?? {}));
       }
 
       if (route.handler === "journey") {
         const body = await readBody(req, route.maxBody);
         const result = await upstream(upstreamOrigin, "/api/v1/workflow/evaluate",
           { method: "POST", token, body, contentType: "application/json" });
-        if (result.status === 401) { dropSession(id); return send(res, 401, { detail: "revoked" }); }
+        if (result.status === 401) return revokedAnswer(res, id);
         if (result.status === 200) return send(res, 200, journeyAnswer(result.json ?? {}));
         if (result.status === 422 || result.status === 409 || result.status === 403) {
           return send(res, result.status, journeyAnswer(result.json ?? {}));

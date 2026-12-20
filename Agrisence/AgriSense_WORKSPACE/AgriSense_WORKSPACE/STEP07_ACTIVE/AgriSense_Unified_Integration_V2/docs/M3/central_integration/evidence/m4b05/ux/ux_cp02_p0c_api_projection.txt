@@ -1,0 +1,154 @@
+UX-CP02 P0 (C) — THE PROJECTIONS NOW READ THE SHAPES THE FARM ACTUALLY SERVES
+Centre: UX-CP02 · branch arena/92fe256e-agrisense · base fe1b228d (CP01-D)
+Status: corrective evidence. Real contract evidence, not only synthetic BFF fixtures.
+
+1. HOW THE REAL SHAPES WERE OBTAINED
+------------------------------------
+  1. `ux_cp02_contract_probe.txt` — a temporary probe module driven through the real FastAPI
+     application (real G01 session, real scheduler store, real G03/G04 stores) printed the
+     actual upload, capture-status, inference, sync, alerts, alert-act and capture-request
+     bodies. The probe module was deleted afterwards; the transcript is kept here.
+  2. `ux_cp02_p0c_real_probe.txt` — the running notebook (BFF :5198) against the running
+     backend (:5197) with the real owner identity and a real frame: upload → receipt →
+     capture status → inference → farm sync → alerts list → acknowledge → stale acknowledge →
+     resolve → sign-out. Every line is a real HTTP outcome with its body.
+  3. `ux_cp02_p0c_real_probe_operator.txt` — the same boundary as a farm-scoped OPERATOR.
+
+2. THE MISMATCHES, AND WHAT THEY COST
+-------------------------------------
+  * alert acts. `AlertActIn` (`api/g0_lifecycle.py`) is `extra="forbid"` and its field is
+    `expected_version`. The notebook sent `{"version": n}`. Every acknowledge and resolve
+    answered `422 extra_forbidden` — the alert screen could not act at all.
+  * alert list. G04 serves `state_version` (0-based), `first_seen_utc`, `last_seen_utc`,
+    `fact_kind`, `source_family`, `source_record_id`, `source_state`, `occurrences` and a
+    nested `scope{farm,plot}`. The projection read `row.version ?? 0`, `raised_at_utc`,
+    `summary` and a flat `farm_id`, so it produced version 0 for every row (a fence that
+    could never advance), a null "raised" time and an empty title.
+  * alert summary. Served: `{contract, counts, scope_filter, audit, delivery}`. Projected:
+    `{counts, ready: true}` — `ready` is a value the farm never sent.
+  * upload. The answer is flat: `capture_id`, `receipt_id`, `job_id`, `inference_state`,
+    `evidence_tier`, `binding_digest`, `image{byte_length,bytes_sha256,width,height,object_key,
+    stored_readback_bytes}`, `exclusion`, `physical_capture_claimed`, `idempotent`,
+    `request_id`. The projection read `capture.capture_id` (absent → ""), invented
+    `state: "RECEIVED"` (G03 never said that) and `accepted_at_utc` (absent → null), so a
+    real durable receipt was reported as an empty capture id with a fabricated state.
+  * capture status. Served: `{capture:{attempt,capture_id,confidence,inference_state,job_id,
+    label,receipt_id,state,reason}, contract, evidence_tier, physical_capture_claimed,
+    receipt_scope}`. The projection read top-level `capture_id` (absent) and
+    `receipt_sha256` (absent), so it reported an empty id and a null digest for a capture it
+    had just stored.
+  * inference. Served: `{capture_id, job_id, outcome:{state,reason,execution_class,
+    result_digest,exclusion}, status:{…}, note}`. The projection invented
+    `available: Boolean(undefined) → false` and read a top-level `status` string that is an
+    object. On this host the honest answer is `UNAVAILABLE_OR_DEGRADED` /
+    `MODEL_RUNTIME_UNAVAILABLE`; the old shape could not express it, and its `available:false`
+    would have said the same thing about a working model that simply produced no label.
+  * capture requests. Served with `capture_identity`, `consumer_state` and `state`. The
+    projection dropped `consumer_state`, so "the request is pending" and "the consumer is
+    unavailable" were indistinguishable.
+
+3. WHAT CHANGED
+---------------
+  * `server/bff.mjs` — one `alertView(row)` used by the list and by both act answers, plus
+    rewritten projections for capture requests, capture status, upload receipt, inference and
+    the summary. Rules now stated in the file: a value the farm did not send is `null`, the
+    fence is `state_version`, and an unavailable outcome keeps its own name.
+  * alert acts — the BFF accepts `{version}` (or `{expectedVersion}`) from the page, refuses
+    an act that names any other field (400, no upstream call), and forwards
+    `{"expected_version": n}`. No version named → no fence is forwarded; G04 decides.
+  * `src/api/contract.ts` — `CaptureRequestView`, `CaptureView`, new `UploadReceiptView`,
+    `InferenceView`, `AlertView`, `AlertSummaryView` retyped from the real bodies. `version`,
+    `label`, `confidence`, timestamps and scope are nullable because they are.
+  * `src/api/client.ts` — upload returns the receipt; acknowledge/resolve fence only with a
+    version the page actually saw; the global lane (`farm: "*"`) sends **no** scope filter
+    instead of asserting the wildcard.
+  * `src/pages/Camera.tsx` — shows the durable receipt (id, stored byte length, dimensions)
+    and the inference's own state; on `UNAVAILABLE_OR_DEGRADED` it says the runtime is not
+    available and shows no label and no confidence. No timestamp is invented.
+  * `src/pages/Alerts.tsx` — title is the fact kind in the grower's words
+    (`alerts.fact.*`, AR+EN), meta is first-seen, occurrences and the fence; the fence shown
+    is `state_version`; a null state or version renders as "not reported".
+  * `src/i18n/catalogue.ts` — the new AR and EN keys (both languages, same keys).
+
+4. THE REAL TRANSCRIPT (abridged from ux_cp02_p0c_real_probe.txt)
+------------------------------------------------------------------
+  POST /api/bff/captures -> 200
+    {"captureId":"capture:job-e0f96c61…","receiptId":"rcpt-99c28952ad96ab35a6557141",
+     "jobId":"infjob-e070c108…","requestId":"cam-cad35705a89a354a973d",
+     "inferenceState":"PENDING","evidenceTier":"DURABLE_UPLOAD_RECEIPT",
+     "physicalCaptureClaimed":false,"idempotent":false,
+     "image":{"bytesSha256":"ccedecde4a1c40f8578a9ef0454fa8f4fd3e25f3922242845722c987688ebcdb",
+              "byteLength":8149,"width":320,"height":240}}
+  GET /api/bff/captures/capture%3Ajob-e0f96c61… -> 200
+    {"receiptId":"rcpt-99c28952…","state":"pending","inferenceState":"PENDING",
+     "label":null,"confidence":null,"attempt":0,
+     "scope":{"farm":"farm-a","plot":"plot-1"}}
+  POST /api/bff/captures/capture%3Ajob-e0f96c61…/inference -> 200
+    {"state":"UNAVAILABLE_OR_DEGRADED","reason":"MODEL_RUNTIME_UNAVAILABLE",
+     "label":null,"confidence":null,"attempt":1,
+     "note":"a prediction is not a diagnosis and is not an authorization"}
+  GET /api/bff/captures/capture%3Ajob-e0f96c61… (after) -> 200
+    {"state":"unavailable","inferenceState":"UNAVAILABLE_OR_DEGRADED",
+     "reason":"MODEL_RUNTIME_UNAVAILABLE","attempt":1}
+  POST /api/bff/captures (same bytes, same request, again) -> 200
+    {"idempotent":true,"receiptId":"rcpt-99c28952ad96ab35a6557141"}
+  upstream POST /api/v1/alerts/sync {farm-a, plot-1} -> 200
+    {"admitted":[{"alert_id":"alr-5f3ee0d1917b427ea857","severity":"S2","occurrences":1,
+                  "incident_id":"inc-3d46f7b24447467ab204"}],
+     "captures_considered":1}
+  GET /api/bff/alerts?farm=farm-a&plot=plot-1 -> 200
+    {"alerts":[{"alertId":"alr-5f3ee0d1917b427ea857","incidentId":"inc-3d46f7b24447467ab204",
+      "state":"ACTIVE","severity":"S2","factKind":"inference_degraded",
+      "sourceFamily":"g03.capture","sourceRecordId":"capture:job-e0f96c61…",
+      "sourceState":"UNAVAILABLE_OR_DEGRADED","scope":{"farm":"farm-a","plot":"plot-1"},
+      "occurrences":1,"version":0,"firstSeenUtc":"2026-12-20T00:03:08.156176Z",
+      "lastSeenUtc":"2026-12-20T00:03:08.156176Z","ackedUtc":null}]}
+  POST /api/bff/alerts/alr-5f3e…/acknowledge {"version":0} -> 200
+    {"state":"ACKNOWLEDGED","version":1,"ackedBy":"usr-eab66dd3f30a92ef",
+     "ackedUtc":"2026-12-20T00:03:08.215533Z"}
+  POST /api/bff/alerts/alr-5f3e…/acknowledge {"version":0} again -> 409
+    {"detail":{"code":"STATE_CONFLICT","boundary":"g04-acknowledge",
+               "detail":"… is at version 1, the caller observed 0"}}
+  POST /api/bff/alerts/alr-5f3e…/resolve {"version":1} -> 409
+    {"detail":{"code":"NO_RECOVERY_EVENT","boundary":"g04-resolve",
+               "detail":"no durable recovery event for job 'capture:job-…' satisfies the contract"}}
+  DELETE /api/bff/session -> 204 (cookie cleared); GET with the same cookie -> 401
+
+  The acknowledge is the point of P0-C: at fe1b228d the identical request answered
+  `422 {"detail":[{"type":"extra_forbidden","loc":["body","version"],…}]}`. It now answers
+  200, advances the fence, and refuses a stale fence with the farm's own 409.
+  Resolution still refuses without a producer recovery, and the notebook shows that refusal
+  instead of a success.
+
+5. CONTROLS
+-----------
+  server/__tests__/bff.test.mjs (32) — the fake upstream was rewritten to serve the real
+  bodies, so the CP01-D controls now test the real contract. New/extended controls:
+    - capture-request projection keeps `captureIdentity` and `consumerState`, and no binding
+    - alert list carries `factKind`, `sourceState`, nested `scope`, `version === 0`,
+      `firstSeenUtc`, `occurrences`; a confident value is *absent*, not invented
+    - summary has `delivery` and no `ready`
+    - acknowledge sends `{"expected_version": 0}` upstream and returns the advanced fence 1
+    - an act naming an unknown field is 400 with no upstream call
+    - an act naming no version forwards no fence and reports the farm's 409
+    - capture status reads the nested `capture` object (receipt, state, inference state,
+      null label/confidence, receipt scope)
+    - inference reports `UNAVAILABLE_OR_DEGRADED` with `label: null`; no `available` boolean
+    - upload returns the flat receipt (capture, receipt, job, PENDING, tier, digest, size);
+      `state` and `receiptSha256` are absent because the farm never sent them
+  `npx tsc -b` clean; `npx vitest run` 30 passed; `npx vite build` clean.
+
+6. LIMITS / NOT CLAIMED
+-----------------------
+  - No model executed. Every inference in this evidence is `UNAVAILABLE_OR_DEGRADED`; no
+    label, confidence or diagnosis is claimed anywhere, and the UI says so.
+  - No camera captured anything: `physical_capture_claimed` is false throughout, and the
+    frame was supplied by the operator.
+  - `GET /api/bff/context` still answers `farms: []` for the global owner, because G01
+    memberships are `*` and no farm entity exists yet. That is CP02-B's subject, not a
+    projection defect, and it is recorded there rather than papered over.
+  - An OPERATOR upload is refused by G03 with `AUTHORITY_NOT_HELD: device:manage`; that is the
+    farm's own control, shown as a permission refusal, and CP02-C must decide the camera
+    journey's authority with Central rather than widen a permission here.
+  - The journey answer is still the CP01 `journeyAnswer` projection. It is knowingly lossy and
+    is replaced by the typed result contract in CP02-C; no rule outcome is computed here.

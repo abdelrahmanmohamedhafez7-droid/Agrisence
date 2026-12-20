@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api } from "../api/client";
 import type { Failure } from "../api/client";
-import type { CaptureRequestView, CaptureView, InferenceView } from "../api/contract";
+import type { CaptureRequestView, InferenceView, UploadReceiptView } from "../api/contract";
 import { useI18n } from "../i18n/I18nProvider";
 import { useSession } from "../state/Session";
 import { Button, Card, FailurePanel, Field, PageHead, Pill, StatePanel } from "../components/ui";
@@ -14,7 +14,7 @@ type CameraState = "idle" | "starting" | "live" | "denied" | "unsupported" | "er
  * claims a picture it did not take, and sends the frame only when the grower asks.
  */
 export function CameraPage() {
-  const { t, formatDateTime } = useI18n();
+  const { t, formatDateTime, formatNumber } = useI18n();
   const { scope } = useSession();
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
@@ -23,7 +23,7 @@ export function CameraPage() {
   const [frameUrl, setFrameUrl] = useState<string | null>(null);
   const [requests, setRequests] = useState<CaptureRequestView[] | null>(null);
   const [requestId, setRequestId] = useState<string>("");
-  const [capture, setCapture] = useState<CaptureView | null>(null);
+  const [receipt, setReceipt] = useState<UploadReceiptView | null>(null);
   const [inference, setInference] = useState<InferenceView | null>(null);
   const [failure, setFailure] = useState<Failure | null>(null);
   const [busy, setBusy] = useState(false);
@@ -90,7 +90,11 @@ export function CameraPage() {
     const result = await api.uploadCapture(frame, requestId || null, scope);
     setBusy(false);
     if (result.state === "ok") {
-      setCapture(result.data);
+      // The receipt is the evidence: a durable upload with the image's own digest. The
+      // inference request that follows may well answer "unavailable", and that is what the
+      // page will show.
+      setReceipt(result.data);
+      setInference(null);
       void loadRequests();
       const inferred = await api.runInference(result.data.captureId);
       setInference(inferred.state === "ok" ? inferred.data : null);
@@ -146,21 +150,42 @@ export function CameraPage() {
         {failure ? <div style={{ marginBlockStart: "var(--space-4)" }}>
           <FailurePanel failure={failure} /></div> : null}
 
-        {capture ? (
+        {receipt ? (
           <div className="stack" style={{ marginBlockStart: "var(--space-4)" }}>
             <div className="inline">
               <Pill tone="ok">{t("camera.sent")}</Pill>
-              <span className="row-meta mono">{capture.captureId}</span>
+              <span className="row-meta">{t("camera.sent.receipt", { id: receipt.receiptId ?? "" })}</span>
             </div>
             <p className="card-sub">{t("camera.sent.body")}</p>
+            {receipt.image.byteLength !== null ? (
+              <p className="row-meta">
+                {t("camera.receipt.image", { bytes: formatNumber(receipt.image.byteLength) })}
+                {receipt.image.width && receipt.image.height
+                  ? ` · ${formatNumber(receipt.image.width)}×${formatNumber(receipt.image.height)}`
+                  : ""}
+              </p>
+            ) : null}
             {inference ? (
-              <div className="inline">
-                <Pill tone={inference.available ? "info" : "warn"}>
-                  {inference.available ? inference.status : t("state.unavailable.title")}
-                </Pill>
-                <span className="row-meta">
-                  {inference.modelVersion ?? inference.reason ?? ""}
-                </span>
+              <div className="stack">
+                <div className="inline">
+                  <Pill tone={inference.state === "UNAVAILABLE_OR_DEGRADED" ? "warn" : "info"}>
+                    {inference.state === "UNAVAILABLE_OR_DEGRADED"
+                      ? t("state.unavailable.title")
+                      : t("camera.analysis.state")}
+                  </Pill>
+                  {inference.attempt !== null
+                    ? <span className="row-meta">{t("camera.analysis.attempt", { count: formatNumber(inference.attempt) })}</span>
+                    : null}
+                </div>
+                {/* 200 from the inference route is not a diagnosis. When the runtime is
+                    absent the page says so, and shows no label and no confidence. */}
+                {inference.state === "UNAVAILABLE_OR_DEGRADED" ? (
+                  <p className="card-sub">{t("camera.analysis.unavailable")}</p>
+                ) : null}
+                {inference.label ? (
+                  <p className="card-sub">{t("camera.analysis.label", { label: inference.label })}</p>
+                ) : null}
+                {inference.note ? <p className="row-meta">{t("camera.analysis.note")}</p> : null}
               </div>
             ) : null}
           </div>
@@ -191,7 +216,12 @@ export function CameraPage() {
                   <span className="row-title mono">{request.requestId}</span>
                   <span className="row-meta">{formatDateTime(request.requestedAtUtc)}</span>
                 </span>
-                <Pill tone="muted">{request.state}</Pill>
+                <span className="inline">
+                  <Pill tone="muted">{request.state ?? t("common.unknown")}</Pill>
+                  {request.consumerState
+                    ? <Pill tone="muted">{request.consumerState}</Pill>
+                    : null}
+                </span>
               </li>
             ))}
           </ul>
