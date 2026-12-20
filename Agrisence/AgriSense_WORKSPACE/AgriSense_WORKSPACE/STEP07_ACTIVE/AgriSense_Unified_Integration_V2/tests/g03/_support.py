@@ -113,12 +113,18 @@ def authority(world):
     return G01Authority(os.path.join(world["root"], "authority.sqlite3"))
 
 
-def crop_binding(crop: str = "cucumber", *, session: str | None = None) -> dict:
+def crop_binding(crop: str = "cucumber", *, session: str | None = None,
+                 farm: str = "farm-a", plot: str | None = "plot-1") -> dict:
     """The crop identity a control exercises, stated rather than defaulted (F-02).
 
     The lifecycle requires a bound crop; a control supplies the one it means. ``crop`` is the
-    authoritative crop session's crop, and ``session`` names the session it came from — the
-    same two values production resolves from G01's own crop sessions.
+    authoritative crop session's crop, ``session`` names the session it came from and
+    ``farm``/``plot`` are the scope the capture is admitted in — the same facts production
+    resolves from G01's own records.
+
+    UX-CP05: the binding also carries the *pin*, read from the repository's registry, because
+    a binding without one authorizes nothing: inference now verifies the model it is about to
+    run against the model the receipt recorded.
     """
     import hashlib
 
@@ -126,15 +132,39 @@ def crop_binding(crop: str = "cucumber", *, session: str | None = None) -> dict:
 
     from services.g03.crop_binding import BINDING_STATE_BOUND, CONTRACT
 
+    repo_root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    model: dict = {"crop": crop}
+    try:
+        from services.g03.model import load_approved_pin
+
+        pin = load_approved_pin(repo_root, crop=crop)
+    except Exception:                                   # an absent pin is the caller's problem
+        pin = None
+    if pin is not None:
+        model.update({"crop": crop, "version": pin.version,
+                      "adapter_type": pin.adapter_type,
+                      "implementation": getattr(pin, "implementation", None),
+                      "weights_sha256": pin.weights_sha256,
+                      "registry_sha256": pin.registry_sha256,
+                      "classes_sha256": pin.classes_sha256,
+                      "confidence_unit": pin.confidence_unit,
+                      "release_status": pin.release_status})
     binding = {"contract": CONTRACT, "state": BINDING_STATE_BOUND, "crop": crop,
                "crop_session_id": session or f"control:g03:{crop}",
                "crop_session_ids": [session or f"control:g03:{crop}"],
-               "farm": "farm-a", "plot": "plot-1",
+               "farm": farm, "plot": plot,
                "resolved_at_utc": "2026-01-01T00:00:00+00:00",
-               "model": {"crop": crop}, "diagnosis_confirmed": False,
+               "model": model, "diagnosis_confirmed": False,
                "physical_capture_claimed": False}
     binding["binding_digest"] = hashlib.sha256(rfc8785.dumps(binding)).hexdigest()
     return binding
+
+
+def world_crop_binding(world, crop: str = "cucumber", **kwargs) -> dict:
+    """A binding resolved for the scope this world's capture request names."""
+    job = world.get("job") or {}
+    return crop_binding(crop, farm=job.get("farm") or "farm-a",
+                        plot=job.get("plot") or "plot-1", **kwargs)
 
 
 def lifecycle(world, tmp_path, *, predictor=None, clock=None, require_actual=True,
@@ -149,7 +179,8 @@ def lifecycle(world, tmp_path, *, predictor=None, clock=None, require_actual=Tru
                                 predictor=predictor, repo_root=repo_root,
                                 observer=observer,
                                 require_actual_prediction=require_actual,
-                                crop_binding_provider=lambda: crop_binding(crop), **kwargs)
+                                crop_binding_provider=lambda: world_crop_binding(world, crop),
+                                **kwargs)
 
 
 def revoke(world, *, reason: str = "g03 control revocation") -> None:

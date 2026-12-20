@@ -209,26 +209,40 @@ before(async () => {
         ]
       });
     }
-    if (req.method === "POST" && req.url === "/api/v1/disease/predict") {
-      // The body is multipart; the fields are asserted, and the frame is not re-read.
-      if (!body.includes('name="crop_type"') || !body.includes("tomato")) {
-        return json(res, 422, { detail: "crop_type must be cucumber or tomato" });
+    if (req.method === "POST" && req.url === "/api/v1/captures/direct-analysis") {
+      // UX-CP05 P0-4: the analysis boundary takes the SCOPE, and nothing else. The crop and
+      // the environment are the farm's answer; a request that carries either has bypassed the
+      // record this stub stands for.
+      if (!body.includes('name="farm"') || !body.includes('name="plot"')) {
+        return json(res, 422, { detail: "a direct analysis names one farm and one plot" });
+      }
+      if (body.includes('name="crop_type"') || body.includes('name="setting"')) {
+        return json(res, 422, { detail: "the crop and the environment are read from the farm" });
+      }
+      if (body.includes("plot-2")) {
+        return json(res, 422, { detail: { code: "CROP_IDENTITY_ABSENT", boundary: "g03-crop",
+          detail: "no crop session covers farm-a/plot-2" } });
       }
       if (body.includes("needs-ultralytics")) {
-        return json(res, 503, { detail: "Cucumber v1 needs ultralytics==8.4.192; install "
-          + "deployment requirements. No classifier-only fallback is permitted." });
+        return json(res, 503, { detail: { code: "ModelUnavailable", boundary: "g03-model",
+          detail: "Cucumber v1 needs ultralytics==8.4.192; install deployment requirements. "
+            + "No classifier-only fallback is permitted." } });
       }
       return json(res, 200, {
-        prediction: { crop_type: "tomato", predicted_class: "Tomato___Septoria_leaf_spot",
-                      raw_predicted_class: "Tomato___Septoria_leaf_spot",
-                      rule_label: "septoria_leaf_spot", confidence: 0.570257,
-                      status: "classified", model_version: "tomato-model-v1.0.0-integration",
-                      model_release_status: "validation_blocked_development_only" },
-        image_validation: { valid: true, original_width: 700, original_height: 525,
-                            format: "JPEG",
-                            content_check: { contentless: false, luminance_stddev: 20.871 } },
-        rule_5: { guidance: [{ action: "remove affected leaves", reviewed: false }] },
-        limitations: ["Experimental classification, not a confirmed diagnosis."]
+        kind: "direct", crop: "tomato", crop_session_id: "cs-1",
+        crop_source: "plot_crop_session",
+        environment: "greenhouse", environment_source: "plot_record",
+        label: "Tomato___Septoria_leaf_spot",
+        rawLabel: "Tomato___Septoria_leaf_spot",
+        confidence: 0.570257, confidenceUnit: "probability", status: "classified",
+        modelVersion: "tomato-model-v1.0.0-integration",
+        releaseStatus: "validation_blocked_development_only",
+        rule5: { guidance: [{ action: "remove affected leaves", reviewed: false }] },
+        limitations: ["Experimental classification, not a confirmed diagnosis."],
+        imageValidation: { valid: true, original_width: 700, original_height: 525,
+                           format: "JPEG",
+                           content_check: { contentless: false, luminance_stddev: 20.871 } },
+        physicalCaptureClaimed: false, diagnosisConfirmed: false, durableCapture: false
       });
     }
     if (req.method === "GET" && req.url === "/api/v1/captures/cap-1") {
@@ -1243,12 +1257,16 @@ describe("the durable capture record and direct analysis (UX-CP04-B)", () => {
     }
   });
 
-  it("answers direct analysis with the crop the scope is actually growing", async () => {
+  it("answers with the crop and the environment the plot's records name", async () => {
     const response = await post(form());
     assert.equal(response.status, 200);
     const body = await response.json();
     assert.equal(body.kind, "direct");
     assert.equal(body.crop, "tomato");
+    assert.equal(body.cropSource, "plot_crop_session");
+    // UX-CP05 P0-4: the environment is the plot's, and the answer says where it came from.
+    assert.equal(body.environment, "greenhouse");
+    assert.equal(body.environmentSource, "plot_record");
     assert.equal(body.label, "Tomato___Septoria_leaf_spot");
     assert.equal(body.confidence, 0.570257);
     assert.equal(body.confidenceUnit, "probability");
@@ -1256,33 +1274,29 @@ describe("the durable capture record and direct analysis (UX-CP04-B)", () => {
     assert.equal(body.physicalCaptureClaimed, false);
     assert.equal(body.diagnosisConfirmed, false);
     assert.ok(Array.isArray(body.limitations) && body.limitations.length);
-    // the browser never chose the crop: the BFF read it from the crop session
-    const forwarded = calls.find((call) => call.url === "/api/v1/disease/predict");
-    assert.ok(forwarded, "the prediction endpoint was called");
+    // The browser chose neither the crop nor the setting: only the scope travelled.
+    const forwarded = calls.find((call) => call.url === "/api/v1/captures/direct-analysis");
+    assert.ok(forwarded, "the analysis boundary was called");
     assert.match(forwarded.contentType, /multipart\/form-data/);
-    assert.match(forwarded.body, /name="crop_type"\r\n\r\ntomato/);
+    assert.match(forwarded.body, /name="farm"\r\n\r\nfarm-a/);
+    assert.match(forwarded.body, /name="plot"\r\n\r\nplot-1/);
+    assert.ok(!forwarded.body.includes('name="crop_type"'));
+    assert.ok(!forwarded.body.includes('name="setting"'));
   });
 
-  it("refuses a scope with no crop session, and one with two", async () => {
-    // farm-a/plot-1 has one active season; farm-a/plot-2 has none
+  it("keeps the boundary's own refusal of a scope with no crop session", async () => {
     const absent = await post(form({ plot: "plot-2" }));
     assert.equal(absent.status, 422);
-    assert.equal((await absent.json()).detail.code, "CROP_IDENTITY_ABSENT");
-
-    // farm-b/plot-9 has two live seasons: the analysis refuses to pick one for the grower
-    const before = calls.length;
-    const spread = await post(form({ farm: "farm-b", plot: "plot-9" }));
-    assert.equal(spread.status, 409);
-    assert.equal((await spread.json()).detail.code, "CROP_IDENTITY_CONFLICT");
-    assert.equal(calls.length, before + 1, "the conflict is decided before the model is asked");
+    const body = await absent.json();
+    assert.equal(body.code, "CROP_IDENTITY_ABSENT");
+    assert.match(body.detail, /no crop session covers/);
   });
 
   it("reports the model's own refusal instead of a label", async () => {
     const response = await post(form({ bytes: "needs-ultralytics" }));
     assert.equal(response.status, 503);
     const body = await response.json();
-    assert.equal(body.code, "ANALYSIS_UNAVAILABLE");
-    assert.equal(body.crop, "tomato");
+    assert.equal(body.code, "ModelUnavailable");
     assert.match(body.detail, /ultralytics==8\.4\.192/);
     assert.equal(body.label, undefined);
   });

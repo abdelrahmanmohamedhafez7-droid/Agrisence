@@ -86,27 +86,22 @@ def preserved_cp01_record(repo_root: str, evidence_dir: str) -> dict:
             "scope": CP01_SCOPE}
 
 
-def _qualification_crop_binding() -> dict:
+def _qualification_crop_binding(scope: dict | None = None, *, root: str | None = None) -> dict:
     """The cucumber identity this qualification exercises, stated rather than defaulted.
 
     The runner qualifies the approved cucumber package, so it binds that crop explicitly: the
     same binding shape an operator's capture gets from its crop session, with the session id
-    naming the qualification itself rather than a grower's season.
+    naming the qualification itself rather than a grower's season. The SCOPE, though, is the
+    capture's own — a receipt may not record a crop resolved for different ground — and the
+    pin is the registry's real one, because inference verifies it before executing.
     """
-    import hashlib
+    from services.g03.crop_binding import for_control
 
-    import rfc8785
-
-    from services.g03.crop_binding import BINDING_STATE_BOUND, CONTRACT
-
-    binding = {"contract": CONTRACT, "state": BINDING_STATE_BOUND, "crop": "cucumber",
-               "crop_session_id": "qualification:g03-s02-a06", "crop_session_ids":
-               ["qualification:g03-s02-a06"], "farm": "qualification", "plot": "qualification",
-               "resolved_at_utc": "2026-01-01T00:00:00+00:00",
-               "model": {"crop": "cucumber"},
-               "diagnosis_confirmed": False, "physical_capture_claimed": False}
-    binding["binding_digest"] = hashlib.sha256(rfc8785.dumps(binding)).hexdigest()
-    return binding
+    scope = scope or {}
+    root = root or os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    return for_control(crop="cucumber", farm=scope.get("farm") or "farm-a",
+                       plot=scope.get("plot") or "plot-1",
+                       session="qualification:g03-s02-a06", root=root)
 
 
 def _failure_cases(lifecycle, world, support) -> list[dict]:
@@ -152,7 +147,10 @@ def cp02_lifecycle_census(repo_root: str) -> dict:
         lifecycle = _support.lifecycle(world, root_path, observer=census)
         ingested = lifecycle.ingest(binding=world["binding"],
                                     raw_bytes=_support.jpeg_bytes(noise=7),
-                                    crop_binding=_qualification_crop_binding())
+                                    crop_binding=_qualification_crop_binding(
+                                        {"farm": world["job"]["farm"],
+                                         "plot": world["job"]["plot"]},
+                                        root=repo_root))
         outcomes = lifecycle.drain(worker_id="g03-s02-a06-worker")
         status = lifecycle.status(ingested["capture_id"])
         reconciled = lifecycle.reconcile()

@@ -474,17 +474,22 @@ async def upload_capture(file: UploadFile = File(...), request_id: str = Form(..
     detail = pending.get("detail") or {}
     farm = pending.get("farm") or detail.get("farm") or binding.get("farm")
     plot = pending.get("plot") or detail.get("plot") or binding.get("plot")
-    try:
-        crop_binding = resolve(
+    def _resolve_now():
+        return resolve(
             sessions=_g01_authority().crop_sessions(actor),
             farm=farm, plot=plot, requested_crop=crop,
             registry_crops=_registry_crops(), approved_pins=_approved_pin_facts())
+
+    try:
+        crop_binding = _resolve_now()
     except Exception as exc:                           # noqa: BLE001 - the service's refusal
         raise _refuse(exc, prefix="g03-crop") from exc
     try:
         result = await run_in_threadpool(
             lifecycle.ingest, binding=binding, raw_bytes=raw,
-            request_id=request_id, media_type=media_type, crop_binding=crop_binding)
+            request_id=request_id, media_type=media_type, crop_binding=crop_binding,
+            # P0-3: the same authoritative read runs again inside the receipt interval.
+            crop_revalidator=_resolve_now)
     except HTTPException:
         raise
     except Exception as exc:                           # noqa: BLE001 - the service's own refusal
@@ -495,8 +500,138 @@ async def upload_capture(file: UploadFile = File(...), request_id: str = Form(..
     result["physical_capture_claimed"] = False
     result["note"] = ("the frame was supplied by the operator; this is a durable upload "
                       "receipt, not a claim that a camera captured it")
-    result["crop_binding"] = crop_binding
+    # P0-2: ``result["crop_binding"]`` is the lifecycle's answer. A duplicate delivery returns
+    # the binding the receipt recorded -- never the one this request happened to resolve.
+    result.pop("receipt", None)
     return result
+
+
+@router.post("/api/v1/captures/direct-analysis", tags=["G03 Capture"])
+async def direct_analysis(file: UploadFile = File(...), farm: str = Form(...),
+                          plot: str = Form(...),
+                          actor=Depends(g01_scope.current_actor)):
+    """Score one frame without recording it — as the *plot's* crop, in the plot's environment.
+
+    UX-CP05 P0-4. The notebook used to send a hard-coded ``greenhouse`` setting with every
+    direct analysis, so an open-field plot was scored with greenhouse guidance and nothing in
+    the answer said so. Here both facts come from the farm's own records:
+
+    * the **crop** from the plot's active crop session (the same resolver the durable path
+      uses, so the two paths cannot disagree about what is planted);
+    * the **environment** from the plot's authoritative record in G01.
+
+    Nothing durable is created: no capture row, no receipt, no inference job. The response
+    says ``durable_capture: false`` so a screen cannot present it as one.
+    """
+    from services.g03.crop_binding import resolve as _resolve_crop
+
+    environment = _plot_environment(actor, farm=farm, plot=plot)
+    try:
+        binding = _resolve_crop(
+            sessions=_g01_authority().crop_sessions(actor),
+            farm=farm, plot=plot, requested_crop=None,
+            registry_crops=_registry_crops(), approved_pins=_approved_pin_facts())
+    except Exception as exc:                           # noqa: BLE001 - the service's refusal
+        raise _refuse(exc, prefix="g03-crop") from exc
+
+    raw = await file.read(MAX_CAPTURE_BYTES + 1)
+    if len(raw) > MAX_CAPTURE_BYTES:
+        raise HTTPException(status_code=413, detail={"code": "CAPTURE_TOO_LARGE",
+                                                    "limit_bytes": MAX_CAPTURE_BYTES})
+    if not raw:
+        raise HTTPException(status_code=422, detail={"code": "CAPTURE_EMPTY"})
+
+    from agrisense.api import (evaluate_disease_prediction, predict, read_upload,
+                               select_model)
+
+    crop = binding["crop"]
+    try:
+        _, selected_entry = select_model(crop, None)
+    except Exception as exc:                           # noqa: BLE001 - the registry's refusal
+        raise _refuse(exc, prefix="g03-model") from exc
+    try:
+        image, image_info = await run_in_threadpool(read_upload, raw)
+    except Exception as exc:                           # noqa: BLE001 - the image's refusal
+        raise HTTPException(status_code=422,
+                            detail={"code": "IMAGE_INVALID", "detail": str(exc),
+                                    "boundary": "g03-image"}) from exc
+    try:
+        prediction = await run_in_threadpool(predict, crop, image, None)
+    except Exception as exc:                           # noqa: BLE001 - the runtime's refusal
+        code = type(exc).__name__
+        detail = str(exc)
+        raise HTTPException(status_code=503,
+                            detail={"code": code, "detail": detail,
+                                    "boundary": "g03-model"}) from exc
+    guidance = evaluate_disease_prediction(prediction, stage=None, setting=environment)
+    return {
+        "kind": "direct",
+        "crop": crop,
+        "crop_session_id": binding.get("crop_session_id"),
+        "crop_source": "plot_crop_session",
+        "environment": environment,
+        "environment_source": "plot_record",
+        "label": prediction.get("predicted_class") or prediction.get("label"),
+        "rawLabel": prediction.get("raw_predicted_class") or prediction.get("raw_label"),
+        "status": prediction.get("status"),
+        "confidence": prediction.get("confidence"),
+        "confidenceUnit": prediction.get("confidence_unit")
+        or (selected_entry or {}).get("confidence_unit") or "probability",
+        "modelVersion": (selected_entry or {}).get("version")
+        or prediction.get("model_version"),
+        "releaseStatus": (selected_entry or {}).get("release_status"),
+        "rule5": guidance,
+        "limitations": [
+            "Experimental classification, not a confirmed diagnosis.",
+            "Guidance reviewed=false is not specialist-approved.",
+            "No pesticide, fertilizer dose, or device actuation is generated from image "
+            "predictions.",
+            "Model release status: %s. Not a guarantee of diagnosis."
+            % ((selected_entry or {}).get("release_status") or "development_only"),
+        ],
+        "imageValidation": image_info,
+        "physicalCaptureClaimed": False,
+        "diagnosisConfirmed": False,
+        # The whole point of this route: the answer is not a record.
+        "durableCapture": False,
+        "note": ("this answer was produced for the frame supplied; nothing durable was "
+                 "created and no capture request was consumed"),
+    }
+
+
+def _plot_environment(actor, *, farm: str, plot: str) -> str:
+    """The plot's own declared environment, or a refusal — never a default.
+
+    ``greenhouse`` used to be the default in the frame endpoint, which meant an open-field
+    plot received greenhouse guidance. The farm record is authoritative; a plot the farm does
+    not describe is a refusal, and the caller is told which record is missing.
+    """
+    authority = _g01_authority()
+    farm_n = (farm or "").strip().lower()
+    plot_n = (plot or "").strip().lower()
+    if not farm_n or not plot_n:
+        raise HTTPException(status_code=400,
+                            detail={"code": "SCOPE_INCOMPLETE",
+                                    "detail": "a direct analysis names one farm and one plot"})
+    _rs.admit_scope(PERMISSION_CAPTURE_READ, farm_n, plot_n, actor=actor)
+    records = (authority.farms(actor) or {}).get("farms") or []
+    record = next((row for row in records if str(row.get("farm") or "").lower() == farm_n), None)
+    if record is None:
+        raise HTTPException(status_code=404,
+                            detail={"code": "FARM_RECORD_ABSENT",
+                                    "detail": f"this account holds no record of {farm_n!r}"})
+    plots = record.get("plots") or []
+    entry = next((row for row in plots if str(row.get("plot") or "").lower() == plot_n), None)
+    if entry is None:
+        raise HTTPException(status_code=404,
+                            detail={"code": "PLOT_RECORD_ABSENT",
+                                    "detail": f"{farm_n!r} describes no plot {plot_n!r}"})
+    environment = str(entry.get("environment") or "").strip().lower()
+    if environment not in ("greenhouse", "open_field"):
+        raise HTTPException(status_code=422,
+                            detail={"code": "PLOT_ENVIRONMENT_UNKNOWN",
+                                    "detail": "the plot record declares no usable environment"})
+    return environment
 
 
 @router.get("/api/v1/captures/history", tags=["G03 Capture"])

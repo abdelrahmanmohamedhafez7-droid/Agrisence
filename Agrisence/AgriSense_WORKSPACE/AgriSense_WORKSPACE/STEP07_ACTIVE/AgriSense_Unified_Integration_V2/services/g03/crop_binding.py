@@ -159,6 +159,61 @@ def resolve(*, sessions, farm: str, plot: str | None, requested_crop: str | None
     return binding
 
 
+def for_control(*, crop: str, farm: str, plot: str | None, session: str,
+                root: str) -> dict:
+    """A binding a campaign or qualification exercises, *for the scope the capture is in*.
+
+    UX-CP05: the receipt boundary now refuses a binding resolved for another scope (that is
+    how one plot's crop could otherwise be attached to another plot's frame) and inference
+    refuses to run without the pin the receipt recorded. A control that hand-wrote
+    ``farm: "campaign"`` therefore constructs an impossible capture — this constructor keeps
+    the control honest: the scope is the request's, the session names the campaign, and the
+    model block is the registry's real pin.
+    """
+    model = {"crop": crop}
+    try:
+        from services.g03.model import load_approved_pin
+
+        pin = load_approved_pin(root, crop=crop)
+    except Exception:                                   # an absent pin is the caller's problem
+        pin = None
+    if pin is not None:
+        model.update({"crop": crop, "version": pin.version,
+                      "adapter_type": pin.adapter_type,
+                      "implementation": getattr(pin, "implementation", None),
+                      "weights_sha256": pin.weights_sha256,
+                      "registry_sha256": pin.registry_sha256,
+                      "classes_sha256": pin.classes_sha256,
+                      "confidence_unit": pin.confidence_unit,
+                      "release_status": pin.release_status})
+    binding = {"contract": CONTRACT, "state": BINDING_STATE_BOUND, "crop": crop,
+               "crop_session_id": session, "crop_session_ids": [session],
+               "farm": _norm(farm), "plot": _norm(plot) or None,
+               "resolved_at_utc": "2026-01-01T00:00:00+00:00",
+               "model": model, "diagnosis_confirmed": False,
+               "physical_capture_claimed": False}
+    binding["binding_digest"] = hashlib.sha256(rfc8785.dumps(binding)).hexdigest()
+    return binding
+
+
+def stable_identity(binding: dict | None) -> dict:
+    """What the binding *is*, without the moment it was resolved.
+
+    A revalidation asks the same question twice, seconds apart. The timestamp is part of the
+    record but not part of the identity, so comparing digests of the whole binding would
+    refuse every second read. This is the part that must not change: the crop, the session it
+    came from, the scope, and the pinned artifacts.
+    """
+    binding = binding or {}
+    model = binding.get("model") or {}
+    return {"crop": _norm(binding.get("crop")),
+            "crop_session_id": binding.get("crop_session_id"),
+            "farm": _norm(binding.get("farm")),
+            "plot": _norm(binding.get("plot")) or None,
+            "model": {key: model.get(key) for key in
+                      ("crop", "version", "weights_sha256", "registry_sha256", "classes_sha256")}}
+
+
 def unbound(*, capture_id: str, reason: str) -> dict:
     """The honest record for a capture that predates this contract.
 
@@ -180,5 +235,5 @@ def require_bound(binding: dict | None) -> dict:
     return binding
 
 
-__all__ = ["CONTRACT", "BINDING_STATE_BOUND", "BINDING_STATE_UNBOUND", "resolve",
-           "resolve_crop_only", "unbound", "require_bound"]
+__all__ = ["CONTRACT", "BINDING_STATE_BOUND", "BINDING_STATE_UNBOUND", "for_control",
+           "resolve", "resolve_crop_only", "stable_identity", "unbound", "require_bound"]

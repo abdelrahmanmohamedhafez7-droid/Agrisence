@@ -65,22 +65,23 @@ G03_CAMPAIGN = "g03-camera-a6"
 #: exempted: a read that the census does not name is a read nobody is watching.
 G03_CAMPAIGN_OPENS = 38
 
+#: The repository this campaign reads its registry pin from.
+_REPO_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-def _campaign_crop_binding() -> dict:
-    """The cucumber identity this campaign exercises, stated rather than defaulted (F-02)."""
-    import hashlib
 
-    import rfc8785
+def _campaign_crop_binding(scope: dict | None = None, *, root: str | None = None) -> dict:
+    """The cucumber identity this campaign exercises, stated rather than defaulted (F-02).
 
-    from services.g03.crop_binding import BINDING_STATE_BOUND, CONTRACT
+    UX-CP05: the scope is the capture's own and the pin is the registry's, because the receipt
+    boundary refuses a binding resolved for other ground and inference refuses a pin it cannot
+    verify against the artifacts it is about to run.
+    """
+    from services.g03.crop_binding import for_control
 
-    binding = {"contract": CONTRACT, "state": BINDING_STATE_BOUND, "crop": "cucumber",
-               "crop_session_id": "campaign:g03-a6", "crop_session_ids": ["campaign:g03-a6"],
-               "farm": "campaign", "plot": "campaign",
-               "resolved_at_utc": "2026-01-01T00:00:00+00:00", "model": {"crop": "cucumber"},
-               "diagnosis_confirmed": False, "physical_capture_claimed": False}
-    binding["binding_digest"] = hashlib.sha256(rfc8785.dumps(binding)).hexdigest()
-    return binding
+    scope = scope or {}
+    return for_control(crop="cucumber", farm=scope.get("farm") or "farm-a",
+                       plot=scope.get("plot") or "plot-1", session="campaign:g03-a6",
+                       root=root or _REPO_ROOT)
 
 
 def g03_population_sources() -> dict:
@@ -131,8 +132,10 @@ def run_g03_campaign(*, allocation: str, g03_root: str, binding: dict, raw_bytes
     lifecycle.observe_with(lambda operation_id, path: byte_store_operations.append(operation_id))
     stages.append("install")
 
-    ingested = lifecycle.ingest(binding=binding, raw_bytes=raw_bytes,
-                                crop_binding=_campaign_crop_binding())
+    ingested = lifecycle.ingest(
+        binding=binding, raw_bytes=raw_bytes,
+        crop_binding=_campaign_crop_binding({"farm": binding.get("farm"),
+                                             "plot": binding.get("plot")}, root=repo_root))
     stages.append("ingest")
     pass_result = lifecycle.worker_pass(worker_id=worker_id, limit=4)
     stages.append("worker-pass")

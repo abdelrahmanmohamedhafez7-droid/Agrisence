@@ -50,9 +50,14 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         && (current.plot === null || m.plot === current.plot))) {
       return current;
     }
-    // A global principal (the farm owner's own account) holds `*`: the notebook offers the
-    // whole authority as one explicit choice, because a farm-scoped account may not ask
-    // without naming a farm and the owner should not have to guess a name either.
+    // UX-CP05 P0-5. A global principal (the farm owner's own account) holds `*`, which covers
+    // every farm. It may therefore keep a *concrete* place it chose: refusing to would mean the
+    // owner could reach the camera and alert pages only by enrolling a second, farm-scoped
+    // account -- a workaround for a boundary that was never the authority's.
+    if (next.scope.global && current && current.farm && current.farm !== "*") return current;
+    // With no choice made yet the whole authority is offered as one explicit choice, because a
+    // farm-scoped account may not ask without naming a farm and the owner should not have to
+    // guess a name either.
     if (next.scope.global) return { farm: "*", plot: null };
     const owned = memberships.find((m) => m.farm === next.scope.farm && m.farm !== "*");
     return owned ?? memberships.find((m) => m.farm !== "*") ?? memberships[0] ?? null;

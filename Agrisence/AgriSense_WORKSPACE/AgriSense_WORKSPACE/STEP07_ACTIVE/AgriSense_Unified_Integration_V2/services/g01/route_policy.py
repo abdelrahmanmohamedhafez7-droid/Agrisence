@@ -241,6 +241,13 @@ for _template, _permission, _why in (
          "running the registered inference job spends an execution on a durable capture")):
     _enforce("POST", _template, _permission, _why, farm=ANY_SCOPE)
 
+# UX-CP05 P0-4: the direct-analysis boundary. It writes nothing, but it does spend a model
+# execution on a frame the caller supplied, so it is not a free read: the caller must hold
+# the capture-write permission on the scope they name. The environment and the crop are read
+# from the farm's own records inside the handler, never from the request.
+_enforce("POST", "/api/v1/captures/direct-analysis", "assets:write",
+         "a direct analysis spends an execution on the plot's pinned model", farm=ANY_SCOPE)
+
 _set("GET", "/api/v1/alerts", HUMAN_AUTHENTICATED,
      "G04 alerts, filtered to the caller's own scope from the authority")
 _set("GET", "/api/v1/alerts/summary", HUMAN_AUTHENTICATED,

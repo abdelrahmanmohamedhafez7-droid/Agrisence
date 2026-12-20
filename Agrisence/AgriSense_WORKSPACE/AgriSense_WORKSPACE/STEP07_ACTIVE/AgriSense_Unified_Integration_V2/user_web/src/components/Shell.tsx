@@ -1,8 +1,10 @@
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
 import { useI18n } from "../i18n/I18nProvider";
 import { usePreferences } from "../state/Preferences";
 import { useSession } from "../state/Session";
+import { api } from "../api/client";
+import type { FarmRecordView } from "../api/contract";
 import { ROUTES, navigate, useRoute } from "../app/router";
 import type { Route } from "../app/router";
 import { Icons, Pill } from "./ui";
@@ -82,17 +84,47 @@ function LanguageToggle() {
 function ScopeSelector() {
   const { t } = useI18n();
   const { memberships, scope, selectScope, session } = useSession();
+  // UX-CP05 P0-5: a global principal holds every farm, so the places it may *select* are the
+  // farms the authority describes -- not only the membership rows it happens to carry. The
+  // list is read, never assumed: an account that may not read them simply sees its memberships.
+  const [places, setPlaces] = useState<FarmRecordView[]>([]);
+  const global = Boolean(session?.scope.global);
+
+  useEffect(() => {
+    if (!global) { setPlaces([]); return; }
+    let cancelled = false;
+    void (async () => {
+      const result = await api.farms();
+      if (cancelled || result.state !== "ok") return;
+      setPlaces(Array.isArray(result.data.farms) ? result.data.farms : []);
+    })();
+    return () => { cancelled = true; };
+  }, [global]);
 
   const options = useMemo(() => {
     const seen = new Map<string, string>();
-    if (session?.scope.global) seen.set("*::", t("common.allFarms"));
+    if (global) seen.set("*::", t("common.allFarms"));
     for (const member of memberships) {
       if (member.farm === "*") continue;          // already offered as "all farms" above
       const key = `${member.farm}::${member.plot ?? ""}`;
       seen.set(key, member.plot ? `${member.farm} · ${member.plot}` : member.farm);
     }
+    for (const farm of places) {
+      for (const plot of farm.plots ?? []) {
+        const key = `${farm.farm}::${plot.plot}`;
+        if (!seen.has(key)) {
+          seen.set(key, `${farm.label || farm.farm} · ${plot.label || plot.plot}`);
+        }
+      }
+    }
+    // A selection restored from a previous visit stays selectable even before the farm list
+    // arrives, so the header never shows a value that is not in its own options.
+    if (scope && !seen.has(`${scope.farm}::${scope.plot ?? ""}`)) {
+      seen.set(`${scope.farm}::${scope.plot ?? ""}`,
+        scope.plot ? `${scope.farm} · ${scope.plot}` : scope.farm);
+    }
     return [...seen.entries()];
-  }, [memberships, session, t]);
+  }, [memberships, places, global, scope, t]);
 
   if (options.length === 0) {
     return <Pill tone="warn">{t("state.unavailable.noFarm.title")}</Pill>;

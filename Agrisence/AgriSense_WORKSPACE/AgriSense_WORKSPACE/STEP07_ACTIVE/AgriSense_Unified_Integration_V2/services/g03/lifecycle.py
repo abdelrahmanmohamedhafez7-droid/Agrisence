@@ -28,8 +28,9 @@ import rfc8785
 
 from services.g03 import admission as admission_module
 from services.g03 import crop_binding as crop_binding_module
+from services.g03 import pin as pin_module
 from services.g03.bytes_store import ProtectedByteStore
-from services.g03.constants import (
+from services.g03.constants import (  # noqa: F401
     STATE_CLAIMED,
     CONTRACT_VERSION,
     EXECUTION_ACTUAL,
@@ -44,6 +45,8 @@ from services.g03.constants import (
     STATE_UNAVAILABLE,
     STATUS_PENDING,
     STORED_BYTES_MISSING,
+    CROP_SCOPE_MISMATCH,
+    CROP_SESSION_CHANGED,
 )
 from services.g03.exclusion import authority_exclusion
 from services.g03.errors import G03Refused, G03Unavailable
@@ -101,7 +104,8 @@ class CameraLifecycle:
     def __init__(self, *, allocation: str, g03_root: str, authority, clock=None,
                  predictor=None, environment: str = "broker", repo_root: str | None = None,
                  observer=None, require_actual_prediction: bool = DEFAULT_REQUIRE_ACTUAL,
-                 exclusion_timeout_s: float = 5.0, opener=None, crop_binding_provider=None):
+                 exclusion_timeout_s: float = 5.0, opener=None, crop_binding_provider=None,
+                 crop_revalidator=None):
         from services.g03.g02_source import G02RequestSource
 
         self.allocation = os.path.abspath(str(allocation))
@@ -114,6 +118,12 @@ class CameraLifecycle:
         #: There is NO default: absent provider plus absent binding is a refusal, so a
         #: production caller that forgets the crop cannot silently get the cucumber model.
         self._crop_binding_provider = crop_binding_provider
+        #: UX-CP05 P0-3. The provider resolves a crop; the revalidator asks the same
+        #: authority again *inside* the protected receipt interval, so a session that
+        #: ended or changed between the first read and the commit is refused rather than
+        #: committed against a binding the farm no longer holds. Production supplies
+        #: both; a control that supplies neither records that it did not revalidate.
+        self._crop_revalidator = crop_revalidator
 
         def observe(operation_id: str, path: str) -> None:
             for observer_fn in self.observers:
@@ -160,7 +170,7 @@ class CameraLifecycle:
     # -- 1..5: ingest ------------------------------------------------------ #
     def ingest(self, *, binding: dict, raw_bytes, request_id: str | None = None,
                capture_id: str | None = None, media_type: str = "image/jpeg",
-               crop_binding: dict | None = None) -> dict:
+               crop_binding: dict | None = None, crop_revalidator=None) -> dict:
         """Admit, validate, store, commit a receipt and register the inference job.
 
         ``crop_binding`` is the F-02 crop identity the caller resolved from the authoritative
@@ -196,7 +206,8 @@ class CameraLifecycle:
                 result = self._commit_inside(exclusion, _excluded, admission=admission,
                                              binding=binding, evidence=evidence,
                                              object_key=object_key, moment=moment,
-                                             crop_binding=crop_binding)
+                                             crop_binding=crop_binding,
+                                             crop_revalidator=crop_revalidator)
         finally:
             # the interval is recorded whether it commits or refuses, and AFTER it is
             # released: an interval that claims to be held when it is not would be a lie in
@@ -207,9 +218,58 @@ class CameraLifecycle:
         result["exclusion"] = self.last_exclusion
         return result
 
+    def _check_binding_scope(self, *, admission, crop_binding: dict) -> None:
+        """P0-3: the crop identity must be of exactly the scope the receipt is admitted in.
+
+        A binding resolved for ``farm-a/plot-1`` may never be committed onto a capture whose
+        admission named another scope: that would attach one plot's crop to another plot's
+        frame, which is the class of defect this contract exists to prevent.
+        """
+        scope = admission.scope or {}
+        farm = str(scope.get("farm") or "").strip().lower()
+        plot = scope.get("plot")
+        plot = None if plot in (None, "") else str(plot).strip().lower()
+        bound_farm = str(crop_binding.get("farm") or "").strip().lower()
+        bound_plot = crop_binding.get("plot")
+        bound_plot = None if bound_plot in (None, "", "*") else str(bound_plot).strip().lower()
+        if bound_farm != farm or (bound_plot or None) != (plot or None):
+            raise G03Refused(
+                CROP_SCOPE_MISMATCH,
+                f"the crop binding resolves {bound_farm}/{bound_plot or '*'} but the capture "
+                f"is admitted for {farm}/{plot or '*'}; a binding is never re-scoped")
+
+    def _revalidate_crop(self, *, admission, crop_binding: dict, revalidator=None) -> dict:
+        """Ask the authority again, and refuse a binding the farm no longer answers with.
+
+        Returns the revalidation record that travels with the receipt. When no revalidator is
+        supplied the record says so -- a receipt never claims a check that did not run.
+        """
+        revalidator = revalidator or self._crop_revalidator
+        if revalidator is None:
+            return {"revalidated": False,
+                    "reason": "NO_AUTHORITATIVE_REVALIDATOR",
+                    "detail": "this caller supplied a binding without an authority to "
+                              "revalidate it against; the receipt records that."}
+        again = revalidator()
+        again = crop_binding_module.require_bound(again)
+        self._check_binding_scope(admission=admission, crop_binding=again)
+        before = crop_binding_module.stable_identity(crop_binding)
+        after = crop_binding_module.stable_identity(again)
+        if after != before:
+            changed = sorted(key for key in before if before[key] != after[key])
+            raise G03Refused(
+                CROP_SESSION_CHANGED,
+                "the plot's crop identity changed inside the protected interval "
+                f"({', '.join(changed) or 'binding'}); the frame is refused rather than "
+                "recorded against a crop the farm no longer declares")
+        digest = hashlib.sha256(rfc8785.dumps(after)).hexdigest()
+        return {"revalidated": True, "identity_digest": digest,
+                "crop_session_id": after.get("crop_session_id")}
+
     def _commit_inside(self, exclusion, _excluded, *, admission, binding, evidence,
-                   object_key, moment, crop_binding):
+                   object_key, moment, crop_binding, crop_revalidator=None):
         """The guarded half of ingest: reread, revalidate, commit -- all inside the interval."""
+        self._check_binding_scope(admission=admission, crop_binding=crop_binding)
         admission = admission_module.admit(self.source, request_id=admission.request_id,
                                            binding=binding, clock=self.clock,
                                            authority=self.authority,
@@ -226,7 +286,11 @@ class CameraLifecycle:
                                    binding=binding, clock=self.clock,
                                    authority=self.authority, connection=_excluded)
             exclusion.revalidations += 1
+            # P0-3: the crop identity is re-derived from the authority in the same interval.
+            exclusion.note("crop-revalidation")
 
+        revalidation = self._revalidate_crop(admission=admission, crop_binding=crop_binding,
+                                             revalidator=crop_revalidator)
         receipt = self.store.commit_receipt(admission=admission, evidence=evidence,
                                             object_key=object_key, moment=moment,
                                             precommit=precommit, crop_binding=crop_binding)
@@ -236,6 +300,36 @@ class CameraLifecycle:
         identity = recorded["identity"] if recorded else receipt["identity"]
         require_identity_fields(identity)
         stored = verify_stored(recorded or {"identity": identity}, byte_store=self.bytes)
+
+        if receipt["idempotent"]:
+            # P0-2: a duplicate delivery returns what the farm *already committed* -- the
+            # original binding, the original receipt, the original inference job -- even if the
+            # plot's crop session has changed since. Returning a freshly resolved binding here
+            # would tell the caller its frame was pinned to a crop it never was.
+            stored_binding = self.store.crop_binding(admission.capture_id) or crop_binding
+            capture = self.store.capture(admission.capture_id) or {}
+            existing_job = capture.get("inference") or {}
+            return {"capture_id": admission.capture_id, "request_id": admission.request_id,
+                "receipt_id": receipt["receipt_id"], "receipt": receipt,
+                "job_id": existing_job.get("job_id"), "inference_state": existing_job.get("state"),
+                "idempotent": True,
+                "image": {"byte_length": evidence.byte_length,
+                          "bytes_sha256": evidence.bytes_sha256,
+                          "width": evidence.width, "height": evidence.height,
+                          "object_key": object_key,
+                          "stored_readback_bytes": len(stored)},
+                "capture_identity": admission.capture_id,
+                "inference_identity": existing_job.get("job_id"),
+                "binding_digest": admission.binding_digest,
+                "contract_version": CONTRACT_VERSION,
+                "evidence_tier": "DURABLE_UPLOAD_RECEIPT",
+                "physical_capture_claimed": False,
+                "crop_binding": stored_binding,
+                "crop_revalidation": {"revalidated": False,
+                                      "reason": "DUPLICATE_DELIVERY_ORIGINAL_RECORD",
+                                      "detail": "the original receipt and binding are returned "
+                                                "unchanged; nothing was re-resolved"},
+                "exclusion": self.last_exclusion}
 
         pin, predictor = self._model_context(crop_binding.get("crop"), runtime=False)
         job_id = inference_job_id(receipt_id=receipt["receipt_id"],
@@ -261,6 +355,7 @@ class CameraLifecycle:
             "evidence_tier": "DURABLE_UPLOAD_RECEIPT",
             "physical_capture_claimed": False,
             "crop_binding": crop_binding,
+            "crop_revalidation": revalidation,
             "exclusion": self.last_exclusion}
 
     # -- exclusion --------------------------------------------------------- #
@@ -379,14 +474,31 @@ class CameraLifecycle:
                              capture_id=job["capture_id"], reason=exc.code),
                          "execution_class": "NOT_EXECUTED"},
                 caller="g03-inference-unbound")
-        crop = binding["crop"]
-        pin, predictor = self._model_context(crop)
-        if predictor is None or pin is None:
+        # P0-1: the model that executes is the one the receipt pinned, verified against the
+        # artifacts on disk -- never whatever the registry says now.
+        try:
+            pin = pin_module.pin_from_binding(binding, root=self.repo_root)
+        except G03Refused as exc:
+            return self._publish(
+                job=job, attempt=attempt, state=STATE_TERMINAL_FAILURE,
+                payload={"failure_code": exc.code, "failure_detail": exc.detail,
+                         "pinned_model": pin_module.binding_pin_identity(binding),
+                         "execution_class": "NOT_EXECUTED"},
+                caller="g03-inference-pin")
+        except G03Unavailable as exc:
+            return self._publish(
+                job=job, attempt=attempt, state=STATE_UNAVAILABLE,
+                payload={"unavailable_reason": exc.code, "unavailable_detail": exc.detail,
+                         "pinned_model": pin_module.binding_pin_identity(binding),
+                         "execution_class": "NOT_EXECUTED"},
+                caller="g03-inference-pin")
+        predictor = self._runtime_for(pin)
+        if predictor is None:
             return self._publish(
                 job=job, attempt=attempt, state=STATE_UNAVAILABLE,
                 payload={"unavailable_reason": MODEL_RUNTIME_UNAVAILABLE,
-                         "missing_modules": list(pin.missing_modules) if pin else [],
-                         "registry_pin": pin.describe() if pin else None,
+                         "missing_modules": list(pin.missing_modules),
+                         "registry_pin": pin.describe(),
                          "execution_class": "NOT_EXECUTED"},
                 caller="g03-inference-unavailable")
 
@@ -524,6 +636,26 @@ class CameraLifecycle:
         }
 
     # -- model context ----------------------------------------------------- #
+    def _runtime_for(self, pin: RegistryPin):
+        """Open (once) the runtime for exactly this pinned artifact set.
+
+        The cache key carries the weights digest: a re-exported package with the same crop
+        and version does not reuse a runtime that was opened for the old bytes.
+        """
+        if self.predictor is not None:
+            return self.predictor
+        if not pin.runtime_available:
+            return None
+        key = (pin.crop, pin.version, pin.weights_sha256)
+        if key not in self._runtimes:
+            try:
+                from services.g03.model import ApprovedModelRuntime
+
+                self._runtimes[key] = ApprovedModelRuntime.open(self.repo_root, crop=pin.crop)
+            except (G03Unavailable, G03Refused):
+                self._runtimes[key] = None
+        return self._runtimes[key]
+
     def _model_context(self, crop: str | None = None, *, runtime: bool = True):
         """(pin, predictor): the approved runtime, a composed control predictor, or nothing.
 

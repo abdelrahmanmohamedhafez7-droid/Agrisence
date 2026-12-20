@@ -1636,81 +1636,53 @@ export function createBff({
         }
         const farm = String(form.get("farm") ?? "").trim();
         const plot = String(form.get("plot") ?? "").trim();
-        const setting = String(form.get("setting") ?? "greenhouse").trim();
-        const stage = String(form.get("stage") ?? "").trim();
         const file = form.get("file");
         if (!farm || farm === "*") return send(res, 400, { detail: "a concrete farm is required" });
+        if (!plot) return send(res, 400, { detail: "a concrete plot is required" });
         if (!(file && typeof file === "object" && typeof file.arrayBuffer === "function")) {
           return send(res, 422, { detail: "an image file is required" });
         }
-        if (setting !== "greenhouse" && setting !== "open_field") {
-          return send(res, 422, { detail: "setting must be greenhouse or open_field" });
-        }
-        // The crop comes from the authority's record of what this ground is growing. A client
-        // that names a crop does not get to choose one; a scope with no season (or two) is
-        // refused by name, exactly as the capture path refuses it.
-        const seasons = await upstream(upstreamOrigin, "/api/v1/g01/crops/sessions", { token });
-        if (seasons.status === 401) return revokedAnswer(res, id);
-        if (seasons.status !== 200 || !Array.isArray(seasons.json?.crop_sessions)) {
-          return send(res, 503, { detail: "the farm could not answer for its crop sessions" });
-        }
-        const wanted = (value) => String(value ?? "").trim().toLowerCase();
-        const inScope = seasons.json.crop_sessions.filter((row) => {
-          if (wanted(row.farm) !== wanted(farm)) return false;
-          const rowPlot = wanted(row.plot);
-          if (!plot) return rowPlot === "" || rowPlot === "*";
-          return rowPlot === "" || rowPlot === "*" || rowPlot === wanted(plot);
-        });
-        const active = inScope.filter((row) => wanted(row.status) === "active");
-        const crops = [...new Set(active.map((row) => String(row.crop ?? "").trim()))]
-          .filter(Boolean).sort();
-        if (!inScope.length) {
-          return send(res, 422, { detail: { code: "CROP_IDENTITY_ABSENT",
-            detail: "this scope declares no crop session, so there is no crop to analyse for" } });
-        }
-        if (!active.length) {
-          return send(res, 422, { detail: { code: "CROP_SESSION_NOT_ACTIVE",
-            detail: "every crop session for this scope has ended" } });
-        }
-        if (crops.length !== 1) {
-          return send(res, 409, { detail: { code: "CROP_IDENTITY_CONFLICT",
-            detail: `this scope has ${crops.length} active crops (${crops.join(", ")}); `
-              + "the analysis needs one" } });
-        }
-        const crop = crops[0];
+        // UX-CP05 P0-4: the crop AND the environment are the farm's answer, not this page's.
+        // The analysis boundary resolves both from the plot's own records — a client field
+        // cannot choose either — and the answer says where they came from.
         const forward = new FormData();
         forward.append("file", new Blob([Buffer.from(await file.arrayBuffer())],
           { type: file.type || "image/jpeg" }), file.name || "frame.jpg");
-        forward.append("crop_type", crop);
-        forward.append("setting", setting);
-        if (stage) forward.append("stage", stage);
-        const answer = await upstream(upstreamOrigin, "/api/v1/disease/predict",
+        forward.append("farm", farm);
+        forward.append("plot", plot);
+        const answer = await upstream(upstreamOrigin, "/api/v1/captures/direct-analysis",
           { method: "POST", token, body: forward });
         if (answer.status === 401) return revokedAnswer(res, id);
         if (answer.status !== 200 || !answer.json) {
           // The model's own refusal is the answer: it names the blocker (a missing runtime pin,
-          // an unsupported crop) and is shown as `unavailable`, never replaced with a guess.
-          const detail = answer.json?.detail ?? "the analysis could not run";
+          // an unsupported crop, a plot with no usable record) and is shown as `unavailable`,
+          // never replaced with a guess.
+          const raw = answer.json?.detail;
+          const detail = typeof raw === "string" ? raw : (raw?.detail ?? "the analysis could not run");
+          const code = typeof raw === "object" && raw?.code ? String(raw.code) : "ANALYSIS_UNAVAILABLE";
           return send(res, answer.status === 200 ? 503 : answer.status, {
-            code: "ANALYSIS_UNAVAILABLE",
-            crop,
-            detail: typeof detail === "string" ? detail : "the analysis could not run"
+            code,
+            crop: typeof raw === "object" ? raw.crop ?? null : null,
+            detail
           });
         }
-        const prediction = answer.json.prediction ?? {};
+        const body = answer.json;
         return send(res, 200, {
           kind: "direct",
-          crop,
-          label: prediction.predicted_class ?? null,
-          rawLabel: prediction.raw_predicted_class ?? null,
-          confidence: typeof prediction.confidence === "number" ? prediction.confidence : null,
-          confidenceUnit: "probability",
-          status: prediction.status ?? null,
-          modelVersion: prediction.model_version ?? null,
-          releaseStatus: prediction.model_release_status ?? null,
-          rule5: answer.json.rule_5 ?? null,
-          limitations: Array.isArray(answer.json.limitations) ? answer.json.limitations : [],
-          imageValidation: answer.json.image_validation ?? null,
+          crop: body.crop ?? null,
+          cropSource: body.crop_source ?? null,
+          environment: body.environment ?? null,
+          environmentSource: body.environment_source ?? null,
+          label: body.label ?? null,
+          rawLabel: body.rawLabel ?? null,
+          confidence: typeof body.confidence === "number" ? body.confidence : null,
+          confidenceUnit: body.confidenceUnit ?? "probability",
+          status: body.status ?? null,
+          modelVersion: body.modelVersion ?? null,
+          releaseStatus: body.releaseStatus ?? null,
+          rule5: body.rule5 ?? null,
+          limitations: Array.isArray(body.limitations) ? body.limitations : [],
+          imageValidation: body.imageValidation ?? null,
           // Two statements the page repeats rather than infers: the operator supplied the
           // frame, and a confidence is not a diagnosis.
           physicalCaptureClaimed: false,
