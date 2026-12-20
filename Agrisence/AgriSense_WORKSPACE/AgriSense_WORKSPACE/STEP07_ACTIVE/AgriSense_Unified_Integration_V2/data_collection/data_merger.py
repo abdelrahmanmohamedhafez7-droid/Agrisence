@@ -38,6 +38,15 @@ def _expected_units() -> dict[str, str]:
     return _EXPECTED_UNITS
 
 
+def expected_units() -> dict[str, str]:
+    """The canonical units the merger validates, for callers that must store them.
+
+    A durable row has to say what a number means. This exposes the mapping's own units rather
+    than letting a caller invent one; a feature with no documented unit is absent here too.
+    """
+    return dict(_expected_units())
+
+
 class DataMerger:
     def __init__(self, max_source_skew_seconds: float = MAX_EXTERNAL_SOURCE_SKEW_SECONDS):
         if max_source_skew_seconds < 0:

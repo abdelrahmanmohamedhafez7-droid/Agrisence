@@ -90,16 +90,28 @@ def isolated_app_state():
     os.chmod(root, 0o700)
     db_path = os.path.join(root, "app_state.sqlite3")
     previous = (appmod.store, appmod.pump_sim, appmod.vent_sim,
-                os.environ.get("AGRISENSE_DB_PATH"))
+                os.environ.get("AGRISENSE_DB_PATH"), appmod.observation_history)
+    # `previous[4]` is the ledger object, not an environment value: the env restore below
+    # takes index 3 and the object restore takes index 4, so the two never get swapped.
     store = GreenhouseStore(db_path, timezone=appmod._irrigation_tz)
     appmod.store = store
     appmod.pump_sim = PumpSimulation(store)
     appmod.vent_sim = VentSimulation(store)
+    # UX-CP03-A: the accepted-reading ledger shares the allocation, so it is swapped too.
+    # The read surface keeps its own handle; both are pointed at the disposable file and
+    # restored afterwards, so a suite can never write into an owner's runtime database.
+    from api import observations as observations_api
+    from services.observations import ObservationHistory
+
+    appmod.observation_history = ObservationHistory(db_path)
+    observations_api.configure(db_path)
     os.environ["AGRISENSE_DB_PATH"] = db_path
     try:
         yield {"root": root, "db_path": db_path}
     finally:
         appmod.store, appmod.pump_sim, appmod.vent_sim = previous[:3]
+        appmod.observation_history = previous[4]
+        observations_api.reset()
         _restore_variable("AGRISENSE_DB_PATH", previous[3])
         import shutil
         shutil.rmtree(root, ignore_errors=True)

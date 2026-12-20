@@ -108,6 +108,11 @@ class ReadingIn(BaseModel):
     external: dict[str, Any] = Field(default_factory=dict)
     farm: str | None = None
     plot: str | None = None
+    # UX-CP03-A: what the sender says this sample is. `field_sensor` is a measurement from a
+    # device; `synthetic_demo` is a demonstration sample that still goes through this same
+    # ingestion path; absent means nobody said, and the ledger records "unspecified" rather
+    # than promoting an unlabelled packet to a field measurement.
+    origin: str | None = Field(default=None, pattern="^(field_sensor|synthetic_demo)$")
 
     @field_validator("farm", "plot")
     @classmethod
@@ -429,6 +434,12 @@ _db_path = Path(os.getenv("AGRISENSE_DB_PATH", str(BASE_DIR / "data" / "agrisens
 # offset-free default. Misconfiguration raises at startup, never silently.
 _irrigation_tz = os.getenv("AGRISENSE_IRRIGATION_TZ", "").strip() or None
 store = GreenhouseStore(_db_path, timezone=_irrigation_tz)
+# UX-CP03-A: the accepted-reading ledger, in the same SQLite allocation as the domain state.
+# Its table is created additively on first open; an existing runtime database keeps every row.
+from services import observations as _observations_module  # noqa: E402
+
+observations = _observations_module
+observation_history = observations.ObservationHistory(_db_path)
 pump_sim = PumpSimulation(store)
 vent_sim = VentSimulation(store)
 
@@ -2293,11 +2304,55 @@ def list_vent_overrides(farm: str | None = None, plot: str | None = None,
 
 
 
+def _record_accepted_reading(*, farm, plot, merged, sensor_data, external, origin,
+                             sequence) -> dict | None:
+    """Write one **accepted** reading to the durable ledger (UX-CP03-A).
+
+    Called only after the six-sample buffer admitted the sample, so a rejected reading can
+    never reach the ledger. Provenance is decided per feature from what actually arrived: the
+    keys the sensor manager produced came from the field packet, and everything else the
+    merger filled in came from an external provider. Nothing is guessed and nothing is
+    back-filled — a reading without a farm and plot scope has no address and is not stored
+    (the legacy default buffer stays exactly as it was).
+    """
+    if not (farm and plot):
+        return None
+    try:
+        from data_collection.data_merger import expected_units
+
+        values = {key: value for key, value in merged.items() if key != "timestamp"}
+        # The sensor manager folds the caller's `external` block into its own output, so the
+        # merged dict cannot answer "where did this number come from". The request can: a
+        # feature the caller put in `external` came from an external provider, and a feature
+        # the packet carried in its own fields came from the field.
+        external_features = {key for key in (external or {})
+                             if key in values}
+        packet_features = {key for key in sensor_data if key != "timestamp"} - external_features
+        provenance = {feature: (observations.SOURCE_SENSOR
+                                if feature in packet_features
+                                else observations.SOURCE_EXTERNAL)
+                      for feature in values}
+        row = observation_history.record(
+            farm=farm, plot=plot, observed_at=merged["timestamp"],
+            values=values, units=expected_units(), provenance=provenance,
+            origin=origin or observations.ORIGIN_UNSPECIFIED, sequence=sequence)
+        # `stored` is False when this exact instant was already in the ledger: re-delivery is
+        # idempotent, and the caller is told which of the two happened rather than being left
+        # to count rows.
+        return {"observationId": row["observationId"], "sequence": row["sequence"],
+                "origin": row["origin"], "observedAtUtc": row["observedAtUtc"],
+                "stored": row.get("stored", True)}
+    except Exception as exc:  # the model path must not fail because the ledger did
+        log.warning("Observation history write refused: %s", exc)
+        return None
+
+
 def _ingest_reading(item: ReadingIn) -> dict:
     payload = item.model_dump()
     external = payload.pop("external", {})
     farm = payload.pop("farm", None)
     plot = payload.pop("plot", None)
+    origin = payload.pop("origin", None)
     timestamp = payload.get("timestamp") or datetime.now(timezone.utc)
     payload["timestamp"] = timestamp
     scope_buffer = _buffer_for(farm, plot)
@@ -2305,14 +2360,33 @@ def _ingest_reading(item: ReadingIn) -> dict:
         sensor_data = sensors.process_reading(payload, external_data=external)
         provider_data = apis.fetch_all()
         merged = merger.merge(sensor_data, provider_data)
-        scope_buffer.add_reading(merged)
-        return {
+        try:
+            scope_buffer.add_reading(merged)
+        except ReadingIntervalRestarted as exc:
+            # The buffer restarted *with* this reading, so the sample was accepted: it is
+            # recorded, and the restart is reported to the caller afterwards. The discarded
+            # buffer is a model-input event; it never rewrites history.
+            recorded = _record_accepted_reading(farm=farm, plot=plot, merged=merged,
+                                                sensor_data=sensor_data, external=external,
+                                                origin=origin, sequence=len(scope_buffer))
+            # The 202 says this reading was accepted. It therefore travels with the receipt:
+            # a caller that reads "stored" and no observation id cannot tell a history write
+            # from a buffer-only event.
+            exc.observation = recorded
+            raise
+        recorded = _record_accepted_reading(farm=farm, plot=plot, merged=merged,
+                                            sensor_data=sensor_data, external=external,
+                                            origin=origin, sequence=len(scope_buffer))
+        body = {
             "status": "ready" if scope_buffer.is_ready() else "collecting",
             "readings_collected": len(scope_buffer),
             "readings_required": REQUIRED_READINGS,
             "timestamp": timestamp.isoformat(),
             "scope": {"farm": farm, "plot": plot},
         }
+        if recorded is not None:
+            body["observation"] = recorded
+        return body
 
 
 def _restart_acknowledgment(exc: ReadingIntervalRestarted, farm: str | None = None,
@@ -2326,6 +2400,7 @@ def _restart_acknowledgment(exc: ReadingIntervalRestarted, farm: str | None = No
         "reason": "irregular_reading_interval",
         "message": str(exc),
         "current_reading_stored": True,
+        "observation": getattr(exc, "observation", None),
         "previous_buffer_discarded": True,
         "readings_collected": count,
         "readings_required": REQUIRED_READINGS,
@@ -2756,6 +2831,11 @@ def evaluate_disease_rule_only(payload: dict = Body(...)):
 # exposed. Nothing here re-implements a lifecycle rule or widens a permission.
 from api.g0_lifecycle import router as g0_lifecycle_router  # noqa: E402
 app.include_router(g0_lifecycle_router)
+
+# UX-CP03-A: the human read surface over accepted sensor history (read-only; the ingestion
+# route above stays device authority and is never proxied to a browser).
+from api.observations import router as observations_router  # noqa: E402
+app.include_router(observations_router)
 
 @app.get("/api/v1/integration/status", tags=["Unified Workflow"])
 def unified_integration_status():

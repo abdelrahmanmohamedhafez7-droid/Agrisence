@@ -1,0 +1,99 @@
+UX-CP03-A — REAL SENSOR HISTORY (accepted-reading ledger + scope-bound read surface)
+DECISION_ID: GC_M4_B05_UX_CP03_AUTHORIZATION_01
+Branch: arena/92fe256e-agrisense
+
+WHAT WAS MISSING, AND WHAT WAS REUSED
+- Reconnaissance found no durable scalar observation history anywhere in the domain: the
+  six-sample `DataBuffer` is an in-memory model input that is discarded on a cadence break by
+  design, and `GreenhouseStore` holds only ledger/simulation state. Light history exists only
+  inside the vision/disease lane and answers a different question.
+- Reused, unchanged: `DataBuffer` (climate model input and its cadence rules), `SensorManager`,
+  `DataMerger` (canonical units), `APIsManager` (external provider fetch), `resource_scope`
+  (admission), `g01.api_scope` (session resolution), `GreenhouseStore` (the allocation).
+- Added: one additive table in the same SQLite allocation, `sensor_observations`, written only
+  by the ingestion path after the buffer accepted the sample.
+
+CHANGED FILES
+  services/observations.py            NEW  ledger: record/query/latest/count/spans, origins, bounds
+  api/observations.py                 NEW  GET /api/v1/observations (crops:read, HUMAN_RESOURCE_SCOPED)
+  api/app.py                          provenance + recording in _ingest_reading, ReadingIn.origin,
+                                      observation_history handle, 202 receipt, router mount
+  data_collection/data_merger.py      expected_units() exposing the mapping's canonical units
+  services/g01/route_policy.py        GET /api/v1/observations classified HUMAN_RESOURCE_SCOPED
+  tests/g01_test_support.py           isolated_app_state() swaps and restores the ledger correctly
+  tests/r1/test_ux_cp03_observations.py  NEW  16 controls
+  user_web/server/bff.mjs             GET /api/bff/observations (only observation route a browser has)
+  user_web/server/__tests__/observations.test.mjs  NEW  13 controls
+  scripts/ux_cp03/demo_feed.py        NEW  labelled synthetic dataset, pushed through real ingestion
+  scripts/ux_cp03/cp03a_evidence.py   NEW  live evidence collector
+  docs/.../ux/ux_cp03_A_migration.md  additive-migration note for the owner's runtime
+
+LIVE READBACK (ux_cp03_A_live.txt, backend 127.0.0.1:5197, scope farm-a/plot-1)
+  [1] GET /api/v1/observations?farm=farm-a&plot=plot-1&hours=6 -> 200
+      state=RECORDED count=77 cadence={6,5min,6s}
+      ledger span 2026-12-19T18:37:38Z .. 2026-12-20T00:33:38Z
+      units  Tair °C, Rhair %RH, CO2air ppm, Iglob W/m², Tout °C, Rhout %RH
+      provenance Tair/Rhair/CO2air/Iglob/VentLee/Ventwind=field_sensor,
+                 Tout/Rhout/Windsp/Rain=external_provider
+      origins in window: ["synthetic_demo"]   (this host holds no field-sensor row yet)
+  [2] same farm, plot with no accepted reading -> 200 state=EMPTY count=0 latest=null
+  [3] farm=*&plot=* -> 422 "a scope selector names a concrete farm and plot; '*' is not an identity"
+  [4] no session -> 401 "a bearer session token is required"
+  [5] a rejected reading (Tair non-numeric) -> 422 "Tair must be numeric."; count 77 -> 77
+  [6] an accepted reading at a cadence break -> 202 with receipt
+      {"observationId":"obs-03459ce8d251450eb8ad","sequence":1,"origin":"synthetic_demo",
+       "observedAtUtc":"2026-12-20T00:38:54Z","stored":true}; count 77 -> 78
+
+PERSISTENCE ACROSS A PROCESS RESTART
+  65 rows read back identically after stopping and restarting the backend (same counts, same
+  ledger span, same per-feature provenance); the ledger is on disk, not in the buffer.
+
+DEMONSTRATION DATA (synthetic, labelled, never written into the read path)
+  scripts/ux_cp03/demo_feed.py posts each row to POST /api/v1/readings with
+  origin="synthetic_demo" (64 of 65 rows accepted on first run; the 65th was a cadence break
+  answered 202 and was *also* accepted and recorded). Re-feeding appends new instants and is
+  refused for instants the buffer already holds, so the ledger holds measurements, not copies.
+  The live ledger reports origin="synthetic_demo" for every row this host has: the notebook can
+  therefore label it as demonstration data on every screen.
+
+REFUSALS THAT KEEP THE LEDGER HONEST
+- A rejected reading never reaches the ledger (recording happens after `add_reading` returns).
+- An unscoped reading (no farm/plot) is not stored: the legacy default buffer keeps working
+  exactly as before and its history does not appear anywhere.
+- `*` is not a place: refused at the write side, at the read handler (422) and in the BFF (400,
+  before the farm is asked).
+- The ledger write is wrapped: a ledger failure logs and returns no receipt; it can never reject
+  a reading the buffer accepted, so the model path is not coupled to the history path.
+
+MIGRATION
+  Additive, idempotent `CREATE TABLE IF NOT EXISTS` inside the store the application already
+  opens; no `SCHEMA_VERSION` bump (that version belongs to `services/g01/identity.py`, whose
+  ordered migrations are untouched). Owner procedure, backup step and rollback: ux_cp03_A_migration.md.
+
+TESTS
+  pytest tests/r1 tests/g04 tests/g01/test_route_coverage.py  -> 216 passed
+  pytest tests/g01                                          -> 353 passed, 20 skipped
+  node --test server/__tests__/observations.test.mjs         -> 13 passed
+  node --test server/__tests__/bff.test.mjs                  -> 54 passed
+  node --test server/__tests__/bff_boundary.test.mjs         -> 29 passed
+  vitest run                                                 -> 34 passed (5 files)
+  tsc -b / vite build                                        -> clean / built
+  route census                                               -> 15 passed (no unclassified route)
+
+FAILURES FOUND AND FIXED (not carried)
+  1. The 202 cadence-restart acknowledgement said "stored" and carried no observation id.
+     Fixed: the receipt travels with the claim (`observation`, `stored`).
+  2. Provenance was inferred from the merged dict, so an external provider's value was labelled
+     a field sensor because the sensor manager folds `external` into its output. Fixed: the
+     request's own `external` block decides provenance.
+  3. `latest` was the newest row in the ledger even when the caller asked for an older window.
+     Fixed: `latest` is window-bound, and the window is echoed at the precision it is applied.
+  4. The CP03-A fixture configured only the read surface, so when another suite imported
+     `api.app` first the write went to that suite's allocation. Fixed by binding the write handle
+     too; `isolated_app_state()` restore order also corrected (env vs object).
+
+FLAGS (unchanged)
+  TERM1_ACCEPTED=FALSE  GATE_SW_ACCEPTED=FALSE  GATE_FULL_ACCEPTED=FALSE  PHYSICAL_ENABLEMENT=FALSE
+
+NEXT
+  UX-CP03-B: dashboard over this surface (still no invented trend, no zero-as-missing).

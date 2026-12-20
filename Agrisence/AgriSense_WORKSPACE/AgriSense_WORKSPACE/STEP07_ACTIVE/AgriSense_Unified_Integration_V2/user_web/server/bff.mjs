@@ -216,6 +216,11 @@ const ROUTES = [
   { method: "PUT", pattern: /^\/api\/bff\/farms\/([^/]+)\/plots\/([^/]+)$/, query: [],
     auth: true, handler: "plot", maxBody: 8 * 1024 },
   { method: "GET", pattern: /^\/api\/bff\/crops$/, query: [], auth: true, handler: "crops" },
+  // UX-CP03-A: accepted sensor history. Read-only, and the only observation route a browser
+  // can reach: the ingestion boundary stays device authority and is never proxied here.
+  { method: "GET", pattern: /^\/api\/bff\/observations$/,
+    query: ["farm", "plot", "hours", "start", "end", "limit"], auth: true,
+    handler: "observations" },
   { method: "GET", pattern: /^\/api\/bff\/crop-sessions$/, query: ["farm", "plot"], auth: true,
     handler: "cropSessions" },
   { method: "POST", pattern: /^\/api\/bff\/crop-sessions$/, query: [], auth: true,
@@ -697,6 +702,112 @@ export function createBff({
     });
   }
 
+  /**
+   * Accepted sensor history, projected for a dashboard.
+   *
+   * Freshness is computed here, from the farm's own cadence and the age of the newest point,
+   * so every screen says the same thing about the same reading. Nothing is smoothed, filled
+   * or interpolated: a gap stays a gap.
+   */
+  async function handleObservations(req, res, session, id, query) {
+    const params = new URLSearchParams(query.text ?? "");
+    const farm = (params.get("farm") ?? "").trim();
+    const plot = (params.get("plot") ?? "").trim();
+    if (!farm || !plot) {
+      return send(res, 400, { detail: "a history read names one farm and one plot" });
+    }
+    // A wildcard is not an address. The farm refuses it too; refusing it here means the
+    // browser cannot even ask the question.
+    if (farm === "*" || plot === "*") {
+      return send(res, 400, { detail: "a history read names one farm and one plot" });
+    }
+    const upstreamQuery = new URLSearchParams();
+    upstreamQuery.set("farm", farm);
+    upstreamQuery.set("plot", plot);
+    const hours = params.get("hours");
+    const start = params.get("start");
+    const end = params.get("end");
+    if (start && end) {
+      upstreamQuery.set("start", start);
+      upstreamQuery.set("end", end);
+    } else {
+      const span = hours === null ? 6 : Number(hours);
+      if (!Number.isFinite(span) || span <= 0 || span > 24 * 31) {
+        return send(res, 400, { detail: "the history window is a positive number of hours" });
+      }
+      const until = new Date();
+      const since = new Date(until.getTime() - span * 3600 * 1000);
+      upstreamQuery.set("start", since.toISOString().replace(/\.\d+Z$/, "Z"));
+      upstreamQuery.set("end", until.toISOString().replace(/\.\d+Z$/, "Z"));
+    }
+    if (params.get("limit")) upstreamQuery.set("limit", params.get("limit"));
+    const result = await upstream(upstreamOrigin,
+      `/api/v1/observations?${upstreamQuery.toString()}`, { token: session.token });
+    if (result.status === 401) return revokedAnswer(res, id);
+    if (result.status === 403) {
+      return send(res, 403, { detail: "this farm and plot are not in your scope" });
+    }
+    if (result.status !== 200 || !result.json) {
+      return send(res, result.status === 200 ? 503 : result.status,
+        { detail: result.json?.detail ?? "the farm could not answer" });
+    }
+    const cadence = result.json.cadence ?? null;
+    const intervalMinutes = Number(cadence?.intervalMinutes ?? 0) || null;
+    const toleranceSeconds = Number(cadence?.toleranceSeconds ?? 0);
+    const points = (result.json.observations ?? []).map((row) => ({
+      observationId: row.observationId,
+      observedAtUtc: row.observedAtUtc,
+      receivedAtUtc: row.receivedAtUtc,
+      sequence: row.sequence,
+      origin: row.origin,
+      values: row.values ?? {},
+      units: row.units ?? {},
+      provenance: row.provenance ?? {}
+    }));
+    const newest = result.json.latest ?? (points.length ? points[points.length - 1] : null);
+    let freshness = { state: "MISSING", ageSeconds: null, expectedIntervalSeconds: null,
+                      ageReadings: null };
+    if (newest) {
+      const ageSeconds = Math.max(0,
+        Math.round((Date.now() - Date.parse(newest.observedAtUtc)) / 1000));
+      const interval = intervalMinutes === null ? null : intervalMinutes * 60;
+      let state = "UNKNOWN";
+      let ageReadings = null;
+      if (interval !== null) {
+        ageReadings = Math.round((ageSeconds / interval) * 10) / 10;
+        if (ageSeconds <= interval + toleranceSeconds) state = "FRESH";
+        else if (ageSeconds <= 2 * interval) state = "LATE";
+        else state = "STALE";
+      }
+      freshness = { state, ageSeconds, expectedIntervalSeconds: interval, ageReadings };
+    }
+    // A cadence break inside the window is visible in the data and is reported as such
+    // rather than smoothed away: a grower looking at a chart must be able to see the gap.
+    let irregular = false;
+    let largestGapSeconds = null;
+    if (intervalMinutes !== null && points.length > 1) {
+      for (let index = 1; index < points.length; index += 1) {
+        const gap = Math.round((Date.parse(points[index].observedAtUtc)
+          - Date.parse(points[index - 1].observedAtUtc)) / 1000);
+        if (largestGapSeconds === null || gap > largestGapSeconds) largestGapSeconds = gap;
+        if (gap > 2 * intervalMinutes * 60 + toleranceSeconds) irregular = true;
+      }
+    }
+    return send(res, 200, {
+      contract: result.json.contract ?? null,
+      scope: { farm, plot },
+      window: result.json.window ?? null,
+      state: result.json.state ?? (points.length ? "RECORDED" : "EMPTY"),
+      count: points.length,
+      cadence,
+      freshness,
+      irregular,
+      largestGapSeconds,
+      points,
+      ledger: result.json.ledger ?? null
+    });
+  }
+
   async function handleCrops(req, res, session, id) {
     const result = await upstream(upstreamOrigin, "/api/v1/profiles/crops",
       { token: session.token });
@@ -1007,6 +1118,9 @@ export function createBff({
         case "crops":
           if (!session) return send(res, 401, { detail: "no session" });
           return await handleCrops(req, res, session, id);
+        case "observations":
+          if (!session) return send(res, 401, { detail: "no session" });
+          return await handleObservations(req, res, session, id, query);
         case "cropSessions":
           if (!session) return send(res, 401, { detail: "no session" });
           return await handleCropSessions(req, res, session, id, query);

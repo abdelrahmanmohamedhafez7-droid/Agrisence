@@ -125,6 +125,14 @@ _set("POST", "/api/v1/readings/batch", TRUSTED_INTERNAL_ENFORCED,
 _set("DELETE", "/api/v1/readings", TRUSTED_INTERNAL_ENFORCED,
      "buffer reset via trusted internal adapter")
 
+# UX-CP03-A: the read surface over accepted sensor history. Not ingestion: this route only
+# reads, and the handler admits the requested farm/plot through `resource_scope.admit_scope`
+# against the caller's memberships before a single row is fetched. A resource-scoped read
+# rather than a route-level grant, because the scope is the point of the request.
+_set("GET", "/api/v1/observations", HUMAN_RESOURCE_SCOPED,
+     "accepted sensor history for one concrete farm/plot; scope admitted in the handler, "
+     "'*' refused as an identity")
+
 # -- authenticated reads ---------------------------------------------------- #
 _reads = (
     ("/api/v1/components", "component inventory"),

@@ -1,0 +1,18 @@
+UX-CP03-A live evidence  base=http://127.0.0.1:5197  at=2026-12-20T00:38:56.285953+00:00
+scope: farm=farm-a plot=plot-1 window=6h
+[1] the accepted history the running host holds for this scope
+    HTTP 200
+    {"state": "RECORDED", "count": 78, "window": {"startUtc": "2026-12-19T00:38:56Z", "endUtc": "2026-12-20T00:38:56Z", "limit": 500}, "cadence": {"requiredReadings": 6, "intervalMinutes": 5, "toleranceSeconds": 6}, "ledger": {"count": 78, "firstObservedAtUtc": "2026-12-19T18:37:38Z", "lastObservedAtUtc": "2026-12-20T00:38:54Z"}, "latestObservedAtUtc": "2026-12-20T00:38:54Z", "latestOrigin": "synthetic_demo", "latestUnits": {"CO2air": "ppm", "Iglob": "W/m²", "Rhair": "%RH", "Rhout": "%RH", "Tair": "°C", "Tout": "°C"}, "latestProvenance": {"CO2air": "field_sensor", "Iglob": "field_sensor", "Rain": "external_provider", "Rhair": "field_sensor", "Rhout": "external_provider", "Tair": "field_sensor", "Tout": "external_provider", "VentLee": "field_sensor", "Ventwind": "field_sensor", "Windsp": "external_provider"}, "originsInWindow": ["synthetic_demo"]}
+[2] a plot in the same farm with no accepted reading
+    HTTP 200 {"state": "EMPTY", "count": 0, "latest": null}
+[3] the wildcard is not a place
+    HTTP 422 "a scope selector names a concrete farm and plot; '*' is not an identity"
+[4] no session, no history
+    HTTP 401 {"detail": "a bearer session token is required"}
+[5] a reading the ingestion path rejects leaves no row
+    HTTP 422 "Tair must be numeric."
+    count before=78 after=78
+[6] an accepted reading appears as one labelled row, with its receipt
+    HTTP 202 observation={"observationId": "obs-cb12b00a15b44b929f46", "sequence": 1, "origin": "synthetic_demo", "observedAtUtc": "2026-12-20T00:38:56Z", "stored": true} detail=null
+    count after=79
+    latest={"state": "RECORDED", "count": 79, "window": {"startUtc": "2026-12-19T00:38:56Z", "endUtc": "2026-12-20T00:38:56Z", "limit": 500}, "cadence": {"requiredReadings": 6, "intervalMinutes": 5, "toleranceSeconds": 6}, "ledger": {"count": 79, "firstObservedAtUtc": "2026-12-19T18:37:38Z", "lastObservedAtUtc": "2026-12-20T00:38:56Z"}, "latestObservedAtUtc": "2026-12-20T00:38:56Z", "latestOrigin": "synthetic_demo", "latestUnits": {"CO2air": "ppm", "Iglob": "W/m\u00b2", "Rhair": "%RH", "Rhout": "%RH", "Tair": "\u00b0C", "Tout": "\u00b0C"}, "latestProvenance": {"CO2air": "field_sensor", "Iglob": "field_sensor", "Rain": "external_provider", "Rhair": "field_sensor", "Rhout": "external_provider", "Tair": "field_sensor", "Tout": "external_provider", "VentLee": "field_sensor", "Ventwind": "field_sensor", "Windsp": "external_provider"}, "originsInWindow": ["synthetic_demo"]}
