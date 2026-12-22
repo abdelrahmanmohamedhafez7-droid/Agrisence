@@ -41,6 +41,7 @@ const ANSWER: Record<string, { key: MessageKey; tone: "good" | "act" | "stop" }>
   target_reached: { key: "sim.answer.enough", tone: "good" },
   stop_target_reached: { key: "sim.answer.enough", tone: "good" },
   no_action: { key: "sim.answer.wait", tone: "good" },
+  flow_fault: { key: "sim.answer.noRise", tone: "act" },
   withhold: { key: "sim.answer.hold", tone: "stop" }
 };
 const answerOf = (view: IrrigationAdviceView) => {

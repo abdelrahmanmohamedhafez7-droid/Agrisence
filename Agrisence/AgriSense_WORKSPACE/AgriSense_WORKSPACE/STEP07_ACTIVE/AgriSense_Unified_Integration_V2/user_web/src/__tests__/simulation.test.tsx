@@ -174,6 +174,7 @@ describe("the watering example (UX-R1)", () => {
     expect(said.text).toContain("٣٠");
     const going = farmSays(t, "ar", "Moisture 36.0% VWC is below start threshold 30.0%. Estimated dose 150 ml.");
     expect(going.text).toContain("تواصل المزرعة حتى الهدف");
+    expect(farmSays(t, "ar", "Moisture did not increase plausibly after the last dose; inspect flow, leaks and sensor.").own).toBe(false);
     const both = "minimum closed dwell not met (elapsed 96.0s < 300s); minimum transition interval not met (elapsed 96.0s < 120s)";
     const en = (key: Parameters<typeof translate>[1], vars?: Record<string, string | number>) => translate("en", key, vars);
     expect(farmSays(en, "en", both)).toMatchObject({ own: false, text: expect.stringMatching(/300 seconds.*96/) });

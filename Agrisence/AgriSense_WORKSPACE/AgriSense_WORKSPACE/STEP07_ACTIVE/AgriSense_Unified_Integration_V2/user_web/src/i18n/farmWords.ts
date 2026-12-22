@@ -152,6 +152,7 @@ export function farmSays(t: Translate, locale: Locale, sentence: string): Said {
   if (dwell) {
     return known(t("say.windowDwell", { passed: format(Math.floor(Number(dwell[1]))), limit: format(Number(dwell[2])) }));
   }
+  if (sentence.startsWith("Moisture did not increase plausibly")) return known(t("say.waterNoRise"));
   if (sentence.startsWith("Allow the previous dose to distribute")) return known(t("say.waterWait"));
   if (sentence.startsWith("Soil moisture reading must be newer than the previous")) return known(t("say.waterNewer"));
 
