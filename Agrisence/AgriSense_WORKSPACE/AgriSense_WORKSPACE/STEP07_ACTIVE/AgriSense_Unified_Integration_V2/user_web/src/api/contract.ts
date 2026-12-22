@@ -496,7 +496,11 @@ export type IrrigationStatusView = {
     currentCycleUsageMl: number | null;
     note: string | null;
   } | null;
-  operationCount: number;
+  readAtUtc?: string | null;
+  /** False when the list could not be read; the rows below then say nothing about the plot. */
+  operationsRead?: boolean;
+  /** Every operation the farm listed, not the number of rows in `history`. */
+  operationCount: number | null;
   lastOperation: PumpOperationView | null;
   /** The plot's own simulated cycles, newest first (UX-CP05-C). */
   history: PumpOperationView[];
@@ -664,6 +668,7 @@ export type Rule4View = {
   profile: { id: string | null; source: string | null };
   policy: Record<string, number | null>;
   projection: Record<string, number | null>;
+  estimatedRunS?: number | null; waitRemainingS?: number | null;
   recommendation: { doseMl: number | null; endpoint: string | null; note: string | null };
   skipped: string[];
 };
@@ -678,12 +683,15 @@ export type PumpOperationView = {
   cycleNumber: number | null; doseMl: number | null; reservedMl: number | null;
   reservationMl: number | null; estimatedRunS: number | null; authorizedRunS: number | null;
   deliveredMl: number | null; uncertainMl: number | null; running: boolean | null;
+  requestedMl?: number | null; flowMlPerMin?: number | null; startedAtUtc?: string | null;
+  /** True when this signed-in account opened it, false when another did, null when unrecorded. */
+  mine?: boolean | null;
   createdAtUtc: string | number | null; updatedAtUtc: string | number | null;
   simulated: boolean; physicalPumpCommand: boolean;
 };
 
 export type PumpStepView = {
-  status: string | null; operation: PumpOperationView | null;
+  status: string | null; operation: PumpOperationView | null; readAtUtc?: string | null;
   simulated: boolean; physicalPumpCommand: boolean; actuationEnabled: boolean;
 };
 

@@ -5,7 +5,7 @@
  * input), the farm's advice (an answer to that number), and the simulated watering (a record the
  * farm keeps). Choosing an example or moving the slider changes only the first two.
  */
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { api } from "../api/client";
 import type { Failure } from "../api/client";
@@ -14,8 +14,8 @@ import { useI18n } from "../i18n/I18nProvider";
 import type { MessageKey } from "../i18n/catalogue";
 import { readNumber } from "../i18n/number";
 import { SceneStage } from "../scene/SceneStage";
-import { BENCH_DOSE_ML, BENCH_LIMITS, irrigationBody, MOISTURE, moistureOf, runCycle } from "../state/bench";
-import type { CycleEnd } from "../state/bench";
+import { irrigationBody, isOpen, MOISTURE, moistureOf, moveBench, readBench, runCycle } from "../state/bench";
+import type { BenchRecord, CycleEnd } from "../state/bench";
 import { Says } from "./JourneyReading";
 import { Button, FailurePanel, Icons } from "./ui";
 
@@ -31,10 +31,9 @@ export const startExamples = (): Examples => ({
 });
 
 export type VentPicture = { state: string | null; trusted: boolean };
-type Cycle =
-  | { phase: "opening" | "closing" }
-  | { phase: "running"; seconds: number; passed: number }
-  | { phase: "ended"; end: CycleEnd };
+/** A watering this page is moving now. How it ended is kept apart, because it outlives the page. */
+type Cycle = { phase: "opening" | "closing" } | { phase: "running"; seconds: number; passed: number };
+type Shown = Exclude<CycleEnd, { kind: "left" }>;
 
 const ANSWER: Record<string, { key: MessageKey; tone: "good" | "act" | "stop" }> = {
   irrigate_recommended: { key: "sim.answer.water", tone: "act" },
@@ -42,6 +41,7 @@ const ANSWER: Record<string, { key: MessageKey; tone: "good" | "act" | "stop" }>
   stop_target_reached: { key: "sim.answer.enough", tone: "good" },
   no_action: { key: "sim.answer.wait", tone: "good" },
   flow_fault: { key: "sim.answer.noRise", tone: "act" },
+  limit_reached: { key: "sim.answer.hold", tone: "stop" },
   withhold: { key: "sim.answer.hold", tone: "stop" }
 };
 const answerOf = (view: IrrigationAdviceView) => {
@@ -71,6 +71,9 @@ export function SoilSample({ examples, setExamples, current, setCurrent, ready, 
   const [asking, setAsking] = useState(false);
   const [failure, setFailure] = useState<Failure | null>(null);
   const [cycle, setCycle] = useState<Cycle | null>(null);
+  const [end, setEnd] = useState<Shown | null>(null);
+  /** The farm's record of this plot, or null while it has not been read. */
+  const [record, setRecord] = useState<BenchRecord | null>(null);
   const [focused, setFocused] = useState(false);
   const input = useRef<HTMLInputElement | null>(null);
   const answer = useRef<HTMLHeadingElement | null>(null);
@@ -87,8 +90,12 @@ export function SoilSample({ examples, setExamples, current, setCurrent, ready, 
   };
   const changed = readNumber(example.text) !== EXAMPLE_START[current];
   const running = cycle?.phase === "running";
-  const locked = busy || (cycle !== null && cycle.phase !== "ended");
+  const locked = busy || cycle !== null;
   const started = running ? cycle.seconds : null;
+  const open = end?.kind === "open" ? end.operation : null;
+  // Said only from the farm's record: a request that failed does not say the pump is off.
+  const pumpState = running || open?.status === "simulated_running" ? "on"
+    : end?.kind === "unknown" || (ready && record === null) ? "unknown" : "off";
 
   useEffect(() => {
     if (started === null) return undefined;
@@ -98,7 +105,23 @@ export function SoilSample({ examples, setExamples, current, setCurrent, ready, 
     return () => window.clearInterval(timer);
   }, [started]);
 
-  const forget = () => { question.current += 1; setAsking(false); setFailure(null); setCycle(null); };
+  /** Read the record of this plot. A watering left open by a reload or a lost reply shows up here. */
+  const check = useCallback(async () => {
+    const result = await readBench();
+    if (!alive.current) return;
+    if (result.state !== "ok") { setRecord(null); setEnd({ kind: "unknown", failure: result }); return; }
+    setRecord(result.data);
+    const last = result.data.last;
+    setEnd((now) => last && isOpen(last) ? { kind: "open", operation: last, failure: null }
+      : last && now && now.kind !== "refused" ? { kind: "ended", operation: last, failure: null } : null);
+  }, []);
+  useEffect(() => { if (ready) void check(); }, [check, ready]);
+
+  const forget = () => {
+    question.current += 1; setAsking(false); setFailure(null);
+    // A new number is a new question; it does not close a watering the farm still holds.
+    setEnd((now) => (now?.kind === "ended" || now?.kind === "refused" ? null : now));
+  };
   const type = (text: string, typed = false) => {
     forget();
     setExamples((now) => ({ ...now, [current]: { text, typed, advice: null } }));
@@ -121,26 +144,39 @@ export function SoilSample({ examples, setExamples, current, setCurrent, ready, 
     }, 0);
   };
 
+  const finish = async (result: CycleEnd) => {
+    if (!alive.current || result.kind === "left") return;
+    setCycle(null);
+    setBusy(false);
+    setEnd(result);
+    const now = await readBench();
+    if (alive.current && now.state === "ok") setRecord(now.data);
+  };
   const water = async () => {
     if (!example.advice) return;
     setBusy(true);
+    setEnd(null);
     setCycle({ phase: "opening" });
-    const end = await runCycle(example.advice.value, {
-      running: (seconds) => { if (alive.current) setCycle({ phase: "running", seconds, passed: 0 }); },
+    await finish(await runCycle(example.advice.value, {
+      here: () => alive.current,
+      running: (seconds) => { if (alive.current) setCycle({ phase: "running", seconds: Math.round(seconds), passed: 0 }); },
       stopped: () => { if (alive.current) setCycle({ phase: "closing" }); }
-    });
-    if (!alive.current) return;
-    setCycle({ phase: "ended", end });
-    setBusy(false);
+    }));
+  };
+  /** One step a person asked for on a watering that was left open. */
+  const move = async (eventType: "stop" | "confirm" | "cancel") => {
+    if (!open) return;
+    setBusy(true);
+    await finish(await moveBench(open, eventType));
   };
 
-  const pump = t(running ? "sim.pump.on" : "sim.pump.off");
+  const pump = t(`sim.pump.${pumpState}` as const);
   const windows = t("sim.vents", { a: vent(vents.a), b: vent(vents.b) });
   const shown = value === null ? null : amount(value);
   const other: ExampleId = current === "dry" ? "moist" : "dry";
-  const seconds = Math.round((BENCH_DOSE_ML / BENCH_LIMITS.flowMlPerMin) * 60);
   const advice = example.advice;
   // The practice-only limits are said once, under the comparison.
+  const may = advice?.view.rule4.decision === "irrigate_recommended" && cycle === null && !open && end?.kind !== "unknown";
   const reasons = advice?.view.rule4.reasons.filter((reason) => !reason.startsWith("Software-only simulation")) ?? [];
 
   return (
@@ -198,7 +234,7 @@ export function SoilSample({ examples, setExamples, current, setCurrent, ready, 
 
         <figure className="sample-scene">
           <div className="sample-stage">
-          <SceneStage view="bench" moisture={value} water={running} selected={focused}
+          <SceneStage view="bench" moisture={value} water={pumpState === "on"} selected={focused}
                       vents={{ a: vents.a.trusted && vents.a.state === "open", b: vents.b.trusted && vents.b.state === "open" }}
                       onPickBed={() => input.current?.focus()}
                       label={t("sim.scene", { value: shown ?? "—", pump, vents: windows })} />
@@ -207,11 +243,13 @@ export function SoilSample({ examples, setExamples, current, setCurrent, ready, 
           </button>
           </div>
           <figcaption>
-            <span data-on={running ? "true" : undefined}><Icons.droplet size={16} />{pump}</span>
+            <span data-on={pumpState === "on" ? "true" : undefined}><Icons.droplet size={16} />{pump}</span>
             <span><Icons.wind size={16} />{windows}</span>
           </figcaption>
         </figure>
       </section>
+
+      {end ? <Watering end={end} record={record} busy={busy} onMove={(step) => void move(step)} onCheck={() => void check()} /> : null}
 
       {advice ? (
         <section className="verdict" data-tone={answerOf(advice.view).tone}>
@@ -223,20 +261,22 @@ export function SoilSample({ examples, setExamples, current, setCurrent, ready, 
             <h2 ref={answer} tabIndex={-1}>{t(answerOf(advice.view).key)}</h2>
             {reasons.map((reason) => <p key={reason}><Says text={reason} /></p>)}
             {advice.view.rule4.recommendation.doseMl !== null ? (
-              <p><b>{t("sim.dose", { ml: formatNumber(advice.view.rule4.recommendation.doseMl),
-                seconds: formatNumber(Math.round(advice.view.rule4.recommendation.doseMl / BENCH_LIMITS.flowMlPerMin * 60)) })}</b></p>
+              <p><b>{t("sim.dose", { ml: formatNumber(advice.view.rule4.recommendation.doseMl) })}</b>
+                {typeof advice.view.rule4.estimatedRunS === "number"
+                  ? <> {t("sim.dose.time", { seconds: formatNumber(Math.round(advice.view.rule4.estimatedRunS)) })}</> : null}</p>
             ) : null}
-            {cycle === null && advice.view.rule4.decision === "irrigate_recommended" ? <p className="small">{t("sim.notGiven")}</p> : null}
+            {advice.view.rule4.decision === "waiting" && typeof advice.view.rule4.waitRemainingS === "number"
+              ? <p>{t("sim.wait", { minutes: formatNumber(Math.ceil(advice.view.rule4.waitRemainingS / 60)) })}</p> : null}
+            {may && end === null ? <p className="small">{t("sim.notGiven")}</p> : null}
             <div className="next-actions">
-              {advice.view.rule4.decision === "irrigate_recommended" && cycle === null ? (
+              {may && end === null ? (
                 <Button variant="primary" disabled={locked} onClick={() => void water()}><Icons.play size={18} />{t("sim.run")}</Button>
               ) : null}
               <Button disabled={locked} onClick={() => choose(other)}>{t(other === "dry" ? "sim.try.dry" : "sim.try.moist")}</Button>
             </div>
-            {advice.view.rule4.decision === "irrigate_recommended" && cycle === null
-              ? <p className="small">{t("sim.run.body", { seconds: formatNumber(seconds) })}</p> : null}
+            {may && end === null ? <p className="small">{t("sim.run.body")}</p> : null}
             <div aria-live="polite">
-              {cycle && cycle.phase !== "ended" ? (
+              {cycle ? (
                 <div className="score">
                   <span aria-hidden={running ? "true" : undefined}>
                     {cycle.phase === "running" ? t("sim.cycle.running", { passed: formatNumber(cycle.passed), seconds: formatNumber(cycle.seconds) })
@@ -248,7 +288,6 @@ export function SoilSample({ examples, setExamples, current, setCurrent, ready, 
                   ) : null}
                 </div>
               ) : null}
-              {cycle?.phase === "ended" ? <CycleResult end={cycle.end} /> : null}
             </div>
           </div>
         </section>
@@ -280,20 +319,73 @@ export function SoilSample({ examples, setExamples, current, setCurrent, ready, 
   );
 }
 
-function CycleResult({ end }: { end: CycleEnd }) {
+/** One watering as the farm recorded it, with the steps a person may still take on it. */
+function Watering({ end, record, busy, onMove, onCheck }: {
+  end: Shown; record: BenchRecord | null; busy: boolean;
+  onMove: (step: "stop" | "confirm" | "cancel") => void; onCheck: () => void;
+}) {
   const { t, formatNumber } = useI18n();
-  if (end.ok) {
-    const { status, deliveredMl } = end.operation;
-    const sure = status === "delivery_confirmed" || status === "confirmed";
-    return sure && deliveredMl !== null ? (
-      <><h3>{t("sim.cycle.done")}</h3><p>{t("sim.cycle.done.body", { ml: formatNumber(deliveredMl) })}</p></>
-    ) : <p>{t("sim.cycle.unsure")} <a href="/irrigation">{t("nav.irrigation")}</a></p>;
+  const heading = useRef<HTMLHeadingElement | null>(null);
+  useEffect(() => { heading.current?.closest("section")?.scrollIntoView?.({ block: "nearest" }); }, [end.kind]);
+  const recheck = <Button disabled={busy} onClick={onCheck}>{t("sim.open.check")}</Button>;
+  if (end.kind === "refused") {
+    return (
+      <section className="verdict" data-tone="stop" role="status">
+        <span className="verdict-icon" aria-hidden="true"><Icons.alert size={32} /></span>
+        <div className="guide-head"><h2 ref={heading}>{t("sim.cycle.stopped")}</h2><p>{t("sim.cycle.stopped.body")}</p></div>
+      </section>
+    );
   }
+  if (end.kind === "unknown") {
+    return (
+      <section className="verdict" data-tone="stop" role="status">
+        <span className="verdict-icon" aria-hidden="true"><Icons.alert size={32} /></span>
+        <div className="guide-head">
+          <h2 ref={heading}>{t("sim.cycle.unknown")}</h2>
+          <p>{t("sim.cycle.unknown.body")}</p>
+          {end.failure?.state === "unauthenticated" ? <FailurePanel failure={end.failure} />
+            : <div className="next-actions">{recheck}</div>}
+        </div>
+      </section>
+    );
+  }
+
+  const { operation } = end;
+  const { status } = operation;
+  const ml = (value: number | null) => (value === null ? "—" : t("sim.fact.ml", { value: formatNumber(value) }));
+  const open = end.kind === "open";
+  const sure = status === "confirmed" || status === "delivery_confirmed";
+  const mine = operation.mine === true;
+  const facts: [MessageKey, string][] = [
+    ["sim.fact.asked", ml(operation.requestedMl ?? null)], ["sim.fact.reserved", ml(operation.reservedMl)],
+    ["sim.fact.run", operation.authorizedRunS === null ? "—" : t("sim.fact.seconds", { value: formatNumber(operation.authorizedRunS) })],
+    // Before the end nothing was recorded, and the farm's zero there is not a measured zero.
+    ["sim.fact.recorded", sure ? ml(operation.deliveredMl) : "—"],
+    ["sim.fact.uncertain", open ? "—" : ml(operation.uncertainMl)]
+  ];
+  const title: MessageKey = open ? "sim.open.title" : sure ? "sim.cycle.done" : status === "cancelled" ? "sim.cycle.cancelled" : "sim.cycle.failed";
   return (
-    <>
-      <h3>{t("sim.cycle.stopped")}</h3>
-      {end.failure ? <FailurePanel failure={end.failure} /> : null}
-      <p>{t("sim.cycle.stopped.body")} <a href="/irrigation">{t("nav.irrigation")}</a></p>
-    </>
+    <section className="verdict" data-tone={sure ? "good" : "act"} role="status">
+      <span className="verdict-icon" aria-hidden="true">{sure ? <Icons.check size={32} /> : <Icons.droplet size={32} />}</span>
+      <div className="guide-head">
+        <h2 ref={heading}>{t(title)}</h2>
+        <p>{open ? t(status === "simulated_running" ? "sim.open.running" : status === "awaiting_confirmation" ? "sim.open.awaiting" : "sim.open.created")
+          : sure ? t("sim.cycle.done.body", { ml: formatNumber(operation.deliveredMl ?? 0) })
+            : t("sim.cycle.unsure", { ml: formatNumber(operation.uncertainMl ?? 0) })}</p>
+        <dl className="facts">{facts.map(([key, value]) => <div key={key}><dt>{t(key)}</dt><dd>{value}</dd></div>)}</dl>
+        {open && !mine ? <p>{t("sim.open.other")}</p> : null}
+        <div className="next-actions">
+          {open && mine && status === "simulated_running" ? <Button variant="primary" disabled={busy} onClick={() => onMove("stop")}>{t("sim.open.stop")}</Button> : null}
+          {open && mine && status === "awaiting_confirmation" ? <Button variant="primary" disabled={busy} onClick={() => onMove("confirm")}>{t("sim.open.confirm")}</Button> : null}
+          {open && mine && status !== "simulated_running" ? <Button disabled={busy} onClick={() => onMove("cancel")}>{t("sim.open.cancel")}</Button> : null}
+          {open ? recheck : null}
+        </div>
+        {open && mine && status !== "simulated_running" ? <p className="small">{t("sim.open.cancel.body")}</p> : null}
+        {!open && record?.totals ? <p className="small">{t("sim.fact.today", {
+          delivered: record.totals.deliveredTodayMl === null ? "—" : formatNumber(record.totals.deliveredTodayMl),
+          uncertain: record.totals.uncertainTodayMl === null ? "—" : formatNumber(record.totals.uncertainTodayMl) })}{" "}
+          <a href="/irrigation">{t("nav.irrigation")}</a></p> : null}
+      </div>
+    </section>
   );
 }

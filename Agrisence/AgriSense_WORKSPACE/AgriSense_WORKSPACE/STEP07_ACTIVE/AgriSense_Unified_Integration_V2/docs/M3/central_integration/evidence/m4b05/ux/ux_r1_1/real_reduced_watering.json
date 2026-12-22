@@ -1,0 +1,52 @@
+{
+ "real": true,
+ "injected": false,
+ "runs": [
+  {
+   "kind": "before",
+   "moisture": 22,
+   "decision": "irrigate_recommended",
+   "reported": 150,
+   "http": 200,
+   "operation": {
+    "operationId": "sim-notebook-sim-f52b431cce1e1c9ec8b283a1",
+    "status": "failed",
+    "doseMl": 35,
+    "reservedMl": 35,
+    "authorizedRunS": 20,
+    "deliveredMl": 0,
+    "uncertainMl": 150,
+    "mine": true
+   },
+   "sameInHistory": true,
+   "totals": {
+    "delivered": 0,
+    "reserved": 0,
+    "uncertain": 150
+   }
+  },
+  {
+   "kind": "after",
+   "moisture": 23,
+   "decision": "irrigate_recommended",
+   "reported": 32.4,
+   "http": 200,
+   "operation": {
+    "operationId": "sim-notebook-sim-a7bc6f391a557938fbc5c79d",
+    "status": "confirmed",
+    "doseMl": 35,
+    "reservedMl": 35,
+    "authorizedRunS": 20,
+    "deliveredMl": 32.4,
+    "uncertainMl": 0,
+    "mine": true
+   },
+   "sameInHistory": true,
+   "totals": {
+    "delivered": 32.4,
+    "reserved": 0,
+    "uncertain": 150
+   }
+  }
+ ]
+}

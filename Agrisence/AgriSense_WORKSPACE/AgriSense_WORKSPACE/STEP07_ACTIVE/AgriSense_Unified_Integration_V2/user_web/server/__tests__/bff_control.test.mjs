@@ -24,6 +24,7 @@ let dist;
 let calls = [];
 let pumpStatus = 200;
 let pumpSteps = [];
+let listStatus = 200;
 
 async function listen(server) {
   await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
@@ -107,6 +108,7 @@ before(async () => {
           version: 1, proposed_dose_ml: 150, delivered_ml: 0, simulated_pump_running: false },
           simulated: true, physical_pump_command: false });
       }
+      if (listStatus !== 200) return json(res, listStatus, { detail: "not readable" });
       return json(res, 200, { operations: [{ operation_id: "sim-1", status: "command_created",
         version: 1, proposed_dose_ml: 150, reserved_dose_ml: 150, delivered_ml: 0,
         created_at: "2026-12-17T09:00:00Z" }], count: 1,
@@ -122,7 +124,8 @@ before(async () => {
       return json(res, 200, { status: "created", simulated: true, physical_pump_command: false,
         operation: { operation_id: "sim-1", status: "command_created", version: 1,
           proposed_dose_ml: 150, reserved_dose_ml: 150, estimated_run_s: 85.7,
-          authorized_run_s: 85.7, delivered_ml: 0, simulated_pump_running: false } });
+          authorized_runtime_s: 85.7, nominal_flow_ml_per_min: 105,
+          payload: { requested_by: "usr-1", requested_dose_ml: 150 }, delivered_ml: 0, simulated_pump_running: false } });
     }
     if (req.url.includes("/transitions") && req.method === "POST") {
       pumpSteps.push(JSON.parse(body || "{}"));
@@ -328,6 +331,43 @@ describe("the irrigation record and Rule 4 (UX-CP05-C)", () => {
     // The fence is the farm's current version, read at the moment of the step.
     assert.equal(pumpSteps.at(-1).expected_version, 1);
     assert.equal(pumpSteps.at(-1).simulation, true);
+  });
+
+  it("reads the farm's own run limit and says whose operation it is (UX-R1.1)", async () => {
+    const opened = await (await post("/api/bff/irrigation/simulation", irrigationBody())).json();
+    assert.equal(opened.operation.authorizedRunS, 85.7);
+    assert.equal(opened.operation.flowMlPerMin, 105);
+    assert.equal(opened.operation.mine, true);
+    const sent = JSON.parse(calls.find((call) => call.method === "POST"
+      && call.url === "/api/v1/pump-simulation/operations").body);
+    assert.equal(sent.payload.requested_by, "usr-1");
+    assert.equal(sent.payload.requested_dose_ml, 150);
+    assert.equal(opened.operation.requestedMl, 150);
+    assert.equal(JSON.stringify(opened).includes("usr-1"), false);
+  });
+
+  it("does not turn an unreadable list into an empty one (UX-R1.1)", async () => {
+    listStatus = 503;
+    try {
+      const body = await (await fetch(`${appOrigin}/api/bff/irrigation/status?farm=farm-a&plot=plot-1`, { headers: { cookie } })).json();
+      assert.equal(body.operationsRead, false);
+      assert.equal(body.operationCount, null);
+      assert.equal(body.accounting.deliveredLifetimeMl, 148);
+    } finally { listStatus = 200; }
+  });
+
+  it("labels an amount a person typed as unverified, and only the practice bench as a fixture (UX-R1.1)", async () => {
+    const confirm = (farm, plot) => post("/api/bff/irrigation/simulation/transition",
+      { farm, plot, operationId: "sim-1", eventType: "confirm", deliveredMl: 140 });
+    await confirm("farm-a", "plot-1");
+    assert.equal(pumpSteps.at(-1).evidence.calibration_provenance, "unverified");
+    assert.equal("synthetic" in pumpSteps.at(-1).evidence, false);
+    await confirm("synthetic-lab", "bench-1");
+    assert.equal(pumpSteps.at(-1).evidence.calibration_provenance, "synthetic_fixture");
+    assert.equal(pumpSteps.at(-1).evidence.synthetic, true);
+    await post("/api/bff/irrigation/simulation/transition",
+      { farm: "farm-a", plot: "plot-1", operationId: "sim-1", eventType: "cancel" });
+    assert.match(pumpSteps.at(-1).evidence.reason, /cancelled/);
   });
 
   it("refuses a step the screen does not offer, and a delivery with no amount", async () => {

@@ -128,17 +128,16 @@ export function farmSays(t: Translate, locale: Locale, sentence: string): Said {
   // Rule 4 on soil water: the numbers are the farm's, the order of the sentence is ours.
   const water = sentence.startsWith("Moisture") ? (sentence.match(/[\d.]+(?=% ?(?:VWC)?)/g) ?? []) : [];
   const share = (text: string) => piece(`${format(Number(text))}%`);
+  const two = (key: MessageKey) => known(t(key, { value: share(water[0]!), limit: share(water[1]!) }));
   if (water.length >= 2 && /is below start threshold/.test(sentence)) {
-    // Once a watering has started the rule continues up to its target, but its sentence still says
-    // "below start". With a value at or above that limit the sentence would contradict itself.
-    if (Number(water[0]) >= Number(water[1])) {
-      return known(t("say.waterContinue", { value: share(water[0]!), limit: share(water[1]!) }));
-    }
-    return known(t("say.waterBelow", { value: share(water[0]!), limit: share(water[1]!) }));
+    // An older record can say "below" beside a number that is not. Only the two numbers are said
+    // then: whether a watering was already open is the farm's to say, never read from a number.
+    return two(Number(water[0]) < Number(water[1]) ? "say.waterBelow" : "say.waterPlain");
   }
-  if (water.length >= 2 && /at\/above stop threshold/.test(sentence)) {
-    return known(t("say.waterStop", { value: share(water[0]!), limit: share(water[1]!) }));
-  }
+  if (water.length >= 2 && /is below the target [\d.]+%, and an irrigation cycle is already open/.test(sentence)) return two("say.waterContinue");
+  if (water.length >= 2 && /at or above the start threshold/.test(sentence)) return two("say.waterIdle");
+  if (water.length >= 2 && /at or above the target/.test(sentence)) return two("say.waterEnough");
+  if (water.length >= 2 && /at\/above stop threshold/.test(sentence)) return two("say.waterStop");
   if (water.length === 1 && /^Moisture reached target/.test(sentence)) {
     return known(t("say.waterTarget", { limit: share(water[0]!) }));
   }
@@ -152,6 +151,7 @@ export function farmSays(t: Translate, locale: Locale, sentence: string): Said {
   if (dwell) {
     return known(t("say.windowDwell", { passed: format(Math.floor(Number(dwell[1]))), limit: format(Number(dwell[2])) }));
   }
+  if (/^Daily water limit or cycle limit has been reached/.test(sentence)) return known(t("say.waterLimit"));
   if (sentence.startsWith("Moisture did not increase plausibly")) return known(t("say.waterNoRise"));
   if (sentence.startsWith("Allow the previous dose to distribute")) return known(t("say.waterWait"));
   if (sentence.startsWith("Soil moisture reading must be newer than the previous")) return known(t("say.waterNewer"));

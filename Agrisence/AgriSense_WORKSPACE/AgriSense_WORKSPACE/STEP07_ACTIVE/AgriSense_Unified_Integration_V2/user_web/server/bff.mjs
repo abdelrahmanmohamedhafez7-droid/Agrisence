@@ -1281,12 +1281,12 @@ export function createBff({
       return send(res, 400, { detail: "a status read names one farm and one plot" });
     }
     const params = new URLSearchParams(scope);
-    const [accounting, operations] = await Promise.all([
-      upstream(upstreamOrigin, `/api/v1/pump-simulation/accounting?${params}`,
-        { token: session.token }),
-      upstream(upstreamOrigin, `/api/v1/pump-simulation/operations?${params}`,
-        { token: session.token })
-    ]);
+    // One after the other: both reads close an overdue operation, so the totals and the list
+    // describe the same record only when they do not race each other.
+    const operations = await upstream(upstreamOrigin,
+      `/api/v1/pump-simulation/operations?${params}`, { token: session.token });
+    const accounting = await upstream(upstreamOrigin,
+      `/api/v1/pump-simulation/accounting?${params}`, { token: session.token });
     if (accounting.status === 401 || operations.status === 401) return revokedAnswer(res, id);
     if (accounting.status === 403 || operations.status === 403) {
       return send(res, 403, { detail: "this farm and plot are not in your scope" });
@@ -1296,7 +1296,9 @@ export function createBff({
         { detail: accounting.json?.detail ?? "the irrigation record could not be read" });
     }
     const record = accounting.json.accounting ?? null;
-    const list = Array.isArray(operations.json?.operations) ? operations.json.operations : [];
+    // A history that could not be read is not a history with nothing in it.
+    const operationsRead = operations.status === 200 && Array.isArray(operations.json?.operations);
+    const list = operationsRead ? operations.json.operations : [];
     const last = list.length ? list[list.length - 1] : null;
     return send(res, 200, {
       scope,
@@ -1315,11 +1317,13 @@ export function createBff({
         currentCycleUsageMl: record.current_cycle_usage_ml ?? null,
         note: record.cycle_note ?? null
       },
-      operationCount: list.length,
-      lastOperation: last === null ? null : pumpOperationView(last),
+      readAtUtc: new Date().toISOString(),
+      operationsRead,
+      operationCount: operationsRead ? list.length : null,
+      lastOperation: last === null ? null : pumpOperationView(last, session),
       // The cycle history is the farm's: newest first, and only as many rows as a screen
       // can show without becoming a database client.
-      history: list.slice(-6).reverse().map((row) => pumpOperationView(row)).filter(Boolean)
+      history: list.slice(-6).reverse().map((row) => pumpOperationView(row, session)).filter(Boolean)
     });
   }
 
@@ -1409,18 +1413,27 @@ export function createBff({
 
   const WINDOWS = new Set(["a", "b"]);
 
-  function pumpOperationView(op) {
+  function pumpOperationView(op, session) {
     if (!op || typeof op !== "object") return null;
     return {
       operationId: op.operation_id ?? null,
       status: op.status ?? null,
       version: finite(op.version) ? op.version : null,
       cycleNumber: op.cycle_number ?? null,
+      // What was asked for. The record's own dose is what was left of it after the limits.
+      requestedMl: finite(op.payload?.requested_dose_ml) ? op.payload.requested_dose_ml : null,
       doseMl: finite(op.proposed_dose_ml) ? op.proposed_dose_ml : null,
       reservedMl: finite(op.reserved_dose_ml) ? op.reserved_dose_ml : null,
       reservationMl: finite(op.reservation_ml) ? op.reservation_ml : null,
       estimatedRunS: finite(op.estimated_run_s) ? op.estimated_run_s : null,
-      authorizedRunS: finite(op.authorized_run_s) ? op.authorized_run_s : null,
+      // The record's own name for it. It is what the farm holds the run to.
+      authorizedRunS: finite(op.authorized_runtime_s) ? op.authorized_runtime_s : null,
+      flowMlPerMin: finite(op.nominal_flow_ml_per_min) ? op.nominal_flow_ml_per_min : null,
+      startedAtUtc: op.simulated_started_at ?? null,
+      // Whether this signed-in account opened it. Null when the record does not say; the
+      // other account is never named.
+      mine: typeof op.payload?.requested_by === "string"
+        ? op.payload.requested_by === String(session?.userId ?? "") : null,
       deliveredMl: finite(op.delivered_ml) ? op.delivered_ml : null,
       uncertainMl: finite(op.uncertain_ml) ? op.uncertain_ml : null,
       running: op.simulated_pump_running ?? null,
@@ -1466,6 +1479,9 @@ export function createBff({
       projection: numbers(r4.simulation_projection, ["daily_used_ml", "reserved_today_ml",
         "delivered_today_ml", "uncertain_today_ml", "delivered_lifetime_ml",
         "last_dose_ml", "current_cycle_number"]),
+      // The farm's own times, so no screen works them out from a dose.
+      estimatedRunS: finite(details.estimated_run_s) ? details.estimated_run_s : null,
+      waitRemainingS: finite(details.wait_remaining_s) ? details.wait_remaining_s : null,
       recommendation: {
         doseMl: finite(r4.lifecycle_authorization?.recommended_dose_ml)
           ? r4.lifecycle_authorization.recommended_dose_ml : null,
@@ -1689,7 +1705,9 @@ export function createBff({
       moisture: inputs.irrigation.moisture,
       water_source: inputs.irrigation.water_source,
       dose: inputs.irrigation.dose,
-      payload: { recorded_by: "field_notebook", lane: "software_only_simulation" }
+      payload: { recorded_by: "field_notebook", lane: "software_only_simulation",
+                 requested_by: String(session.userId),
+                 requested_dose_ml: inputs.irrigation.dose?.dose_ml ?? null }
     };
     const result = await upstream(upstreamOrigin, "/api/v1/pump-simulation/operations", {
       method: "POST", token: session.token,
@@ -1704,14 +1722,15 @@ export function createBff({
     }
     return send(res, 200, {
       status: result.json?.status ?? null,
-      operation: pumpOperationView(result.json?.operation),
+      operation: pumpOperationView(result.json?.operation, session),
+      readAtUtc: new Date().toISOString(),
       simulated: true,
       physicalPumpCommand: false,
       actuationEnabled: false
     });
   }
 
-  const PUMP_EVENTS = new Set(["acknowledge", "start", "stop", "confirm"]);
+  const PUMP_EVENTS = new Set(["acknowledge", "start", "stop", "confirm", "cancel"]);
 
   async function handleIrrigationTransition(req, res, session, id) {
     const read = await readObject(req, 4 * 1024, ["farm", "plot", "operationId", "eventType",
@@ -1724,7 +1743,7 @@ export function createBff({
     const eventType = typeof read.body.eventType === "string" ? read.body.eventType.trim() : "";
     if (!operationId) return send(res, 422, { detail: "the step names the simulated operation" });
     if (!PUMP_EVENTS.has(eventType)) {
-      return send(res, 422, { detail: "this screen can acknowledge, start, stop or confirm a cycle" });
+      return send(res, 422, { detail: "this screen can acknowledge, start, stop, confirm or cancel a cycle" });
     }
     if (eventType === "confirm") {
       const parsed = numberField(read.body.deliveredMl, "delivered water", { min: 0, max: 1000000 });
@@ -1768,6 +1787,8 @@ export function createBff({
           quality: "ok" } } }
       };
     }
+    // Cancelling gives nothing back: the farm keeps the reserved amount as uncertain.
+    if (eventType === "cancel") body.evidence = { reason: "cancelled from the notebook" };
     if (eventType === "confirm") {
       // The delivery the grower recorded, with the operation's own authorised nominal flow
       // as the feedback figure: the notebook does not invent a measured flow.
@@ -1778,9 +1799,11 @@ export function createBff({
         delivered_ml: read.body.deliveredMl, quality: "ok",
         // The moment this process recorded the delivery, not a time the page chose.
         timestamp: new Date().toISOString(),
-        // The farm refuses a delivery that claims a calibration it does not have. This lane
-        // is a fixture, and says so rather than borrowing the pump's credibility.
-        calibration_provenance: "synthetic_fixture", synthetic: true
+        // The farm refuses a delivery that claims a calibration it does not have. Only the
+        // practice bench has a fixture; on any other plot the amount is what a person typed.
+        ...(scope.farm === "synthetic-lab" && scope.plot === "bench-1"
+          ? { calibration_provenance: "synthetic_fixture", synthetic: true }
+          : { calibration_provenance: "unverified" })
       };
       if (finite(flow)) body.evidence.flow_ml_per_min = flow;
     }
@@ -1798,7 +1821,8 @@ export function createBff({
     }
     return send(res, 200, {
       status: result.json?.status ?? null,
-      operation: pumpOperationView(result.json?.operation),
+      operation: pumpOperationView(result.json?.operation, session),
+      readAtUtc: new Date().toISOString(),
       simulated: true,
       physicalPumpCommand: false,
       actuationEnabled: false

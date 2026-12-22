@@ -118,6 +118,8 @@ export function SimulationPage() {
   /** Only the newest readback may write the panel: two in flight would otherwise race, and the
    * older one (read before the bench existed) would repaint the page as "not prepared". */
   const verifySeq = useRef(0);
+  const alive = useRef(true);
+  useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
 
   const push = useCallback((step: Step) => {
     setSteps((current) => [...current.filter((row) => row.id !== step.id), step]);
@@ -385,26 +387,27 @@ export function SimulationPage() {
     if (decision !== "irrigate_recommended") return;
 
     const end = await runCycle(moisturePct, {
+      here: () => alive.current,
       running: (seconds) => push({ id: "water", label, state: "running", status: decision,
         detail: t("lab.step.water.running", { seconds: formatNumber(seconds) }) })
     });
-    if (!end.ok) {
+    if (end.kind === "left") return;
+    if (end.kind === "refused" || end.kind === "unknown") {
       if (end.failure) setFailure(end.failure);
-      const why = end.failure && "detail" in end.failure ? end.failure.detail : null;
       push({ id: "water", label, state: "refused", status: decision,
-             detail: end.stage === "open" ? t("lab.step.water.refusedCycle")
-               : why ? t("lab.step.water.stopWhy", { reason: why }) : t("lab.step.water.stop") });
+             detail: t(end.kind === "refused" ? "lab.step.water.refusedCycle" : "sim.cycle.unknown") });
       return;
     }
-    const operation = end.operation;
-    const status = await api.irrigationStatus(BENCH);
-    push({ id: "water", label: t("lab.step.water"), state: "ok", status: operation.status,
-           detail: status.state === "ok"
-             ? t("lab.step.water.figures", {
-                 delivered: formatNumber(status.data.accounting?.deliveredTodayMl ?? 0),
-                 uncertain: formatNumber(status.data.accounting?.uncertainTodayMl ?? 0)
-               })
-             : null });
+    const { operation } = end;
+    if (end.kind === "open") {
+      push({ id: "water", label, state: "refused", status: operation.status, detail: t("lab.step.water.stop") });
+      return;
+    }
+    // This watering's own figures, not the day's: earlier runs are in the day's totals too.
+    push({ id: "water", label, state: operation.status === "confirmed" ? "ok" : "refused", status: operation.status,
+           detail: t("lab.step.water.figures", {
+             delivered: operation.deliveredMl === null ? "—" : formatNumber(operation.deliveredMl),
+             uncertain: operation.uncertainMl === null ? "—" : formatNumber(operation.uncertainMl) }) });
   };
 
   const runWindow = async (windowId: "a" | "b", airT: number, airRh: number) => {

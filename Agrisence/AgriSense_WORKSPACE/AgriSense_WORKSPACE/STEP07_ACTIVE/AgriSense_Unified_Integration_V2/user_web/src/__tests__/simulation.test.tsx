@@ -21,8 +21,8 @@ const BENCH_FARM = { farm: "synthetic-lab", label: "Synthetic bench (not a real 
   revision: 1, role: "OWNER", characteristics: {}, plots: [{ plot: "bench-1", label: "Bench plot", environment: "greenhouse", revision: 1, characteristics: {} }] };
 const REAL_FARM = { farm: "farm-a", label: "North field", timezone: "Africa/Cairo", described: true, revision: 3,
   role: "OWNER", characteristics: {}, plots: [] };
-const OPERATION = { operationId: "op-1", status: "created", version: 1, cycleNumber: 1, doseMl: 150, reservedMl: 150,
-  reservationMl: 150, estimatedRunS: 85.7, authorizedRunS: 85.7, deliveredMl: null, uncertainMl: null, running: false,
+const OPERATION = { operationId: "op-1", status: "command_created", version: 1, cycleNumber: 1, doseMl: 150, reservedMl: 150,
+  reservationMl: 150, estimatedRunS: 85.7, authorizedRunS: 85.7, flowMlPerMin: 105, mine: true, deliveredMl: null, uncertainMl: null, running: false,
   createdAtUtc: null, updatedAtUtc: null, simulated: true, physicalPumpCommand: false };
 
 const advice = (moisture: number) => {
@@ -52,8 +52,8 @@ beforeEach(() => {
       if (holding) await new Promise<void>((resolve) => hold.push(resolve));
       body = advice(Number(sent.moisturePct));
     } else if (url.includes("/simulation/transition")) {
-      const status = { acknowledge: "acknowledged", start: "running", stop: "stopped", confirm: "delivery_confirmed" }[String(sent.eventType)];
-      body = { status: "ok", operation: { ...OPERATION, status, deliveredMl: sent.eventType === "confirm" ? sent.deliveredMl : null }, simulated: true, physicalPumpCommand: false, actuationEnabled: false };
+      const status = { acknowledge: "command_acknowledged", start: "simulated_running", stop: "awaiting_confirmation", confirm: "confirmed" }[String(sent.eventType)];
+      body = { status: "ok", operation: { ...OPERATION, status, startedAtUtc: "2026-12-22T10:00:00Z", updatedAtUtc: "2026-12-22T10:01:21Z", deliveredMl: sent.eventType === "confirm" ? sent.deliveredMl : null }, simulated: true, physicalPumpCommand: false, actuationEnabled: false };
     } else if (url.includes("/irrigation/simulation")) body = { status: "ok", operation: OPERATION, simulated: true, physicalPumpCommand: false, actuationEnabled: false };
     else if (url.includes("/ventilation/status")) body = { scope: {}, assessedAtUtc: null, fault: null,
       state: { state: url.includes("window=a") ? "open" : "closed", positionTrusted: true } };
@@ -153,7 +153,8 @@ describe("the watering example (UX-R1)", () => {
     expect(field().disabled).toBe(true);
     await act(async () => { await vi.advanceTimersByTimeAsync(82_000); });
     expect(screen.queryByText("Practice pump is running.")).toBeNull();
-    expect(screen.getByText(/The farm recorded 150 ml for the practice plot/)).toBeTruthy();
+    // 81 recorded seconds at 105 ml a minute. The page never records the amount it asked for.
+    expect(screen.getByText(/The farm recorded 141\.7 ml for the practice plot/)).toBeTruthy();
     const steps = writes.filter((row) => row.path.includes("transition")).map((row) => row.body.eventType);
     expect(steps).toEqual(["acknowledge", "start", "stop", "confirm"]);
     expect(writes.find((row) => row.path === "/irrigation/simulation")!.body.moisturePct).toBe(22);
@@ -172,8 +173,13 @@ describe("the watering example (UX-R1)", () => {
     expect(said.own).toBe(false);
     expect(said.text).toContain("٢٢");
     expect(said.text).toContain("٣٠");
-    const going = farmSays(t, "ar", "Moisture 36.0% VWC is below start threshold 30.0%. Estimated dose 150 ml.");
-    expect(going.text).toContain("تواصل المزرعة حتى الهدف");
+    // An older record that contradicts itself: only its two numbers are said, and no earlier watering is guessed.
+    const old = farmSays(t, "ar", "Moisture 36.0% VWC is below start threshold 30.0%. Estimated dose 150 ml.");
+    expect(old.text).not.toContain("مفتوح");
+    expect(old.text).toContain("٣٦");
+    const going = farmSays(t, "ar", "Moisture 36.0% VWC is below the target 40.0%, and an irrigation cycle is already open, so it may continue. Recommended dose is 150.0 ml (estimated 85.7 s), subject to independent controller safety checks.");
+    expect(going.text).toContain("يوجد ري مفتوح بالفعل");
+    expect(going.text).toContain("٤٠");
     expect(farmSays(t, "ar", "Moisture did not increase plausibly after the last dose; inspect flow, leaks and sensor.").own).toBe(false);
     const both = "minimum closed dwell not met (elapsed 96.0s < 300s); minimum transition interval not met (elapsed 96.0s < 120s)";
     const en = (key: Parameters<typeof translate>[1], vars?: Record<string, string | number>) => translate("en", key, vars);
