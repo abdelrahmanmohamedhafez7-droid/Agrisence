@@ -1,9 +1,9 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { useI18n } from "./i18n/I18nProvider";
 import { useSession } from "./state/Session";
 import { Shell } from "./components/Shell";
 import { StatePanel } from "./components/ui";
-import { normalise, navigate, useRoute } from "./app/router";
+import { normalise, navigate, rememberWanted, useRoute } from "./app/router";
 import { LoginPage } from "./pages/Login";
 import { OverviewPage } from "./pages/Overview";
 import { JourneysPage } from "./pages/Journeys";
@@ -36,10 +36,15 @@ export function App() {
   const Page = PAGES[normalise(route)];
 
   // A session that ended sends the reader to sign in — once, with the reason kept.
+  // A bookmark opened without a session is remembered; a page left by signing out is not, so
+  // the next account starts at its own farm.
+  const before = useRef(status);
   useEffect(() => {
     if (status === "anonymous" && window.location.pathname !== "/login") {
+      if (before.current === "unknown" && window.location.pathname !== "/") rememberWanted(normalise(window.location.pathname));
       navigate("/login");
     }
+    before.current = status;
   }, [status]);
 
   if (status === "unknown") {
@@ -63,11 +68,7 @@ export function App() {
   }
 
   if (status === "anonymous") {
-    return (
-      <div className="auth">
-        <LoginPage />
-      </div>
-    );
+    return <LoginPage />;
   }
 
   return (

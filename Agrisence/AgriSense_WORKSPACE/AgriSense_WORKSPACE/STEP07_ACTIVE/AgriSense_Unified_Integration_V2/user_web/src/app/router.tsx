@@ -38,3 +38,15 @@ export function useRoute(): Route {
 export function useNavigate() {
   return useCallback((to: Route | string) => navigate(to), []);
 }
+
+/**
+ * The page a reader asked for before they were signed in, so a bookmark survives sign-in.
+ * It lives in memory only and is handed out once.
+ */
+let wanted: Route | null = null;
+export function rememberWanted(route: Route): void { wanted = route; }
+export function takeWanted(): Route | null {
+  const route = wanted;
+  wanted = null;
+  return route;
+}

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { useI18n } from "../i18n/I18nProvider";
 import { usePreferences } from "../state/Preferences";
@@ -32,15 +32,14 @@ const ACCOUNT: NavEntry[] = [
 ];
 
 /**
- * UX-CP04-D: the phone's navigation reaches **every** mandatory page, not the five that fit.
- * The bar scrolls horizontally rather than hiding a destination behind a gesture nobody is
- * told about, so setup, irrigation, ventilation, simulation and reports are one tap away on a
- * phone as well as on a desktop.
+ * The phone keeps four pages one tap away and puts everything else behind one labelled
+ * button. UX-CP04-D's promise still holds: every page the application has is in this bar's own
+ * markup as a real link, so nothing is dropped; what changed is that a grower no longer has
+ * to discover that a ten-item strip scrolls sideways.
  */
-const BOTTOM: Route[] = ["/overview", "/journeys", "/camera", "/alerts", "/irrigation",
-                        "/ventilation", "/simulation", "/setup", "/reports", "/settings"];
+const PRIMARY: Route[] = ["/overview", "/journeys", "/irrigation", "/alerts"];
 
-function ThemeToggle() {
+export function ThemeToggle() {
   const { t } = useI18n();
   const { theme, setTheme } = usePreferences();
   const order = ["light", "dark", "system"] as const;
@@ -64,7 +63,7 @@ function ThemeToggle() {
   );
 }
 
-function LanguageToggle() {
+export function LanguageToggle() {
   const { locale, setLocale, t } = useI18n();
   return (
     <div className="seg" role="group" aria-label={t("common.language")}>
@@ -84,44 +83,50 @@ function LanguageToggle() {
 function ScopeSelector() {
   const { t } = useI18n();
   const { memberships, scope, selectScope, session } = useSession();
+  const route = useRoute();
   // UX-CP05 P0-5: a global principal holds every farm, so the places it may *select* are the
   // farms the authority describes -- not only the membership rows it happens to carry. The
   // list is read, never assumed: an account that may not read them simply sees its memberships.
+  // It is read again when the reader moves between pages, because setup can add a place.
   const [places, setPlaces] = useState<FarmRecordView[]>([]);
   const global = Boolean(session?.scope.global);
+  const actor = session?.actor.id ?? null;
 
   useEffect(() => {
-    if (!global) { setPlaces([]); return; }
+    if (!actor) { setPlaces([]); return; }
     let cancelled = false;
     void (async () => {
       const result = await api.farms();
-      if (cancelled || result.state !== "ok") return;
-      setPlaces(Array.isArray(result.data.farms) ? result.data.farms : []);
+      if (cancelled) return;
+      setPlaces(result.state === "ok" && Array.isArray(result.data.farms) ? result.data.farms : []);
     })();
     return () => { cancelled = true; };
-  }, [global]);
+  }, [actor, route]);
 
   const options = useMemo(() => {
+    const named = (farm: string, plot: string | null): string => {
+      const record = places.find((entry) => entry.farm === farm);
+      const plotRecord = record?.plots?.find((entry) => entry.plot === plot);
+      const farmLabel = record?.label || farm;
+      return plot ? `${plotRecord?.label || plot} · ${farmLabel}` : farmLabel;
+    };
     const seen = new Map<string, string>();
     if (global) seen.set("*::", t("common.allFarms"));
     for (const member of memberships) {
-      if (member.farm === "*") continue;          // already offered as "all farms" above
-      const key = `${member.farm}::${member.plot ?? ""}`;
-      seen.set(key, member.plot ? `${member.farm} · ${member.plot}` : member.farm);
+      if (member.farm === "*") continue;          // never a place: offered as "choose" above
+      seen.set(`${member.farm}::${member.plot ?? ""}`, named(member.farm, member.plot));
     }
-    for (const farm of places) {
-      for (const plot of farm.plots ?? []) {
-        const key = `${farm.farm}::${plot.plot}`;
-        if (!seen.has(key)) {
-          seen.set(key, `${farm.label || farm.farm} · ${plot.label || plot.plot}`);
+    if (global) {
+      for (const farm of places) {
+        for (const plot of farm.plots ?? []) {
+          seen.set(`${farm.farm}::${plot.plot}`, named(farm.farm, plot.plot));
         }
       }
     }
     // A selection restored from a previous visit stays selectable even before the farm list
     // arrives, so the header never shows a value that is not in its own options.
     if (scope && !seen.has(`${scope.farm}::${scope.plot ?? ""}`)) {
-      seen.set(`${scope.farm}::${scope.plot ?? ""}`,
-        scope.plot ? `${scope.farm} · ${scope.plot}` : scope.farm);
+      seen.set(`${scope.farm}::${scope.plot ?? ""}`, named(scope.farm, scope.plot));
     }
     return [...seen.entries()];
   }, [memberships, places, global, scope, t]);
@@ -134,7 +139,7 @@ function ScopeSelector() {
 
   return (
     <div className="scope-selector">
-      <label htmlFor="scope-select">{t("common.scope")}</label>
+      <label htmlFor="scope-select"><Icons.field size={18} /><span>{t("common.scope")}</span></label>
       <select id="scope-select" className="input" value={current}
               onChange={(event) => {
                 const [farm, plot] = event.target.value.split("::");
@@ -169,33 +174,97 @@ function NavList({ entries, current, labelKey }:
   );
 }
 
+/** The phone's bar: four pages, and one button that opens all the others. */
+function PhoneNav({ route }: { route: Route }) {
+  const { t } = useI18n();
+  const { signOut, session } = useSession();
+  const [open, setOpen] = useState(false);
+  const sheetId = useId();
+  const button = useRef<HTMLButtonElement | null>(null);
+  const sheet = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => { setOpen(false); }, [route]);
+  useEffect(() => {
+    if (!open) return undefined;
+    sheet.current?.querySelector<HTMLElement>("a")?.focus();
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      setOpen(false);
+      button.current?.focus();
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [open]);
+
+  const entries = [...WORK, ...FARM, ...ACCOUNT];
+  const elsewhere = !PRIMARY.includes(route);
+
+  return (
+    <nav className="bottomnav" aria-label={t("nav.primary")}>
+      {open ? <div className="sheet-back" aria-hidden="true" onClick={() => setOpen(false)} /> : null}
+      <div className="sheet" id={sheetId} ref={sheet} hidden={!open}>
+        <p className="sheet-title">{t("nav.more.title")}</p>
+        <div className="sheet-links">
+          <NavList entries={entries.filter((entry) => !PRIMARY.includes(entry.route))} current={route} />
+        </div>
+        <div className="sheet-foot">
+          <ThemeToggle />
+          {session ? (
+            <button type="button" className="btn" onClick={() => { void signOut(); }}>
+              {t("common.signOut")}
+            </button>
+          ) : null}
+        </div>
+      </div>
+      <div className="bottomnav-row">
+        {PRIMARY.map((target) => {
+          const entry = entries.find((item) => item.route === target);
+          if (!entry) return null;
+          const IconComponent = Icons[entry.icon];
+          return (
+            <a key={target} href={target} aria-current={route === target ? "page" : undefined}
+               onClick={(event) => { event.preventDefault(); setOpen(false); navigate(target); }}>
+              <IconComponent size={22} />
+              <span>{t(entry.labelKey)}</span>
+            </a>
+          );
+        })}
+        <button type="button" ref={button} aria-expanded={open} aria-controls={sheetId}
+                data-current={elsewhere ? "true" : undefined}
+                onClick={() => setOpen((value) => !value)}>
+          {open ? <Icons.close size={22} /> : <Icons.menu size={22} />}
+          <span>{t("nav.more")}</span>
+        </button>
+      </div>
+    </nav>
+  );
+}
+
 export function Shell({ children, route }: { children: ReactNode; route: Route }) {
   const { t } = useI18n();
   const { signOut, session } = useSession();
-  const current = useRoute();
 
   return (
     <div className="shell">
       <a className="skip-link" href="#main-content">{t("app.skip")}</a>
 
       <header className="topbar">
-        <div className="brand">
-          <span className="brand-mark" aria-hidden="true"><Icons.leaf size={18} /></span>
-          <span>
-            <span className="brand-name">{t("brand.name")}</span>
-            <span className="brand-sub"> · {t("brand.product")}</span>
-          </span>
-        </div>
-        <div className="topbar-spacer" />
+        <a className="brand" href="/overview"
+           onClick={(event) => { event.preventDefault(); navigate("/overview"); }}>
+          <span className="brand-mark" aria-hidden="true"><Icons.leaf size={20} /></span>
+          <span className="brand-name">{t("brand.name")}</span>
+        </a>
         <ScopeSelector />
+        <div className="topbar-spacer" />
         <LanguageToggle />
-        <ThemeToggle />
-        {session ? (
-          <button type="button" className="btn btn--ghost btn--sm"
-                  onClick={() => { void signOut(); }}>
-            {t("common.signOut")}
-          </button>
-        ) : null}
+        <div className="topbar-wide">
+          <ThemeToggle />
+          {session ? (
+            <button type="button" className="btn btn--ghost btn--sm" onClick={() => { void signOut(); }}>
+              {t("common.signOut")}
+            </button>
+          ) : null}
+        </div>
       </header>
 
       <div className="body-grid">
@@ -206,28 +275,14 @@ export function Shell({ children, route }: { children: ReactNode; route: Route }
         </nav>
 
         <main className="main" id="main-content" tabIndex={-1}>
-          <div className="main-inner">{children}</div>
+          <div className="main-inner" key={route}>{children}</div>
         </main>
       </div>
 
-      <nav className="bottomnav" aria-label={t("brand.product")}>
-        {BOTTOM.map((target) => {
-          const entry = [...WORK, ...FARM, ...ACCOUNT].find((item) => item.route === target);
-          if (!entry) return null;
-          const IconComponent = Icons[entry.icon];
-          return (
-            <a key={target} href={target} aria-current={route === target ? "page" : undefined}
-               onClick={(event) => { event.preventDefault(); navigate(target); }}>
-              <IconComponent size={20} />
-              <span>{t(entry.labelKey)}</span>
-            </a>
-          );
-        })}
-      </nav>
+      <PhoneNav route={route} />
 
       <footer className="footer">
         <span>{t("footer.physical")}</span>
-        <span aria-hidden="true">·</span>
         <span>{t("footer.version", { version: "0.1.0" })}</span>
       </footer>
     </div>
