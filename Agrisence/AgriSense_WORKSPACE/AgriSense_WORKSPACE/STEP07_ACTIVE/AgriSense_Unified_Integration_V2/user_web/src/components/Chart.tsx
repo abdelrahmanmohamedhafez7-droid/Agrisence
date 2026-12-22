@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { useI18n } from "../i18n/I18nProvider";
 import { INTL_LOCALE } from "../i18n/catalogue";
 
@@ -74,7 +74,6 @@ export function Chart({ points, start, end, unit, label, cadenceMs, timeZone, to
   const titleId = useId();
   const descId = useId();
   const sliderId = useId();
-  const box = useRef<HTMLDivElement | null>(null);
   const [width, setWidth] = useState(720);
   const [picked, setPicked] = useState<number | null>(null);
   const [tableOpen, setTableOpen] = useState(false);
@@ -85,16 +84,21 @@ export function Chart({ points, start, end, unit, label, cadenceMs, timeZone, to
 
   useEffect(() => { setPicked(null); }, [label, start]);
 
-  // Drawn at the size it is shown, so its text is never stretched.
-  useEffect(() => {
-    const node = box.current;
-    if (!node || typeof ResizeObserver === "undefined") return undefined;
-    const observer = new ResizeObserver(() => {
-      if (node.clientWidth > 0) setWidth(node.clientWidth);
-    });
-    observer.observe(node);
-    return () => observer.disconnect();
-  }, [present.length === 0]);
+  // Drawn at the size it is shown, so its text is never stretched. The callback follows the
+  // element itself: measured before the first paint, and again whenever a new one takes its place.
+  const shell = useRef<HTMLDivElement | null>(null);
+  const observer = useRef<ResizeObserver | null>(null);
+  const box = useCallback((node: HTMLDivElement | null) => {
+    observer.current?.disconnect();
+    observer.current = null;
+    shell.current = node;
+    if (!node) return;
+    const measure = () => { if (node.clientWidth > 0) setWidth(node.clientWidth); };
+    measure();
+    if (typeof ResizeObserver === "undefined") return;
+    observer.current = new ResizeObserver(measure);
+    observer.current.observe(node);
+  }, []);
 
   const zone = usableZone(timeZone);
   const days = end - start > 26 * 3_600_000;
@@ -160,7 +164,7 @@ export function Chart({ points, start, end, unit, label, cadenceMs, timeZone, to
   const index = Math.min(picked ?? present.length - 1, present.length - 1);
   const shown = present[index]!;
   const nearest = (clientX: number) => {
-    const area = box.current?.getBoundingClientRect();
+    const area = shell.current?.getBoundingClientRect();
     if (!area) return;
     const at = start + ((clientX - area.left - PAD.left) / innerW) * spanMs;
     let best = 0;
@@ -184,7 +188,7 @@ export function Chart({ points, start, end, unit, label, cadenceMs, timeZone, to
       </p>
       <div ref={box} className="chart-box" dir="ltr">
         <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} role="img"
-             aria-labelledby={`${titleId} ${descId}`} className="chart-svg"
+             aria-labelledby={`${titleId} ${descId}`} className="chart-svg" style={{ blockSize: height }}
              onPointerMove={(event) => nearest(event.clientX)}
              onPointerDown={(event) => nearest(event.clientX)}>
           <title id={titleId}>{label}</title>

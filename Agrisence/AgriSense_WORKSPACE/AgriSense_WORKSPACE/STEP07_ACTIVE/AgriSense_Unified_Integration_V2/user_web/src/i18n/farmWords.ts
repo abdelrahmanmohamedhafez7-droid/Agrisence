@@ -129,6 +129,11 @@ export function farmSays(t: Translate, locale: Locale, sentence: string): Said {
   const water = sentence.startsWith("Moisture") ? (sentence.match(/[\d.]+(?=% ?(?:VWC)?)/g) ?? []) : [];
   const share = (text: string) => piece(`${format(Number(text))}%`);
   if (water.length >= 2 && /is below start threshold/.test(sentence)) {
+    // Once a watering has started the rule continues up to its target, but its sentence still says
+    // "below start". With a value at or above that limit the sentence would contradict itself.
+    if (Number(water[0]) >= Number(water[1])) {
+      return known(t("say.waterContinue", { value: share(water[0]!), limit: share(water[1]!) }));
+    }
     return known(t("say.waterBelow", { value: share(water[0]!), limit: share(water[1]!) }));
   }
   if (water.length >= 2 && /at\/above stop threshold/.test(sentence)) {

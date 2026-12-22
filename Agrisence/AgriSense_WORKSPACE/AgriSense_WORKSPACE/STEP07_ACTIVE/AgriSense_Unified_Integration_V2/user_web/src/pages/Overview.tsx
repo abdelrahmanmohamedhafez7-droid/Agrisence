@@ -296,7 +296,7 @@ export function OverviewPage() {
               ? <><br />{crop ? t("today.growing", { crop }) : t("today.noCrop")}</> : null}
           </p>
           <div className="today-state">
-            <Pill tone={FRESHNESS_TONE[freshness]}>{t(FRESHNESS_LABEL[freshness])}</Pill>
+            {history || failure ? <Pill tone={FRESHNESS_TONE[freshness]}>{t(FRESHNESS_LABEL[freshness])}</Pill> : null}
             <span>{ageWords ? t("today.lastReading", { age: ageWords }) : history ? t("today.noReading") : null}</span>
           </div>
           {pump?.simulated ? <p className="today-sim"><Icons.flask size={18} />{t("today.simWater")}</p> : null}

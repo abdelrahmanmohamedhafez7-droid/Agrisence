@@ -154,6 +154,10 @@ export function SimulationPage() {
     // page declared a moment ago, and verifying against a stale list reported "not declared"
     // for a bench that had just been declared.
     const account = await api.account();
+    // A session that ended between these reads is not a missing practice plot.
+    if (seasonsResult.state === "unauthenticated" || account.state === "unauthenticated") {
+      setFailure({ state: "unauthenticated" }); setReadable(false);
+    }
     const memberships = (account.state === "ok"
       ? account.data.memberships
       : (session?.memberships ?? [])).map((row) => row.farm)
@@ -702,7 +706,7 @@ export function SimulationPage() {
                     <span className="row-title">{step.label}</span>
                     {step.detail ? <span className="row-meta">{step.detail}</span> : null}
                   </span>
-                  <Pill tone={step.state === "ok" ? "ok"
+                  <Pill tone={step.state === "ok" && /^(awaiting|waiting|blocked|hold|insufficient)/.test(step.status ?? "") ? "warn" : step.state === "ok" ? "ok"
                     : step.state === "refused" ? "warn" : "muted"}>
                     {step.state === "running" ? t("lab.state.running")
                       : step.state === "refused" ? t("lab.state.refused")
