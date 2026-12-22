@@ -53,10 +53,13 @@ export const OPEN_STATES: readonly string[] =
   ["command_created", "command_acknowledged", "simulated_running", "awaiting_confirmation"];
 export const isOpen = (operation: PumpOperationView): boolean => OPEN_STATES.includes(operation.status ?? "");
 
-/** What the farm holds for the practice plot now: its last watering and the day's totals. */
+/** One plot, named in full. Every read, step and readback below stays on the plot it was given. */
+export type Plot = { farm: string; plot: string };
+
+/** What the farm holds for a plot now: its last watering and the day's totals. */
 export type BenchRecord = { last: PumpOperationView | null; totals: IrrigationStatusView["accounting"]; readAtUtc: string | null };
-export async function readBench(): Promise<Result<BenchRecord>> {
-  const result = await api.irrigationStatus(BENCH);
+export async function readBench(place: Plot = BENCH): Promise<Result<BenchRecord>> {
+  const result = await api.irrigationStatus(place);
   if (result.state !== "ok") return result;
   // The day's totals can be readable while the list is not; "no list" is not "no watering".
   if (result.data.operationsRead === false) return { state: "unavailable", detail: "" };
@@ -74,7 +77,7 @@ export async function readBench(): Promise<Result<BenchRecord>> {
  */
 export type CycleEnd =
   | { kind: "ended"; operation: PumpOperationView; failure: Failure | null }
-  | { kind: "open"; operation: PumpOperationView; failure: Failure | null }
+  | { kind: "open"; operation: PumpOperationView; failure: Failure | null; /** Opened by this very request. */ fresh?: true }
   | { kind: "refused"; failure: Failure | null }
   | { kind: "unknown"; failure: Failure | null }
   | { kind: "left" };
@@ -83,9 +86,9 @@ export type CycleEnd =
 const unsure = (failure: Failure) => ["disconnected", "degraded", "unavailable", "error"].includes(failure.state);
 
 /** Read the same operation back after a step went wrong. Nothing is sent again. */
-async function settle(operationId: string | null, failure: Failure | null): Promise<CycleEnd> {
+async function settle(place: Plot, operationId: string | null, failure: Failure | null): Promise<CycleEnd> {
   if (failure?.state === "unauthenticated") return { kind: "unknown", failure };
-  const record = await readBench();
+  const record = await readBench(place);
   if (record.state !== "ok") return { kind: "unknown", failure: record };
   const last = record.data.last;
   if (!last || (operationId !== null && last.operationId !== operationId)) return { kind: "unknown", failure };
@@ -104,16 +107,45 @@ export function practiceAmount(operation: PumpOperationView): number | null {
   return Math.floor(Math.min(operation.reservedMl, ((to - from) / 60_000) * flow) * 10) / 10;
 }
 
-/** One step, then the record the farm answers with. */
-export async function moveBench(operation: PumpOperationView, eventType: "acknowledge" | "start" | "stop" | "confirm" | "cancel"): Promise<CycleEnd> {
+export type PumpStep = "acknowledge" | "start" | "stop" | "confirm" | "cancel";
+
+/** One step on one plot's watering, then the record the farm answers with. */
+export async function movePump(place: Plot, operation: PumpOperationView, eventType: PumpStep,
+                               evidence: { tankLevelPct?: number; deliveredMl?: number } = {}): Promise<CycleEnd> {
+  const moved = await api.irrigationStep({ farm: place.farm, plot: place.plot, operationId: operation.operationId, eventType, ...evidence });
+  if (moved.state !== "ok") return settle(place, operation.operationId, moved);
+  const now = moved.data.operation;
+  if (!now) return settle(place, operation.operationId, null);
+  return { kind: isOpen(now) ? "open" : "ended", operation: now, failure: null };
+}
+
+/** The same step on the practice plot, whose tank and result are fixtures. */
+export async function moveBench(operation: PumpOperationView, eventType: PumpStep): Promise<CycleEnd> {
   const amount = eventType === "confirm" ? practiceAmount(operation) : null;
   if (eventType === "confirm" && amount === null) return { kind: "open", operation, failure: null };
-  const moved = await api.irrigationStep({ ...BENCH, operationId: operation.operationId, eventType, tankLevelPct: 80,
-                                           ...(amount === null ? {} : { deliveredMl: amount }) });
-  if (moved.state !== "ok") return settle(operation.operationId, moved);
-  const now = moved.data.operation;
-  if (!now) return settle(operation.operationId, null);
-  return { kind: isOpen(now) ? "open" : "ended", operation: now, failure: null };
+  return movePump(BENCH, operation, eventType, { tankLevelPct: 80, ...(amount === null ? {} : { deliveredMl: amount }) });
+}
+
+/**
+ * Open one watering. The farm is read first, so a watering it still holds is shown instead of a
+ * second one being asked for; and a reply that was lost is answered by reading, never by asking again.
+ */
+export async function openPump(place: Plot, body: Record<string, unknown>, here: () => boolean = () => true): Promise<CycleEnd> {
+  const before = await readBench(place);
+  if (before.state !== "ok") return { kind: "unknown", failure: before };
+  if (before.data.last && isOpen(before.data.last)) return { kind: "open", operation: before.data.last, failure: null };
+  if (!here()) return { kind: "left" };
+
+  const created = await api.irrigationSimulate(body);
+  if (created.state !== "ok") {
+    if (!unsure(created)) return created.state === "unauthenticated" ? { kind: "unknown", failure: created } : { kind: "refused", failure: created };
+    const after = await readBench(place);
+    if (after.state !== "ok") return { kind: "unknown", failure: after };
+    const last = after.data.last;
+    if (!last || last.operationId === before.data.last?.operationId) return { kind: "refused", failure: created };
+    return { kind: isOpen(last) ? "open" : "ended", operation: last, failure: created };
+  }
+  return created.data.operation ? { kind: "open", operation: created.data.operation, failure: null, fresh: true } : settle(place, null, null);
 }
 
 /**
@@ -127,23 +159,10 @@ export async function moveBench(operation: PumpOperationView, eventType: "acknow
 export async function runCycle(moisturePct: number,
   on: { running?: (seconds: number) => void; stopped?: () => void; here?: () => boolean } = {}): Promise<CycleEnd> {
   const here = on.here ?? (() => true);
-  const before = await readBench();
-  if (before.state !== "ok") return { kind: "unknown", failure: before };
-  if (before.data.last && isOpen(before.data.last)) return { kind: "open", operation: before.data.last, failure: null };
-  if (!here()) return { kind: "left" };
-
-  const created = await api.irrigationSimulate(irrigationBody(moisturePct));
-  if (created.state !== "ok") {
-    if (!unsure(created)) return created.state === "unauthenticated" ? { kind: "unknown", failure: created } : { kind: "refused", failure: created };
-    const after = await readBench();
-    if (after.state !== "ok") return { kind: "unknown", failure: after };
-    const last = after.data.last;
-    if (!last || last.operationId === before.data.last?.operationId) return { kind: "refused", failure: created };
-    return { kind: isOpen(last) ? "open" : "ended", operation: last, failure: created };
-  }
-  if (!created.data.operation) return settle(null, null);
-
-  let operation = created.data.operation;
+  const opened = await openPump(BENCH, irrigationBody(moisturePct), here);
+  // A watering that was already open is not walked on: only a person moves it from here.
+  if (opened.kind !== "open" || opened.failure || !opened.fresh) return opened;
+  let operation = opened.operation;
   for (const step of ["acknowledge", "start", "stop", "confirm"] as const) {
     if (step === "stop") {
       // Stop a little before the farm's own limit, so the answer arrives inside it. A short

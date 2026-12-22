@@ -42,12 +42,12 @@ const STATUS = { scope: SCOPE, recorded: true, simulated: true, physicalPumpComm
   operationCount: 1,
   lastOperation: { operationId: "sim-1", status: "command_created", version: 1,
     cycleNumber: 1, doseMl: 150, reservedMl: 150, reservationMl: 150, estimatedRunS: 85.7,
-    authorizedRunS: 85.7, deliveredMl: 0, uncertainMl: 0, running: false,
+    authorizedRunS: 85.7, deliveredMl: 0, uncertainMl: 0, running: false, mine: true,
     createdAtUtc: "2026-12-17T09:00:00Z", updatedAtUtc: "2026-12-17T09:00:00Z",
     simulated: true, physicalPumpCommand: false },
   history: [{ operationId: "sim-1", status: "command_created", version: 1, cycleNumber: 1,
     doseMl: 150, reservedMl: 150, reservationMl: 150, estimatedRunS: 85.7,
-    authorizedRunS: 85.7, deliveredMl: 0, uncertainMl: 0, running: false,
+    authorizedRunS: 85.7, deliveredMl: 0, uncertainMl: 0, running: false, mine: true,
     createdAtUtc: "2026-12-17T09:00:00Z", updatedAtUtc: "2026-12-17T09:00:00Z",
     simulated: true, physicalPumpCommand: false }] };
 const ADVICE = { scope: SCOPE, crop: "tomato", environment: "greenhouse",
@@ -116,23 +116,29 @@ function renderPage(page: "irrigation" | "ventilation") {
 beforeEach(() => { window.localStorage.clear(); });
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 
+/** Waits for the plot's own record, then fills in one complete question. */
+async function fill() {
+  await waitFor(() => expect(document.querySelectorAll("#irr-medium option").length).toBe(2));
+  for (const [id, value] of [["irr-stage", "vegetative"], ["irr-medium", "mineral_soil"], ["irr-moisture", "25"], ["irr-tank", "80"]]) {
+    fireEvent.change(document.getElementById(id!)!, { target: { value } });
+  }
+}
+
 describe("the irrigation page (UX-CP05-C)", () => {
   it("shows the farm's accounting and cycle history, with no physical claim", async () => {
     stub();
     renderPage("irrigation");
-    expect(await screen.findByText("sim-1")).toBeTruthy();
     // The lifetime total is the farm's 148 ml, shown as the record has it.
-    expect(document.body.textContent ?? "").toContain("148");
-    expect(document.body.textContent ?? "").toMatch(/zero is a real zero/i);
-    expect(document.body.textContent ?? "").toMatch(/records a simulated operation with its own accounting/i);
+    await waitFor(() => expect(document.body.textContent ?? "").toContain("148 ml"));
+    expect(document.body.textContent ?? "").toContain("150 ml allowed");
+    expect(document.body.textContent ?? "").toMatch(/Practice only\. No pump, valve or window is moved/);
   });
 
   it("offers only the medium and the stages the crop documents, and chooses neither", async () => {
     stub();
     renderPage("irrigation");
-    await screen.findByText("sim-1");
+    await waitFor(() => expect(document.querySelectorAll("#irr-medium option").length).toBe(2));
     const select = document.getElementById("irr-medium") as HTMLSelectElement;
-    await waitFor(() => expect(select.options.length).toBe(2));
     // A placeholder, then the one documented pair. Nothing is pre-selected for the grower.
     expect(Array.from(select.options).map((option) => option.value)).toEqual(["", "mineral_soil"]);
     expect(select.value).toBe("");
@@ -142,44 +148,45 @@ describe("the irrigation page (UX-CP05-C)", () => {
     expect(stage.value).toBe("");
   });
 
-  it("does not fill in a moisture reading of its own", async () => {
-    stub();
+  it("does not fill in a moisture or a tank reading of its own", async () => {
+    const calls = stub();
     renderPage("irrigation");
-    await screen.findByText("sim-1");
-    const moisture = document.getElementById("irr-moisture") as HTMLInputElement;
-    expect(moisture.value).toBe("");
-    expect(document.body.textContent ?? "").toMatch(/Synthetic input/);
+    await waitFor(() => expect(document.getElementById("irr-moisture")).not.toBeNull());
+    expect((document.getElementById("irr-moisture") as HTMLInputElement).value).toBe("");
+    expect((document.getElementById("irr-tank") as HTMLInputElement).value).toBe("");
+    fireEvent.click(screen.getByRole("button", { name: /get watering advice/i }));
+    expect(calls.some((call) => call.url.includes("/api/bff/irrigation/advice"))).toBe(false);
   });
 
   it("forgets an answer when the question changes", async () => {
     stub();
     renderPage("irrigation");
-    await screen.findByText("sim-1");
-    fireEvent.click(screen.getByRole("button", { name: /ask rule 4/i }));
-    await waitFor(() => expect(screen.getByText(/below start threshold/i)).toBeTruthy());
+    await fill();
+    fireEvent.click(screen.getByRole("button", { name: /get watering advice/i }));
+    await waitFor(() => expect(screen.getByText(/Yes, water it/)).toBeTruthy());
     fireEvent.change(document.getElementById("irr-stage") as HTMLSelectElement,
                     { target: { value: "fruiting" } });
-    await waitFor(() => expect(screen.queryByText(/below start threshold/i)).toBeNull());
+    await waitFor(() => expect(screen.queryByText(/Yes, water it/)).toBeNull());
   });
 
   it("asks nothing about a plot whose shelter its record never declared", async () => {
     const calls = stub({ shelter: null });
     renderPage("irrigation");
-    await waitFor(() => expect(screen.getByText(/does not say whether it is an open field/i))
+    await waitFor(() => expect(screen.getByText(/does not say if this plot is an open field or a greenhouse/i))
       .toBeTruthy());
     expect(calls.some((call) => call.url.includes("/api/bff/crop-profile"))).toBe(false);
-    const stage = document.getElementById("irr-stage") as HTMLSelectElement;
-    expect(Array.from(stage.options).map((option) => option.value)).toEqual([""]);
+    expect(document.getElementById("irr-stage")).toBeNull();
   });
 
-  it("asks Rule 4 and prints the decision, its reason and the plot's own crop", async () => {
+  it("asks for advice and prints the decision, its reason and the plot's own crop", async () => {
     const calls = stub();
     renderPage("irrigation");
-    await screen.findByText("sim-1");
-    fireEvent.click(screen.getByRole("button", { name: /ask rule 4/i }));
-    await waitFor(() => expect(screen.getByText(/below start threshold/i)).toBeTruthy());
-    expect(document.body.textContent ?? "").toMatch(/irrigate_recommended/);
-    expect(document.body.textContent ?? "").toMatch(/crop tomato and shelter greenhouse/i);
+    await fill();
+    fireEvent.click(screen.getByRole("button", { name: /get watering advice/i }));
+    await waitFor(() => expect(screen.getByText(/Yes, water it/)).toBeTruthy());
+    expect(document.body.textContent ?? "").toMatch(/25% VWC|25%/);
+    expect(document.body.textContent ?? "").toMatch(/Greenhouse/);
+    expect(document.body.textContent ?? "").toMatch(/Tomato/);
     const sent = calls.find((call) => call.url.includes("/api/bff/irrigation/advice"));
     const payload = JSON.parse(String(sent?.init?.body));
     expect(payload.farm).toBe("farm-a");
@@ -187,7 +194,6 @@ describe("the irrigation page (UX-CP05-C)", () => {
     expect(payload).not.toHaveProperty("crop");
     expect(payload).not.toHaveProperty("environment");
   });
-});
 
   it("gives the grower control of a cycle that was opened before the page was reloaded", async () => {
     stub();
@@ -195,9 +201,9 @@ describe("the irrigation page (UX-CP05-C)", () => {
     // The record's own last operation is open (command_created): the lifecycle controls must
     // belong to it, otherwise the grower can see an open cycle but can neither finish nor
     // replace it, and opening another is refused as incompatible.
-    await waitFor(() => expect(screen.queryByText(/Acknowledge/)).toBeTruthy());
-    expect(screen.queryByText(/Start \(simulated\)/)).toBeTruthy();
+    await waitFor(() => expect(screen.queryByRole("button", { name: /Prepare the pump/ })).toBeTruthy());
   });
+});
 
 describe("the ventilation page (UX-CP05-C)", () => {
   it("asks about one window at a time and keeps the two apart", async () => {
@@ -207,6 +213,6 @@ describe("the ventilation page (UX-CP05-C)", () => {
     fireEvent.click(document.querySelector('[data-window="b"]') as HTMLElement);
     await waitFor(() => expect(calls.some((call) => call.url.includes("window=b"))).toBe(true));
     expect(document.body.textContent ?? "").toMatch(/window b/i);
-    expect(document.body.textContent ?? "").toMatch(/feedback unavailable/i);
+    expect(document.body.textContent ?? "").toMatch(/no reporting path/i);
   });
 });

@@ -1374,6 +1374,10 @@ export function createBff({
         manualOverride: state.manual_override ?? null,
         activeVentilationReasons: state.active_ventilation_reasons ?? null
       },
+      // The movement the farm still holds open for this one window, so a page that was closed can
+      // find it again. Past its deadline the farm's own reading says "expired".
+      activeOperation: requestedWindow && Array.isArray(state?.active_operations) && state.active_operations.length
+        ? { ...ventOperationView(state.active_operations.at(-1)), window: requestedWindow } : null,
       fault: fault === null ? null : {
         feedbackStatus: fault.feedback_status ?? null,
         feedbackFreshness: fault.feedback_freshness ?? null,

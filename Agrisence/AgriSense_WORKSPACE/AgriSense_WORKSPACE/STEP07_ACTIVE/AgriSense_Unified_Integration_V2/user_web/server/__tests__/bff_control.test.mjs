@@ -161,7 +161,9 @@ before(async () => {
     if (req.url.startsWith("/api/v1/vent-simulation/state")) {
       return json(res, 200, { state: { state: "uninitialized", reported_state: "unknown",
         position_trusted: false, initialization_confirmed: false,
-        active_ventilation_reasons: null }, fault_assessment: { feedback_status: "unavailable",
+        active_ventilation_reasons: null, active_operations: req.url.includes("window=a")
+          ? [{ operation_id: "vop-1", persisted_status: "acknowledged", status: "expired", version: 2,
+               desired_state: "open", created_at: "2026-12-17T09:00:00Z", due_timeout: true }] : [] }, fault_assessment: { feedback_status: "unavailable",
         feedback_freshness: "not_established", communication_status: "unavailable", issues: [] },
         assessed_at: "2026-12-17T09:00:00Z", simulated: true, physical_vent_command: false });
     }
@@ -401,6 +403,18 @@ describe("the two windows (UX-CP05-C)", () => {
     assert.equal(body.state.state, "uninitialized");
     assert.equal(body.fault.feedbackStatus, "unavailable");
     assert.match(calls.at(-1).url, /window=b/);
+    assert.equal(body.activeOperation, null);
+  });
+
+  it("hands back the movement a window still holds open, in the state the farm reads now", async () => {
+    const read = (query) => fetch(`${appOrigin}/api/bff/ventilation/status?farm=farm-a&plot=plot-1${query}`,
+      { headers: { cookie, Origin: appOrigin } }).then((response) => response.json());
+    const { activeOperation } = await read("&window=a");
+    assert.equal(activeOperation.operationId, "vop-1");
+    assert.equal(activeOperation.window, "a");
+    assert.equal(activeOperation.status, "expired");
+    // A read of the whole plot never says which window a movement belongs to, so it offers none.
+    assert.equal((await read("")).activeOperation, null);
   });
 
   it("refuses a window that is neither a nor b", async () => {

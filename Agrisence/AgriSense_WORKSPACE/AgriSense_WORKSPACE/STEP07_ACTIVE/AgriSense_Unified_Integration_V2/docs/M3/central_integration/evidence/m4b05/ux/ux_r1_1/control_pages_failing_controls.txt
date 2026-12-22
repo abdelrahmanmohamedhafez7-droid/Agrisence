@@ -1,0 +1,17 @@
+      Tests  14 failed | 1 passed (15)
+     × asks nothing about roof windows on an open field 48ms
+     × chooses no plot for an account whose place is every farm 124ms
+     × does not slide to another plot when the kept one is not listed 57ms
+     × drops the late record of a plot that was left 117ms
+     × finds an open practice movement after a reload, with its own next step 1012ms
+     × keeps an open watering on screen while the question changes 78ms
+     × offers no steps on a watering another account opened 1025ms
+     × offers only the step the record allows, and a way to cancel 32ms
+     × opens nothing before the farm advised it for these exact numbers 30ms
+     × prints no codes and no internal names (ar) 1044ms
+     × prints no codes and no internal names (en) 1044ms
+     × says a failed confirmation as failed, with the uncertain amount 1037ms
+     × says positions and trust in words (ar) 43ms
+     × says positions and trust in words (en) 46ms
+⎯⎯⎯⎯⎯⎯ Failed Tests 14 ⎯⎯⎯⎯⎯⎯⎯
+     ✓ reads the same watering back when a step gets no answer, and sends it once 35ms

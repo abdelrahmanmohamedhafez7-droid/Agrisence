@@ -50,6 +50,20 @@ function monthNames(locale: Locale, list: number[]): string {
 }
 
 const STARTS: [string, MessageKey][] = [
+  ["climate demand exists", "say.ventDemand"],
+  ["temperature_high_with_cooler_outdoor", "say.ventCooler"],
+  ["temperature_low_heat_loss", "say.ventKeepWarm"],
+  ["temperature/humidity demands cleared", "say.ventCleared"],
+  ["humidity demand present but", "say.ventNoDrier"],
+  ["humidity_ratio_outside_lower", "say.ventDrier"],
+  ["outdoor temperature evidence invalid", "say.ventNoOutside"],
+  ["outdoor humidity evidence invalid", "say.ventNoOutside"],
+  ["transition history missing", "say.ventNoHistory"],
+  ["an active simulated operation is in progress", "say.ventActive"],
+  ["reported state is", "say.ventPosition"],
+  ["Crop greenhouse thresholds are provisional", "say.ventRanges"],
+  ["PPFD time series is missing", "say.ventNoLight"],
+  ["CO2: reading is missing", "say.ventNoCo2"],
   ["All applicable criteria are within target ranges", "say.allWithin"],
   ["Criteria outside target range", "say.outside"],
   ["No usable criteria", "say.noCriteria"],
@@ -104,6 +118,16 @@ export function farmSays(t: Translate, locale: Locale, sentence: string): Said {
     }
   }
 
+  // Rule 3 on the air inside: "temp is high (33; target 16–22 °C)".
+  const air = /^(temp|rh) is (?:critical[ _])?(low|high) \((-?[\d.]+); target (-?[\d.]+)[–-](-?[\d.]+) (\S+)\)$/i.exec(sentence);
+  if (air) {
+    const [, field, direction, value, low, high, unit] = air as unknown as string[];
+    const name = t(field!.toLowerCase() === "temp" ? "field.air_temperature" : "field.air_humidity");
+    return known(t(direction === "low" ? "say.below" : "say.above", {
+      field: locale === "en" ? name.charAt(0).toUpperCase() + name.slice(1) : name,
+      value: piece(`${format(Number(value))} ${unit}`), target: piece(`${format(Number(low))}–${format(Number(high))} ${unit}`) }));
+  }
+
   const coverage = /^(\d+)\/(\d+) applicable criteria evaluated/.exec(sentence);
   if (coverage) return known(t("say.coverage", { done: format(Number(coverage[1])), all: format(Number(coverage[2])) }));
 
@@ -146,7 +170,7 @@ export function farmSays(t: Translate, locale: Locale, sentence: string): Said {
   }
   if (sentence.startsWith("Software-only simulation: provisional thresholds")) return known(t("say.waterPractice"));
 
-  const dwell = [...sentence.matchAll(/^(?:minimum [a-z ]+ not met \(elapsed [\d.]+s < \d+s\)(?:; )?)+$/g)].length
+  const dwell = [...sentence.matchAll(/^(?:(?:minimum )?[a-z -]+ not met \(elapsed [\d.]+s < \d+s\)(?:; )?)+$/g)].length
     ? [...sentence.matchAll(/elapsed ([\d.]+)s < (\d+)s/g)].sort((a, b) => Number(b[2]) - Number(a[2]))[0] : undefined;
   if (dwell) {
     return known(t("say.windowDwell", { passed: format(Math.floor(Number(dwell[1]))), limit: format(Number(dwell[2])) }));

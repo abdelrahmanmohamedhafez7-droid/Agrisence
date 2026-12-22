@@ -506,3 +506,14 @@ h1, h2, h3, h4 { font-weight: 600; text-wrap: balance; }
 }
 @media screen and (max-width: 900px) { .report-table { display: block; overflow-x: auto; } .report { overflow-wrap: anywhere; } }
 .next[hidden] { display: none; }
+
+/* ------------------------------------------------ irrigation and ventilation */
+.control-body { display: grid; gap: var(--space-5); }
+.control-body > .seg { justify-self: start; }
+.control-body .card { display: grid; gap: var(--space-4); align-content: start; }
+.control-body .card > *, .control-body .card .grid > * { margin: 0; min-inline-size: 0; }
+.control-body .hint, .control-body .card-sub { color: var(--text-muted); font-size: var(--text-sm); }
+.control-body details[open] { display: grid; gap: var(--space-3); }
+.control-body details .field { margin-block-start: var(--space-3); }
+.control-body .verdict .field { max-inline-size: 26rem; }
+.place-facts { margin: 0; padding-block: var(--space-3); border-block: 1px solid var(--border); }

@@ -80,7 +80,7 @@ export function LanguageToggle() {
  * names no farm, so the selector is part of the shell rather than a page filter: a page
  * without a scope cannot honestly ask for anything.
  */
-function ScopeSelector() {
+export function ScopeSelector() {
   const { t } = useI18n();
   const { memberships, scope, selectScope, session } = useSession();
   const route = useRoute();

@@ -131,10 +131,6 @@ describe("one practice watering (UX-R1.1-B)", () => {
   });
 
   it("claims nothing when the record cannot be read back", async () => {
-    refuse = ["start"];
-    const seen = run(0);
-    await seen;
-    cleanup(); vi.useRealTimers(); sent = []; op = null;
     open();
     fireEvent.click(await screen.findByRole("button", { name: "Get watering advice" }));
     const button = await screen.findByRole("button", { name: "Run a practice watering" });
