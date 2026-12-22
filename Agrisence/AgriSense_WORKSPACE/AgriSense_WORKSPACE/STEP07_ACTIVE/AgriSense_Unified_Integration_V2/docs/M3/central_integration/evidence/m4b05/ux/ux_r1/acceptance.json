@@ -1,0 +1,1235 @@
+{
+ "groups": {
+  "welcome": {
+   "at": "2026-12-22T21:43:02.303Z",
+   "passed": 12,
+   "total": 12,
+   "rows": [
+    {
+     "name": "welcome en light desktop: main action in view, no overflow, no writes",
+     "pass": true,
+     "detail": {
+      "overflow": 0,
+      "dir": "ltr",
+      "lang": "en",
+      "raw": []
+     }
+    },
+    {
+     "name": "welcome ar light phone: main action in view, no overflow, no writes",
+     "pass": true,
+     "detail": {
+      "overflow": 0,
+      "dir": "rtl",
+      "lang": "ar",
+      "raw": []
+     }
+    },
+    {
+     "name": "welcome ar dark desktop: main action in view, no overflow, no writes",
+     "pass": true,
+     "detail": {
+      "overflow": 0,
+      "dir": "rtl",
+      "lang": "ar",
+      "raw": []
+     }
+    },
+    {
+     "name": "welcome en dark phone: main action in view, no overflow, no writes",
+     "pass": true,
+     "detail": {
+      "overflow": 0,
+      "dir": "ltr",
+      "lang": "en",
+      "raw": []
+     }
+    },
+    {
+     "name": "a wrong password is explained in plain words",
+     "pass": true,
+     "detail": "That account name and password do not match. Check them and try again."
+    },
+    {
+     "name": "a bookmark opened before sign-in is returned to",
+     "pass": true
+    },
+    {
+     "name": "refresh keeps the session and the page",
+     "pass": true
+    },
+    {
+     "name": "sign-out ends the session at the server",
+     "pass": true,
+     "detail": 401
+    },
+    {
+     "name": "browser back after sign-out shows no farm data",
+     "pass": true
+    },
+    {
+     "name": "a returning reader meets the sign-in form directly",
+     "pass": true
+    },
+    {
+     "name": "the simulation entry goes through sign-in, then to the simulation",
+     "pass": true
+    },
+    {
+     "name": "no console problem",
+     "pass": true,
+     "detail": []
+    }
+   ]
+  },
+  "today": {
+   "at": "2026-12-22T22:03:09.828Z",
+   "passed": 17,
+   "total": 17,
+   "rows": [
+    {
+     "name": "today readings en light desktop: next action in view, no overflow, no raw words, no writes",
+     "pass": true,
+     "detail": {
+      "overflow": 0,
+      "dir": "ltr",
+      "lang": "en",
+      "raw": []
+     }
+    },
+    {
+     "name": "today readings ar light phone: next action in view, no overflow, no raw words, no writes",
+     "pass": true,
+     "detail": {
+      "overflow": 0,
+      "dir": "rtl",
+      "lang": "ar",
+      "raw": []
+     }
+    },
+    {
+     "name": "today readings ar dark desktop: next action in view, no overflow, no raw words, no writes",
+     "pass": true,
+     "detail": {
+      "overflow": 0,
+      "dir": "rtl",
+      "lang": "ar",
+      "raw": []
+     }
+    },
+    {
+     "name": "today none en light desktop: next action in view, no overflow, no raw words, no writes",
+     "pass": true,
+     "detail": {
+      "overflow": 0,
+      "dir": "ltr",
+      "lang": "en",
+      "raw": []
+     }
+    },
+    {
+     "name": "today readings en dark tablet: next action in view, no overflow, no raw words, no writes",
+     "pass": true,
+     "detail": {
+      "overflow": 0,
+      "dir": "ltr",
+      "lang": "en",
+      "raw": []
+     }
+    },
+    {
+     "name": "chart 6 h: the table under it has rows when the farm has readings",
+     "pass": true,
+     "detail": {
+      "farm": 39,
+      "table": 39
+     }
+    },
+    {
+     "name": "chart 6 h: drawn at its own size, not stretched",
+     "pass": true,
+     "detail": {
+      "unit": 1063,
+      "width": 1063,
+      "height": 260
+     }
+    },
+    {
+     "name": "chart 24 h: the table under it has rows when the farm has readings",
+     "pass": true,
+     "detail": {
+      "farm": 255,
+      "table": 255
+     }
+    },
+    {
+     "name": "chart 24 h: drawn at its own size, not stretched",
+     "pass": true,
+     "detail": {
+      "unit": 1063,
+      "width": 1063,
+      "height": 260
+     }
+    },
+    {
+     "name": "chart 72 h: the table under it has rows when the farm has readings",
+     "pass": true,
+     "detail": {
+      "farm": 355,
+      "table": 355
+     }
+    },
+    {
+     "name": "chart 72 h: drawn at its own size, not stretched",
+     "pass": true,
+     "detail": {
+      "unit": 1063,
+      "width": 1063,
+      "height": 260
+     }
+    },
+    {
+     "name": "chart 168 h: the table under it has rows when the farm has readings",
+     "pass": true,
+     "detail": {
+      "farm": 355,
+      "table": 355
+     }
+    },
+    {
+     "name": "chart 168 h: drawn at its own size, not stretched",
+     "pass": true,
+     "detail": {
+      "unit": 1063,
+      "width": 1063,
+      "height": 260
+     }
+    },
+    {
+     "name": "changing the place changes every card, and a late reply for the old place is dropped",
+     "pass": true,
+     "detail": "Open block · North field"
+    },
+    {
+     "name": "no console problem",
+     "pass": true,
+     "detail": []
+    },
+    {
+     "name": "an empty plot is not given another plot's reading time",
+     "pass": true
+    },
+    {
+     "name": "a grower of one plot meets that plot and no other",
+     "pass": true,
+     "detail": {
+      "http": [
+       "503 /capture-requests"
+      ]
+     }
+    }
+   ]
+  },
+  "guide": {
+   "at": "2026-12-22T22:03:46.989Z",
+   "passed": 10,
+   "total": 10,
+   "rows": [
+    {
+     "name": "both choices are in view",
+     "pass": true
+    },
+    {
+     "name": "open_field / recommend_crop: the farm answered this question, in words",
+     "pass": true,
+     "detail": {
+      "heading": "These crops suit the readings you gave",
+      "lang": "en",
+      "size": "desktop",
+      "look": {
+       "overflow": 0,
+       "dir": "ltr",
+       "lang": "en",
+       "raw": []
+      },
+      "http": [],
+      "console": []
+     }
+    },
+    {
+     "name": "changing the question removes the old answer and keeps the soil",
+     "pass": true
+    },
+    {
+     "name": "a value out of range is explained beside its field and not sent",
+     "pass": true
+    },
+    {
+     "name": "the report of that plot carries the answer",
+     "pass": true,
+     "detail": {
+      "overflow": 0,
+      "dir": "ltr",
+      "lang": "en",
+      "raw": []
+     }
+    },
+    {
+     "name": "open_field / plant_selected_crop: the farm answered this question, in words",
+     "pass": true,
+     "detail": {
+      "heading": "خيار: مناسب للقراءات التي أدخلتها",
+      "lang": "ar",
+      "size": "phone",
+      "look": {
+       "overflow": 0,
+       "dir": "rtl",
+       "lang": "ar",
+       "raw": []
+      },
+      "http": [],
+      "console": []
+     }
+    },
+    {
+     "name": "open_field / monitor_existing_crop: the farm answered this question, in words",
+     "pass": true,
+     "detail": {
+      "heading": "A leaf photo is needed to finish this check",
+      "lang": "en",
+      "size": "tablet",
+      "look": {
+       "overflow": 0,
+       "dir": "ltr",
+       "lang": "en",
+       "raw": []
+      },
+      "http": [],
+      "console": []
+     }
+    },
+    {
+     "name": "greenhouse / recommend_crop: the farm answered this question, in words",
+     "pass": true,
+     "detail": {
+      "heading": "هذه المحاصيل تناسب القراءات التي أدخلتها",
+      "lang": "ar",
+      "size": "desktop",
+      "look": {
+       "overflow": 0,
+       "dir": "rtl",
+       "lang": "ar",
+       "raw": []
+      },
+      "http": [],
+      "console": []
+     }
+    },
+    {
+     "name": "greenhouse / plant_selected_crop: the farm answered this question, in words",
+     "pass": true,
+     "detail": {
+      "heading": "Cucumber suits the readings you gave",
+      "lang": "en",
+      "size": "phone",
+      "look": {
+       "overflow": 0,
+       "dir": "ltr",
+       "lang": "en",
+       "raw": []
+      },
+      "http": [],
+      "console": []
+     }
+    },
+    {
+     "name": "greenhouse / monitor_existing_crop: the farm answered this question, in words",
+     "pass": true,
+     "detail": {
+      "heading": "تلزم صورة ورقة لإكمال هذا الفحص",
+      "lang": "ar",
+      "size": "tablet",
+      "look": {
+       "overflow": 0,
+       "dir": "rtl",
+       "lang": "ar",
+       "raw": []
+      },
+      "http": [],
+      "console": []
+     }
+    }
+   ]
+  },
+  "simulation": {
+   "at": "2026-12-22T22:06:37.432Z",
+   "passed": 16,
+   "total": 16,
+   "rows": [
+    {
+     "name": "an account with no farm is led to farm setup",
+     "pass": true,
+     "detail": "Set up your first farm\n\nThis account has no farm or plot yet. Name the farm, add one plot, and choose what grows there.\n\nSet up a farm\n\nIf you cannot create a farm, ask the farm owner to add you to one."
+    },
+    {
+     "name": "nothing is written before the setup is agreed to",
+     "pass": true
+    },
+    {
+     "name": "setup writes only to the practice farm",
+     "pass": true,
+     "detail": [
+      "/farms/synthetic-lab",
+      "/farms/synthetic-lab/plots/bench-1",
+      "/memberships",
+      "/crop-sessions",
+      "/ventilation/initialize",
+      "/ventilation/initialize"
+     ]
+    },
+    {
+     "name": "examples and the keyboard-driven slider send nothing",
+     "pass": true
+    },
+    {
+     "name": "dry and moist soil each get the farm's own answer to the value on screen",
+     "pass": true,
+     "detail": {
+      "dry": "Yes, water it",
+      "wet": "No, it has enough water",
+      "asked": [
+       22,
+       42
+      ]
+     }
+    },
+    {
+     "name": "advice alone starts no watering",
+     "pass": true
+    },
+    {
+     "name": "a new value clears the old advice",
+     "pass": true
+    },
+    {
+     "name": "a value out of bounds stays as typed and is not sent",
+     "pass": true
+    },
+    {
+     "name": "the full run sends one soil value to both the soil check and the water check",
+     "pass": true
+    },
+    {
+     "name": "the full run reports each step in words",
+     "pass": true,
+     "detail": {
+      "raw": [],
+      "log": "Set up the practice plot\nThe farm confirms the farm, plot and crop · Windows recorded as closed: A · B\nAnswered\nSoil check\nThe farm checked every soil reading\nAnswered\nClimate check\nReadings in the last 24 hours: 0\nWaiting for six greenhouse readings\nWindow advice\nThe climate check needs six readings in a row, so ventilation was not assessed.\nWaiting for the greenhouse's reading history\nWater advice and practice watering\nRecorded today: 150 ml. Not confirmed: 0 ml.\nconfirmed\nWindow A\nThe farm did not move the window: The window has to stay in place longer first. The farm waits 300 seconds between movements, and 95 have passed.\nBlocked\nWindow B\nThe farm did not move the window: The window has to stay in place longer first. The farm waits 300 seconds between movements, and 95 have passed.\nBlocked\nLeaf photo\nNo photo is recorded for the practice plot\nNot reached\nAlerts\nNo alert is active for the practice plot. The farm raises one only when it has recorded evidence.\nAnswered"
+     }
+    },
+    {
+     "name": "the windows in the picture stay closed while the farm records them closed",
+     "pass": true,
+     "detail": "Practice pump is off.\nWindow A: closed. Window B: closed."
+    },
+    {
+     "name": "no console problem",
+     "pass": true,
+     "detail": {
+      "console": [],
+      "http": []
+     }
+    },
+    {
+     "name": "simulation ar light phone: main action in view, no overflow, no writes",
+     "pass": true,
+     "detail": {
+      "overflow": 0,
+      "dir": "rtl",
+      "lang": "ar",
+      "raw": []
+     }
+    },
+    {
+     "name": "simulation ar dark desktop: main action in view, no overflow, no writes",
+     "pass": true,
+     "detail": {
+      "overflow": 0,
+      "dir": "rtl",
+      "lang": "ar",
+      "raw": []
+     }
+    },
+    {
+     "name": "simulation en dark tablet: main action in view, no overflow, no writes",
+     "pass": true,
+     "detail": {
+      "overflow": 0,
+      "dir": "ltr",
+      "lang": "en",
+      "raw": []
+     }
+    },
+    {
+     "name": "an account that may not set up the practice plot is told so, in words",
+     "pass": true,
+     "detail": {
+      "text": "Simulation\nPractice plot. Nothing real moves.\n\nDoes this soil need water?\n\nPick an example, change the number if you like, then ask the farm.\n\nDry soil\n22%\nMoist soil\n42%\nWater in the soil\n%VWC\n\nChoose from 0 to 100. This is not a real measurement.\n\nSet up the practice plot first\n\nThis adds three things to your account: a practice farm, one greenhouse plot, and a tomato season. It also records the plot's two windows as closed. Your own farms do not change.\n\nSet it up\nSoil bed: 22%\nPractice pump is off.\nWindow A: not set up. Window B: not set up.\n\nThe soil in the picture shows the number you typed. The pump and windows show what the farm has recorded for the practice plot.\n\nNot permitted for your account\n\nyou may not change this farm\n\nTry again\n1 of 5 checks passed\nThe practice farm is on your account\nNo\nThe practice plot is recorded\nNo\nYou are allowed to use the practice plot\nNo\nA tomato season is active there\nNo\nYour own farms did not change\nYes\nThe practice farm is not set up yet\nThe practice plot is not set up yet\nNo crop season is active on the practice plot\nYour account does not have the practice plot yet\nFull practice run",
+      "http": [
+       "403 /farms/synthetic-lab"
+      ]
+     }
+    }
+   ]
+  },
+  "fallback": {
+   "at": "2026-12-22T22:07:17.154Z",
+   "passed": 9,
+   "total": 9,
+   "rows": [
+    {
+     "name": "/login without WebGL: the still picture stands in and the page works",
+     "pass": true,
+     "detail": {
+      "scene": "still",
+      "stillReason": "unsupported",
+      "image": 1040,
+      "note": "This browser cannot show the 3D view, so a picture is shown instead."
+     }
+    },
+    {
+     "name": "/login without WebGL: the 3D code is not downloaded",
+     "pass": true
+    },
+    {
+     "name": "/simulation without WebGL: the still picture stands in and the page works",
+     "pass": true,
+     "detail": {
+      "scene": "still",
+      "stillReason": "unsupported",
+      "image": 960,
+      "note": "This browser cannot show the 3D view, so a picture is shown instead."
+     }
+    },
+    {
+     "name": "/simulation without WebGL: the 3D code is not downloaded",
+     "pass": true
+    },
+    {
+     "name": "reduced motion keeps the still picture",
+     "pass": true
+    },
+    {
+     "name": "a lost graphics context falls back to the still picture",
+     "pass": true,
+     "detail": "lost"
+    },
+    {
+     "name": "when the farm does not answer, the page says so and claims nothing is fine",
+     "pass": true,
+     "detail": "House 1\n\nNorth field · Greenhouse\nGrowing Tomato\n\nAge unknown\nThis part of the service is not available\n\nThe service answered that it cannot serve this screen. It is not an empty result and nothing has been guessed in its place.\n\nTry again\nWater today\nSimulation\n\nThis could not be read just now.\n\nOpen irrigation\nRoof windows\nSimulation\nWindow A\nThis could not be read just now.\nWindow B\nThis could not be read just now.\n\nEach window has its own record.\n\nOpen ventilation\nAlerts\n\nNo open alerts were found for this place.\n\nSee the alerts\nLeaf photos\n\nPhoto requests are not available here, so this page cannot tell whether one is waiting.\n\nOpen camera"
+    },
+    {
+     "name": "a session that ends on a loading page is said plainly, gives no advice and offers sign-in",
+     "pass": true,
+     "detail": {
+      "text": "Simulation\nPractice plot. Nothing real moves.\n\nDoes this soil need water?\n\nPick an example, change the number if you like, then ask the farm.\n\nDry soil\n22%\nMoist soil\n42%\nWater in the soil\n%VWC\n\nChoose from 0 to 100. This is not a real measurement.\n\nGet watering advice\nSoil bed: 22%\nPractice pump is off.\nWindow A: not set up. Window B: not set up.\n\nThe soil in the picture shows the number you typed. The pump and windows show what the farm has recorded for the practice plot.\n\nYour session ended. Sign in again to continue.\n\nSign in\nPractice plot is ready\nFull practice run"
+     }
+    },
+    {
+     "name": "a session that ends on a ready page is said plainly, gives no advice and offers sign-in",
+     "pass": true,
+     "detail": {
+      "text": "Simulation\nPractice plot. Nothing real moves.\n\nDoes this soil need water?\n\nPick an example, change the number if you like, then ask the farm.\n\nDry soil\n22%\nMoist soil\n42%\nWater in the soil\n%VWC\n\nChoose from 0 to 100. This is not a real measurement.\n\nGet watering advice\nYour session ended. Sign in again to continue.\n\nSign in\nSoil bed: 22%\nPractice pump is off.\nWindow A: closed. Window B: closed.\n\nThe soil in the picture shows the number you typed. The pump and windows show what the farm has recorded for the practice plot.\n\nPractice plot is ready\nFull practice run"
+     }
+    }
+   ]
+  },
+  "keyboard": {
+   "at": "2026-12-22T21:49:06.789Z",
+   "passed": 6,
+   "total": 6,
+   "rows": [
+    {
+     "name": "the main action is reachable by keyboard and each stop shows focus",
+     "pass": true,
+     "detail": [
+      {
+       "text": "EN",
+       "id": "",
+       "ring": true
+      },
+      {
+       "text": "ع",
+       "id": "",
+       "ring": true
+      },
+      {
+       "text": "Light",
+       "id": "",
+       "ring": true
+      },
+      {
+       "text": "Dark",
+       "id": "",
+       "ring": true
+      },
+      {
+       "text": "System",
+       "id": "",
+       "ring": true
+      },
+      {
+       "text": "Get started",
+       "id": "",
+       "ring": true
+      }
+     ]
+    },
+    {
+     "name": "focus moves to the first field",
+     "pass": true
+    },
+    {
+     "name": "sign-in works from the keyboard alone",
+     "pass": true
+    },
+    {
+     "name": "the More sheet opens and closes by keyboard and holds the other pages",
+     "pass": true,
+     "detail": 6
+    },
+    {
+     "name": "the soil-bed control moves focus to the soil number",
+     "pass": true
+    },
+    {
+     "name": "touch targets on the phone are at least 40 px high",
+     "pass": true,
+     "detail": []
+    }
+   ]
+  },
+  "matrix": {
+   "at": "2026-12-22T21:51:27.845Z",
+   "passed": 12,
+   "total": 12,
+   "rows": [
+    {
+     "name": "en light desktop: ten pages, no overflow, no console problem, no writes; no raw words on the rewritten ones",
+     "pass": true,
+     "detail": {
+      "bad": [],
+      "openForLaterStages": [
+       {
+        "to": "/irrigation",
+        "raw": [
+         "farm-a",
+         "plot-1",
+         "plot-2",
+         "synthetic-lab",
+         "bench-1",
+         "software_only_simulation",
+         "provisional_unverified_not_for_production",
+         "peat_perlite",
+         "mineral_soil"
+        ]
+       },
+       {
+        "to": "/ventilation",
+        "raw": [
+         "farm-a",
+         "plot-1",
+         "plot-2",
+         "synthetic-lab",
+         "bench-1",
+         "not_established"
+        ]
+       },
+       {
+        "to": "/settings",
+        "raw": [
+         "farm-a",
+         "plot-1",
+         "synthetic-lab",
+         "bench-1"
+        ]
+       }
+      ],
+      "writes": []
+     }
+    },
+    {
+     "name": "en light tablet: ten pages, no overflow, no console problem, no writes; no raw words on the rewritten ones",
+     "pass": true,
+     "detail": {
+      "bad": [],
+      "openForLaterStages": [
+       {
+        "to": "/irrigation",
+        "raw": [
+         "farm-a",
+         "plot-1",
+         "plot-2",
+         "synthetic-lab",
+         "bench-1",
+         "software_only_simulation",
+         "provisional_unverified_not_for_production",
+         "peat_perlite",
+         "mineral_soil"
+        ]
+       },
+       {
+        "to": "/ventilation",
+        "raw": [
+         "farm-a",
+         "plot-1",
+         "plot-2",
+         "synthetic-lab",
+         "bench-1",
+         "not_established"
+        ]
+       },
+       {
+        "to": "/settings",
+        "raw": [
+         "farm-a",
+         "plot-1",
+         "synthetic-lab",
+         "bench-1"
+        ]
+       }
+      ],
+      "writes": []
+     }
+    },
+    {
+     "name": "en light phone: ten pages, no overflow, no console problem, no writes; no raw words on the rewritten ones",
+     "pass": true,
+     "detail": {
+      "bad": [],
+      "openForLaterStages": [
+       {
+        "to": "/irrigation",
+        "raw": [
+         "farm-a",
+         "plot-1",
+         "plot-2",
+         "synthetic-lab",
+         "bench-1",
+         "software_only_simulation",
+         "provisional_unverified_not_for_production",
+         "peat_perlite",
+         "mineral_soil"
+        ]
+       },
+       {
+        "to": "/ventilation",
+        "raw": [
+         "farm-a",
+         "plot-1",
+         "plot-2",
+         "synthetic-lab",
+         "bench-1",
+         "not_established"
+        ]
+       },
+       {
+        "to": "/settings",
+        "raw": [
+         "farm-a",
+         "plot-1",
+         "synthetic-lab",
+         "bench-1"
+        ]
+       }
+      ],
+      "writes": []
+     }
+    },
+    {
+     "name": "en dark desktop: ten pages, no overflow, no console problem, no writes; no raw words on the rewritten ones",
+     "pass": true,
+     "detail": {
+      "bad": [],
+      "openForLaterStages": [
+       {
+        "to": "/irrigation",
+        "raw": [
+         "farm-a",
+         "plot-1",
+         "plot-2",
+         "synthetic-lab",
+         "bench-1",
+         "software_only_simulation",
+         "provisional_unverified_not_for_production",
+         "peat_perlite",
+         "mineral_soil"
+        ]
+       },
+       {
+        "to": "/ventilation",
+        "raw": [
+         "farm-a",
+         "plot-1",
+         "plot-2",
+         "synthetic-lab",
+         "bench-1",
+         "not_established"
+        ]
+       },
+       {
+        "to": "/settings",
+        "raw": [
+         "farm-a",
+         "plot-1",
+         "synthetic-lab",
+         "bench-1"
+        ]
+       }
+      ],
+      "writes": []
+     }
+    },
+    {
+     "name": "en dark tablet: ten pages, no overflow, no console problem, no writes; no raw words on the rewritten ones",
+     "pass": true,
+     "detail": {
+      "bad": [],
+      "openForLaterStages": [
+       {
+        "to": "/irrigation",
+        "raw": [
+         "farm-a",
+         "plot-1",
+         "plot-2",
+         "synthetic-lab",
+         "bench-1",
+         "software_only_simulation",
+         "provisional_unverified_not_for_production",
+         "peat_perlite",
+         "mineral_soil"
+        ]
+       },
+       {
+        "to": "/ventilation",
+        "raw": [
+         "farm-a",
+         "plot-1",
+         "plot-2",
+         "synthetic-lab",
+         "bench-1",
+         "not_established"
+        ]
+       },
+       {
+        "to": "/settings",
+        "raw": [
+         "farm-a",
+         "plot-1",
+         "synthetic-lab",
+         "bench-1"
+        ]
+       }
+      ],
+      "writes": []
+     }
+    },
+    {
+     "name": "en dark phone: ten pages, no overflow, no console problem, no writes; no raw words on the rewritten ones",
+     "pass": true,
+     "detail": {
+      "bad": [],
+      "openForLaterStages": [
+       {
+        "to": "/irrigation",
+        "raw": [
+         "farm-a",
+         "plot-1",
+         "plot-2",
+         "synthetic-lab",
+         "bench-1",
+         "software_only_simulation",
+         "provisional_unverified_not_for_production",
+         "peat_perlite",
+         "mineral_soil"
+        ]
+       },
+       {
+        "to": "/ventilation",
+        "raw": [
+         "farm-a",
+         "plot-1",
+         "plot-2",
+         "synthetic-lab",
+         "bench-1",
+         "not_established"
+        ]
+       },
+       {
+        "to": "/settings",
+        "raw": [
+         "farm-a",
+         "plot-1",
+         "synthetic-lab",
+         "bench-1"
+        ]
+       }
+      ],
+      "writes": []
+     }
+    },
+    {
+     "name": "ar light desktop: ten pages, no overflow, no console problem, no writes; no raw words on the rewritten ones",
+     "pass": true,
+     "detail": {
+      "bad": [],
+      "openForLaterStages": [
+       {
+        "to": "/irrigation",
+        "raw": [
+         "farm-a",
+         "plot-1",
+         "plot-2",
+         "synthetic-lab",
+         "bench-1",
+         "software_only_simulation",
+         "provisional_unverified_not_for_production",
+         "peat_perlite",
+         "mineral_soil"
+        ]
+       },
+       {
+        "to": "/ventilation",
+        "raw": [
+         "farm-a",
+         "plot-1",
+         "plot-2",
+         "synthetic-lab",
+         "bench-1",
+         "not_established"
+        ]
+       },
+       {
+        "to": "/settings",
+        "raw": [
+         "farm-a",
+         "plot-1",
+         "synthetic-lab",
+         "bench-1"
+        ]
+       }
+      ],
+      "writes": []
+     }
+    },
+    {
+     "name": "ar light tablet: ten pages, no overflow, no console problem, no writes; no raw words on the rewritten ones",
+     "pass": true,
+     "detail": {
+      "bad": [],
+      "openForLaterStages": [
+       {
+        "to": "/irrigation",
+        "raw": [
+         "farm-a",
+         "plot-1",
+         "plot-2",
+         "synthetic-lab",
+         "bench-1",
+         "software_only_simulation",
+         "provisional_unverified_not_for_production",
+         "peat_perlite",
+         "mineral_soil"
+        ]
+       },
+       {
+        "to": "/ventilation",
+        "raw": [
+         "farm-a",
+         "plot-1",
+         "plot-2",
+         "synthetic-lab",
+         "bench-1",
+         "not_established"
+        ]
+       },
+       {
+        "to": "/settings",
+        "raw": [
+         "farm-a",
+         "plot-1",
+         "synthetic-lab",
+         "bench-1"
+        ]
+       }
+      ],
+      "writes": []
+     }
+    },
+    {
+     "name": "ar light phone: ten pages, no overflow, no console problem, no writes; no raw words on the rewritten ones",
+     "pass": true,
+     "detail": {
+      "bad": [],
+      "openForLaterStages": [
+       {
+        "to": "/irrigation",
+        "raw": [
+         "farm-a",
+         "plot-1",
+         "plot-2",
+         "synthetic-lab",
+         "bench-1",
+         "software_only_simulation",
+         "provisional_unverified_not_for_production",
+         "peat_perlite",
+         "mineral_soil"
+        ]
+       },
+       {
+        "to": "/ventilation",
+        "raw": [
+         "farm-a",
+         "plot-1",
+         "plot-2",
+         "synthetic-lab",
+         "bench-1",
+         "not_established"
+        ]
+       },
+       {
+        "to": "/settings",
+        "raw": [
+         "farm-a",
+         "plot-1",
+         "synthetic-lab",
+         "bench-1"
+        ]
+       }
+      ],
+      "writes": []
+     }
+    },
+    {
+     "name": "ar dark desktop: ten pages, no overflow, no console problem, no writes; no raw words on the rewritten ones",
+     "pass": true,
+     "detail": {
+      "bad": [],
+      "openForLaterStages": [
+       {
+        "to": "/irrigation",
+        "raw": [
+         "farm-a",
+         "plot-1",
+         "plot-2",
+         "synthetic-lab",
+         "bench-1",
+         "software_only_simulation",
+         "provisional_unverified_not_for_production",
+         "peat_perlite",
+         "mineral_soil"
+        ]
+       },
+       {
+        "to": "/ventilation",
+        "raw": [
+         "farm-a",
+         "plot-1",
+         "plot-2",
+         "synthetic-lab",
+         "bench-1",
+         "not_established"
+        ]
+       },
+       {
+        "to": "/settings",
+        "raw": [
+         "farm-a",
+         "plot-1",
+         "synthetic-lab",
+         "bench-1"
+        ]
+       }
+      ],
+      "writes": []
+     }
+    },
+    {
+     "name": "ar dark tablet: ten pages, no overflow, no console problem, no writes; no raw words on the rewritten ones",
+     "pass": true,
+     "detail": {
+      "bad": [],
+      "openForLaterStages": [
+       {
+        "to": "/irrigation",
+        "raw": [
+         "farm-a",
+         "plot-1",
+         "plot-2",
+         "synthetic-lab",
+         "bench-1",
+         "software_only_simulation",
+         "provisional_unverified_not_for_production",
+         "peat_perlite",
+         "mineral_soil"
+        ]
+       },
+       {
+        "to": "/ventilation",
+        "raw": [
+         "farm-a",
+         "plot-1",
+         "plot-2",
+         "synthetic-lab",
+         "bench-1",
+         "not_established"
+        ]
+       },
+       {
+        "to": "/settings",
+        "raw": [
+         "farm-a",
+         "plot-1",
+         "synthetic-lab",
+         "bench-1"
+        ]
+       }
+      ],
+      "writes": []
+     }
+    },
+    {
+     "name": "ar dark phone: ten pages, no overflow, no console problem, no writes; no raw words on the rewritten ones",
+     "pass": true,
+     "detail": {
+      "bad": [],
+      "openForLaterStages": [
+       {
+        "to": "/irrigation",
+        "raw": [
+         "farm-a",
+         "plot-1",
+         "plot-2",
+         "synthetic-lab",
+         "bench-1",
+         "software_only_simulation",
+         "provisional_unverified_not_for_production",
+         "peat_perlite",
+         "mineral_soil"
+        ]
+       },
+       {
+        "to": "/ventilation",
+        "raw": [
+         "farm-a",
+         "plot-1",
+         "plot-2",
+         "synthetic-lab",
+         "bench-1",
+         "not_established"
+        ]
+       },
+       {
+        "to": "/settings",
+        "raw": [
+         "farm-a",
+         "plot-1",
+         "synthetic-lab",
+         "bench-1"
+        ]
+       }
+      ],
+      "writes": []
+     }
+    }
+   ]
+  },
+  "rendering": {
+   "at": "2026-12-22T22:09:45.084Z",
+   "passed": 5,
+   "total": 5,
+   "rows": [
+    {
+     "name": "the 3D code arrives after the page is usable",
+     "pass": true,
+     "detail": [
+      {
+       "file": "index-DS_VUGYK.js",
+       "transferred": 542019,
+       "atMs": 9
+      },
+      {
+       "file": "index-x4qcZU2R.css",
+       "transferred": 52426,
+       "atMs": 10
+      },
+      {
+       "file": "readex-pro-latin-wght-normal--ekFhJJC.woff2",
+       "transferred": 31728,
+       "atMs": 56
+      },
+      {
+       "file": "bench-day-CqtYh4MP.webp",
+       "transferred": 85066,
+       "atMs": 124
+      },
+      {
+       "file": "readex-pro-arabic-wght-normal-DiwT_uOQ.woff2",
+       "transferred": 23164,
+       "atMs": 134
+      },
+      {
+       "file": "FarmScene-DuIoS_kT.js",
+       "transferred": 597963,
+       "atMs": 428
+      }
+     ]
+    },
+    {
+     "name": "frame timing recorded (software rendering, not a claim about a real GPU)",
+     "pass": true,
+     "detail": {
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "frames": "44",
+      "frameMs": "135.3",
+      "frameWorstMs": "1901.6",
+      "pixelRatio": "1"
+     }
+    },
+    {
+     "name": "moving between the two scenes eight times does not pile up memory or canvases",
+     "pass": true,
+     "detail": {
+      "firstMb": 10.6,
+      "lastMb": 10.6
+     }
+    },
+    {
+     "name": "scrolling over the picture scrolls the page",
+     "pass": true
+    },
+    {
+     "name": "no graphics warning",
+     "pass": true,
+     "detail": []
+    }
+   ]
+  }
+ },
+ "browser": "Chromium 158.0.8127.0, headless, SwiftShader software WebGL",
+ "viewports": {
+  "desktop": [
+   1366,
+   768
+  ],
+  "tablet": [
+   820,
+   1180
+  ],
+  "phone": [
+   390,
+   844
+  ]
+ }
+}
