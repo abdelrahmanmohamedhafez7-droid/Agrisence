@@ -1,4 +1,6 @@
-import { useId } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { useI18n } from "../i18n/I18nProvider";
+import { INTL_LOCALE } from "../i18n/catalogue";
 
 /**
  * A time-series chart drawn from accepted readings only.
@@ -9,15 +11,12 @@ import { useId } from "react";
  *    not joined: the line breaks, and the break is labelled. Joining them would draw a
  *    measurement the farm never made.
  * 2. **The axis is the data's own axis.** The window is the one that was asked for and the
- *    domain echoes; there is no padding, no smoothing and no projected endpoint.
- * 3. **The chart is not the only way to read it.** A `<table>` of the same points is
- *    available to a screen reader, and the figure carries a text summary of the range,
- *    the count and the gap.
+ *    domain echoes; there is no smoothing and no projected endpoint.
+ * 3. **The chart is not the only way to read it.** Every point is reachable with a labelled
+ *    slider (keyboard, touch or mouse) and in a table, and the range is written as a sentence.
  *
- * Motion is limited to a one-off stroke draw and is disabled under
- * `prefers-reduced-motion`.
+ * Time runs left to right in both languages, as an axis; the slider follows the same way.
  */
-
 export type ChartPoint = { t: number; v: number | null };
 
 export type ChartProps = {
@@ -29,154 +28,238 @@ export type ChartProps = {
   label: string;
   /** Expected spacing between readings, in milliseconds — the break threshold. */
   cadenceMs: number | null;
+  /** The place's own timezone; the reader's is used, and named, when the farm has none. */
+  timeZone?: string | null;
   tone?: "air" | "humidity" | "light" | "co2" | "outdoor";
   height?: number;
-  /** Words the interface already owns; the component never invents a sentence. */
-  messages: {
-    empty: string;
-    summary: string;
-    gap: string;
-    tableCaption: string;
-    time: string;
-    value: string;
-  };
+  emptyText: string;
 };
 
-const WIDTH = 720;
-const PAD = { top: 14, right: 12, bottom: 22, left: 44 };
+const PAD = { top: 18, right: 18, bottom: 30, left: 52 };
 
-function formatValue(value: number, unit: string): string {
-  const rounded = Math.abs(value) >= 100 ? Math.round(value) : Math.round(value * 10) / 10;
-  return unit ? `${rounded} ${unit}` : String(rounded);
+export function useDuration(): (seconds: number | null) => string {
+  const { t, formatNumber } = useI18n();
+  return (seconds) => {
+    if (seconds === null) return "—";
+    if (seconds < 120) return t("dur.seconds", { count: formatNumber(Math.round(seconds)) });
+    if (seconds < 7200) return t("dur.minutes", { count: formatNumber(Math.round(seconds / 60)) });
+    if (seconds < 172800) return t("dur.hours", { count: formatNumber(Math.round(seconds / 3600)) });
+    return t("dur.days", { count: formatNumber(Math.round(seconds / 86400)) });
+  };
 }
 
-export function Chart({ points, start, end, unit, label, cadenceMs, tone = "air",
-                        height = 180, messages }: ChartProps) {
+/** A zone the browser knows, or its own: a misspelt record must not blank the chart. */
+export function usableZone(zone: string | null | undefined): string {
+  const own = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  if (!zone) return own;
+  try { new Intl.DateTimeFormat("en", { timeZone: zone }); return zone; } catch { return own; }
+}
+
+/** Round steps an eye can count, never a stretched or padded claim about the data. */
+function ticks(min: number, max: number): number[] {
+  const raw = (max - min) / 3;
+  const power = 10 ** Math.floor(Math.log10(raw));
+  const step = [1, 2, 2.5, 5, 10].map((m) => m * power).find((value) => value >= raw) ?? raw;
+  const out: number[] = [];
+  for (let value = Math.floor(min / step) * step; value < max + step * 0.999; value += step) {
+    out.push(Number(value.toFixed(6)));
+  }
+  return out;
+}
+
+export function Chart({ points, start, end, unit, label, cadenceMs, timeZone, tone = "air",
+                        height = 260, emptyText }: ChartProps) {
+  const { t, locale, formatNumber } = useI18n();
+  const duration = useDuration();
   const titleId = useId();
   const descId = useId();
+  const sliderId = useId();
+  const box = useRef<HTMLDivElement | null>(null);
+  const [width, setWidth] = useState(720);
+  const [picked, setPicked] = useState<number | null>(null);
+  const [tableOpen, setTableOpen] = useState(false);
 
-  const usable = points.filter((point) => point.t >= start && point.t <= end);
-  const present = usable.filter((point): point is { t: number; v: number } =>
-    point.v !== null && Number.isFinite(point.v));
+  const present = useMemo(() => points.filter((point): point is { t: number; v: number } =>
+    point.t >= start && point.t <= end && point.v !== null && Number.isFinite(point.v)),
+  [points, start, end]);
 
-  if (present.length === 0) {
-    return (
-      <p className="chart-empty" role="note">{messages.empty}</p>
-    );
-  }
+  useEffect(() => { setPicked(null); }, [label, start]);
+
+  // Drawn at the size it is shown, so its text is never stretched.
+  useEffect(() => {
+    const node = box.current;
+    if (!node || typeof ResizeObserver === "undefined") return undefined;
+    const observer = new ResizeObserver(() => {
+      if (node.clientWidth > 0) setWidth(node.clientWidth);
+    });
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [present.length === 0]);
+
+  const zone = usableZone(timeZone);
+  const days = end - start > 26 * 3_600_000;
+  const clock = useMemo(() => new Intl.DateTimeFormat(INTL_LOCALE[locale],
+    { hour: "2-digit", minute: "2-digit", timeZone: zone }), [locale, zone]);
+  const calendar = useMemo(() => new Intl.DateTimeFormat(INTL_LOCALE[locale],
+    { day: "numeric", month: "short", timeZone: zone }), [locale, zone]);
+  const full = (time: number) =>
+    `${calendar.format(time)}${locale === "ar" ? "،" : ","} ${clock.format(time)}`;
+
+  if (present.length === 0) return <p className="chart-empty" role="note">{emptyText}</p>;
+
+  const say = (value: number) => `${formatNumber(value, {
+    maximumFractionDigits: Math.abs(value) >= 100 ? 0 : 1 })}${unit ? ` ${unit}` : ""}`;
 
   const values = present.map((point) => point.v);
-  let min = Math.min(...values);
-  let max = Math.max(...values);
-  if (min === max) {
-    // A flat line is a fact, not a reason to divide by zero. Give it a visible band.
-    const span = Math.max(Math.abs(min) * 0.02, 0.5);
-    min -= span;
-    max += span;
-  }
+  const low = Math.min(...values);
+  const high = Math.max(...values);
+  // A flat line is a fact, not a reason to divide by zero. Give it a visible band.
+  const spread = high === low ? Math.max(Math.abs(low) * 0.02, 0.5) : 0;
+  const scale = ticks(low - spread, high + spread);
+  const min = scale[0]!;
+  const max = scale[scale.length - 1]!;
 
   const spanMs = Math.max(end - start, 1);
-  const innerW = WIDTH - PAD.left - PAD.right;
+  const innerW = Math.max(width - PAD.left - PAD.right, 40);
   const innerH = height - PAD.top - PAD.bottom;
-  const x = (t: number) => PAD.left + ((t - start) / spanMs) * innerW;
-  const y = (v: number) => PAD.top + innerH - ((v - min) / (max - min)) * innerH;
+  const x = (time: number) => PAD.left + ((time - start) / spanMs) * innerW;
+  const y = (value: number) => PAD.top + innerH - ((value - min) / (max - min)) * innerH;
 
-  // Break the path where the farm went quiet: a break threshold is the cadence the domain
+  // Break the path where the farm went quiet: the threshold is the cadence the domain
   // reported, doubled, and nothing else.
   const breakAt = cadenceMs === null ? null : cadenceMs * 2;
   const segments: { t: number; v: number }[][] = [];
+  const gaps: { from: number; to: number }[] = [];
   let current: { t: number; v: number }[] = [];
-  let gaps: { from: number; to: number; seconds: number }[] = [];
   for (const point of present) {
-    const previous = current.length ? current[current.length - 1] : null;
+    const previous = current[current.length - 1];
     if (previous && breakAt !== null && point.t - previous.t > breakAt) {
-      if (current.length > 1) segments.push(current);
-      else if (current.length === 1) segments.push(current);
-      gaps.push({ from: previous.t, to: point.t,
-                  seconds: Math.round((point.t - previous.t) / 1000) });
+      segments.push(current);
+      gaps.push({ from: previous.t, to: point.t });
       current = [];
     }
     current.push(point);
   }
   if (current.length) segments.push(current);
+  const longest = gaps.reduce((worst, gap) => Math.max(worst, gap.to - gap.from), 0);
 
-  const largestGap = gaps.reduce((worst, gap) => (gap.seconds > worst ? gap.seconds : worst), 0);
-  const summary = messages.summary
-    .replace("{min}", formatValue(Math.min(...values), unit))
-    .replace("{max}", formatValue(Math.max(...values), unit))
-    .replace("{count}", String(present.length))
-    .replace("{gap}", largestGap ? messages.gap.replace("{seconds}", String(largestGap)) : "");
+  const line = (segment: { t: number; v: number }[]) => segment
+    .map((point, index) => `${index ? "L" : "M"}${x(point.t).toFixed(1)},${y(point.v).toFixed(1)}`)
+    .join("");
+  const area = (segment: { t: number; v: number }[]) => `${line(segment)}L${
+    x(segment[segment.length - 1]!.t).toFixed(1)},${PAD.top + innerH}L${
+    x(segment[0]!.t).toFixed(1)},${PAD.top + innerH}Z`;
 
-  const showDots = present.length <= 96;
-  const pathFor = (segment: { t: number; v: number }[]) => segment
-    .map((point, index) => `${index === 0 ? "M" : "L"}${x(point.t).toFixed(1)},${y(point.v).toFixed(1)}`)
-    .join(" ");
+  // Over several days a tick is a whole day, so no date is written twice.
+  const wholeDays = Math.round(spanMs / 86_400_000);
+  const columns = days
+    ? (innerW / wholeDays > 58 ? wholeDays : Math.max(1, Math.floor(wholeDays / 2)))
+    : Math.max(2, Math.min(6, Math.floor(innerW / 110)));
+  const times = Array.from({ length: columns + 1 }, (_, index) => start + (spanMs * index) / columns);
+
+  const index = Math.min(picked ?? present.length - 1, present.length - 1);
+  const shown = present[index]!;
+  const nearest = (clientX: number) => {
+    const area = box.current?.getBoundingClientRect();
+    if (!area) return;
+    const at = start + ((clientX - area.left - PAD.left) / innerW) * spanMs;
+    let best = 0;
+    for (let i = 1; i < present.length; i += 1) {
+      if (Math.abs(present[i]!.t - at) < Math.abs(present[best]!.t - at)) best = i;
+    }
+    setPicked(best);
+  };
+
+  const sentence = [
+    t("chart.range", { min: say(low), max: say(high), count: formatNumber(present.length) }),
+    gaps.length ? t("chart.gaps", { count: formatNumber(gaps.length),
+                                    duration: duration(longest / 1000) }) : "",
+    t("chart.times", { zone: zone.replace(/_/g, " ") })
+  ].filter(Boolean).join(" ");
 
   return (
     <figure className="chart" data-tone={tone}>
-      <svg viewBox={`0 0 ${WIDTH} ${height}`} role="img" aria-labelledby={`${titleId} ${descId}`}
-           preserveAspectRatio="none" className="chart-svg">
-        <title id={titleId}>{label}</title>
-        <desc id={descId}>{summary}</desc>
+      <p className="chart-read">
+        <strong><bdi>{say(shown.v)}</bdi></strong> <span>{full(shown.t)}</span>
+      </p>
+      <div ref={box} className="chart-box" dir="ltr">
+        <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} role="img"
+             aria-labelledby={`${titleId} ${descId}`} className="chart-svg"
+             onPointerMove={(event) => nearest(event.clientX)}
+             onPointerDown={(event) => nearest(event.clientX)}>
+          <title id={titleId}>{label}</title>
+          <desc id={descId}>{sentence}</desc>
 
-        {[0, 0.5, 1].map((fraction) => {
-          const value = min + (max - min) * (1 - fraction);
-          const lineY = PAD.top + innerH * fraction;
-          return (
-            <g key={fraction}>
-              <line className="chart-grid" x1={PAD.left} x2={WIDTH - PAD.right}
-                    y1={lineY} y2={lineY} />
-              <text className="chart-tick" x={PAD.left - 6} y={lineY + 4} textAnchor="end">
-                {formatValue(value, "")}
+          {scale.map((value) => (
+            <g key={value}>
+              <line className="chart-grid" x1={PAD.left} x2={width - PAD.right} y1={y(value)} y2={y(value)} />
+              <text className="chart-tick" x={PAD.left - 10} y={y(value) + 4} textAnchor="end">
+                {formatNumber(value, { maximumFractionDigits: 1 })}
               </text>
             </g>
-          );
-        })}
+          ))}
 
-        {gaps.map((gap, index) => (
-          <g key={`gap-${index}`}>
-            <rect className="chart-gap" x={x(gap.from)} y={PAD.top}
-                  width={Math.max(x(gap.to) - x(gap.from), 1)} height={innerH} />
-          </g>
-        ))}
+          {gaps.map((gap) => {
+            const wide = x(gap.to) - x(gap.from);
+            return (
+              <g key={gap.from}>
+                <rect className="chart-gap" x={x(gap.from)} y={PAD.top} width={Math.max(wide, 1)} height={innerH} />
+                {wide > 90 ? (
+                  <text className="chart-tick" x={x(gap.from) + wide / 2} y={PAD.top + 16} textAnchor="middle">
+                    {t("chart.gapLabel")}
+                  </text>
+                ) : null}
+              </g>
+            );
+          })}
 
-        {segments.map((segment, index) => (
-          <path key={`segment-${index}`} className="chart-line"
-                d={pathFor(segment)} fill="none" strokeWidth="2" />
-        ))}
+          {segments.map((segment) => (
+            <g key={segment[0]!.t}>
+              {segment.length > 1 ? <path className="chart-area" d={area(segment)} /> : null}
+              {segment.length > 1 ? <path className="chart-line" d={line(segment)} />
+                : <circle className="chart-lone" cx={x(segment[0]!.t)} cy={y(segment[0]!.v)} r="3" />}
+            </g>
+          ))}
 
-        {showDots ? present.map((point) => (
-          <circle key={`${point.t}`} className="chart-dot" cx={x(point.t)} cy={y(point.v)} r="2.5" />
-        )) : null}
+          <line className="chart-cursor" x1={x(shown.t)} x2={x(shown.t)} y1={PAD.top} y2={PAD.top + innerH} />
+          <circle className="chart-dot" cx={x(shown.t)} cy={y(shown.v)} r="6" />
 
-        <text className="chart-tick" x={PAD.left} y={height - 6} textAnchor="start">
-          {new Date(start).toISOString().slice(11, 16)}
-        </text>
-        <text className="chart-tick" x={WIDTH - PAD.right} y={height - 6} textAnchor="end">
-          {new Date(end).toISOString().slice(11, 16)}
-        </text>
-      </svg>
+          {times.map((time, position) => (
+            <text key={time} className="chart-tick" x={x(time)} y={height - 8}
+                  textAnchor={position === 0 ? "start" : position === columns ? "end" : "middle"}>
+              {days ? calendar.format(time) : clock.format(time)}
+            </text>
+          ))}
+        </svg>
+      </div>
 
-      <figcaption className="chart-foot">
-        <span>{summary}</span>
-        <details className="chart-table">
-          <summary>{messages.tableCaption}</summary>
-          <table>
-            <caption className="visually-hidden">{label}</caption>
-            <thead>
-              <tr><th scope="col">{messages.time}</th><th scope="col">{messages.value}</th></tr>
-            </thead>
-            <tbody>
-              {present.slice(-60).map((point) => (
-                <tr key={point.t}>
-                  <td>{new Date(point.t).toISOString().slice(11, 19)}</td>
-                  <td>{formatValue(point.v, unit)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </details>
-      </figcaption>
+      <label className="sr-only" htmlFor={sliderId}>{t("chart.move")}</label>
+      <input id={sliderId} className="range range--chart" type="range" dir="ltr" min={0}
+             max={present.length - 1} step={1} value={index}
+             aria-valuetext={`${say(shown.v)}, ${full(shown.t)}`}
+             style={{ marginInlineStart: PAD.left - 11, inlineSize: `calc(100% - ${PAD.left + PAD.right - 22}px)` }}
+             onChange={(event) => setPicked(Number(event.target.value))} />
+
+      <figcaption className="chart-foot">{sentence}</figcaption>
+      <details className="chart-table" onToggle={(event) => setTableOpen(event.currentTarget.open)}>
+        <summary>{t("chart.showTable")}</summary>
+        {tableOpen ? (
+          <div className="chart-scroll" tabIndex={0} role="region"
+               aria-label={t("chart.table", { label, count: formatNumber(present.length) })}>
+            <table>
+              <caption>{t("chart.table", { label, count: formatNumber(present.length) })}</caption>
+              <thead>
+                <tr><th scope="col">{t("dash.chart.time")}</th><th scope="col">{t("dash.chart.value")}</th></tr>
+              </thead>
+              <tbody>
+                {[...present].reverse().map((point) => (
+                  <tr key={point.t}><td>{full(point.t)}</td><td><bdi>{say(point.v)}</bdi></td></tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ) : null}
+      </details>
     </figure>
   );
 }

@@ -26,6 +26,9 @@ export type Result<T> = { state: "ok"; data: T } | Failure;
 
 const BFF = "/api/bff";
 
+/** The most rows the farm returns for one history read. */
+const OBSERVATION_PAGE = 2000;
+
 function detailOf(body: unknown): string {
   if (typeof body === "string") return body;
   if (body && typeof body === "object") {
@@ -309,10 +312,41 @@ export const api = {
       `/alerts/${encodeURIComponent(alertId)}/resolve`,
       { method: "POST", body: JSON.stringify(version === null ? {} : { version }) }),
 
-  observations: (scope: { farm: string; plot: string }, hours: number) => {
-    const params = new URLSearchParams({ farm: scope.farm, plot: scope.plot,
-                                         hours: String(hours) });
-    return call<import("./contract").ObservationHistoryView>(`/observations?${params}`);
+  /**
+   * The whole window, not its first page.
+   *
+   * The farm answers oldest-first and stops at its row limit, so a week from a farm that
+   * reports every five minutes would end days ago and its last row would look like "now".
+   * The remaining rows are asked for from the last instant received, through the same route.
+   */
+  observations: async (scope: { farm: string; plot: string }, hours: number):
+    Promise<Result<import("./contract").ObservationHistoryView>> => {
+    type View = import("./contract").ObservationHistoryView;
+    const place = { farm: scope.farm, plot: scope.plot };
+    const read = (extra: Record<string, string>) =>
+      call<View>(`/observations?${new URLSearchParams({ ...place, ...extra })}`);
+    const first = await read({ hours: String(hours), limit: String(OBSERVATION_PAGE) });
+    if (first.state !== "ok") return first;
+    let view = first.data;
+    let page = view;
+    for (let round = 0; round < 3; round += 1) {
+      const last = page.points?.[page.points.length - 1];
+      const end = view.window?.endUtc;
+      if (!last || !end || page.points.length < OBSERVATION_PAGE) break;
+      const next = await read({ start: last.observedAtUtc, end, limit: String(OBSERVATION_PAGE) });
+      // A week that could only be read in part is not shown as a week.
+      if (next.state !== "ok") return next;
+      page = next.data;
+      const known = new Set(view.points.map((point) => point.observationId));
+      const points = [...view.points,
+                      ...page.points.filter((point) => !known.has(point.observationId))];
+      if (points.length === view.points.length) break;
+      view = { ...view, points, count: points.length,
+               irregular: view.irregular || page.irregular,
+               largestGapSeconds: Math.max(view.largestGapSeconds ?? 0, page.largestGapSeconds ?? 0)
+                 || null };
+    }
+    return { state: "ok", data: view };
   },
   irrigationStatus: (scope: { farm: string; plot: string }) => {
     const params = new URLSearchParams({ farm: scope.farm, plot: scope.plot });

@@ -215,10 +215,13 @@ describe("the dashboard reads accepted history and nothing else", () => {
     expect(screen.getByText(/reports no soil probe/)).toBeTruthy();
   });
 
-  it("shows the ventilation state word the domain used", async () => {
+  it("says the ventilation state the domain reported, in words, for each window", async () => {
     stubBff();
     renderDashboard();
-    await waitFor(() => expect(screen.getAllByText("uninitialized").length).toBeGreaterThan(0));
-    expect(screen.getByText("unknown")).toBeTruthy();
+    // The token `uninitialized` is the farm's; the reader gets its meaning, and the page never
+    // turns an unestablished position into "closed".
+    await waitFor(() => expect(screen.getAllByText("not established").length).toBeGreaterThan(0));
+    expect(screen.queryByText("uninitialized")).toBeNull();
+    expect(screen.queryByText("closed")).toBeNull();
   });
 });
