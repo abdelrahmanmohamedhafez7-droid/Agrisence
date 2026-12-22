@@ -14,6 +14,10 @@
  *
  * Nothing here commands a device: the pump and both windows run in the software-only
  * simulation lane, and every answer carries that flag.
+ *
+ * UX-R1: one question leads the page (does this soil need water?), on two examples a reader can
+ * change. Setting the bench up is asked for in words before anything is written, and the full
+ * bench run is kept whole behind a disclosure; it never starts by itself.
  */
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api } from "../api/client";
@@ -22,24 +26,17 @@ import type { AlertView, FarmRecordView, ObservationHistoryView } from "../api/c
 import { useI18n } from "../i18n/I18nProvider";
 import { useSession } from "../state/Session";
 import { statusLabel } from "../i18n/status";
-import { Button, Card, FailurePanel, PageHead, Pill, StatePanel } from "../components/ui";
+import { farmSays, fieldName } from "../i18n/farmWords";
+import { cropName } from "../i18n/crops";
+import { windowPosition } from "../state/windowPosition";
+import { BENCH, BENCH_FARM, BENCH_PLOT, irrigationBody, moistureOf, runCycle, soilBlock } from "../state/bench";
+import { SoilSample, startExamples } from "../components/SoilSample";
+import type { ExampleId, Examples, VentPicture } from "../components/SoilSample";
+import { Button, Card, FailurePanel, Icons, Pill, StatePanel } from "../components/ui";
 
-const BENCH_FARM = "synthetic-lab";
-const BENCH_PLOT = "bench-1";
-const BENCH = { farm: BENCH_FARM, plot: BENCH_PLOT };
 const BENCH_FARM_LABEL = "Synthetic bench (not a real farm)";
 const BENCH_PLOT_LABEL = "Bench plot";
 const BENCH_CROP = "tomato";
-/**
- * The bench's own declared limits. They are this bench's numbers, not the farm's policy.
- *
- * A bench is exercised repeatedly, so its allowance is sized for a demonstration day while
- * staying finite: the farm still enforces it, the accounting still accumulates across runs,
- * and a bench that has spent its allowance is refused with the farm's own sentence.
- */
-const BENCH_LIMITS = { maxDailyMl: 5000, maxCycleMl: 1000, maxRunS: 300, flowMlPerMin: 105 };
-/** The dose this bench authorises, and the dose it then records as delivered. */
-const BENCH_DOSE_ML = 150;
 
 type Step = {
   id: string;
@@ -64,15 +61,9 @@ const BLANK_CHECK: BenchCheck = {
   seasonPresent: false, operationalUntouched: true, problems: []
 };
 
-function nowStamp(): string { return new Date().toISOString(); }
+const NO_VENT: VentPicture = { state: null, trusted: false };
 
-function soilBlock(): Record<string, unknown> {
-  return {
-    timestamp: nowStamp(),
-    measurements: { ph: 6.4, ec: 1150, soil_moisture: 42, soil_temperature: 21,
-                    nitrogen: 45, phosphorus: 30, potassium: 180 }
-  };
-}
+function nowStamp(): string { return new Date().toISOString(); }
 
 /** The greenhouse structure the bench declares — the farm's own vocabulary, nothing invented. */
 function benchCharacteristics(): Record<string, string | number | boolean> {
@@ -95,13 +86,23 @@ function revisionsOf(farms: FarmRecordView[]): Record<string, number> {
 }
 
 export function SimulationPage() {
-  const { t, formatNumber, formatDateTime } = useI18n();
+  const { t, locale, formatNumber, formatDateTime } = useI18n();
   const { session, refresh } = useSession();
   const [steps, setSteps] = useState<Step[]>([]);
   const [check, setCheck] = useState<BenchCheck>(BLANK_CHECK);
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState<Failure | null>(null);
-  const [moisturePct, setMoisturePct] = useState(42);
+  /** The two soils a reader can change. Nothing here is sent until it is asked for. */
+  const [examples, setExamples] = useState<Examples>(startExamples);
+  const [current, setCurrent] = useState<ExampleId>("dry");
+  const moisture = moistureOf(examples[current].text);
+  const [checked, setChecked] = useState(false);
+  /** The setup question, opened again from the full run once the bench already exists. */
+  const [setupAgain, setSetupAgain] = useState(false);
+  const [vents, setVents] = useState<{ a: VentPicture; b: VentPicture }>({ a: NO_VENT, b: NO_VENT });
+  /** The farm's own sentence in the reader's language when the notebook knows it. */
+  const say = useCallback((text: string | null | undefined) =>
+    text ? farmSays(t, locale, text).text : null, [locale, t]);
   const [observations, setObservations] = useState<ObservationHistoryView | null>(null);
   const [alerts, setAlerts] = useState<AlertView[]>([]);
   const [analysis, setAnalysis] = useState<{
@@ -126,7 +127,7 @@ export function SimulationPage() {
     const problems: string[] = [];
     if (farmsResult.state !== "ok") {
       setFailure(farmsResult);
-      return { ...BLANK_CHECK, problems: ["the farm's farm list could not be read"] };
+      return { ...BLANK_CHECK, problems: [t("lab.check.noFarm")] };
     }
     const farms = farmsResult.data.farms;
     const bench = farms.find((farm) => farm.farm === BENCH_FARM) ?? null;
@@ -165,7 +166,7 @@ export function SimulationPage() {
         return !now || (now.revision ?? 0) !== revision;
       })
       .map(([farm]) => farm);
-    if (moved.length) problems.push(t("lab.check.operational", { farms: moved.join(", ") }));
+    if (moved.length) problems.push(t("lab.check.operational", { farms: moved.map((id) => farms.find((row) => row.farm === id)?.label ?? id).join(", ") }));
 
     const result: BenchCheck = {
       verified: problems.length === 0,
@@ -180,13 +181,23 @@ export function SimulationPage() {
     return result;
   }, [session?.memberships, t]);
 
+  /** The windows the farm has on record for the bench. A read only: it moves nothing. */
+  const readVents = useCallback(async () => {
+    const [a, b] = await Promise.all((["a", "b"] as const).map((id) => api.ventilationStatus(BENCH, id)));
+    const picture = (result: typeof a): VentPicture => result?.state === "ok" && result.data.state
+      ? { state: windowPosition(result.data.state), trusted: result.data.state.positionTrusted === true } : NO_VENT;
+    setVents({ a: picture(a), b: picture(b) });
+  }, []);
+
   const load = useCallback(async () => {
     const farmsResult = await api.farms();
-    if (farmsResult.state !== "ok") { setFailure(farmsResult); return; }
+    if (farmsResult.state !== "ok") { setFailure(farmsResult); setChecked(true); return; }
     operational.current = revisionsOf(farmsResult.data.farms);
-    await verify(operational.current);
     setFailure(null);
-  }, [verify]);
+    const result = await verify(operational.current);
+    setChecked(true);
+    if (result.verified) await readVents();
+  }, [readVents, verify]);
 
   useEffect(() => { void load(); }, [load]);
 
@@ -294,11 +305,11 @@ export function SimulationPage() {
     return result;
   }, []);
 
-  const runSoil = async () => {
+  const runSoil = async (moisturePct: number) => {
     push({ id: "soil", label: t("lab.step.soil"), state: "running", status: null, detail: null });
     const result = await api.evaluateJourney({
       environment: "greenhouse", scenario: "monitor_existing_crop", crop: BENCH_CROP,
-      stage: "vegetative", farm: BENCH_FARM, plot: BENCH_PLOT, soil: soilBlock(),
+      stage: "vegetative", farm: BENCH_FARM, plot: BENCH_PLOT, soil: soilBlock(moisturePct),
       weather: { air_temperature_c: 24, timestamp: nowStamp() }
     });
     if (result.state !== "ok") {
@@ -311,13 +322,13 @@ export function SimulationPage() {
     const rule2 = result.data.rules.find((rule) => rule.rule === "rule2_crop_suitability");
     push({ id: "soil", label: t("lab.step.soil"), state: "ok", status: rule1?.status ?? null,
            detail: rule1?.missing.length
-             ? t("lab.step.soil.missing", { fields: rule1.missing.join(" · ") })
+             ? t("lab.step.soil.missing", { fields: rule1.missing.map((id) => fieldName(t, id)).join(" · ") })
              : t("lab.step.soil.complete") });
     if (rule2) {
       push({ id: "crops", label: t("lab.step.crops"), state: "ok", status: rule2.status,
              detail: result.data.recommendations.length
                ? t("lab.step.crops.list", { crops: result.data.recommendations
-                   .map((entry) => `${entry.name ?? entry.crop} (${formatNumber(entry.score ?? 0)})`)
+                   .map((entry) => `${cropName(locale, entry.crop, entry.name ?? entry.crop)} (${formatNumber(entry.score ?? 0)})`)
                    .join(" · ") })
                : t("lab.step.crops.none") });
     }
@@ -340,84 +351,43 @@ export function SimulationPage() {
     const climate = result.data.climate;
     push({ id: "climate", label: t("lab.step.climate"), state: "ok",
            status: climate?.status ?? null,
-           detail: climate?.reason ?? (history.state === "ok"
+           detail: say(climate?.reason) ?? (history.state === "ok"
              ? t("lab.step.climate.history", { count: formatNumber(history.data.count) })
              : null) });
     const vent = result.data.ventilation;
     if (vent) {
       push({ id: "rule3", label: t("lab.step.rule3"), state: "ok",
-             status: vent.rule3Status ?? vent.status, detail: vent.reason });
+             status: vent.rule3Status ?? vent.status, detail: say(vent.reason) });
     }
   };
 
-  const runIrrigation = async () => {
-    push({ id: "water", label: t("lab.step.water"), state: "running", status: null, detail: null });
-    const body = {
-      farm: BENCH_FARM, plot: BENCH_PLOT, stage: "vegetative", medium: "mineral_soil",
-      moistureMethod: "capacitive_calibrated", moisturePct, doseMl: BENCH_DOSE_ML,
-      tankLevelPct: 80,
-      ...BENCH_LIMITS
-    };
-    const advice = await api.irrigationAdvice(body);
+  const runIrrigation = async (moisturePct: number) => {
+    const label = t("lab.step.water");
+    push({ id: "water", label, state: "running", status: null, detail: null });
+    const advice = await api.irrigationAdvice(irrigationBody(moisturePct));
     if (advice.state !== "ok") {
       setFailure(advice);
-      push({ id: "water", label: t("lab.step.water"), state: "refused", status: null,
-             detail: t("lab.step.refused.water") });
+      push({ id: "water", label, state: "refused", status: null, detail: t("lab.step.refused.water") });
       return;
     }
     const decision = advice.data.rule4.decision;
-    push({ id: "water", label: t("lab.step.water"), state: "ok", status: decision,
-           detail: advice.data.rule4.reasons[0] ?? null });
+    push({ id: "water", label, state: "ok", status: decision,
+           detail: say(advice.data.rule4.reasons[0]) });
     if (decision !== "irrigate_recommended") return;
 
-    const created = await api.irrigationSimulate(body);
-    if (created.state !== "ok") {
-      setFailure(created);
-      push({ id: "water", label: t("lab.step.water"), state: "refused", status: decision,
-             detail: t("lab.step.water.refusedCycle") });
+    const end = await runCycle(moisturePct, {
+      running: (seconds) => push({ id: "water", label, state: "running", status: decision,
+        detail: t("lab.step.water.running", { seconds: formatNumber(seconds) }) })
+    });
+    if (!end.ok) {
+      if (end.failure) setFailure(end.failure);
+      const why = end.failure && "detail" in end.failure ? end.failure.detail : null;
+      push({ id: "water", label, state: "refused", status: decision,
+             detail: end.stage === "open" ? t("lab.step.water.refusedCycle")
+               : why ? t("lab.step.water.stopWhy", { reason: why }) : t("lab.step.water.stop") });
       return;
     }
-    if (!created.data.operation) {
-      push({ id: "water", label: t("lab.step.water"), state: "refused", status: decision,
-             detail: t("lab.step.water.refusedCycle") });
-      return;
-    }
-    let operation = created.data.operation;
-    const walk: { eventType: string; extra?: Record<string, unknown> }[] = [
-      { eventType: "acknowledge" }, { eventType: "start" }, { eventType: "stop" },
-      // The grower records the delivery; the bench records the dose it authorised, and the
-      // farm decides whether that is a delivery or an uncertainty.
-      { eventType: "confirm", extra: { deliveredMl: BENCH_DOSE_ML } }
-    ];
-    // A cycle's delivery is judged against the run it was authorised for: the farm computes
-    // `authorizedRunS` from the dose and the flow, fails the operation the moment that runtime
-    // is exceeded, and treats a run of no duration as a delivery it cannot vouch for. So the
-    // simulated run lasts just short of the authorised runtime, and the dose is what is
-    // recorded as delivered.
-    const authorizedS = operation.authorizedRunS ?? operation.estimatedRunS
-      ?? (BENCH_DOSE_ML / BENCH_LIMITS.flowMlPerMin) * 60;
-    const runMs = Math.max(5_000, Math.round(authorizedS * 0.95 * 1000));
-    for (const next of walk) {
-      if (next.eventType === "stop") {
-        push({ id: "water", label: t("lab.step.water"), state: "running", status: decision,
-               detail: t("lab.step.water.running", {
-                 seconds: formatNumber(Math.round(runMs / 1000)) }) });
-        await new Promise((resolve) => { setTimeout(resolve, runMs); });
-      }
-      const moved = await api.irrigationStep({
-        farm: BENCH_FARM, plot: BENCH_PLOT, operationId: operation.operationId,
-        eventType: next.eventType, tankLevelPct: 80, ...(next.extra ?? {})
-      });
-      if (moved.state !== "ok") {
-        setFailure(moved);
-        const why = "detail" in moved ? moved.detail : null;
-        push({ id: "water", label: t("lab.step.water"), state: "refused", status: decision,
-               detail: why ? t("lab.step.water.stopWhy", { step: next.eventType, reason: why })
-                 : t("lab.step.water.stop", { step: next.eventType }) });
-        return;
-      }
-      if (moved.data.operation) operation = moved.data.operation;
-    }
+    const operation = end.operation;
     const status = await api.irrigationStatus(BENCH);
     push({ id: "water", label: t("lab.step.water"), state: "ok", status: operation.status,
            detail: status.state === "ok"
@@ -430,7 +400,7 @@ export function SimulationPage() {
 
   const runWindow = async (windowId: "a" | "b", airT: number, airRh: number) => {
     const id = `window-${windowId}`;
-    const label = t("lab.step.window", { name: windowId.toUpperCase() });
+    const label = t(windowId === "a" ? "today.vents.a" : "today.vents.b");
     push({ id, label, state: "running", status: null, detail: null });
     // The farm keeps one window state per farm/plot/window and refuses to re-initialize it
     // ("re-initialization/reset is not supported"). So the existing state is read first, and
@@ -467,9 +437,9 @@ export function SimulationPage() {
       // farm's own sentence is the difference between "nothing to do" and "not yet".
       push({ id, label, state: "ok", status: decision?.status ?? rule3,
              detail: decision?.blocked
-               ? t("lab.step.window.blocked", { reason: decision.blocked })
+               ? t("lab.step.window.blocked", { reason: say(decision.blocked) ?? "" })
                : decision?.reasons[0]
-                 ? t("lab.step.window.blocked", { reason: decision.reasons[0] })
+                 ? t("lab.step.window.blocked", { reason: say(decision.reasons[0]) ?? "" })
                  : t("lab.step.window.noDemand") });
       return;
     }
@@ -507,7 +477,7 @@ export function SimulationPage() {
           reason: `the bench stopped at ${eventType}`
         });
         push({ id, label, state: "refused", status: rule3,
-               detail: t("lab.step.window.stop", { step: eventType }) });
+               detail: t("lab.step.window.stop") });
         return;
       }
       if (step.data.operation) operation = step.data.operation;
@@ -515,7 +485,7 @@ export function SimulationPage() {
     const state = await api.ventilationStatus(BENCH, windowId);
     push({ id, label, state: "ok", status: operation.status,
            detail: state.state === "ok"
-             ? t("lab.step.window.state", { state: statusLabel(t, state.data.state?.state) })
+             ? t("lab.step.window.state", { state: statusLabel(t, windowPosition(state.data.state)) })
              : null });
   };
 
@@ -566,14 +536,16 @@ export function SimulationPage() {
   };
 
   const runAll = async (file: File | null) => {
+    if (moisture === null) return;
     setBusy(true);
     setFailure(null);
     try {
-      const prepared = check.verified ? check : await prepare();
+      // Read again, never written here: setting the bench up is its own request.
+      const prepared = await verify(operational.current);
       if (!guard(prepared.verified)) return;
-      await runSoil();
+      await runSoil(moisture);
       await runClimate();
-      await runIrrigation();
+      await runIrrigation(moisture);
       await runWindow("a", 33.5, 70);
       await runWindow("b", 36.5, 55);
       await runCamera(file);
@@ -581,61 +553,84 @@ export function SimulationPage() {
       await readObservations();
       // Nothing outside the bench may have moved while the bench ran.
       await verify(operational.current);
+      await readVents();
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const setUp = async () => {
+    setBusy(true);
+    setFailure(null);
+    try {
+      const result = await prepare();
+      if (result.verified) { setSetupAgain(false); await readVents(); }
     } finally {
       setBusy(false);
     }
   };
 
   const fileRef = useRef<HTMLInputElement | null>(null);
+  const setupRef = useRef<HTMLDivElement | null>(null);
+  const checks = [
+    ["lab.check.farm", check.farmPresent], ["lab.check.plot", check.plotPresent],
+    ["lab.check.authority", check.authorityDeclared], ["lab.check.season", check.seasonPresent],
+    ["lab.check.isolation", check.operationalUntouched]
+  ] as const;
+  const running = busy && steps.length > 0;
+  const setup = (
+    <div className="setup" ref={setupRef} tabIndex={-1}>
+      <h2>{t("sim.setup.title")}</h2>
+      <p>{t(check.farmPresent ? "sim.setup.again" : "sim.setup.body")}</p>
+      <div className="next-actions">
+        <Button variant="primary" size="lg" disabled={busy} onClick={() => void setUp()}>
+          {t(busy ? "sim.setup.working" : "sim.setup.go")}
+        </Button>
+        {check.verified ? <Button size="lg" disabled={busy} onClick={() => setSetupAgain(false)}>{t("sim.setup.cancel")}</Button> : null}
+      </div>
+    </div>
+  );
 
   return (
     <>
-      <PageHead title={t("simulation.title")} lede={t("simulation.lede")}
-                eyebrow={t("nav.group.farm")}
-                actions={
-                  <div className="inline">
-                    <Button variant="primary" onClick={() => void runAll(fileRef.current?.files?.[0] ?? null)}
-                            disabled={busy}>
-                      {busy ? t("lab.running") : t("lab.run")}
-                    </Button>
-                    <Button onClick={() => void (async () => {
-                      setBusy(true);
-                      try { await prepare(); } finally { setBusy(false); }
-                    })()} disabled={busy}>{t("lab.prepare")}</Button>
-                  </div>
-                } />
+      <p className="simbar"><Icons.flask size={18} /><b>{t("sim.label")}</b><span>{t("sim.label.body")}</span></p>
 
-      <Card>
-        <div className="card-head">
-          <h2>{t("lab.scope.title")}</h2>
-          <Pill tone={check.verified ? "ok" : "warn"}>
-            {check.verified ? t("lab.scope.ready") : t("lab.scope.missing")}
-          </Pill>
-        </div>
-        <p className="card-sub">{t("lab.scope.body", { farm: BENCH_FARM, plot: BENCH_PLOT })}</p>
-        <ul className="list">
-          {([
-            ["lab.check.farm", check.farmPresent],
-            ["lab.check.plot", check.plotPresent],
-            ["lab.check.authority", check.authorityDeclared],
-            ["lab.check.season", check.seasonPresent],
-            ["lab.check.isolation", check.operationalUntouched]
-          ] as const).map(([key, present]) => (
-            <li key={key} className="row-item">
-              <span className="row-title">{t(key)}</span>
-              <Pill tone={present ? "ok" : "warn"}>{present ? t("common.yes") : t("common.no")}</Pill>
+      <SoilSample examples={examples} setExamples={setExamples} current={current} setCurrent={setCurrent}
+                  ready={check.verified && !setupAgain} checking={!checked} setup={setup} vents={vents}
+                  vent={({ state }) => state === null || state === "uninitialized" ? t("sim.vent.none") : statusLabel(t, state)}
+                  busy={busy} setBusy={setBusy} />
+      {failure ? <FailurePanel failure={failure} onRetry={busy ? undefined : () => void load()} /> : null}
+
+      <details className="explain" open={checked && !check.verified && steps.length > 0 ? true : undefined}>
+        <summary>{check.verified ? t("sim.ready") : t("sim.ready.count", {
+          done: formatNumber(checks.filter(([, passed]) => passed).length), total: formatNumber(checks.length) })}</summary>
+        <ul className="ticks">
+          {checks.map(([key, passed]) => (
+            <li key={key} data-passed={passed}>
+              {passed ? <Icons.check size={18} /> : <Icons.close size={18} />}
+              <span>{t(key)}</span>
+              <span className="sr-only">{passed ? t("common.yes") : t("common.no")}</span>
             </li>
           ))}
         </ul>
-        {check.problems.length
-          ? <ul className="list">{check.problems.map((problem) => (
-              <li key={problem} className="row-item"><span className="row-meta">{problem}</span></li>
-            ))}</ul>
-          : null}
-        <p className="hint">{t("lab.scope.isolation")}</p>
-        {failure ? <FailurePanel failure={failure} /> : null}
-      </Card>
+        {check.problems.length ? <ul className="why">{check.problems.map((problem) => <li key={problem}>{problem}</li>)}</ul> : null}
+      </details>
 
+      <details className="explain">
+        <summary>{t("sim.lab")}</summary>
+        <div className="stack">
+          <p>{t("sim.lab.body", { value: moisture === null ? t("sim.lab.value") : `${formatNumber(moisture)}%` })}</p>
+          {check.verified ? null : <p className="small">{t("sim.lab.need")}</p>}
+          <div className="next-actions">
+            <Button variant="primary" disabled={busy || !check.verified || moisture === null}
+                    onClick={() => void runAll(fileRef.current?.files?.[0] ?? null)}>
+              {running ? t("lab.running") : t("lab.run")}
+            </Button>
+            <Button disabled={busy} onClick={() => {
+              setSetupAgain(true);
+              window.setTimeout(() => { setupRef.current?.focus(); setupRef.current?.scrollIntoView?.({ block: "center" }); }, 0);
+            }}>{t("lab.prepare")}</Button>
+          </div>
       <div className="grid two">
         <Card>
           <div className="card-head">
@@ -644,13 +639,6 @@ export function SimulationPage() {
               {t("lab.inputs.read")}
             </Button>
           </div>
-          <label className="field" htmlFor="lab-moisture">
-            <span>{t("lab.inputs.moisture")}</span>
-            <input id="lab-moisture" className="input" inputMode="decimal"
-                   value={String(moisturePct)}
-                   onChange={(event) => setMoisturePct(Number(event.target.value) || 0)} />
-          </label>
-          <p className="hint">{t("lab.inputs.note")}</p>
           {observations ? (
             <dl className="facts">
               <div><dt>{t("lab.readings.count")}</dt>
@@ -744,6 +732,8 @@ export function SimulationPage() {
           <p className="hint">{t("reports.alerts.note")}</p>
         </Card>
       ) : null}
+        </div>
+      </details>
     </>
   );
 }

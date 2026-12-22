@@ -136,11 +136,13 @@ function ScopeSelector() {
   }
 
   const current = scope ? `${scope.farm}::${scope.plot ?? ""}` : "";
+  // A place name keeps its own direction, so a narrow header cuts its end and never its start.
+  const shown = options.find(([value]) => value === current)?.[1] ?? "";
 
   return (
     <div className="scope-selector">
       <label htmlFor="scope-select"><Icons.field size={18} /><span>{t("common.scope")}</span></label>
-      <select id="scope-select" className="input" dir="auto" value={current}
+      <select id="scope-select" className="input" dir={/^[^\u0600-\u06ff]*[A-Za-z]/.test(shown) ? "ltr" : undefined} value={current}
               onChange={(event) => {
                 const [farm, plot] = event.target.value.split("::");
                 if (farm) selectScope({ farm, plot: plot ? plot : null });

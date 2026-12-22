@@ -142,8 +142,8 @@ describe("the plot report (UX-CP05-E)", () => {
     stub();
     rememberJourney(ANSWER, BINDING);
     renderReport();
-    await screen.findByText(/Rules this journey ran/);
-    expect(document.body.textContent ?? "").toMatch(/Rule 1 — soil analysis/);
+    await screen.findByText(/Checks the farm ran/);
+    expect(document.body.textContent ?? "").toMatch(/Soil check/);
   });
 
   it("says a section is empty rather than estimating it", async () => {

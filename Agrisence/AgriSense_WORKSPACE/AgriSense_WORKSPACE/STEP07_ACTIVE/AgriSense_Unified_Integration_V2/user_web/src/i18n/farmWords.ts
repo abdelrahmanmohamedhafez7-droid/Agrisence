@@ -125,6 +125,26 @@ export function farmSays(t: Translate, locale: Locale, sentence: string): Said {
     }
   }
 
+  // Rule 4 on soil water: the numbers are the farm's, the order of the sentence is ours.
+  const water = sentence.startsWith("Moisture") ? (sentence.match(/[\d.]+(?=% ?(?:VWC)?)/g) ?? []) : [];
+  const share = (text: string) => piece(`${format(Number(text))}%`);
+  if (water.length >= 2 && /is below start threshold/.test(sentence)) {
+    return known(t("say.waterBelow", { value: share(water[0]!), limit: share(water[1]!) }));
+  }
+  if (water.length >= 2 && /at\/above stop threshold/.test(sentence)) {
+    return known(t("say.waterStop", { value: share(water[0]!), limit: share(water[1]!) }));
+  }
+  if (water.length === 1 && /^Moisture reached target/.test(sentence)) {
+    return known(t("say.waterTarget", { limit: share(water[0]!) }));
+  }
+  if (water.length === 1 && /^Moisture is above the start threshold/.test(sentence)) {
+    return known(t("say.waterAbove", { limit: share(water[0]!) }));
+  }
+  if (sentence.startsWith("Software-only simulation: provisional thresholds")) return known(t("say.waterPractice"));
+
+  if (sentence.startsWith("Allow the previous dose to distribute")) return known(t("say.waterWait"));
+  if (sentence.startsWith("Soil moisture reading must be newer than the previous")) return known(t("say.waterNewer"));
+
   const start = STARTS.find(([prefix]) => sentence.startsWith(prefix));
   return start ? known(t(start[1])) : { text: sentence, own: true };
 }

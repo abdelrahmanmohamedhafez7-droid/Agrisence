@@ -83,8 +83,8 @@ afterEach(() => { cleanup(); window.localStorage.clear(); });
 describe("the journey reading (UX-CP05-D)", () => {
   it("names the rules and shows each one's status in plain words", () => {
     renderReading();
-    expect(screen.getByText(/Rule 4 — irrigation/)).toBeTruthy();
-    expect(screen.getByText(/Rule 3 — ventilation control/)).toBeTruthy();
+    expect(screen.getByText("Irrigation", { selector: ".row-title" })).toBeTruthy();
+    expect(screen.getByText("Ventilation", { selector: ".row-title" })).toBeTruthy();
     expect(screen.getAllByText(/Irrigation recommended/).length).toBeGreaterThan(0);
     expect(screen.getAllByText(/Not enough data to decide/).length).toBeGreaterThan(0);
     expect(document.body.textContent ?? "").toMatch(/Light and CO2 are absent/);
@@ -123,7 +123,7 @@ describe("the journey reading (UX-CP05-D)", () => {
   it("says plainly that nothing was commanded", () => {
     renderReading();
     const text = document.body.textContent ?? "";
-    expect(text).toMatch(/Rule 4 sent no pump command/);
+    expect(text).toMatch(/No pump command was sent/);
     expect(text).toMatch(/No window was moved/);
     expect(text).toMatch(/Nothing was executed, no command was sent/);
   });

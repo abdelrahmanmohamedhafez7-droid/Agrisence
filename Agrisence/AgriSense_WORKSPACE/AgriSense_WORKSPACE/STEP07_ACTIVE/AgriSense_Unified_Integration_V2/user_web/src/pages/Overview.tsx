@@ -11,6 +11,7 @@ import { cropName } from "../i18n/crops";
 import { INTL_LOCALE } from "../i18n/catalogue";
 import type { MessageKey } from "../i18n/catalogue";
 import { statusLabel } from "../i18n/status";
+import { windowPosition } from "../state/windowPosition";
 import { useSession } from "../state/Session";
 import { Button, FailurePanel, Icons, Pill, StatePanel } from "../components/ui";
 import type { PillTone } from "../components/ui";
@@ -216,7 +217,7 @@ export function OverviewPage() {
   // The drawing may only open a window whose position the farm itself trusts.
   const isOpen = (id: WindowId) => {
     const state = ventOf(id)?.state;
-    return state?.positionTrusted === true && state.state === "open";
+    return state?.positionTrusted === true && windowPosition(state) === "open";
   };
   const flowing = pump?.lastOperation?.running === true;
 
@@ -423,7 +424,7 @@ export function OverviewPage() {
                     <dd>
                       {vent ? (
                         <>
-                          <strong>{vent.state ? statusLabel(t, vent.state.state) : t("dash.notReported")}</strong>
+                          <strong>{vent.state ? statusLabel(t, windowPosition(vent.state)) : t("dash.notReported")}</strong>
                           <span>{t(vent.state?.positionTrusted ? "today.vents.trusted" : "today.vents.untrusted")}</span>
                           <span>{t("today.vents.feedback", { status: statusLabel(t, vent.fault?.feedbackStatus) })}</span>
                         </>
