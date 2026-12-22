@@ -15,9 +15,11 @@
     "test:watch": "vitest"
   },
   "dependencies": {
+    "@fontsource-variable/readex-pro": "5.3.1",
     "@fontsource/noto-sans-arabic": "5.3.1",
     "react": "18.3.1",
-    "react-dom": "18.3.1"
+    "react-dom": "18.3.1",
+    "three": "0.188.0"
   },
   "devDependencies": {
     "@playwright/test": "^1.55.1",
@@ -26,6 +28,7 @@
     "@types/node": "22.20.8",
     "@types/react": "18.3.33",
     "@types/react-dom": "18.3.7",
+    "@types/three": "0.188.0",
     "@vitejs/plugin-react": "5.2.0",
     "jsdom": "31.3.0",
     "typescript": "5.9.3",
