@@ -64,7 +64,8 @@ Anything else under `/api/**` is a 404 and never reaches the farm — including 
 | package | version | why |
 |---|---|---|
 | `react`, `react-dom` | 18.3.1 | the approved stack; no advisories |
-| `@fontsource/noto-sans-arabic` | 5.3.1 | OFL Arabic face, vendored locally (no CDN at runtime) |
+| `@fontsource-variable/readex-pro` | 5.3.1 | OFL-1.1 face covering Arabic and Latin, bundled locally (no CDN at runtime) |
+| `three` | 0.188.0 | MIT WebGL renderer for the procedural farm scene; its own lazy chunk (`src/scene/`) |
 | `vite` | 7.3.8 | esbuild ≥0.27, past GHSA-67mh-4wv8-2f99 |
 | `@vitejs/plugin-react` | 5.2.0 | peer-compatible with vite 7 |
 | `typescript` | 5.9.3 | type-checking only |

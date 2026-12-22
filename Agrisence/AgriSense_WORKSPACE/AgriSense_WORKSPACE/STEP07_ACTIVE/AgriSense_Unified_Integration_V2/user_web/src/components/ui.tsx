@@ -36,14 +36,28 @@ export const Icons = {
   lock: svg(<><rect x="4" y="10" width="16" height="10" rx="2" /><path d="M8 10V7a4 4 0 0 1 8 0v3" /></>),
   info: svg(<><circle cx="12" cy="12" r="9" /><path d="M12 11v5M12 8v.5" /></>),
   arrow: svg(<path d="M5 12h14M13 6l6 6-6 6" />),
+  menu: svg(<path d="M4 7h16M4 12h16M4 17h16" />),
+  close: svg(<path d="M6 6l12 12M18 6 6 18" />),
+  play: svg(<path d="M8 5v14l11-7L8 5Z" />),
+  pause: svg(<path d="M9 5v14M15 5v14" />),
+  /* Always "towards the start" and "towards the end" of the picture, which is not mirrored. */
+  chevronStart: svg(<path d="m15 5-7 7 7 7" />),
+  chevronEnd: svg(<path d="m9 5 7 7-7 7" />),
+  field: svg(<><path d="M3 20h18" /><path d="M6 20c0-5 2-9 6-14 4 5 6 9 6 14" /><path d="M12 6v14" /></>),
+  house: svg(<><path d="M3 20V11l9-7 9 7v9" /><path d="M3 20h18M12 4v16M7 8v12M17 8v12" /></>),
+  sprout: svg(<><path d="M12 21v-9" /><path d="M12 12c0-4 3-7 8-7 0 5-3 7-8 7ZM12 14c0-3-3-6-8-6 0 4 3 6 8 6Z" /></>),
+  star: svg(<path d="m12 4 2.4 5 5.6.8-4 3.9.9 5.5-4.9-2.6-4.9 2.6.9-5.5-4-3.9 5.6-.8L12 4Z" />),
+  eye: svg(<><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z" /><circle cx="12" cy="12" r="2.8" /></>),
+  soil: svg(<><path d="M3 9h18M5 14h.5M10 13h.5M15 15h.5M19 13h.5M8 18h.5M13 18.5h.5M17 19h.5" /><path d="M12 9V4M12 6c1-2 3-2 4-2 0 2-2 3-4 3" /></>),
+  thermo: svg(<><path d="M10 14V5a2 2 0 1 1 4 0v9a4 4 0 1 1-4 0Z" /><path d="M12 9v7" /></>),
   globe: svg(<><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3a15 15 0 0 1 0 18a15 15 0 0 1 0-18Z" /></>)
 };
 
 /* -------------------------------------------------------------------- basics */
 export function Button({ variant = "default", size = "md", children, ...rest }:
   ButtonHTMLAttributes<HTMLButtonElement> & {
-    variant?: "default" | "primary" | "danger" | "ghost"; size?: "md" | "sm" }) {
-  const classes = ["btn", `btn--${variant}`, size === "sm" ? "btn--sm" : ""].filter(Boolean).join(" ");
+    variant?: "default" | "primary" | "danger" | "ghost"; size?: "md" | "sm" | "lg" }) {
+  const classes = ["btn", `btn--${variant}`, size !== "md" ? `btn--${size}` : ""].filter(Boolean).join(" ");
   return <button type="button" className={classes} {...rest}>{children}</button>;
 }
 

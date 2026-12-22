@@ -6,6 +6,8 @@
  * Nothing here is a placeholder for a backend value: every string is interface language.
  * Numerals, dates and ids are formatted by Intl at the point of display.
  */
+import { uxAr, uxEn } from "./ux";
+
 export type Locale = "en" | "ar";
 
 export const LOCALES: readonly Locale[] = ["en", "ar"] as const;
@@ -15,12 +17,13 @@ export const LOCALE_LABEL: Record<Locale, string> = { en: "English", ar: "الع
 export const INTL_LOCALE: Record<Locale, string> = { en: "en-GB", ar: "ar-EG" };
 
 const en = {
+  ...uxEn,
   "brand.name": "AgriSense",
   "brand.product": "Field Notebook",
   "app.skip": "Skip to content",
 
-  "nav.overview": "Overview",
-  "nav.journeys": "Field journeys",
+  "nav.overview": "My farm today",
+  "nav.journeys": "Crop guide",
   "nav.camera": "Camera",
   "nav.irrigation": "Irrigation",
   "nav.ventilation": "Ventilation",
@@ -44,8 +47,8 @@ const en = {
   "common.unknown": "Not reported",
   "common.optional": "optional",
   "common.required": "required",
-  "common.scope": "Scope",
-  "common.allFarms": "All farms in your authority",
+  "common.scope": "Place",
+  "common.allFarms": "Choose a farm…",
   "common.farm": "Farm",
   "common.plot": "Plot",
   "common.crop": "Crop",
@@ -88,11 +91,11 @@ const en = {
   "login.password": "Password",
   "login.submit": "Sign in",
   "login.submitting": "Signing in…",
-  "login.invalid": "That account name and password do not match. Nothing was recorded.",
+  "login.invalid": "That account name and password do not match. Check them and try again.",
   "login.locked": "Too many attempts. Wait a moment before trying again.",
-  "login.unavailable": "The sign-in service is not reachable right now. Nothing was sent.",
+  "login.unavailable": "Sign-in is not available right now. Wait a moment, then try again.",
   "login.denied": "This account is not permitted to use the Field Notebook.",
-  "login.noAccount": "No account? Ask your farm owner — accounts are enrolled by the farm, not created here.",
+  "login.noAccount": "No account yet? Ask your farm owner to add you. Accounts are not created here.",
   "login.sessionExpired": "Your session ended. Sign in again to continue.",
   "login.brand.tagline": "Record what you see. Act on what the farm tells you.",
 
@@ -891,10 +894,10 @@ const en = {
   "dash.state.lateBody": "Later than one interval, inside two.",
   "dash.state.staleBody": "Older than two reading intervals.",
   "dash.state.missingBody": "The farm has accepted no reading in this window.",
-  "dash.age.seconds": "{count} s ago",
-  "dash.age.minutes": "{count} min ago",
-  "dash.age.hours": "{count} h ago",
-  "dash.age.days": "{count} d ago",
+  "dash.age.seconds": "{count} seconds ago",
+  "dash.age.minutes": "{count} minutes ago",
+  "dash.age.hours": "{count} hours ago",
+  "dash.age.days": "{count} days ago",
   "dash.empty.title": "No accepted reading in this window",
   "dash.empty.body": "The ledger holds nothing for this farm and plot inside the window you chose. That is an empty history, not a zero measurement.",
   "dash.irregular": "The farm went quiet for {duration} inside this window. The chart breaks there instead of joining the two sides.",
@@ -924,7 +927,7 @@ const en = {
   "dash.chart.summary": "Between {min} and {max} across {count} accepted readings. {gap}",
   "dash.chart.gap": "A {seconds} second break is left open. ",
   "dash.chart.table": "Read the numbers",
-  "dash.chart.time": "Time (UTC)",
+  "dash.chart.time": "Time",
   "dash.chart.value": "Value",
   "dash.irrigation.title": "Irrigation",
   "dash.irrigation.simulated": "Simulation only — no pump is commanded from this notebook.",
@@ -951,12 +954,13 @@ const en = {
 export type MessageKey = keyof typeof en;
 
 const ar: Record<MessageKey, string> = {
+  ...uxAr,
   "brand.name": "أجري‌سنس",
   "brand.product": "دفتر الحقل",
   "app.skip": "تخطَّ إلى المحتوى",
 
-  "nav.overview": "نظرة عامة",
-  "nav.journeys": "رحلات الحقل",
+  "nav.overview": "مزرعتي اليوم",
+  "nav.journeys": "دليل المحصول",
   "nav.camera": "الكاميرا",
   "nav.irrigation": "الري",
   "nav.ventilation": "التهوية",
@@ -980,8 +984,8 @@ const ar: Record<MessageKey, string> = {
   "common.unknown": "غير مُبلَّغ",
   "common.optional": "اختياري",
   "common.required": "مطلوب",
-  "common.scope": "النطاق",
-  "common.allFarms": "كل المزارع في صلاحيتك",
+  "common.scope": "المكان",
+  "common.allFarms": "اختر مزرعة…",
   "common.farm": "المزرعة",
   "common.plot": "القطعة",
   "common.crop": "المحصول",
@@ -1024,11 +1028,11 @@ const ar: Record<MessageKey, string> = {
   "login.password": "كلمة المرور",
   "login.submit": "دخول",
   "login.submitting": "جارٍ الدخول…",
-  "login.invalid": "اسم الحساب أو كلمة المرور غير صحيحة. لم يُسجَّل شيء.",
+  "login.invalid": "اسم الحساب أو كلمة المرور غير صحيحة. راجعهما ثم حاول مرة أخرى.",
   "login.locked": "محاولات كثيرة. انتظر قليلًا قبل المحاولة مجددًا.",
-  "login.unavailable": "خدمة الدخول غير متاحة الآن. لم يُرسل شيء.",
+  "login.unavailable": "الدخول غير متاح الآن. انتظر قليلًا ثم حاول مرة أخرى.",
   "login.denied": "هذا الحساب غير مسموح له باستخدام دفتر الحقل.",
-  "login.noAccount": "لا تملك حسابًا؟ اطلبه من مالك المزرعة — الحسابات تُسجَّل من المزرعة ولا تُنشأ هنا.",
+  "login.noAccount": "ليس لديك حساب بعد؟ اطلب من مالك المزرعة إضافتك. لا تُنشأ الحسابات من هنا.",
   "login.sessionExpired": "انتهت جلستك. سجّل الدخول من جديد للمتابعة.",
   "login.brand.tagline": "سجّل ما تراه. وتصرّف بما تقوله المزرعة.",
 
@@ -1827,10 +1831,10 @@ const ar: Record<MessageKey, string> = {
   "dash.state.lateBody": "أكثر من فاصل، وداخل فاصلين.",
   "dash.state.staleBody": "أقدم من فاصلَي قراءة.",
   "dash.state.missingBody": "لم تقبل المزرعة أي قراءة في هذا المدى.",
-  "dash.age.seconds": "منذ {count} ث",
-  "dash.age.minutes": "منذ {count} د",
-  "dash.age.hours": "منذ {count} س",
-  "dash.age.days": "منذ {count} ي",
+  "dash.age.seconds": "منذ {count} ثانية",
+  "dash.age.minutes": "منذ {count} دقيقة",
+  "dash.age.hours": "منذ {count} ساعة",
+  "dash.age.days": "منذ {count} يوم",
   "dash.empty.title": "لا قراءة مقبولة في هذا المدى",
   "dash.empty.body": "السجل لا يحمل شيئًا لهذه المزرعة والقطعة داخل المدى الذي اخترته. هذا سجل فارغ، وليس قياسًا صفريًا.",
   "dash.irregular": "سكتت المزرعة {duration} داخل هذا المدى. المخطط ينكسر هناك بدلًا من وصل الجانبين.",
@@ -1860,7 +1864,7 @@ const ar: Record<MessageKey, string> = {
   "dash.chart.summary": "بين {min} و{max} عبر {count} قراءة مقبولة. {gap}",
   "dash.chart.gap": "يُترك انقطاع قدره {seconds} ثانية مفتوحًا. ",
   "dash.chart.table": "اقرأ الأرقام",
-  "dash.chart.time": "الوقت (UTC)",
+  "dash.chart.time": "الوقت",
   "dash.chart.value": "القيمة",
   "dash.irrigation.title": "الري",
   "dash.irrigation.simulated": "محاكاة فقط — لا تُصدر أي أوامر مضخة من هذا الدفتر.",

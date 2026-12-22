@@ -1,9 +1,9 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-import "@fontsource/noto-sans-arabic/400.css";
-import "@fontsource/noto-sans-arabic/600.css";
+import "@fontsource-variable/readex-pro/index.css";
 import "./styles/tokens.css";
 import "./styles/app.css";
+import "./styles/ux.css";
 import { I18nProvider } from "./i18n/I18nProvider";
 import { PreferencesProvider } from "./state/Preferences";
 import { SessionProvider } from "./state/Session";

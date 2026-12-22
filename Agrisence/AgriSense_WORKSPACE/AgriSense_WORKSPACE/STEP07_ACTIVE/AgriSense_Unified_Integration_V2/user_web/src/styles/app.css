@@ -47,28 +47,6 @@ button, input, select, textarea { font: inherit; color: inherit; }
 /* ------------------------------------------------------------------ shell */
 .shell { display: grid; grid-template-rows: auto 1fr auto; min-height: 100%; }
 
-.topbar {
-  display: flex; align-items: center; gap: var(--space-3);
-  padding: var(--space-3) var(--space-4);
-  background: var(--bg-elevated);
-  border-block-end: 1px solid var(--border);
-  position: sticky; inset-block-start: 0; z-index: 20;
-}
-.brand { display: flex; align-items: center; gap: var(--space-2); min-inline-size: 0; }
-.brand-mark {
-  inline-size: 30px; block-size: 30px; flex: none;
-  display: grid; place-items: center;
-  border-radius: var(--radius-sm);
-  background: var(--accent-soft); color: var(--accent);
-}
-.brand-name { font-weight: 700; letter-spacing: -0.02em; }
-.brand-sub { color: var(--text-muted); font-size: var(--text-xs); }
-
-.topbar-spacer { flex: 1 1 auto; }
-
-.scope-selector { display: flex; gap: var(--space-2); align-items: center; min-inline-size: 0; }
-.scope-selector label { font-size: var(--text-xs); color: var(--text-muted); }
-
 .seg {
   display: inline-flex; padding: 2px; gap: 2px;
   background: var(--bg-sunken); border: 1px solid var(--border);
@@ -81,68 +59,6 @@ button, input, select, textarea { font: inherit; color: inherit; }
   transition: background var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
 }
 .seg button[aria-pressed="true"] { background: var(--bg-elevated); color: var(--text); box-shadow: var(--shadow-1); }
-
-.body-grid { display: grid; grid-template-columns: 232px 1fr; min-height: 0; }
-
-.nav {
-  padding: var(--space-3);
-  border-inline-end: 1px solid var(--border);
-  background: var(--bg-elevated);
-  display: flex; flex-direction: column; gap: var(--space-1);
-  position: sticky; inset-block-start: 57px; align-self: start;
-  max-block-size: calc(100vh - 57px); overflow-y: auto;
-}
-.nav-item {
-  display: flex; align-items: center; gap: var(--space-3);
-  padding: var(--space-2) var(--space-3);
-  border-radius: var(--radius-md);
-  color: var(--text-muted); text-decoration: none;
-  font-size: var(--text-sm); font-weight: 550;
-  transition: background var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
-}
-.nav-item:hover { background: var(--bg-inset); color: var(--text); }
-.nav-item[aria-current="page"] { background: var(--accent-soft); color: var(--accent-strong); }
-.nav-item .icon { flex: none; }
-.nav-group-label {
-  font-size: var(--text-xs); text-transform: uppercase; letter-spacing: 0.06em;
-  color: var(--text-muted); padding: var(--space-3) var(--space-3) var(--space-1);
-}
-:root[lang="ar"] .nav-group-label { letter-spacing: 0; }
-
-.main { padding: var(--space-5) var(--space-5) var(--space-7); min-inline-size: 0; }
-.main-inner { max-inline-size: 1100px; margin-inline: auto; display: flex; flex-direction: column; gap: var(--space-5); }
-
-.bottomnav { display: none; }
-
-.footer {
-  border-block-start: 1px solid var(--border);
-  padding: var(--space-3) var(--space-5);
-  color: var(--text-muted); font-size: var(--text-xs);
-  display: flex; gap: var(--space-3); flex-wrap: wrap; align-items: center;
-}
-
-@media (max-width: 860px) {
-  .body-grid { grid-template-columns: 1fr; }
-  .nav { display: none; }
-  .main { padding: var(--space-4) var(--space-4) 96px; }
-  .bottomnav {
-    /* Every mandatory destination stays reachable: the bar scrolls instead of dropping
-       entries, and each remains a real link with its own current-page state. */
-    display: grid; grid-auto-flow: column; grid-auto-columns: minmax(4.4rem, 1fr);
-    overflow-x: auto; overscroll-behavior-x: contain;
-    position: sticky; inset-block-end: 0; z-index: 20;
-    background: var(--bg-elevated); border-block-start: 1px solid var(--border);
-    padding-block: var(--space-1);
-  }
-  .bottomnav a {
-    display: flex; flex-direction: column; align-items: center; gap: 2px;
-    padding: var(--space-1); text-decoration: none; color: var(--text-muted);
-    font-size: 0.68rem; min-block-size: 52px; justify-content: center;
-  }
-  .bottomnav a[aria-current="page"] { color: var(--accent-strong); }
-  .topbar { flex-wrap: wrap; }
-  .scope-selector { order: 3; inline-size: 100%; }
-}
 
 /* --------------------------------------------------------------- typography */
 .page-head { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: flex-end; justify-content: space-between; }
@@ -247,32 +163,6 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .field-error { color: var(--danger); font-size: var(--text-xs); }
 
 .form-row { display: grid; gap: var(--space-4); grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
-
-/* --------------------------------------------------------------- login page */
-.auth {
-  min-height: 100%; display: grid; place-items: center;
-  padding: var(--space-5);
-  background:
-    radial-gradient(1100px 520px at 15% -10%, var(--accent-soft), transparent 60%),
-    radial-gradient(760px 420px at 100% 110%, var(--info-soft), transparent 55%),
-    var(--bg);
-}
-.auth-card {
-  inline-size: min(460px, 100%);
-  background: var(--bg-elevated); border: 1px solid var(--border);
-  border-radius: var(--radius-lg); box-shadow: var(--shadow-2);
-  padding: var(--space-6);
-  display: flex; flex-direction: column; gap: var(--space-5);
-}
-.auth-brand { display: flex; align-items: center; gap: var(--space-3); }
-.auth-brand .brand-mark { inline-size: 44px; block-size: 44px; border-radius: var(--radius-md); }
-.auth h1 { font-size: var(--text-2xl); }
-.auth .lede { color: var(--text-muted); font-size: var(--text-sm); }
-.auth-actions { display: flex; flex-direction: column; gap: var(--space-3); }
-.auth-aside {
-  font-size: var(--text-xs); color: var(--text-muted);
-  border-block-start: 1px solid var(--border); padding-block-start: var(--space-4);
-}
 
 /* ------------------------------------------------------------------ journeys */
 .journey-grid { display: grid; gap: var(--space-3); grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
