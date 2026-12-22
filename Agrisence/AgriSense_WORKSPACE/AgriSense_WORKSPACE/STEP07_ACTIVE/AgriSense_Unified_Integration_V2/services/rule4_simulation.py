@@ -409,9 +409,12 @@ def _simulation_decision_body(
         if vwc <= prev + min_response:
             return _stop(result, "flow_fault", "Moisture did not increase plausibly after the last dose; inspect flow, leaks and sensor.", missing=["moisture_response"])
 
+    # The value as text: one decimal, or more when rounding would contradict a comparison below.
+    vwc_text = next(text for text in (f"{vwc:.1f}", f"{vwc:.2f}", repr(vwc))
+                    if all((float(text) >= limit) == (vwc >= limit) for limit in (start, target, stop)))
     if vwc >= stop:
         result.details.update(decision="stop_target_reached", irrigating_next=False)
-        result.reasons.append(f"Moisture is {vwc:.1f}% VWC, at/above stop threshold {stop:.1f}%.")
+        result.reasons.append(f"Moisture is {vwc_text}% VWC, at/above stop threshold {stop:.1f}%.")
         return result
 
     irrigating = state.get("irrigating", False)
@@ -434,23 +437,19 @@ def _simulation_decision_body(
         return result
 
     if vwc >= target and not irrigating:
-        # Post-dose (or fresh) evidence at/above the target: the cycle's goal
-        # is reached — this is a legitimate completion, never an over-dose.
+        # At/above the target: a legitimate completion, never an over-dose.
         result.details.update(decision="target_reached", irrigating_next=False)
-        result.reasons.append(f"Moisture reached target {target:.1f}% VWC; stop the irrigation cycle.")
+        result.reasons.append(f"Moisture reached target {target:.1f}% VWC; stop the irrigation cycle." if cycle_active else
+                              f"Moisture is {vwc_text}% VWC, at or above the target {target:.1f}%; no irrigation is needed.")
         return result
 
     if vwc >= start and not irrigating and (not cycle_active or last_dose_at is None):
-        # Soil above the start threshold with no persisted active cycle (or
-        # no dose yet): no irrigation is recommended. A legitimately closed
-        # cycle must not silently resume on a historical last_dose_time.
+        # No persisted active cycle (or no dose yet): a closed cycle never resumes on an old last_dose_time.
         result.details.update(decision="no_action", irrigating_next=False)
-        result.reasons.append(f"Moisture is above the start threshold ({start:.1f}% VWC); no irrigation is recommended.")
+        result.reasons.append(f"Moisture is {vwc_text}% VWC, at or above the start threshold {start:.1f}%; no irrigation is started.")
         return result
 
-    # Post-dose evidence below the target: keep irrigating toward the target.
-    # (The top-of-block rule never recommends a dose when the soil is at/above
-    # the target; this branch is only reached with fresh evidence below it.)
+    # Below the target. At/above start only a persisted open cycle reaches this, so the reason names it.
 
     daily_used = float(state.get("daily_used_ml", 0))
     cycle_used = float(state.get("cycle_used_ml", 0))
@@ -502,7 +501,8 @@ def _simulation_decision_body(
         "pump_on": False,
     })
     result.reasons.append(
-        f"Moisture {vwc:.1f}% VWC is below start threshold {start:.1f}%. "
+        (f"Moisture {vwc_text}% VWC is below start threshold {start:.1f}%. " if vwc < start else
+         f"Moisture {vwc_text}% VWC is below the target {target:.1f}%, and an irrigation cycle is already open, so it may continue. ") +
         f"Recommended dose is {result.details['dose_ml']:.1f} ml (estimated {result.details['estimated_run_s']:.1f} s), "
         "subject to independent controller safety checks."
     )

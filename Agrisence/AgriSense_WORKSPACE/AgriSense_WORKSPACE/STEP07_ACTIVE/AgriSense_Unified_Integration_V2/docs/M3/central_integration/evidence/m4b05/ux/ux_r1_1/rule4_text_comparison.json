@@ -1,0 +1,328 @@
+{
+ "base": "6758e1230d09191719a4a69ff8b8d4a4118f0e87",
+ "cases": 648,
+ "cases_with_identical_non_text_output": 648,
+ "cases_with_changed_text": 120,
+ "examples": {
+  "idle | 29.96% | irrigate_recommended": {
+   "before": [
+    "Moisture 30.0% VWC is below start threshold 30.0%. Recommended dose is 150.0 ml (estimated 85.7 s), subject to independent controller safety checks."
+   ],
+   "after": [
+    "Moisture 29.96% VWC is below start threshold 30.0%. Recommended dose is 150.0 ml (estimated 85.7 s), subject to independent controller safety checks."
+   ]
+  },
+  "idle | 30% | no_action": {
+   "before": [
+    "Moisture is above the start threshold (30.0% VWC); no irrigation is recommended."
+   ],
+   "after": [
+    "Moisture is 30.0% VWC, at or above the start threshold 30.0%; no irrigation is started."
+   ]
+  },
+  "idle | 30.0001% | no_action": {
+   "before": [
+    "Moisture is above the start threshold (30.0% VWC); no irrigation is recommended."
+   ],
+   "after": [
+    "Moisture is 30.0% VWC, at or above the start threshold 30.0%; no irrigation is started."
+   ]
+  },
+  "idle | 33% | no_action": {
+   "before": [
+    "Moisture is above the start threshold (30.0% VWC); no irrigation is recommended."
+   ],
+   "after": [
+    "Moisture is 33.0% VWC, at or above the start threshold 30.0%; no irrigation is started."
+   ]
+  },
+  "idle | 36% | no_action": {
+   "before": [
+    "Moisture is above the start threshold (30.0% VWC); no irrigation is recommended."
+   ],
+   "after": [
+    "Moisture is 36.0% VWC, at or above the start threshold 30.0%; no irrigation is started."
+   ]
+  },
+  "idle | 39.9% | no_action": {
+   "before": [
+    "Moisture is above the start threshold (30.0% VWC); no irrigation is recommended."
+   ],
+   "after": [
+    "Moisture is 39.9% VWC, at or above the start threshold 30.0%; no irrigation is started."
+   ]
+  },
+  "idle | 39.96% | no_action": {
+   "before": [
+    "Moisture is above the start threshold (30.0% VWC); no irrigation is recommended."
+   ],
+   "after": [
+    "Moisture is 39.96% VWC, at or above the start threshold 30.0%; no irrigation is started."
+   ]
+  },
+  "idle | 40% | target_reached": {
+   "before": [
+    "Moisture reached target 40.0% VWC; stop the irrigation cycle."
+   ],
+   "after": [
+    "Moisture is 40.0% VWC, at or above the target 40.0%; no irrigation is needed."
+   ]
+  },
+  "idle | 45% | target_reached": {
+   "before": [
+    "Moisture reached target 40.0% VWC; stop the irrigation cycle."
+   ],
+   "after": [
+    "Moisture is 45.0% VWC, at or above the target 40.0%; no irrigation is needed."
+   ]
+  },
+  "idle | 49.96% | target_reached": {
+   "before": [
+    "Moisture reached target 40.0% VWC; stop the irrigation cycle."
+   ],
+   "after": [
+    "Moisture is 49.96% VWC, at or above the target 40.0%; no irrigation is needed."
+   ]
+  },
+  "running | 29.96% | irrigate_recommended": {
+   "before": [
+    "Moisture 30.0% VWC is below start threshold 30.0%. Recommended dose is 150.0 ml (estimated 85.7 s), subject to independent controller safety checks."
+   ],
+   "after": [
+    "Moisture 29.96% VWC is below start threshold 30.0%. Recommended dose is 150.0 ml (estimated 85.7 s), subject to independent controller safety checks."
+   ]
+  },
+  "running | 30% | irrigate_recommended": {
+   "before": [
+    "Moisture 30.0% VWC is below start threshold 30.0%. Recommended dose is 150.0 ml (estimated 85.7 s), subject to independent controller safety checks."
+   ],
+   "after": [
+    "Moisture 30.0% VWC is below the target 40.0%, and an irrigation cycle is already open, so it may continue. Recommended dose is 150.0 ml (estimated 85.7 s), subject to independent controller safety checks."
+   ]
+  },
+  "running | 30.0001% | irrigate_recommended": {
+   "before": [
+    "Moisture 30.0% VWC is below start threshold 30.0%. Recommended dose is 150.0 ml (estimated 85.7 s), subject to independent controller safety checks."
+   ],
+   "after": [
+    "Moisture 30.0% VWC is below the target 40.0%, and an irrigation cycle is already open, so it may continue. Recommended dose is 150.0 ml (estimated 85.7 s), subject to independent controller safety checks."
+   ]
+  },
+  "running | 33% | irrigate_recommended": {
+   "before": [
+    "Moisture 33.0% VWC is below start threshold 30.0%. Recommended dose is 150.0 ml (estimated 85.7 s), subject to independent controller safety checks."
+   ],
+   "after": [
+    "Moisture 33.0% VWC is below the target 40.0%, and an irrigation cycle is already open, so it may continue. Recommended dose is 150.0 ml (estimated 85.7 s), subject to independent controller safety checks."
+   ]
+  },
+  "running | 36% | irrigate_recommended": {
+   "before": [
+    "Moisture 36.0% VWC is below start threshold 30.0%. Recommended dose is 150.0 ml (estimated 85.7 s), subject to independent controller safety checks."
+   ],
+   "after": [
+    "Moisture 36.0% VWC is below the target 40.0%, and an irrigation cycle is already open, so it may continue. Recommended dose is 150.0 ml (estimated 85.7 s), subject to independent controller safety checks."
+   ]
+  },
+  "running | 39.9% | irrigate_recommended": {
+   "before": [
+    "Moisture 39.9% VWC is below start threshold 30.0%. Recommended dose is 150.0 ml (estimated 85.7 s), subject to independent controller safety checks."
+   ],
+   "after": [
+    "Moisture 39.9% VWC is below the target 40.0%, and an irrigation cycle is already open, so it may continue. Recommended dose is 150.0 ml (estimated 85.7 s), subject to independent controller safety checks."
+   ]
+  },
+  "running | 39.96% | irrigate_recommended": {
+   "before": [
+    "Moisture 40.0% VWC is below start threshold 30.0%. Recommended dose is 150.0 ml (estimated 85.7 s), subject to independent controller safety checks."
+   ],
+   "after": [
+    "Moisture 39.96% VWC is below the target 40.0%, and an irrigation cycle is already open, so it may continue. Recommended dose is 150.0 ml (estimated 85.7 s), subject to independent controller safety checks."
+   ]
+  },
+  "open cycle, dosed 1 h ago | 29.96% | irrigate_recommended": {
+   "before": [
+    "Moisture 30.0% VWC is below start threshold 30.0%. Recommended dose is 150.0 ml (estimated 85.7 s), subject to independent controller safety checks."
+   ],
+   "after": [
+    "Moisture 29.96% VWC is below start threshold 30.0%. Recommended dose is 150.0 ml (estimated 85.7 s), subject to independent controller safety checks."
+   ]
+  },
+  "open cycle, dosed 1 h ago | 30% | irrigate_recommended": {
+   "before": [
+    "Moisture 30.0% VWC is below start threshold 30.0%. Recommended dose is 150.0 ml (estimated 85.7 s), subject to independent controller safety checks."
+   ],
+   "after": [
+    "Moisture 30.0% VWC is below the target 40.0%, and an irrigation cycle is already open, so it may continue. Recommended dose is 150.0 ml (estimated 85.7 s), subject to independent controller safety checks."
+   ]
+  },
+  "open cycle, dosed 1 h ago | 30.0001% | irrigate_recommended": {
+   "before": [
+    "Moisture 30.0% VWC is below start threshold 30.0%. Recommended dose is 150.0 ml (estimated 85.7 s), subject to independent controller safety checks."
+   ],
+   "after": [
+    "Moisture 30.0% VWC is below the target 40.0%, and an irrigation cycle is already open, so it may continue. Recommended dose is 150.0 ml (estimated 85.7 s), subject to independent controller safety checks."
+   ]
+  },
+  "open cycle, dosed 1 h ago | 33% | irrigate_recommended": {
+   "before": [
+    "Moisture 33.0% VWC is below start threshold 30.0%. Recommended dose is 150.0 ml (estimated 85.7 s), subject to independent controller safety checks."
+   ],
+   "after": [
+    "Moisture 33.0% VWC is below the target 40.0%, and an irrigation cycle is already open, so it may continue. Recommended dose is 150.0 ml (estimated 85.7 s), subject to independent controller safety checks."
+   ]
+  },
+  "open cycle, dosed 1 h ago | 36% | irrigate_recommended": {
+   "before": [
+    "Moisture 36.0% VWC is below start threshold 30.0%. Recommended dose is 150.0 ml (estimated 85.7 s), subject to independent controller safety checks."
+   ],
+   "after": [
+    "Moisture 36.0% VWC is below the target 40.0%, and an irrigation cycle is already open, so it may continue. Recommended dose is 150.0 ml (estimated 85.7 s), subject to independent controller safety checks."
+   ]
+  },
+  "open cycle, dosed 1 h ago | 39.9% | irrigate_recommended": {
+   "before": [
+    "Moisture 39.9% VWC is below start threshold 30.0%. Recommended dose is 150.0 ml (estimated 85.7 s), subject to independent controller safety checks."
+   ],
+   "after": [
+    "Moisture 39.9% VWC is below the target 40.0%, and an irrigation cycle is already open, so it may continue. Recommended dose is 150.0 ml (estimated 85.7 s), subject to independent controller safety checks."
+   ]
+  },
+  "open cycle, dosed 1 h ago | 39.96% | irrigate_recommended": {
+   "before": [
+    "Moisture 40.0% VWC is below start threshold 30.0%. Recommended dose is 150.0 ml (estimated 85.7 s), subject to independent controller safety checks."
+   ],
+   "after": [
+    "Moisture 39.96% VWC is below the target 40.0%, and an irrigation cycle is already open, so it may continue. Recommended dose is 150.0 ml (estimated 85.7 s), subject to independent controller safety checks."
+   ]
+  },
+  "closed cycle, dosed 1 h ago | 29.96% | irrigate_recommended": {
+   "before": [
+    "Moisture 30.0% VWC is below start threshold 30.0%. Recommended dose is 150.0 ml (estimated 85.7 s), subject to independent controller safety checks."
+   ],
+   "after": [
+    "Moisture 29.96% VWC is below start threshold 30.0%. Recommended dose is 150.0 ml (estimated 85.7 s), subject to independent controller safety checks."
+   ]
+  },
+  "closed cycle, dosed 1 h ago | 30% | no_action": {
+   "before": [
+    "Moisture is above the start threshold (30.0% VWC); no irrigation is recommended."
+   ],
+   "after": [
+    "Moisture is 30.0% VWC, at or above the start threshold 30.0%; no irrigation is started."
+   ]
+  },
+  "closed cycle, dosed 1 h ago | 30.0001% | no_action": {
+   "before": [
+    "Moisture is above the start threshold (30.0% VWC); no irrigation is recommended."
+   ],
+   "after": [
+    "Moisture is 30.0% VWC, at or above the start threshold 30.0%; no irrigation is started."
+   ]
+  },
+  "closed cycle, dosed 1 h ago | 33% | no_action": {
+   "before": [
+    "Moisture is above the start threshold (30.0% VWC); no irrigation is recommended."
+   ],
+   "after": [
+    "Moisture is 33.0% VWC, at or above the start threshold 30.0%; no irrigation is started."
+   ]
+  },
+  "closed cycle, dosed 1 h ago | 36% | no_action": {
+   "before": [
+    "Moisture is above the start threshold (30.0% VWC); no irrigation is recommended."
+   ],
+   "after": [
+    "Moisture is 36.0% VWC, at or above the start threshold 30.0%; no irrigation is started."
+   ]
+  },
+  "closed cycle, dosed 1 h ago | 39.9% | no_action": {
+   "before": [
+    "Moisture is above the start threshold (30.0% VWC); no irrigation is recommended."
+   ],
+   "after": [
+    "Moisture is 39.9% VWC, at or above the start threshold 30.0%; no irrigation is started."
+   ]
+  },
+  "closed cycle, dosed 1 h ago | 39.96% | no_action": {
+   "before": [
+    "Moisture is above the start threshold (30.0% VWC); no irrigation is recommended."
+   ],
+   "after": [
+    "Moisture is 39.96% VWC, at or above the start threshold 30.0%; no irrigation is started."
+   ]
+  },
+  "closed cycle, dosed 1 h ago | 40% | target_reached": {
+   "before": [
+    "Moisture reached target 40.0% VWC; stop the irrigation cycle."
+   ],
+   "after": [
+    "Moisture is 40.0% VWC, at or above the target 40.0%; no irrigation is needed."
+   ]
+  },
+  "closed cycle, dosed 1 h ago | 45% | target_reached": {
+   "before": [
+    "Moisture reached target 40.0% VWC; stop the irrigation cycle."
+   ],
+   "after": [
+    "Moisture is 45.0% VWC, at or above the target 40.0%; no irrigation is needed."
+   ]
+  },
+  "closed cycle, dosed 1 h ago | 49.96% | target_reached": {
+   "before": [
+    "Moisture reached target 40.0% VWC; stop the irrigation cycle."
+   ],
+   "after": [
+    "Moisture is 49.96% VWC, at or above the target 40.0%; no irrigation is needed."
+   ]
+  },
+  "open cycle, allowance spent | 30% | no_action": {
+   "before": [
+    "Moisture is above the start threshold (30.0% VWC); no irrigation is recommended."
+   ],
+   "after": [
+    "Moisture is 30.0% VWC, at or above the start threshold 30.0%; no irrigation is started."
+   ]
+  },
+  "open cycle, allowance spent | 30.0001% | no_action": {
+   "before": [
+    "Moisture is above the start threshold (30.0% VWC); no irrigation is recommended."
+   ],
+   "after": [
+    "Moisture is 30.0% VWC, at or above the start threshold 30.0%; no irrigation is started."
+   ]
+  },
+  "open cycle, allowance spent | 33% | no_action": {
+   "before": [
+    "Moisture is above the start threshold (30.0% VWC); no irrigation is recommended."
+   ],
+   "after": [
+    "Moisture is 33.0% VWC, at or above the start threshold 30.0%; no irrigation is started."
+   ]
+  },
+  "open cycle, allowance spent | 36% | no_action": {
+   "before": [
+    "Moisture is above the start threshold (30.0% VWC); no irrigation is recommended."
+   ],
+   "after": [
+    "Moisture is 36.0% VWC, at or above the start threshold 30.0%; no irrigation is started."
+   ]
+  },
+  "open cycle, allowance spent | 39.9% | no_action": {
+   "before": [
+    "Moisture is above the start threshold (30.0% VWC); no irrigation is recommended."
+   ],
+   "after": [
+    "Moisture is 39.9% VWC, at or above the start threshold 30.0%; no irrigation is started."
+   ]
+  },
+  "open cycle, allowance spent | 39.96% | no_action": {
+   "before": [
+    "Moisture is above the start threshold (30.0% VWC); no irrigation is recommended."
+   ],
+   "after": [
+    "Moisture is 39.96% VWC, at or above the start threshold 30.0%; no irrigation is started."
+   ]
+  }
+ }
+}
