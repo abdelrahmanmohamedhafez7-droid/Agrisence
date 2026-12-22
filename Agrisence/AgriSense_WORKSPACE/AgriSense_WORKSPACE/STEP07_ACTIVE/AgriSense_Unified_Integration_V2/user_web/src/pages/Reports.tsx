@@ -20,11 +20,13 @@ import type {
   JourneyAnswer, ObservationHistoryView, VentilationStatusView
 } from "../api/contract";
 import { useI18n } from "../i18n/I18nProvider";
+import { cropName } from "../i18n/crops";
 import { useSession } from "../state/Session";
 import { JOURNEY_PRESETS } from "../api/contract";
 import { readJourneyFor, readLastJourney } from "../state/lastJourney";
 import { statusLabel } from "../i18n/status";
 import { JourneyReading } from "./Journeys";
+import { StatusWord } from "../components/JourneyReading";
 import { Button, Card, FailurePanel, PageHead, Pill, StatePanel } from "../components/ui";
 
 type Loaded = {
@@ -346,7 +348,7 @@ export function ReportsPage() {
             <p className="eyebrow">{t("reports.doc.eyebrow")}</p>
             <h1>{t("reports.doc.title")}</h1>
             <p className="report-meta">
-              {target ? `${target.farm} · ${target.plot}` : t("reports.noScope.title")}
+              {target ? `${plotRecord?.farm.label ?? target.farm} · ${plotRecord?.plot.label ?? target.plot}` : t("reports.noScope.title")}
             </p>
             <p className="report-meta">{t("reports.doc.generated", { at: generatedAt })}</p>
             {target?.derived ? <p className="report-meta">{t("reports.scope.derived")}</p> : null}
@@ -368,7 +370,7 @@ export function ReportsPage() {
             </div>
             <div>
               <dt>{t("reports.field.crop")}</dt>
-              <dd>{season?.crop ?? t("reports.field.noSeason")}</dd>
+              <dd>{season?.crop ? cropName(locale, season.crop) : t("reports.field.noSeason")}</dd>
             </div>
             <div>
               <dt>{t("reports.field.started")}</dt>
@@ -488,6 +490,25 @@ export function ReportsPage() {
                 })}
               </p>
               {example ? <p><strong>{t("guide.example.answer")}</strong></p> : null}
+              {answer.recommendations?.length ? (
+                <>
+                  <table className="report-table report-answer">
+                    <thead><tr><th>{t("reports.table.crop")}</th><th>{t("reports.answer.result")}</th>
+                      <th>{t("reports.answer.score")}</th></tr></thead>
+                    <tbody>
+                      {answer.recommendations.map((entry) => (
+                        <tr key={entry.crop}>
+                          <td>{cropName(locale, entry.crop, entry.name)}</td>
+                          <td><StatusWord status={entry.status} /></td>
+                          <td>{entry.score === null ? t("answer.noScore")
+                            : t("answer.score", { score: formatNumber(entry.score, { maximumFractionDigits: 1 }) })}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                  <p className="hint">{t("answer.scoreNote")}</p>
+                </>
+              ) : null}
               <JourneyReading answer={answer} />
             </>
           ) : (

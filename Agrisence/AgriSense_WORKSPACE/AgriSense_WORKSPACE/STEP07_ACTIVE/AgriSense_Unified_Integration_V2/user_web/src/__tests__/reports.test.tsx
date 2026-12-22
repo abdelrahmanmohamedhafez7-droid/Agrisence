@@ -107,7 +107,7 @@ describe("the plot report (UX-CP05-E)", () => {
     rememberJourney(ANSWER, BINDING);
     renderReport();
     await screen.findByText(/Plot report/);
-    expect(screen.getByText(/farm-a · plot-1/)).toBeTruthy();
+    expect(screen.getByText(/North · House 1/)).toBeTruthy();
     await waitFor(() => expect(document.body.textContent ?? "").toMatch(/148 ml/));
     const text = document.body.textContent ?? "";
     expect(text).toMatch(/tomato/);
@@ -144,6 +144,17 @@ describe("the plot report (UX-CP05-E)", () => {
     renderReport();
     await screen.findByText(/Checks the farm ran/);
     expect(document.body.textContent ?? "").toMatch(/Soil check/);
+  });
+
+  it("prints the answer itself, not only the checks behind it", async () => {
+    stub();
+    rememberJourney({ ...ANSWER, decision: "evaluated", recommendations: [
+      { crop: "cucumber", name: "Cucumber", status: "suitable_per_available", score: 100, reasons: [] }
+    ] } as unknown as JourneyAnswer, BINDING);
+    renderReport();
+    const row = (await screen.findByText("Cucumber")).closest("tr");
+    expect(row?.textContent).toMatch(/In range/);
+    expect(row?.textContent).toMatch(/100 out of 100/);
   });
 
   it("says a section is empty rather than estimating it", async () => {
@@ -184,7 +195,7 @@ describe("the plot report (UX-CP05-E)", () => {
     window.localStorage.removeItem("agrisense.notebook.scope");
     renderReport();
     await screen.findByText(/Plot report/);
-    await waitFor(() => expect(document.body.textContent ?? "").toMatch(/farm-a · plot-1/));
+    await waitFor(() => expect(document.body.textContent ?? "").toMatch(/North · House 1/));
     expect(document.body.textContent ?? "").toMatch(/every farm/);
   });
 

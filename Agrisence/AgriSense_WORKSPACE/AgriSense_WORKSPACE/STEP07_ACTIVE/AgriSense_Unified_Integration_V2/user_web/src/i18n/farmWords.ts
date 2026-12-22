@@ -142,6 +142,11 @@ export function farmSays(t: Translate, locale: Locale, sentence: string): Said {
   }
   if (sentence.startsWith("Software-only simulation: provisional thresholds")) return known(t("say.waterPractice"));
 
+  const dwell = [...sentence.matchAll(/^(?:minimum [a-z ]+ not met \(elapsed [\d.]+s < \d+s\)(?:; )?)+$/g)].length
+    ? [...sentence.matchAll(/elapsed ([\d.]+)s < (\d+)s/g)].sort((a, b) => Number(b[2]) - Number(a[2]))[0] : undefined;
+  if (dwell) {
+    return known(t("say.windowDwell", { passed: format(Math.floor(Number(dwell[1]))), limit: format(Number(dwell[2])) }));
+  }
   if (sentence.startsWith("Allow the previous dose to distribute")) return known(t("say.waterWait"));
   if (sentence.startsWith("Soil moisture reading must be newer than the previous")) return known(t("say.waterNewer"));
 

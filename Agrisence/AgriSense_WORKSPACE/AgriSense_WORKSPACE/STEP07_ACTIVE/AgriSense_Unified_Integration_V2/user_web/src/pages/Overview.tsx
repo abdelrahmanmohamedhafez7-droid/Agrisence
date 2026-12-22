@@ -234,14 +234,17 @@ export function OverviewPage() {
       return { icon: "bell", title: t("today.next.alerts.title", { count: formatNumber(openAlerts) }),
                body: t("today.next.alerts.body"), action: go(t("today.next.alerts.action"), "/alerts") };
     }
-    if (!points.length && !history.ledger?.lastObservedAtUtc) {
-      return { icon: "sprout", title: t("today.next.connect.title"), body: t("today.next.connect.body"),
+    // The ledger's newest time belongs to every farm it serves, so it is never quoted as this
+    // plot's. With no row in the window, all this page knows is that the window is empty.
+    if (!points.length) {
+      return { icon: "sprout", title: t("today.next.connect.title", { days: t(hours <= 24 ? (hours === 6 ? "today.span.6" : "today.span.24") : hours === 72 ? "today.span.72" : "today.span.168") }), body: t("today.next.connect.body"),
                action: <>{go(t("today.next.connect.action"), "/setup")}
-                 {go(t("today.next.connect.second"), "/journeys", false)}</> };
+                 {hours !== 168 ? <Button size="lg" onClick={() => setHours(168)}>{t("today.next.old.second")}</Button>
+                   : go(t("today.next.connect.second"), "/journeys", false)}</> };
     }
-    if (old || !points.length) {
+    if (old) {
       return { icon: "alert", title: t("today.next.old.title"),
-               body: t("today.next.old.body", { age: ageWords ?? formatDateTime(history.ledger?.lastObservedAtUtc) }),
+               body: t("today.next.old.body", { age: ageWords ?? "—" }),
                action: <>
                  <Button variant="primary" size="lg" onClick={() => setRound((value) => value + 1)}>
                    {t("today.next.old.action")}
@@ -302,7 +305,8 @@ export function OverviewPage() {
         <SceneStage view="today" label={t("scene.label.farm")} className="today-scene"
                     vents={{ a: isOpen("a"), b: isOpen("b") }} water={flowing} />
 
-        <div className="next" aria-live="polite">
+        {/* The failure panel below already carries the one thing to do. */}
+        <div className="next" aria-live="polite" hidden={Boolean(failure) && !next}>
           {next && NextIcon ? (
             <>
               <span className="next-icon" aria-hidden="true"><NextIcon size={26} /></span>

@@ -59,6 +59,7 @@ export const simEn = {
   "sim.lab": "Full practice run",
   "sim.lab.body": "Runs the soil, climate, water, window, photo and alert checks one after another on the practice plot. It uses the soil number above ({value}) and takes about two minutes. It starts only when you press the button.",
   "sim.lab.need": "Set up the practice plot before you run this.",
+  "sim.unread": "The practice plot could not be read, so advice is not available yet.",
   "sim.lab.value": "enter a valid number first",
   "say.waterBelow": "The soil is at {value}. Watering starts below {limit}.",
   "say.waterTarget": "The soil has reached the target of {limit}, so watering stops.",
@@ -66,6 +67,7 @@ export const simEn = {
   "say.waterAbove": "The soil is still above {limit}, the level where watering starts.",
   "say.waterWait": "The plot was watered a short time ago. The water needs a few minutes to spread before the soil is checked again.",
   "say.waterNewer": "The plot was watered just now, and the soil number must be newer than that watering. Ask again in a few minutes.",
+  "say.windowDwell": "The window has to stay in place longer first. The farm waits {limit} seconds between movements, and {passed} have passed.",
   "say.waterPractice": "These limits are for practice only and are never used to run a real pump."
 };
 
@@ -129,6 +131,7 @@ export const simAr: Record<keyof typeof simEn, string> = {
   "sim.lab": "التجربة الكاملة",
   "sim.lab.body": "تشغّل فحوص التربة والمناخ والماء والنوافذ والصورة والتنبيهات واحدًا بعد الآخر على القطعة التجريبية. تستخدم رقم التربة أعلاه ({value}) وتستغرق نحو دقيقتين. لا تبدأ إلا عندما تضغط الزر.",
   "sim.lab.need": "جهّز القطعة التجريبية قبل تشغيل هذا.",
+  "sim.unread": "تعذّرت قراءة القطعة التجريبية، لذلك لا تتوفر النصيحة الآن.",
   "sim.lab.value": "أدخل رقمًا صحيحًا أولًا",
   "say.waterBelow": "التربة عند {value}. يبدأ الري تحت {limit}.",
   "say.waterTarget": "وصلت التربة إلى الهدف {limit}، لذلك يتوقف الري.",
@@ -136,5 +139,6 @@ export const simAr: Record<keyof typeof simEn, string> = {
   "say.waterAbove": "ما زالت التربة فوق {limit}، وهو الحد الذي يبدأ عنده الري.",
   "say.waterWait": "سُقيت القطعة قبل وقت قصير. يحتاج الماء إلى بضع دقائق لينتشر قبل فحص التربة مرة أخرى.",
   "say.waterNewer": "سُقيت القطعة الآن، ويجب أن يكون رقم التربة أحدث من ذلك الري. اسأل مرة أخرى بعد بضع دقائق.",
+  "say.windowDwell": "يجب أن تبقى النافذة في مكانها وقتًا أطول أولًا. تنتظر المزرعة {limit} ثانية بين الحركات، وقد مرّت {passed} ثانية.",
   "say.waterPractice": "هذه الحدود للتجربة فقط ولا تُستخدم أبدًا لتشغيل مضخة حقيقية."
 };

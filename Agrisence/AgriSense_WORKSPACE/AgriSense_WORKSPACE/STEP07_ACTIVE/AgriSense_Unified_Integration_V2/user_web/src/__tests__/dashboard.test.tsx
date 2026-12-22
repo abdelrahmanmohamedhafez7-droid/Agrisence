@@ -164,13 +164,16 @@ describe("the dashboard reads accepted history and nothing else", () => {
 
   it("calls an empty window empty, not zero", async () => {
     stubBff({ history: historyAnswer({
-      state: "EMPTY", count: 0, points: [], ledger: null,
+      // The ledger's newest time is the whole farm service's, not this plot's.
+      state: "EMPTY", count: 0, points: [], ledger: { count: 9, firstObservedAtUtc: null, lastObservedAtUtc: "2026-12-22T20:33:25Z" },
       freshness: { state: "MISSING", ageSeconds: null, expectedIntervalSeconds: 300,
                    ageReadings: null }
     }) });
     renderDashboard();
-    expect(await screen.findByText(/No accepted reading in this window/)).toBeTruthy();
-    expect(screen.getByText(/That is an empty history, not a zero measurement/)).toBeTruthy();
+    expect(await screen.findByText(/No readings in this time/)).toBeTruthy();
+    expect(screen.getByText(/not a reading of zero/)).toBeTruthy();
+    expect(await screen.findByText(/No readings for this place in the last/)).toBeTruthy();
+    expect(screen.queryByText(/newest reading is from/)).toBeNull();
   });
 
   it("says a stale record is stale", async () => {

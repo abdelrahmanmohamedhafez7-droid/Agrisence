@@ -225,7 +225,7 @@ export function SoilSample({ examples, setExamples, current, setCurrent, ready, 
               <p><b>{t("sim.dose", { ml: formatNumber(advice.view.rule4.recommendation.doseMl),
                 seconds: formatNumber(Math.round(advice.view.rule4.recommendation.doseMl / BENCH_LIMITS.flowMlPerMin * 60)) })}</b></p>
             ) : null}
-            {cycle === null ? <p className="small">{t("sim.notGiven")}</p> : null}
+            {cycle === null && advice.view.rule4.decision === "irrigate_recommended" ? <p className="small">{t("sim.notGiven")}</p> : null}
             <div className="next-actions">
               {advice.view.rule4.decision === "irrigate_recommended" && cycle === null ? (
                 <Button variant="primary" disabled={locked} onClick={() => void water()}><Icons.play size={18} />{t("sim.run")}</Button>

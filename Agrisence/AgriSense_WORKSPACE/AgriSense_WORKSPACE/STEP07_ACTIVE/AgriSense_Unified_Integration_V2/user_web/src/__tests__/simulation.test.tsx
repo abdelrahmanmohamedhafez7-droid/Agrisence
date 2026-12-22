@@ -172,5 +172,10 @@ describe("the watering example (UX-R1)", () => {
     expect(said.own).toBe(false);
     expect(said.text).toContain("٢٢");
     expect(said.text).toContain("٣٠");
+    const both = "minimum closed dwell not met (elapsed 96.0s < 300s); minimum transition interval not met (elapsed 96.0s < 120s)";
+    const en = (key: Parameters<typeof translate>[1], vars?: Record<string, string | number>) => translate("en", key, vars);
+    expect(farmSays(en, "en", both)).toMatchObject({ own: false, text: expect.stringMatching(/300 seconds.*96/) });
+    // A sentence with anything else in it stays the farm's own.
+    expect(farmSays(en, "en", both + "; interlock open").own).toBe(true);
   });
 });

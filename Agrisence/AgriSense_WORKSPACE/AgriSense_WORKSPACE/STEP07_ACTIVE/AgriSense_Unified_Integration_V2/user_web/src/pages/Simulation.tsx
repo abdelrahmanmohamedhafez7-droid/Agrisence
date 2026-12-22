@@ -28,6 +28,7 @@ import { useSession } from "../state/Session";
 import { statusLabel } from "../i18n/status";
 import { farmSays, fieldName } from "../i18n/farmWords";
 import { cropName } from "../i18n/crops";
+import { STATUS_LABEL } from "../components/JourneyReading";
 import { windowPosition } from "../state/windowPosition";
 import { BENCH, BENCH_FARM, BENCH_PLOT, irrigationBody, moistureOf, runCycle, soilBlock } from "../state/bench";
 import { SoilSample, startExamples } from "../components/SoilSample";
@@ -98,6 +99,9 @@ export function SimulationPage() {
   const moisture = moistureOf(examples[current].text);
   const [checked, setChecked] = useState(false);
   /** The setup question, opened again from the full run once the bench already exists. */
+  const [settingUp, setSettingUp] = useState(false);
+  /** False when the farm could not be read: then the page asks to try again, not to set up. */
+  const [readable, setReadable] = useState(true);
   const [setupAgain, setSetupAgain] = useState(false);
   const [vents, setVents] = useState<{ a: VentPicture; b: VentPicture }>({ a: NO_VENT, b: NO_VENT });
   /** The farm's own sentence in the reader's language when the notebook knows it. */
@@ -191,7 +195,8 @@ export function SimulationPage() {
 
   const load = useCallback(async () => {
     const farmsResult = await api.farms();
-    if (farmsResult.state !== "ok") { setFailure(farmsResult); setChecked(true); return; }
+    if (farmsResult.state !== "ok") { setFailure(farmsResult); setReadable(false); setChecked(true); return; }
+    setReadable(true);
     operational.current = revisionsOf(farmsResult.data.farms);
     setFailure(null);
     const result = await verify(operational.current);
@@ -509,7 +514,7 @@ export function SimulationPage() {
     const captures = await api.captureHistory(BENCH, 5);
     const count = captures.state === "ok" ? captures.data.count : null;
     push({ id: "camera", label: t("lab.step.camera"),
-           state: file || count ? "ok" : "skipped", status: count ? String(count) : null,
+           state: file || count ? "ok" : "skipped", status: null,
            detail: file ? t("lab.step.camera.analysed")
              : count ? t("lab.step.camera.some") : t("lab.step.camera.none") });
   };
@@ -527,7 +532,7 @@ export function SimulationPage() {
     }
     setAlerts(listed.data.alerts);
     push({ id: "alerts", label: t("lab.step.alerts"), state: "ok",
-           status: String(listed.data.alerts.length),
+           status: null,
            detail: listed.data.alerts.length === 0
              ? t("lab.step.alerts.none")
              : synced.state === "ok"
@@ -561,16 +566,19 @@ export function SimulationPage() {
 
   const setUp = async () => {
     setBusy(true);
+    setSettingUp(true);
     setFailure(null);
     try {
       const result = await prepare();
       if (result.verified) { setSetupAgain(false); await readVents(); }
     } finally {
+      setSettingUp(false);
       setBusy(false);
     }
   };
 
   const fileRef = useRef<HTMLInputElement | null>(null);
+  const [photoName, setPhotoName] = useState<string | null>(null);
   const setupRef = useRef<HTMLDivElement | null>(null);
   const checks = [
     ["lab.check.farm", check.farmPresent], ["lab.check.plot", check.plotPresent],
@@ -596,7 +604,7 @@ export function SimulationPage() {
       <p className="simbar"><Icons.flask size={18} /><b>{t("sim.label")}</b><span>{t("sim.label.body")}</span></p>
 
       <SoilSample examples={examples} setExamples={setExamples} current={current} setCurrent={setCurrent}
-                  ready={check.verified && !setupAgain} checking={!checked} setup={setup} vents={vents}
+                  ready={check.verified && !setupAgain && !settingUp} checking={!checked} setup={readable ? setup : <p className="notice notice--warn"><Icons.alert size={18} />{t("sim.unread")}</p>} vents={vents}
                   vent={({ state }) => state === null || state === "uninitialized" ? t("sim.vent.none") : statusLabel(t, state)}
                   busy={busy} setBusy={setBusy} />
       {failure ? <FailurePanel failure={failure} onRetry={busy ? undefined : () => void load()} /> : null}
@@ -657,11 +665,14 @@ export function SimulationPage() {
 
         <Card>
           <div className="card-head"><h2>{t("lab.camera.title")}</h2></div>
-          <label className="field" htmlFor="lab-frame">
-            <span>{t("lab.camera.file")}</span>
-            <input id="lab-frame" ref={fileRef} className="input" type="file"
-                   accept="image/jpeg,image/png" />
+          <p>{t("lab.camera.file")}</p>
+          {/* The browser's own file button follows the browser's language, not the page's. */}
+          <label className="button-like" htmlFor="lab-frame">
+            <input id="lab-frame" ref={fileRef} className="sr-only" type="file" accept="image/jpeg,image/png"
+                   onChange={(event) => setPhotoName(event.target.files?.[0]?.name ?? null)} />
+            {t("camera.file.choose")}
           </label>
+          {photoName ? <p className="hint" role="status"><bdi>{photoName}</bdi></p> : null}
           <p className="hint">{t("lab.camera.note")}</p>
           {analysis ? (
             <dl className="facts">
@@ -696,8 +707,9 @@ export function SimulationPage() {
                     {step.state === "running" ? t("lab.state.running")
                       : step.state === "refused" ? t("lab.state.refused")
                         : step.state === "skipped" ? t("lab.state.skipped")
-                          : statusLabel(t, step.status) === "—" ? t("lab.state.ok")
-                            : statusLabel(t, step.status)}
+                          : step.status && STATUS_LABEL[step.status] ? t(STATUS_LABEL[step.status]!)
+                            : statusLabel(t, step.status) === "—" ? t("lab.state.ok")
+                              : statusLabel(t, step.status)}
                   </Pill>
                 </li>
               ))}

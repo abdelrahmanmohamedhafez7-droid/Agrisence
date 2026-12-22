@@ -161,7 +161,9 @@ export function FailurePanel({ failure, onRetry, scopeHint = false }: {
   const { t } = useI18n();
   const retry = onRetry ? <Button onClick={onRetry}>{t("common.retry")}</Button> : null;
   if (failure.state === "unauthenticated") {
-    return <StatePanel kind="denied" title={t("login.sessionExpired")} body="" />;
+    return <StatePanel kind="denied" title={t("login.sessionExpired")} body=""
+      /* A fresh load finds no session, keeps this page as the place to return to, and asks to sign in. */
+      actions={<Button variant="primary" onClick={() => window.location.reload()}>{t("login.submit")}</Button>} />;
   }
   if (failure.state === "denied") {
     const own = farmSentence(failure.detail);
