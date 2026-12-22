@@ -1,0 +1,18 @@
+ FAIL  src/__tests__/reports-scope.test.tsx > a report belongs to one place, one account and one reading > drops the late reply of the plot that was left
+AssertionError: expected 'Farm recordPlot reportNorth · Open bl…' not to match /111 ml/
+ FAIL  src/__tests__/reports-scope.test.tsx > a report belongs to one place, one account and one reading > shows nothing of the old plot while the new one is being read, and cannot print then
+AssertionError: expected 'AccountReportsA printable document ab…' not to match /111 ml/
+ FAIL  src/__tests__/reports-scope.test.tsx > a report belongs to one place, one account and one reading > asks for a plot when none is chosen, and reads none
+TestingLibraryElementError: Unable to find role="button" and name `/House 1/`
+ FAIL  src/__tests__/reports-scope.test.tsx > a report belongs to one place, one account and one reading > says a part could not be read, or may not be read, instead of calling it empty
+AssertionError: expected 'Farm recordPlot reportNorth · House 1…' not to match /No photograph has been recorded/
+ FAIL  src/__tests__/reports-scope.test.tsx > a report belongs to one place, one account and one reading > does not print an absent total as zero, nor a capped list as a total
+AssertionError: expected 'Farm recordPlot reportNorth · House 1…' not to match /666 ml/
+ FAIL  src/__tests__/reports-scope.test.tsx > a report belongs to one place, one account and one reading > clears the page, the stored answer and the place when the reader signs out
+AssertionError: expected { Object (answer, binding) } to be null
+ FAIL  src/__tests__/reports-scope.test.tsx > a report belongs to one place, one account and one reading > clears the page when the farm revokes the session
+AssertionError: expected <article class="report" …(2)>…(10)</article> to be null
+ FAIL  src/__tests__/reports-scope.test.tsx > a report belongs to one place, one account and one reading > keeps the asked crop apart from the season's crop, and an old answer apart from today's reading
+AssertionError: expected 'Farm recordPlot reportNorth · House 1…' to match /Cucumber|cucumber/
+ FAIL  src/__tests__/reports-scope.test.tsx > a report belongs to one place, one account and one reading > does not present an ended season as the current one
+AssertionError: expected 'Farm recordPlot reportNorth · House 1…' to match /No crop is in season/

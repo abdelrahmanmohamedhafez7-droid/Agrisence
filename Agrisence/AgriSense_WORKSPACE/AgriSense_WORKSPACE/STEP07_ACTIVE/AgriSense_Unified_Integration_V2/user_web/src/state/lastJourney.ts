@@ -24,6 +24,14 @@ export type JourneyBinding = {
   savedAt: string;
   /** The question was filled in from example readings, so the document has to say so. */
   example?: boolean;
+  /** What was asked, so the document can print the question beside its answer. */
+  asked?: AskedJourney;
+};
+
+export type AskedJourney = {
+  crop: string | null; stage: string | null; period: string | null; month: number | null;
+  numbers: Record<string, number>; how: Record<string, string>;
+  house: Record<string, string | number | boolean>;
 };
 
 type Entry = { answer: JourneyAnswer; binding: JourneyBinding };

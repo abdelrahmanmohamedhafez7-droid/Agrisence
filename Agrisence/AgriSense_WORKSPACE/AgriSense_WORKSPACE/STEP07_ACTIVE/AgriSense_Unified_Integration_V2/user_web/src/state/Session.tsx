@@ -1,8 +1,9 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { api } from "../api/client";
 import type { FarmScope, SessionView } from "../api/contract";
 import type { Failure } from "../api/client";
+import { clearLastJourney, readLastJourney } from "./lastJourney";
 
 export type SessionStatus = "unknown" | "anonymous" | "signedIn" | "unreachable";
 
@@ -22,12 +23,18 @@ const SessionContext = createContext<SessionValue | null>(null);
 
 const SCOPE_KEY = "agrisense.notebook.scope";
 
-function readStoredScope(): FarmScope | null {
+/**
+ * The last place, for the account that chose it. A browser is shared, so another account starts
+ * at its own place. An entry written before the account was recorded is still accepted; the farm
+ * decides on every read whether this account may see it.
+ */
+function readStoredScope(actor: string): FarmScope | null {
   try {
     const raw = window.localStorage.getItem(SCOPE_KEY);
     if (!raw) return null;
-    const parsed = JSON.parse(raw) as FarmScope;
-    return typeof parsed?.farm === "string" ? parsed : null;
+    const parsed = JSON.parse(raw) as FarmScope & { actor?: string };
+    if (typeof parsed?.farm !== "string" || (parsed.actor && parsed.actor !== actor)) return null;
+    return { farm: parsed.farm, plot: parsed.plot ?? null };
   } catch {
     return null;
   }
@@ -42,7 +49,8 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const [status, setStatus] = useState<SessionStatus>("unknown");
   const [session, setSession] = useState<SessionView | null>(null);
   const [failure, setFailure] = useState<Failure | null>(null);
-  const [scope, setScope] = useState<FarmScope | null>(readStoredScope());
+  const [scope, setScope] = useState<FarmScope | null>(null);
+  const actor = useRef<string | null>(null);
 
   const applyScope = useCallback((next: SessionView, current: FarmScope | null): FarmScope | null => {
     const memberships = next.memberships ?? [];
@@ -63,53 +71,87 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     return owned ?? memberships.find((m) => m.farm !== "*") ?? memberships[0] ?? null;
   }, []);
 
+  /** One account's page state never outlives that account: nothing is carried to the next one. */
+  const adopt = useCallback((next: SessionView) => {
+    const same = actor.current === next.actor.id;
+    actor.current = next.actor.id;
+    const kept = readLastJourney();
+    if (kept && kept.binding.actorId !== next.actor.id) clearLastJourney();
+    setSession(next);
+    setStatus("signedIn");
+    setFailure(null);
+    setScope((current) => applyScope(next, (same ? current : null) ?? readStoredScope(next.actor.id)));
+  }, [applyScope]);
+
+  const forget = useCallback(() => {
+    actor.current = null;
+    clearLastJourney();
+    setSession(null);
+    setScope(null);
+    setStatus("anonymous");
+    setFailure(null);
+  }, []);
+
   const refresh = useCallback(async () => {
     const result = await api.session();
-    if (result.state === "ok") {
-      setSession(result.data);
-      setStatus("signedIn");
-      setFailure(null);
-      setScope((current) => applyScope(result.data, current));
-      return;
-    }
-    if (result.state === "unauthenticated" || result.state === "notFound") {
-      setSession(null);
-      setStatus("anonymous");
-      setFailure(null);
-      return;
-    }
+    if (result.state === "ok") { adopt(result.data); return; }
+    if (result.state === "unauthenticated" || result.state === "notFound") { forget(); return; }
     setSession(null);
     setStatus("unreachable");
     setFailure(result);
-  }, [applyScope]);
+  }, [adopt, forget]);
 
   useEffect(() => {
     void refresh();
   }, [refresh]);
 
+  // The session belongs to the browser, not to this tab: another tab may have signed out or
+  // signed in as someone else. A tab that is looked at again asks who is signed in now. Only a
+  // clear answer changes anything; a farm that cannot be reached leaves the page as it is.
+  useEffect(() => {
+    const onReturn = () => {
+      if (document.hidden) return;
+      void api.session().then((result) => {
+        if (result.state === "ok" && result.data?.actor && result.data.actor.id !== actor.current) adopt(result.data);
+        if (result.state === "unauthenticated" && actor.current) forget();
+      });
+    };
+    document.addEventListener("visibilitychange", onReturn);
+    return () => document.removeEventListener("visibilitychange", onReturn);
+  }, [adopt, forget]);
+
+  // An account that holds every farm may keep the last place it chose, while the farm still has it.
+  const held = session?.scope.global && scope && scope.farm !== "*" ? JSON.stringify([session.actor.id, scope.farm, scope.plot]) : "";
+  useEffect(() => {
+    if (!held) return undefined;
+    let gone = false;
+    void api.farms().then((result) => {
+      if (gone || result.state !== "ok" || !Array.isArray(result.data?.farms)) return;
+      const [, farm, plot] = JSON.parse(held) as [string, string, string | null];
+      const listed = result.data.farms.find((entry) => entry.farm === farm);
+      if (listed && (plot === null || !listed.described || (listed.plots ?? []).some((entry) => entry.plot === plot))) return;
+      setScope({ farm: "*", plot: null });
+    });
+    return () => { gone = true; };
+  }, [held]);
+
   const signIn = useCallback(async (username: string, password: string) => {
     const result = await api.login(username, password);
-    if (result.state === "ok") {
-      setSession(result.data);
-      setStatus("signedIn");
-      setFailure(null);
-      setScope((current) => applyScope(result.data, current));
-      return null;
-    }
+    if (result.state === "ok") { adopt(result.data); return null; }
     setFailure(result);
     return result;
-  }, [applyScope]);
+  }, [adopt]);
 
   const signOut = useCallback(async () => {
+    // What is on screen goes first: a slow or lost answer must not leave it there.
+    forget();
     await api.logout();
-    setSession(null);
-    setStatus("anonymous");
-  }, []);
+  }, [forget]);
 
   const selectScope = useCallback((next: FarmScope) => {
     setScope(next);
     try {
-      window.localStorage.setItem(SCOPE_KEY, JSON.stringify(next));
+      window.localStorage.setItem(SCOPE_KEY, JSON.stringify({ ...next, actor: actor.current }));
     } catch {
       /* selection is a convenience; the page still works with it in memory */
     }

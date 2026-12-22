@@ -43,6 +43,9 @@ export const STATUS_WORDS: Record<string, MessageKey> = {
   ACKNOWLEDGED: "status.alert.acknowledged",
   RESOLVED: "status.alert.resolved",
   MUTED: "status.alert.muted",
+  S1: "word.severity.s1",
+  S2: "word.severity.s2",
+  INFO: "word.severity.info",
   // alert fact kinds
   tank_low: "status.fact.tankLow",
   inference_degraded: "status.fact.inferenceDegraded",

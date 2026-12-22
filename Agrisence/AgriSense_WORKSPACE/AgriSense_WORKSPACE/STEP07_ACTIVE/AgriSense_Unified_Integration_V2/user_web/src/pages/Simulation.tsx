@@ -733,7 +733,7 @@ export function SimulationPage() {
               <tr>
                 <th>{t("reports.table.kind")}</th>
                 <th>{t("reports.table.severity")}</th>
-                <th>{t("reports.table.state")}</th>
+                <th>{t("reports.table.alertState")}</th>
                 <th>{t("reports.table.raised")}</th>
               </tr>
             </thead>
@@ -748,7 +748,6 @@ export function SimulationPage() {
               ))}
             </tbody>
           </table>
-          <p className="hint">{t("reports.alerts.note")}</p>
         </Card>
       ) : null}
         </div>

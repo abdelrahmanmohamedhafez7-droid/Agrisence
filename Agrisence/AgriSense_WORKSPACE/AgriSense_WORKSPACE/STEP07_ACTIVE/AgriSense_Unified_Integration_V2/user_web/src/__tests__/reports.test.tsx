@@ -13,7 +13,6 @@ import type { JourneyAnswer } from "../api/contract";
  * It prints what the farm recorded, draws its one chart as SVG (so it survives printing), and
  * where a section has nothing it says so instead of estimating.
  */
-const SCOPE = "{agrisence.scope}";
 const SESSION = {
   actor: { id: "usr-1", role: "OWNER" },
   scope: { farm: "farm-a", plot: "plot-1", global: false },
@@ -69,7 +68,7 @@ const ANSWER = {
 const BINDING = { actorId: "usr-1", farm: "farm-a", plot: "plot-1",
   scenario: "plant_selected_crop", savedAt: "2026-12-20T09:30:00Z" };
 
-function stub(failCaptures = false) {
+function stub(failCaptures = false, observations: unknown = { state: "EMPTY", count: 0, points: [] }) {
   vi.stubGlobal("fetch", vi.fn(async (input: RequestInfo | URL) => {
     const url = String(input);
     const reply = (body: unknown, status = 200) => new Response(JSON.stringify(body),
@@ -83,12 +82,13 @@ function stub(failCaptures = false) {
     if (url.includes("/api/bff/captures")) {
       return failCaptures ? reply({ detail: "the farm could not be reached" }, 502) : reply(CAPTURES);
     }
+    if (url.includes("/api/bff/observations")) return reply(observations);
     return reply({});
   }));
 }
 
 function renderReport() {
-  window.localStorage.setItem("agrisense.notebook.scope", SCOPE);
+  window.localStorage.removeItem("agrisense.notebook.scope");
   return render(
     <PreferencesProvider>
       <I18nProvider>
@@ -107,34 +107,38 @@ describe("the plot report (UX-CP05-E)", () => {
     rememberJourney(ANSWER, BINDING);
     renderReport();
     await screen.findByText(/Plot report/);
-    expect(screen.getByText(/North · House 1/)).toBeTruthy();
+    expect(screen.getAllByText(/House 1 · North/).length).toBeGreaterThan(0);
     await waitFor(() => expect(document.body.textContent ?? "").toMatch(/148 ml/));
     const text = document.body.textContent ?? "";
-    expect(text).toMatch(/tomato/);
+    expect(text).toMatch(/Tomato/);
     expect(text).toMatch(/150 ml/);
-    expect(text).toMatch(/zero is a real zero/);
+    // The farm's own English note is not printed raw; the document explains the amounts itself.
+    expect(text).not.toMatch(/zero is a real zero/);
+    expect(text).toMatch(/practice pump/);
   });
 
   it("draws the water chart as SVG so it survives printing", async () => {
     stub();
     renderReport();
     const chart = await waitFor(() => {
-      const found = document.querySelector("svg.report-chart");
-      expect(found).toBeTruthy();
-      return found as SVGSVGElement;
+      const found = document.querySelector(".report-bars");
+      expect(found?.querySelector("svg rect")).toBeTruthy();
+      return found as HTMLElement;
     });
-    expect(chart.getAttribute("role")).toBe("img");
-    expect(chart.textContent ?? "").toMatch(/Delivered/);
+    expect(chart.getAttribute("aria-label")).toBeTruthy();
+    // Only the uncertain amount is above zero: a zero has a number and no bar.
+    expect(chart.querySelectorAll("svg rect")).toHaveLength(1);
+    expect(chart.textContent ?? "").toMatch(/Recorded/);
     expect(chart.textContent ?? "").toMatch(/Uncertain/);
   });
 
   it("keeps the two windows apart and reports an unestablished position as untrusted", async () => {
     stub();
     renderReport();
-    await screen.findByText(/Window a/);
+    await screen.findByText(/Window A/);
     const text = document.body.textContent ?? "";
-    expect(text).toMatch(/Window a/);
-    expect(text).toMatch(/Window b/);
+    expect(text).toMatch(/Window A/);
+    expect(text).toMatch(/Window B/);
     expect(text).toMatch(/No/);
   });
 
@@ -157,46 +161,30 @@ describe("the plot report (UX-CP05-E)", () => {
     expect(row?.textContent).toMatch(/100 out of 100/);
   });
 
-  it("says a section is empty rather than estimating it", async () => {
-    stub(true);
+  it("draws the readings the farm sent, and breaks the line where it sent none", async () => {
+    const at = (minutes: number) => new Date(Date.parse("2026-12-20T00:00:00Z") + minutes * 60_000).toISOString();
+    stub(false, { state: "RECORDED", count: 4, window: { startUtc: at(0), endUtc: at(1440), limit: 2000 },
+      cadence: { requiredReadings: 6, intervalMinutes: 5, toleranceSeconds: 60 },
+      points: [0, 5, 600, 605].map((minutes) => ({ observationId: `o${minutes}`, observedAtUtc: at(minutes), origin: "field_sensor",
+        values: { Tair: 20 + minutes / 100, Rhair: 60 }, units: {}, provenance: {} })) });
     renderReport();
-    await waitFor(() => {
-      expect(document.body.textContent ?? "").toMatch(/No photograph has been recorded/);
+    const line = await waitFor(() => {
+      const found = document.querySelector('svg.report-chart path[data-line="air"]');
+      expect(found).toBeTruthy();
+      return found!.getAttribute("d")!;
     });
+    expect(line.match(/M/g)).toHaveLength(2);
+    expect(line.match(/L/g)).toHaveLength(2);
   });
 
   it("names its own limits on the page, not in a tooltip", async () => {
     stub();
     renderReport();
-    await screen.findByText(/What this document does not claim/);
+    await screen.findByText(/What this report does not claim/);
     const text = document.body.textContent ?? "";
-    expect(text).toMatch(/Nothing in this document was actuated/);
+    expect(text).toMatch(/No real pump, valve or window was moved/);
     expect(text).toMatch(/not a planting permit/);
-    expect(text).toMatch(/booked as uncertain/);
-  });
-
-  it("prints a named plot even when the scope bar says every farm, and says that it did", async () => {
-    vi.stubGlobal("fetch", vi.fn(async (input: RequestInfo | URL) => {
-      const url = String(input);
-      const reply = (body: unknown) => new Response(JSON.stringify(body),
-        { status: 200, headers: { "Content-Type": "application/json" } });
-      if (url.includes("/api/bff/session")) {
-        return reply({ ...SESSION, scope: { farm: "*", plot: null, global: true },
-                       memberships: [{ farm: "*", plot: null }] });
-      }
-      if (url.includes("/api/bff/farms")) return reply(FARMS);
-      if (url.includes("/api/bff/crop-sessions")) return reply(SEASONS);
-      if (url.includes("/api/bff/irrigation/status")) return reply(STATUS);
-      if (url.includes("window=b")) return reply(WINDOW_B);
-      if (url.includes("/api/bff/ventilation/status")) return reply(WINDOW_A);
-      if (url.includes("/api/bff/captures")) return reply(CAPTURES);
-      return reply({});
-    }));
-    window.localStorage.removeItem("agrisense.notebook.scope");
-    renderReport();
-    await screen.findByText(/Plot report/);
-    await waitFor(() => expect(document.body.textContent ?? "").toMatch(/North · House 1/));
-    expect(document.body.textContent ?? "").toMatch(/every farm/);
+    expect(text).toMatch(/Uncertain water may or may not have left/);
   });
 
   it("leaks no endpoint or raw identifier into the document body", async () => {
