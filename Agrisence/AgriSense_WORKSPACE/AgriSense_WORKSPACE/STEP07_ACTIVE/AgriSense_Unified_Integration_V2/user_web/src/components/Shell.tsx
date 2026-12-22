@@ -7,6 +7,7 @@ import { api } from "../api/client";
 import type { FarmRecordView } from "../api/contract";
 import { ROUTES, navigate, useRoute } from "../app/router";
 import type { Route } from "../app/router";
+import { isPractice } from "../state/places";
 import { Icons, Pill } from "./ui";
 import type { MessageKey } from "../i18n/catalogue";
 
@@ -80,6 +81,44 @@ export function LanguageToggle() {
  * names no farm, so the selector is part of the shell rather than a page filter: a page
  * without a scope cannot honestly ask for anything.
  */
+/** The way back from practice to the plot the reader came from, if the farm still lists it. */
+export function PracticeReturn() {
+  const { t } = useI18n();
+  const { scope, home, selectScope } = useSession();
+  const [farms, setFarms] = useState<FarmRecordView[] | null>(null);
+  const inside = isPractice(scope?.farm);
+  useEffect(() => {
+    let gone = false;
+    void api.farms().then((result) => { if (!gone && result.state === "ok") setFarms(result.data.farms ?? []); });
+    return () => { gone = true; };
+  }, [home]);
+  const farm = farms?.find((entry) => entry.farm === home?.farm);
+  const plot = farm?.plots?.find((entry) => entry.plot === home?.plot);
+  if (plot) {
+    const place = `${plot.label ?? plot.plot} · ${farm!.label ?? farm!.farm}`;
+    return <button type="button" className="link" data-action="leave-practice"
+                   onClick={() => { selectScope(home!); navigate("/overview"); }}>{t("practice.return", { place })}</button>;
+  }
+  return inside && farms ? <button type="button" className="link" onClick={() => navigate("/setup")}>{t("practice.leave")}</button> : null;
+}
+
+/**
+ * One line that keeps practice and the real farm apart: when the practice plot itself is selected
+ * every page says so. The simulation page has its own line and carries the same way back.
+ */
+function PracticeLine({ route }: { route: Route }) {
+  const { t } = useI18n();
+  const { scope } = useSession();
+  if (!isPractice(scope?.farm) || route === "/simulation") return null;
+  return (
+    <div className="practice-line" role="note">
+      <Icons.flask size={18} />
+      <span>{t("practice.banner")}</span>
+      <PracticeReturn />
+    </div>
+  );
+}
+
 export function ScopeSelector() {
   const { t } = useI18n();
   const { memberships, scope, selectScope, session } = useSession();
@@ -101,10 +140,11 @@ export function ScopeSelector() {
       setPlaces(result.state === "ok" && Array.isArray(result.data.farms) ? result.data.farms : []);
     })();
     return () => { cancelled = true; };
-  }, [actor, route]);
+  }, [actor, route, scope?.farm, scope?.plot]);
 
   const options = useMemo(() => {
     const named = (farm: string, plot: string | null): string => {
+      if (isPractice(farm)) return t("practice.name");
       const record = places.find((entry) => entry.farm === farm);
       const plotRecord = record?.plots?.find((entry) => entry.plot === plot);
       const farmLabel = record?.label || farm;
@@ -116,8 +156,10 @@ export function ScopeSelector() {
       if (member.farm === "*") continue;          // never a place: offered as "choose" above
       seen.set(`${member.farm}::${member.plot ?? ""}`, named(member.farm, member.plot));
     }
-    if (global) {
-      for (const farm of places) {
+    for (const farm of places) {
+      // An account that belongs to a whole farm may open any of its plots.
+      if (global || memberships.some((member) => member.farm === farm.farm && !member.plot)) {
+        if (farm.plots?.length && !global && !(scope?.farm === farm.farm && !scope.plot)) seen.delete(`${farm.farm}::`);
         for (const plot of farm.plots ?? []) {
           seen.set(`${farm.farm}::${plot.plot}`, named(farm.farm, plot.plot));
         }
@@ -135,6 +177,8 @@ export function ScopeSelector() {
     return <Pill tone="warn">{t("state.unavailable.noFarm.title")}</Pill>;
   }
 
+  const practice = options.filter(([value]) => isPractice(value.split("::")[0]));
+  const own = options.filter((entry) => !practice.includes(entry));
   const current = scope ? `${scope.farm}::${scope.plot ?? ""}` : "";
   // A place name keeps its own direction, so a narrow header cuts its end and never its start.
   const shown = options.find(([value]) => value === current)?.[1] ?? "";
@@ -147,9 +191,12 @@ export function ScopeSelector() {
                 const [farm, plot] = event.target.value.split("::");
                 if (farm) selectScope({ farm, plot: plot ? plot : null });
               }}>
-        {options.map(([value, label]) => (
-          <option key={value} value={value}>{label}</option>
-        ))}
+        {own.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+        {practice.length ? (
+          <optgroup label={t("scope.practice")}>
+            {practice.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+          </optgroup>
+        ) : null}
       </select>
     </div>
   );
@@ -277,6 +324,7 @@ export function Shell({ children, route }: { children: ReactNode; route: Route }
         </nav>
 
         <main className="main" id="main-content" tabIndex={-1}>
+          <PracticeLine route={route} />
           <div className="main-inner" key={route}>{children}</div>
         </main>
       </div>

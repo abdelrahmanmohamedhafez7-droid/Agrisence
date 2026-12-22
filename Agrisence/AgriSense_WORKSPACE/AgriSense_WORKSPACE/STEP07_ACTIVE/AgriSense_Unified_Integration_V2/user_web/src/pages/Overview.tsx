@@ -13,6 +13,7 @@ import type { MessageKey } from "../i18n/catalogue";
 import { statusLabel } from "../i18n/status";
 import { windowPosition } from "../state/windowPosition";
 import { useSession } from "../state/Session";
+import { isPractice } from "../state/places";
 import { Button, FailurePanel, Icons, Pill, StatePanel } from "../components/ui";
 import type { PillTone } from "../components/ui";
 import { Chart, usableZone, useDuration } from "../components/Chart";
@@ -237,10 +238,10 @@ export function OverviewPage() {
     // The ledger's newest time belongs to every farm it serves, so it is never quoted as this
     // plot's. With no row in the window, all this page knows is that the window is empty.
     if (!points.length) {
-      return { icon: "sprout", title: t("today.next.connect.title", { days: t(hours <= 24 ? (hours === 6 ? "today.span.6" : "today.span.24") : hours === 72 ? "today.span.72" : "today.span.168") }), body: t("today.next.connect.body"),
-               action: <>{go(t("today.next.connect.action"), "/setup")}
-                 {hours !== 168 ? <Button size="lg" onClick={() => setHours(168)}>{t("today.next.old.second")}</Button>
-                   : go(t("today.next.connect.second"), "/journeys", false)}</> };
+      const later = hours !== 168 ? <Button size="lg" onClick={() => setHours(168)}>{t("today.next.old.second")}</Button>
+        : go(t("today.next.connect.setup"), "/setup", false);
+      return { icon: "sprout", title: t("today.next.connect.title"), body: t("today.next.connect.body"),
+               action: <>{go(crop ? t("today.next.monitor.action") : t("today.next.connect.find"), "/journeys")}{later}</> };
     }
     if (old) {
       return { icon: "alert", title: t("today.next.old.title"),
@@ -288,9 +289,9 @@ export function OverviewPage() {
     <>
       <section className="today" aria-labelledby="today-title">
         <div className="today-copy">
-          <h1 id="today-title">{plot?.label ?? (view ? place.plot : t("nav.overview"))}</h1>
+          <h1 id="today-title">{isPractice(place.farm) ? t("practice.name") : plot?.label ?? (view ? place.plot : t("nav.overview"))}</h1>
           <p className="today-where">
-            {[farm?.label ?? (view ? place.farm : null),
+            {[isPractice(place.farm) ? null : farm?.label ?? (view ? place.farm : null),
               plot?.environment ? t(`today.env.${plot.environment}` as const) : null].filter(Boolean).join(" · ")}
             {view?.crops.state === "ok"
               ? <><br />{crop ? t("today.growing", { crop }) : t("today.noCrop")}</> : null}
@@ -302,7 +303,8 @@ export function OverviewPage() {
           {pump?.simulated ? <p className="today-sim"><Icons.flask size={18} />{t("today.simWater")}</p> : null}
         </div>
 
-        <SceneStage view="today" label={t("scene.label.farm")} className="today-scene"
+        <SceneStage view={plot?.environment === "greenhouse" ? "house" : plot?.environment === "open_field" ? "field" : "hero"}
+                    label={t(plot?.environment === "greenhouse" ? "scene.label.house" : plot?.environment === "open_field" ? "scene.label.field" : "scene.label.farm")} className="today-scene"
                     vents={{ a: isOpen("a"), b: isOpen("b") }} water={flowing} />
 
         {/* The failure panel below already carries the one thing to do. */}
@@ -334,10 +336,18 @@ export function OverviewPage() {
             </div>
           ) : null}
 
+          {/* With nothing to show, the page says so once instead of drawing four empty tiles. */}
           {history.state === "EMPTY" ? (
-            <StatePanel kind="custom" title={t("dash.empty.title")} body={t("dash.empty.body")} />
-          ) : null}
-
+            <section className="block" aria-busy={updating}>
+              <StatePanel kind="custom" title={t("dash.empty.title")} body={t("dash.empty.body")} />
+              <div className="seg" role="group" aria-label={t("dash.window")}>
+                {WINDOWS.map((option) => (
+                  <button key={option.hours} type="button" aria-pressed={hours === option.hours}
+                          onClick={() => setHours(option.hours)}>{t(option.key)}</button>
+                ))}
+              </div>
+            </section>
+          ) : (
           <section className="block" aria-labelledby="now-title" aria-busy={updating}>
             <div className="block-head">
               <h2 id="now-title">{t(old ? "today.now.old" : "today.now")}</h2>
@@ -389,6 +399,7 @@ export function OverviewPage() {
                    cadenceMs={history.cadence ? history.cadence.intervalMinutes * 60_000 : null}
                    tone={chosen.tone} emptyText={t("dash.chart.empty")} />
           </section>
+          )}
         </>
       ) : null}
 
@@ -414,6 +425,8 @@ export function OverviewPage() {
             <Button size="sm" onClick={() => navigate("/irrigation")}>{t("dash.irrigation.open")}</Button>
           </section>
 
+          {/* An open field has no roof, so it has no roof windows to report. */}
+          {plot?.environment === "open_field" ? null : (
           <section className="block" aria-labelledby="vents-title">
             <div className="block-head">
               <h2 id="vents-title"><Icons.wind size={22} />{t("today.vents.title")}</h2>
@@ -441,6 +454,7 @@ export function OverviewPage() {
             <p className="small">{t("today.vents.body")}</p>
             <Button size="sm" onClick={() => navigate("/ventilation")}>{t("dash.ventilation.open")}</Button>
           </section>
+          )}
 
           <section className="block" aria-labelledby="alerts-title">
             <div className="block-head"><h2 id="alerts-title"><Icons.bell size={22} />{t("today.alerts.title")}</h2></div>
@@ -485,7 +499,7 @@ export function OverviewPage() {
  */
 export function ChoosePlace({ farm }: { farm: string | null }) {
   const { t } = useI18n();
-  const { memberships, selectScope } = useSession();
+  const { memberships, selectScope, session } = useSession();
   const [farms, setFarms] = useState<Result<{ farms: FarmRecordView[] }> | null>(null);
   const [round, setRound] = useState(0);
   const load = useCallback(() => setRound((value) => value + 1), []);
@@ -498,27 +512,29 @@ export function ChoosePlace({ farm }: { farm: string | null }) {
 
   if (!farms) return <StatePanel kind="loading" />;
   const listed = farms.state === "ok" ? farms.data.farms ?? [] : [];
-  const places = listed.filter((entry) => !farm || entry.farm === farm)
+  const places = listed.filter((entry) => (!farm || entry.farm === farm) && !isPractice(entry.farm))
     .flatMap((entry) => (entry.plots ?? []).map((plot) => ({
       farm: entry.farm, plot: plot.plot, title: plot.label ?? plot.plot, sub: entry.label ?? entry.farm,
       environment: plot.environment })));
   const known = new Set(places.map((entry) => `${entry.farm}::${entry.plot}`));
   for (const member of memberships) {
-    if (member.farm === "*" || !member.plot || (farm && member.farm !== farm)
+    if (member.farm === "*" || isPractice(member.farm) || !member.plot || (farm && member.farm !== farm)
       || known.has(`${member.farm}::${member.plot}`)) continue;
     places.push({ farm: member.farm, plot: member.plot, title: member.plot, sub: member.farm, environment: null });
   }
 
   if (!places.length) {
+    const may = session?.scope.global === true;
     return farms.state === "ok" ? (
       <section className="first">
         <div>
-          <h1>{t("today.noFarm.title")}</h1>
-          <p className="welcome-lede">{t("today.noFarm.body")}</p>
-          <Button variant="primary" size="lg" onClick={() => navigate("/setup")}>
-            {t("today.noFarm.action")}<span className="flip" aria-hidden="true"><Icons.arrow size={20} /></span>
-          </Button>
-          <p className="small">{t("today.noFarm.denied")}</p>
+          <h1>{t(may ? "today.noFarm.title" : "setup.waiting.title")}</h1>
+          <p className="welcome-lede">{t(may ? "today.noFarm.body" : "setup.waiting.body")}</p>
+          {may ? (
+            <Button variant="primary" size="lg" onClick={() => navigate("/setup")}>
+              {t("today.noFarm.action")}<span className="flip" aria-hidden="true"><Icons.arrow size={20} /></span>
+            </Button>
+          ) : <Button onClick={load}>{t("common.reload")}</Button>}
         </div>
         <SceneStage view="hero" label={t("scene.label.farm")} className="first-scene" />
       </section>
@@ -554,7 +570,7 @@ export function ChoosePlace({ farm }: { farm: string | null }) {
           })}
         </ul>
       </div>
-      <SceneStage view="hero" label={t("scene.label.farm")} className="first-scene" />
+      <SceneStage view="field" label={t("scene.label.field")} className="first-scene" />
     </section>
   );
 }

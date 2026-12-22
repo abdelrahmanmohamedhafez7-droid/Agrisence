@@ -203,7 +203,7 @@ describe("camera and plant health", () => {
   it("shows legacy captures as unbound and never back-fills their crop", async () => {
     stubBff();
     renderCamera();
-    await screen.findByText("Tomato___Septoria_leaf_spot");
+    await screen.findByText(/septoria leaf spot/i);
     expect(await screen.findByText(/no label recorded/i)).toBeTruthy();
     const unbound = screen.getAllByText(/no crop recorded/i);
     expect(unbound.length).toBeGreaterThan(0);

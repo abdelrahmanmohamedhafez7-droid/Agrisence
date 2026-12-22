@@ -517,3 +517,49 @@ h1, h2, h3, h4 { font-weight: 600; text-wrap: balance; }
 .control-body details .field { margin-block-start: var(--space-3); }
 .control-body .verdict .field { max-inline-size: 26rem; }
 .place-facts { margin: 0; padding-block: var(--space-3); border-block: 1px solid var(--border); }
+
+/* ------------------------------------------------ farm setup, team, practice line */
+.setup-page { display: flex; flex-direction: column; gap: var(--space-6); }
+.setup-farm .block-head { border-block-end: 1px solid var(--border); padding-block-end: var(--space-3); }
+.setup-farm .block-head h2 { font-size: var(--text-xl); overflow-wrap: anywhere; }
+.setup-plots { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-2); }
+.setup-plots > li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: var(--space-3) var(--space-4); align-items: start; padding-block: var(--space-3); }
+.setup-plots > li + li { border-block-start: 1px solid var(--border); }
+.setup-icon { inline-size: 52px; block-size: 52px; display: grid; place-items: center; border-radius: var(--radius-lg); background: var(--accent-soft); color: var(--accent-strong); }
+.setup-plot { display: flex; flex-direction: column; gap: var(--space-1); min-inline-size: 0; }
+.setup-plot h3 { font-size: var(--text-md); overflow-wrap: anywhere; }
+.setup-plot .explain, .setup-farm > .explain { border: 0; padding: 0; }
+.setup-actions { justify-content: flex-end; }
+.setup-end { display: grid; gap: var(--space-3); margin-block-start: var(--space-3); padding: var(--space-4); border-radius: var(--radius-lg); background: var(--accent-soft); max-inline-size: 34rem; }
+.codes { margin: var(--space-2) 0 0; display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: var(--space-1) var(--space-4); font-size: var(--text-sm); }
+.codes dt { color: var(--text-muted); }
+.codes dd { margin: 0; font-family: var(--font-mono, monospace); overflow-wrap: anywhere; }
+.guide .field .input { max-inline-size: 30rem; }
+.team-add { display: grid; gap: var(--space-4); padding-block-start: var(--space-4); border-block-start: 1px solid var(--border); }
+.team-add .btn { justify-self: start; }
+.practice-line { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-1) var(--space-3); padding: var(--space-1) var(--space-6); background: var(--accent-soft); color: var(--text); font-size: var(--text-sm); }
+.practice-line svg { flex: none; color: var(--accent-strong); }
+.practice-line span { flex: 0 1 auto; }
+.welcome-sample { display: flex; flex-direction: column; align-items: flex-start; }
+.welcome-paths { display: grid; gap: var(--space-4); }
+.welcome-paths section { border-block-start: 1px solid var(--border); padding-block-start: var(--space-4); }
+.welcome-paths h2 { font-size: var(--text-md); margin-block-end: var(--space-1); }
+.welcome-form > .btn { align-self: flex-start; }
+button.welcome-aside { align-self: flex-start; color: var(--accent-strong); }
+@media (max-width: 700px) {
+  .setup-plots > li { grid-template-columns: auto minmax(0, 1fr); }
+  .setup-actions { grid-column: 1 / -1; justify-content: stretch; }
+  .setup-actions .btn { flex: 1 1 auto; }
+  .practice-line { padding-inline: var(--space-4); }
+  .team-add .btn, .welcome-form > .btn { justify-self: stretch; align-self: stretch; }
+}
+.block > .seg { align-self: flex-start; max-inline-size: 100%; }
+.team-card { grid-column: 1 / -1; display: grid; gap: var(--space-4); align-content: start; }
+.team-card .field { max-inline-size: 30rem; }
+.team-add { grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); align-items: start; }
+.team-add h3, .team-add > .btn, .team-add > .panel { grid-column: 1 / -1; }
+.simbar { flex-wrap: wrap; row-gap: 0; }
+.simbar .link { min-block-size: 32px; }
+.scene-tools ~ .scene-note { inset-block-end: calc(var(--space-3) + 44px); text-align: end; }
+@media (max-width: 700px) { .scene-tools ~ .scene-note { display: none; } }
+:root[dir="rtl"] .with-toggle .input[dir="auto"] { padding-inline: 3.25rem; }

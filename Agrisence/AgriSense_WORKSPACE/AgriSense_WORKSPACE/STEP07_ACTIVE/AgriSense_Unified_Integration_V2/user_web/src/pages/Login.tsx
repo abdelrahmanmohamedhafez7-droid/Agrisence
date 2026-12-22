@@ -17,12 +17,12 @@ import { navigate, takeWanted } from "../app/router";
  * keeps is that somebody has signed in here before, so a returning grower meets the form
  * directly instead of the introduction.
  */
-type Intent = "start" | "return" | "sample";
+type Intent = "new" | "return" | "sample";
 
 const RETURNING_KEY = "agrisense.notebook.returning";
 
 const INTENT_TEXT: Record<Intent, { title: MessageKey; body: MessageKey }> = {
-  start: { title: "welcome.start.title", body: "welcome.start.body" },
+  new: { title: "welcome.new.title", body: "welcome.new.body" },
   return: { title: "welcome.return.title", body: "welcome.return.body" },
   sample: { title: "welcome.sample.title", body: "welcome.sample.body" }
 };
@@ -47,7 +47,7 @@ export function LoginPage() {
   // Focus follows a choice the reader made; it is never taken when the page first opens.
   useEffect(() => {
     if (!chosen.current) return;
-    if (intent) nameField.current?.focus(); else heading.current?.focus();
+    if (intent === "return" || intent === "sample") nameField.current?.focus(); else heading.current?.focus();
   }, [intent]);
 
   const choose = (next: Intent | null) => {
@@ -93,19 +93,35 @@ export function LoginPage() {
             <h1 ref={heading} tabIndex={-1}>{t("welcome.headline")}</h1>
             <p className="welcome-lede">{t("welcome.body")}</p>
             <div className="welcome-actions">
-              <Button variant="primary" size="lg" onClick={() => choose("start")}>
-                {t("welcome.start")}<span className="flip" aria-hidden="true"><Icons.arrow size={20} /></span>
+              <Button variant="primary" size="lg" data-intent="return" onClick={() => choose("return")}>
+                {t("welcome.returning")}<span className="flip" aria-hidden="true"><Icons.arrow size={20} /></span>
               </Button>
-              <Button size="lg" onClick={() => choose("return")}>{t("welcome.returning")}</Button>
+              <Button size="lg" data-intent="new" onClick={() => choose("new")}>{t("welcome.new")}</Button>
             </div>
-            <button type="button" className="link-button" onClick={() => choose("sample")}>
-              <Icons.flask size={18} /> {t("welcome.sample")}
-            </button>
+            <div className="welcome-sample">
+              <button type="button" className="link-button" data-intent="sample" onClick={() => choose("sample")}>
+                <Icons.flask size={18} /> {t("welcome.sample")}
+              </button>
+              <p className="small">{t("welcome.sample.note")}</p>
+            </div>
             <ul className="welcome-points">
               <li><Icons.thermo size={20} />{t("welcome.points.day")}</li>
               <li><Icons.sprout size={20} />{t("welcome.points.crop")}</li>
               <li><Icons.flask size={20} />{t("welcome.points.safe")}</li>
             </ul>
+          </div>
+        ) : intent === "new" ? (
+          <div className="welcome-form" key="new">
+            <button type="button" className="link-button" onClick={() => choose(null)}>
+              <span className="flip" aria-hidden="true"><Icons.chevronStart size={18} /></span>{t("welcome.back")}
+            </button>
+            <h1 ref={heading} tabIndex={-1}>{t("welcome.new.title")}</h1>
+            <p className="welcome-lede">{t("welcome.new.body")}</p>
+            <div className="welcome-paths">
+              <section><h2>{t("welcome.new.member")}</h2><p>{t("welcome.new.member.body")}</p></section>
+              <section><h2>{t("welcome.new.owner")}</h2><p>{t("welcome.new.owner.body")}</p></section>
+            </div>
+            <Button variant="primary" size="lg" onClick={() => choose("return")}>{t("welcome.new.have")}</Button>
           </div>
         ) : (
           <div className="welcome-form" key={intent}>
@@ -124,7 +140,7 @@ export function LoginPage() {
               </Field>
               <Field id="login-password" label={t("login.password")}>
                 <div className="with-toggle">
-                  <input id="login-password" className="input" name="password" dir="auto"
+                  <input id="login-password" className="input" name="password" dir={shown ? "auto" : undefined}
                          type={shown ? "text" : "password"} autoComplete="current-password"
                          value={password} onChange={(event) => setPassword(event.target.value)}
                          required aria-invalid={error ? true : undefined}
@@ -140,7 +156,7 @@ export function LoginPage() {
                 {busy ? t("login.submitting") : t("login.submit")}
               </Button>
             </form>
-            <p className="welcome-aside">{t("login.noAccount")}</p>
+            <button type="button" className="link-button welcome-aside" onClick={() => choose("new")}>{t("login.noAccount")}</button>
           </div>
         )}
         <SceneStage view="hero" label={t("scene.label.farm")} className="welcome-scene" />

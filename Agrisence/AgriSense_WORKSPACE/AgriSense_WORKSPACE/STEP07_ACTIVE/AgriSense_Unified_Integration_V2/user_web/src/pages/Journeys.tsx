@@ -392,7 +392,8 @@ function Guide({ actor, farm, plot }: { actor: string | null; farm: string; plot
           ) : <p>{t("guide.what.first")}</p>}
           {unread ? <FailurePanel failure={unread} onRetry={() => setRound((value) => value + 1)} /> : null}
         </div>
-        <SceneStage view="hero" label={t("scene.label.farm")} className="first-scene" />
+        <SceneStage view={environment === "greenhouse" ? "house" : environment === "open_field" ? "field" : "hero"}
+                    label={t(environment === "greenhouse" ? "scene.label.house" : environment === "open_field" ? "scene.label.field" : "scene.label.farm")} className="first-scene" />
       </section>
     );
   }

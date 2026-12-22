@@ -23,7 +23,7 @@ import {
 } from "three";
 import type { Material } from "three";
 
-export type SceneView = "hero" | "today" | "bench";
+export type SceneView = "hero" | "house" | "field" | "bench";
 
 export type SceneState = {
   view: SceneView;
@@ -40,7 +40,10 @@ export type SceneStats = { frames: number; averageMs: number; worstMs: number; p
 const CAMERA: Record<SceneView, { target: [number, number, number]; distance: number;
                                   azimuth: number; polar: number }> = {
   hero: { target: [0.2, 0.75, 0], distance: 27.5, azimuth: 0.5, polar: 1.06 },
-  today: { target: [0.2, 0.7, 0], distance: 26, azimuth: 0.42, polar: 1.1 },
+  /** A greenhouse plot: close on the glass house and its two roof windows. */
+  house: { target: [-3.1, 1.35, 0], distance: 17.5, azimuth: 0.36, polar: 1.04 },
+  /** An open-field plot: close on the crop rows, seen from their own side. */
+  field: { target: [3.9, 0.45, 0.2], distance: 16.5, azimuth: 0.98, polar: 1.0 },
   bench: { target: [-2.9, 1.05, 0.6], distance: 14, azimuth: 0.34, polar: 1.13 }
 };
 
@@ -127,6 +130,8 @@ export class FarmScene {
   private last = 0;
   private frames = 0;
   private slow = 0;
+  /** The reader asked for motion on a slow device: it is not taken away again. */
+  insisted = false;
   private quality = 0;
   private readonly samples: number[] = [];
   private disposed = false;
@@ -672,18 +677,28 @@ export class FarmScene {
     this.apply(delta);
     this.render();
     this.frames += 1;
+    // The first frames also build the shaders, so they say nothing about the pace that follows.
+    if (this.frames <= 2) return;
     if (this.samples.push(elapsed) > 120) this.samples.shift();
     this.adapt(elapsed);
   };
 
+  /**
+   * A slow device is found in its first second or two, not after ten. Quality falls first; when
+   * the lightest drawing is still slow the page rests the model, and the reader can start it again.
+   */
   private adapt(elapsed: number): void {
-    this.slow = elapsed > 48 ? this.slow + 1 : Math.max(0, this.slow - 1);
-    if (this.slow < 24) return;
+    this.slow = elapsed > (this.quality >= 2 ? 90 : 48) ? this.slow + 1 : Math.max(0, this.slow - 1);
+    if (this.slow < 8) return;
     this.slow = 0;
-    if (this.quality >= 2) { if (this.averageMs() > 140) this.onSlow?.(); return; }
-    this.quality += 1;
-    if (this.quality === 1) this.renderer.setPixelRatio(Math.min(this.renderer.getPixelRatio(), 1));
-    if (this.quality === 2) this.renderer.setPixelRatio(0.8);
+    if (this.quality >= 2) { if (!this.insisted) this.onSlow?.(); return; }
+    this.lighten(elapsed > 90 ? 2 : this.quality + 1);
+  }
+
+  /** 1 draws at the screen's own size, 2 draws fewer pixels and fewer frames. */
+  lighten(quality: number): void {
+    this.quality = quality;
+    this.renderer.setPixelRatio(quality >= 2 ? 0.8 : Math.min(this.renderer.getPixelRatio(), 1));
     const box = this.canvas.getBoundingClientRect();
     this.resize(box.width, box.height);
   }

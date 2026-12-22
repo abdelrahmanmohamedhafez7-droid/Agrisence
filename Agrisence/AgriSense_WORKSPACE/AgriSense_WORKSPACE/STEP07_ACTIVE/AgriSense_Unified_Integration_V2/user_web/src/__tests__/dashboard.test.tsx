@@ -172,7 +172,7 @@ describe("the dashboard reads accepted history and nothing else", () => {
     renderDashboard();
     expect(await screen.findByText(/No readings in this time/)).toBeTruthy();
     expect(screen.getByText(/not a reading of zero/)).toBeTruthy();
-    expect(await screen.findByText(/No readings for this place in the last/)).toBeTruthy();
+    expect(await screen.findByText(/Check this plot without a sensor/)).toBeTruthy();
     expect(screen.queryByText(/newest reading is from/)).toBeNull();
   });
 

@@ -6,6 +6,7 @@ import type {
   DirectAnalysisView, InferenceView, UploadReceiptView
 } from "../api/contract";
 import { useI18n } from "../i18n/I18nProvider";
+import { leafName } from "../i18n/crops";
 import { useSession } from "../state/Session";
 import { Button, Card, FailurePanel, Field, PageHead, Pill, StatePanel } from "../components/ui";
 
@@ -42,7 +43,7 @@ function asPercent(value: number): string {
  * selected plot is actually growing, read from the farm's own crop sessions.
  */
 export function CameraPage() {
-  const { t, formatDateTime, formatNumber } = useI18n();
+  const { t, locale, formatDateTime, formatNumber } = useI18n();
   const { scope } = useSession();
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
@@ -470,7 +471,7 @@ export function CameraPage() {
               : null}
           </div>
           {analysis.label ? (
-            <p className="card-sub">{t("camera.direct.label", { label: analysis.label })}</p>
+            <p className="card-sub">{t("camera.direct.label", { label: leafName(locale, analysis.label) })}</p>
           ) : (
             <p className="card-sub">{t("camera.direct.nolabel")}</p>
           )}
@@ -529,7 +530,7 @@ export function CameraPage() {
                 <p className="card-sub">{t("camera.analysis.unavailable")}</p>
               ) : null}
               {inference.label ? (
-                <p className="card-sub">{t("camera.analysis.label", { label: inference.label })}</p>
+                <p className="card-sub">{t("camera.analysis.label", { label: leafName(locale, inference.label) })}</p>
               ) : null}
               {inference.confidence !== null ? (
                 <p className="card-sub">{t("camera.analysis.confidence",
@@ -597,7 +598,7 @@ export function CameraPage() {
               <li key={row.captureId} className="row-item">
                 <span className="row-main">
                   <span className="row-title">
-                    {row.label ?? t("camera.history.noLabel")}
+                    {row.label ? leafName(locale, row.label) : t("camera.history.noLabel")}
                   </span>
                   <span className="row-meta">
                     {formatDateTime(row.admittedAtUtc)}

@@ -6,7 +6,7 @@
  */
 export const guideEn = {
   "guide.title": "What do you want to find out?",
-  "guide.lede": "Two choices, then a few readings. The farm answers, and nothing is turned on.",
+  "guide.lede": "Two choices, then a few readings. You get an answer, and nothing is turned on.",
   "guide.where": "Where are you planting?",
   "guide.known": "{place} is recorded as: {type}.",
   "guide.unknown": "{place} has no type on record, so choose one.",
@@ -19,7 +19,7 @@ export const guideEn = {
   "guide.plant": "Check one crop before planting",
   "guide.plant.body": "Name the crop and see if this place suits it.",
   "guide.monitor": "Check a crop already growing",
-  "guide.monitor.body": "See what the farm can tell you today and what it still needs.",
+  "guide.monitor.body": "See how the crop is doing and what is still missing.",
   "guide.back": "Back",
   "guide.step": "Step {step} of 3",
   "guide.details.recommend": "Tell us about the soil",
@@ -101,8 +101,8 @@ export const guideEn = {
   "guide.ask.recommend": "Find crops",
   "guide.ask.plant": "Check this crop",
   "guide.ask.monitor": "Check my crop",
-  "guide.asking": "Asking the farm…",
-  "guide.asking.climate": "Asking the farm… The first climate check after a restart can take a minute.",
+  "guide.asking": "Checking…",
+  "guide.asking.climate": "Checking… The first climate check after a restart can take a minute.",
   "guide.safe": "This is advice. It does not start water, windows or treatment.",
 
   "answer.back": "Change my readings",
@@ -231,7 +231,7 @@ export const guideEn = {
 
 export const guideAr: Record<keyof typeof guideEn, string> = {
   "guide.title": "ماذا تريد أن تعرف؟",
-  "guide.lede": "اختياران ثم بضع قراءات. المزرعة هي التي تجيب، ولا يُشغَّل أي شيء.",
+  "guide.lede": "اختياران ثم بضع قراءات. ستحصل على إجابة، ولا يُشغَّل أي شيء.",
   "guide.where": "أين ستزرع؟",
   "guide.known": "{place} مسجَّل على أنه: {type}.",
   "guide.unknown": "لا يوجد نوع مسجَّل للمكان {place}، فاختر واحدًا.",
@@ -244,7 +244,7 @@ export const guideAr: Record<keyof typeof guideEn, string> = {
   "guide.plant": "افحص محصولًا قبل زراعته",
   "guide.plant.body": "حدّد المحصول واعرف هل يناسبه هذا المكان.",
   "guide.monitor": "افحص محصولًا مزروعًا الآن",
-  "guide.monitor.body": "اعرف ما تستطيع المزرعة قوله اليوم وما الذي ينقصها.",
+  "guide.monitor.body": "اعرف حال المحصول وما الذي ينقص لمعرفة المزيد.",
   "guide.back": "رجوع",
   "guide.step": "الخطوة {step} من ٣",
   "guide.details.recommend": "أخبرنا عن التربة",
@@ -326,8 +326,8 @@ export const guideAr: Record<keyof typeof guideEn, string> = {
   "guide.ask.recommend": "ابحث عن محاصيل",
   "guide.ask.plant": "افحص هذا المحصول",
   "guide.ask.monitor": "افحص محصولي",
-  "guide.asking": "جارٍ سؤال المزرعة…",
-  "guide.asking.climate": "جارٍ سؤال المزرعة… قد يستغرق أول فحص للمناخ بعد إعادة التشغيل دقيقة.",
+  "guide.asking": "جارٍ الفحص…",
+  "guide.asking.climate": "جارٍ الفحص… قد يستغرق أول فحص للمناخ بعد إعادة التشغيل دقيقة.",
   "guide.safe": "هذه نصيحة فقط، ولا تشغّل ماءً ولا نوافذ ولا علاجًا.",
 
   "answer.back": "غيّر قراءاتي",

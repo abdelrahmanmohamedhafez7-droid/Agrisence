@@ -8,6 +8,15 @@ import farmDay from "../assets/scene/farm-day.webp";
 import farmDusk from "../assets/scene/farm-dusk.webp";
 import benchDay from "../assets/scene/bench-day.webp";
 import benchDusk from "../assets/scene/bench-dusk.webp";
+import houseDay from "../assets/scene/house-day.webp";
+import houseDusk from "../assets/scene/house-dusk.webp";
+import fieldDay from "../assets/scene/field-day.webp";
+import fieldDusk from "../assets/scene/field-dusk.webp";
+
+const POSTER: Record<SceneView, { day: string; dusk: string }> = {
+  hero: { day: farmDay, dusk: farmDusk }, bench: { day: benchDay, dusk: benchDusk },
+  house: { day: houseDay, dusk: houseDusk }, field: { day: fieldDay, dusk: fieldDusk }
+};
 
 /**
  * Where the miniature farm lives on a page.
@@ -19,6 +28,9 @@ import benchDusk from "../assets/scene/bench-dusk.webp";
  */
 export type SceneMode = "still" | "loading" | "live";
 type StillReason = "reduced" | "unsupported" | "lost";
+
+/** This device could not keep up once, so later models start at rest instead of trying again. */
+let tired = false;
 
 let active: { scene: FarmScene; release: () => void } | null = null;
 
@@ -58,8 +70,9 @@ export function SceneStage({ view, label, moisture = null, vents = CLOSED, water
   const scene = useRef<FarmScene | null>(null);
   const [mode, setMode] = useState<SceneMode>("still");
   const [reason, setReason] = useState<StillReason | null>(null);
-  const [paused, setPaused] = useState(false);
-  const pausedRef = useRef(false);
+  const [paused, setPaused] = useState(() => tired);
+  const pausedRef = useRef(paused);
+  const [resting, setResting] = useState(() => tired);
   const visible = useRef(false);
 
   const state: SceneState = { view, dusk: resolved === "dark", moisture, vents, water, selected };
@@ -113,7 +126,8 @@ export function SceneStage({ view, label, moisture = null, vents = CLOSED, water
         const model = new Model(node, latest.current);
         scene.current = model;
         active = { scene: model, release };
-        model.onSlow = () => setPaused(true);
+        model.onSlow = () => { tired = true; setResting(true); setPaused(true); };
+        if (tired) model.lighten(2);
         const fit = () => model.resize(box.clientWidth, box.clientHeight);
         resizer = new ResizeObserver(fit);
         resizer.observe(box);
@@ -161,12 +175,16 @@ export function SceneStage({ view, label, moisture = null, vents = CLOSED, water
   // so the picture can never hold the scroll.
   const drag = useRef<{ x: number; y: number; moved: number } | null>(null);
   const live = mode === "live";
-  const poster = view === "bench" ? (resolved === "dark" ? benchDusk : benchDay)
-    : (resolved === "dark" ? farmDusk : farmDay);
+  const poster = POSTER[view][resolved === "dark" ? "dusk" : "day"];
+  const play = () => {
+    // Starting it again is the reader's decision, so it is not stopped for being slow.
+    if (paused) { tired = false; setResting(false); if (scene.current) scene.current.insisted = true; }
+    setPaused(!paused);
+  };
 
   return (
     <div className={`scene ${className}`.trim()} data-scene={mode} data-still-reason={reason ?? undefined}
-         data-paused={paused ? "true" : undefined}>
+         data-paused={paused ? "true" : undefined} data-resting={resting && paused ? "true" : undefined}>
       <div ref={holder} className="scene-box" role="img" aria-label={label}>
         <img className="scene-still" src={poster} alt="" aria-hidden="true" draggable={false} />
         {/* A canvas whose context was given back cannot be reused, so a new attempt gets a new one. */}
@@ -196,7 +214,7 @@ export function SceneStage({ view, label, moisture = null, vents = CLOSED, water
         <div className="scene-tools" role="group" aria-label={t("scene.tools")}>
           <button type="button" onClick={() => scene.current?.turn(-0.28)} aria-label={t("scene.turnBack")}
                   title={t("scene.turnBack")}><Icons.chevronStart size={18} /></button>
-          <button type="button" onClick={() => setPaused((value) => !value)}
+          <button type="button" onClick={play}
                   aria-label={paused ? t("scene.play") : t("scene.pause")}
                   title={paused ? t("scene.play") : t("scene.pause")}>
             {paused ? <Icons.play size={18} /> : <Icons.pause size={18} />}
@@ -205,6 +223,7 @@ export function SceneStage({ view, label, moisture = null, vents = CLOSED, water
                   title={t("scene.turnForward")}><Icons.chevronEnd size={18} /></button>
         </div>
       ) : null}
+      {live && paused && resting ? <p className="scene-note">{t("scene.resting")}</p> : null}
       {mode === "still" && (reason === "unsupported" || reason === "lost") ? (
         <p className="scene-note">{t(reason === "lost" ? "scene.lost" : "scene.unsupported")}</p>
       ) : null}

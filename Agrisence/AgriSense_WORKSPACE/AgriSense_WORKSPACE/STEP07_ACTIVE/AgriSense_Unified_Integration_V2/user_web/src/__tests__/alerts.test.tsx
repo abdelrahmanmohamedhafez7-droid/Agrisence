@@ -86,7 +86,7 @@ describe("alerts", () => {
     stubBff();
     renderAlerts();
     expect(await screen.findByText(/image analysis could not run/i)).toBeTruthy();
-    expect(screen.getByText(/Severity S1/)).toBeTruthy();
+    expect(screen.getByText("Urgent")).toBeTruthy();
     expect(screen.getByText(/From a camera capture/)).toBeTruthy();
     expect(screen.queryByText(/g03\.capture/)).toBeNull();
   });

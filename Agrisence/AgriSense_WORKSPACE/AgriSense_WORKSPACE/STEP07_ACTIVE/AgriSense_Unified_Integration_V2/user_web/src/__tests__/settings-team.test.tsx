@@ -56,8 +56,8 @@ function stubBff(options: { createStatus?: number; createBody?: unknown } = {}) 
     if (url.includes("/api/bff/account")) {
       return reply({ actor: { id: "usr-1", roles: ["OWNER"] },
                      memberships: [{ farm: "farm-a", plot: "plot-1", role: "OWNER" }],
-                     scopes: [{ farm: "farm-a", plot: "plot-1", role: "OWNER",
-                                permissions: ["membership:manage"] }], global: false });
+                     scopes: [{ farm: "*", plot: null, role: "OWNER",
+                                permissions: ["membership:manage", "identity:enroll", "identity:read"] }], global: true });
     }
     if (url.includes("/api/bff/farms")) return reply({ count: 0, farms: [] });
     if (url.includes("/api/bff/crops")) return reply({ crops: [] });
@@ -93,7 +93,7 @@ describe("the team card (UX-CP05-A)", () => {
     renderSettings();
     expect(await screen.findByText("field-op")).toBeTruthy();
     expect(screen.getByText("owner-house")).toBeTruthy();
-    expect(calls.some((call) => call.url.includes("/api/bff/team?farm=farm-a&plot=plot-1")))
+    expect(calls.some((call) => call.url.includes("/api/bff/team?farm=farm-a")))
       .toBe(true);
   });
 
@@ -101,6 +101,7 @@ describe("the team card (UX-CP05-A)", () => {
     stubBff();
     renderSettings();
     await screen.findByText("field-op");
+    await screen.findByRole("heading", { name: "Add a person" });
     type("account-username", "field-op-2");
     type("account-password", "pw-field-op-two-2026");
     fireEvent.change(document.getElementById("account-role") as HTMLSelectElement,
@@ -118,6 +119,7 @@ describe("the team card (UX-CP05-A)", () => {
     stubBff({ createStatus: 403, createBody: { detail: "the caller may not grant this role" } });
     renderSettings();
     await screen.findByText("field-op");
+    await screen.findByRole("heading", { name: "Add a person" });
     type("account-username", "sneaky");
     type("account-password", "pw-sneaky-owner-2026");
     fireEvent.change(document.getElementById("account-role") as HTMLSelectElement,

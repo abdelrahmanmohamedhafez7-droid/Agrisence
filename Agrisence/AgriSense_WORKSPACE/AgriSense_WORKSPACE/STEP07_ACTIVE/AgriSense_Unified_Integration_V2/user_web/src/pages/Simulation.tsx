@@ -19,6 +19,7 @@
  * change. Setting the bench up is asked for in words before anything is written, and the full
  * bench run is kept whole behind a disclosure; it never starts by itself.
  */
+import { PracticeReturn } from "../components/Shell";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api } from "../api/client";
 import type { Failure } from "../api/client";
@@ -608,7 +609,7 @@ export function SimulationPage() {
 
   return (
     <>
-      <p className="simbar"><Icons.flask size={18} /><b>{t("sim.label")}</b><span>{t("sim.label.body")}</span></p>
+      <div className="simbar" role="note"><Icons.flask size={18} /><b>{t("sim.label")}</b><span>{t("sim.label.body")}</span><PracticeReturn /></div>
 
       <SoilSample examples={examples} setExamples={setExamples} current={current} setCurrent={setCurrent}
                   ready={check.verified && !setupAgain && !settingUp} checking={!checked} setup={readable ? setup : <p className="notice notice--warn"><Icons.alert size={18} />{t("sim.unread")}</p>} vents={vents}

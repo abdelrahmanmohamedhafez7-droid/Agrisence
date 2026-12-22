@@ -1,18 +1,20 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useI18n } from "../i18n/I18nProvider";
 import { usePreferences } from "../state/Preferences";
 import { useSession } from "../state/Session";
 import { useRoute, useNavigate } from "../app/router";
 import { api } from "../api/client";
 import type { Failure } from "../api/client";
-import type { AccountView, TeamMemberView } from "../api/contract";
+import type { AccountView, FarmRecordView, TeamMemberView } from "../api/contract";
 import { teamRoleKey } from "../i18n/catalogue";
+import type { MessageKey } from "../i18n/catalogue";
+import { isPractice, mayDo } from "../state/places";
 import { Button, Card, FailurePanel, Field, PageHead, Pill, StatePanel } from "../components/ui";
 
 export function SettingsPage() {
   const { t, locale, setLocale, formatDateTime } = useI18n();
   const { theme, setTheme, reducedMotion, setReducedMotion, systemPrefersReducedMotion } = usePreferences();
-  const { session, scope, signOut } = useSession();
+  const { session, signOut } = useSession();
   const navigate = useNavigate();
   void useRoute();
 
@@ -49,18 +51,18 @@ export function SettingsPage() {
 
         <Card>
           <div className="card-head"><h2>{t("settings.motion")}</h2></div>
-          <div className="seg" role="group" aria-label={t("common.reduceMotion")}>
+          <div className="seg" role="group" aria-label={t("settings.motion")}>
             <button type="button" aria-pressed={!reducedMotion}
-                    onClick={() => setReducedMotion(false)}>{t("common.off")}</button>
+                    onClick={() => setReducedMotion(false)}>{t("common.on")}</button>
             <button type="button" aria-pressed={reducedMotion}
-                    onClick={() => setReducedMotion(true)}>{t("common.on")}</button>
+                    onClick={() => setReducedMotion(true)}>{t("common.off")}</button>
           </div>
           <p className="card-sub" style={{ marginBlockStart: "var(--space-3)" }}>
             {t("settings.motion.body")}
           </p>
           {systemPrefersReducedMotion ? (
             <p className="hint" style={{ marginBlockStart: "var(--space-2)" }}>
-              {t("common.on")} · {t("common.theme.system")}
+              {t("settings.motion.system")}
             </p>
           ) : null}
         </Card>
@@ -72,17 +74,9 @@ export function SettingsPage() {
         <Card>
           <div className="card-head">
             <h2>{t("settings.account")}</h2>
-            <Pill tone="info">{session?.actor.role ?? "—"}</Pill>
+            {session?.actor.role ? <Pill tone="info">{t(teamRoleKey(session.actor.role))}</Pill> : null}
           </div>
           <ul className="list">
-            <li className="row-item">
-              <span className="row-title">{t("settings.scope")}</span>
-              <span className="mono">
-                {!scope ? "—"
-                  : scope.farm === "*" ? t("settings.permissions.global")
-                    : `${scope.farm}${scope.plot ? ` · ${scope.plot}` : ""}`}
-              </span>
-            </li>
             <li className="row-item">
               <span className="row-title">{t("settings.session")}</span>
               <span className="mono">
@@ -91,9 +85,6 @@ export function SettingsPage() {
               </span>
             </li>
           </ul>
-          <p className="card-sub" style={{ marginBlockStart: "var(--space-3)" }}>
-            {t("settings.scope.body")}
-          </p>
           <div className="panel-actions">
             <button type="button" className="btn btn--sm" onClick={() => { void signOut(); navigate("/login"); }}>
               {t("common.signOut")}
@@ -121,128 +112,140 @@ export function SettingsPage() {
 }
 
 /**
- * UX-CP05-A — the people on the farm.
+ * UX-CP05-A: the people on the farm.
  *
  * Accounts are created by G01's own enrolment authority, reached through the BFF with this
- * reader's token; the page holds no user table and keeps no password. What a refusal says is
- * the authority's sentence, shown as it came.
+ * reader's token; the page holds no user table and keeps no password. The place is chosen by
+ * name, and the form is offered only to an account the farm lets create others.
  */
 function TeamCard() {
   const { t } = useI18n();
   const { scope } = useSession();
+  const [farms, setFarms] = useState<FarmRecordView[]>([]);
+  const [account, setAccount] = useState<AccountView | null>(null);
   const [team, setTeam] = useState<TeamMemberView[] | null>(null);
-  // The reader's working scope answers first, but the session loads after this page mounts,
-  // so the default is adopted when it arrives rather than frozen at mount.
-  const [teamScope, setTeamScope] = useState({ farm: "", plot: "" });
-  const [draft, setDraft] = useState({ username: "", password: "", role: "OPERATOR" });
+  // The working place answers first. The session loads after this page, so it is adopted late.
+  const [chosen, setChosen] = useState("");
+  const [part, setPart] = useState("");
+  const [draft, setDraft] = useState({ username: "", password: "", role: "VIEWER" });
+  const [errors, setErrors] = useState<{ username?: MessageKey; password?: MessageKey }>({});
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState<Failure | null>(null);
-  const [notice, setNotice] = useState<string | null>(null);
-
-  const load = useCallback(async () => {
-    const farm = teamScope.farm.trim();
-    if (!farm || farm === "*") { setTeam(null); return; }
-    const result = await api.team({ farm, plot: teamScope.plot.trim() || null });
-    if (result.state === "ok") { setTeam(result.data.memberships); setFailure(null); }
-    else { setTeam(null); setFailure(result); }
-  }, [teamScope.farm, teamScope.plot]);
+  const [refused, setRefused] = useState<Failure | null>(null);
+  const [created, setCreated] = useState<string | null>(null);
+  const working = scope && scope.farm !== "*" && !isPractice(scope.farm) ? scope.farm : "";
+  const farm = chosen || working;
+  const reads = useRef(0);
 
   useEffect(() => {
-    if (teamScope.farm || !scope || scope.farm === "*") return;
-    setTeamScope({ farm: scope.farm, plot: scope.plot ?? "" });
-  }, [scope, teamScope.farm]);
-
+    void api.farms().then((result) => { if (result.state === "ok") setFarms(result.data.farms ?? []); });
+    void api.account().then((result) => { if (result.state === "ok") setAccount(result.data); else setFailure(result); });
+  }, []);
+  const load = useCallback(async () => {
+    const mine = ++reads.current;
+    setTeam(null);
+    if (!farm) return;
+    // Reading the people needs the same right as managing them, on the farm or on one plot.
+    const only = scope?.farm === farm && account && !mayDo(account, "membership:manage", farm) ? scope.plot : null;
+    if (!account) return;
+    if (!mayDo(account, "membership:manage", farm, only)) { setFailure({ state: "denied", detail: "" }); return; }
+    const result = await api.team({ farm, plot: only });
+    if (mine !== reads.current) return;
+    if (result.state === "ok") { setTeam((result.data.memberships ?? []).filter((row) => !row.revokedAt)); setFailure(null); } else setFailure(result);
+  }, [farm, account, scope?.farm, scope?.plot]);
   useEffect(() => { void load(); }, [load]);
+  useEffect(() => { setPart(""); setCreated(null); setRefused(null); setErrors({}); }, [farm]);
+
+  const real = farms.filter((entry) => !isPractice(entry.farm));
+  const record = farms.find((entry) => entry.farm === farm);
+  const plots = record?.plots ?? [];
+  const nameOf = (plot: string | null) => (plot ? plots.find((entry) => entry.plot === plot)?.label ?? plot : t("team.wholeFarm"));
+  const mayAdd = mayDo(account, "identity:enroll");
 
   const create = async () => {
-    const farm = teamScope.farm.trim();
-    if (!farm || farm === "*") {
-      setFailure({ state: "invalid", detail: t("settings.team.scopeRequired") });
+    const found = { ...(draft.username.trim() ? {} : { username: "team.error.username" as const }),
+                    ...(draft.password.length >= 12 ? {} : { password: "team.error.password" as const }) };
+    setErrors(found); setCreated(null);
+    if (!farm || Object.keys(found).length) {
+      document.getElementById(found.username ? "account-username" : "account-password")?.focus();
       return;
     }
-    setBusy(true); setFailure(null); setNotice(null);
-    const result = await api.createAccount({
-      username: draft.username.trim(), password: draft.password, role: draft.role,
-      farm, plot: teamScope.plot.trim() || null
-    });
+    setBusy(true); setRefused(null);
+    const username = draft.username.trim();
+    const result = await api.createAccount({ username, password: draft.password, role: draft.role, farm, plot: part || null });
     setBusy(false);
-    if (result.state === "ok") {
-      setNotice(t("settings.team.created", {
-        username: result.data.username, role: t(teamRoleKey(result.data.role))
-      }));
-      setDraft({ username: "", password: "", role: draft.role });
-      void load();
-    } else setFailure(result);
+    // The password leaves the page whatever the answer was.
+    if (result.state === "ok") { setCreated(result.data.username); setDraft({ username: "", password: "", role: draft.role }); await load(); }
+    else { setDraft({ ...draft, password: "" }); setRefused(result); await load(); }
   };
 
   return (
     <>
       <div className="card-head">
-        <h2>{t("settings.team.title")}</h2>
-        <Button size="sm" onClick={() => { void load(); }}>{t("common.reload")}</Button>
+        <h2>{t("team.title")}</h2>
+        {farm ? <Button size="sm" onClick={() => { void load(); }}>{t("common.reload")}</Button> : null}
       </div>
-      <p className="card-sub">{t("settings.team.body")}</p>
-      <div className="inline">
-        <Field id="team-farm" label={t("setup.farm.id")}>
-          <input id="team-farm" className="input" value={teamScope.farm}
-                 onChange={(event) => setTeamScope({ ...teamScope, farm: event.target.value })} />
-        </Field>
-        <Field id="team-plot" label={t("setup.plot.id")}>
-          <input id="team-plot" className="input" value={teamScope.plot}
-                 onChange={(event) => setTeamScope({ ...teamScope, plot: event.target.value })} />
-        </Field>
-      </div>
-      {team === null ? <p className="muted">{t("settings.team.scopeRequired")}</p> : null}
-      {team !== null && team.length === 0 ? <p className="muted">{t("settings.team.empty")}</p> : null}
+      <p className="card-sub">{t("team.body")}</p>
+      <Field id="team-farm" label={t("team.where")}>
+        <select id="team-farm" className="input" value={farm} onChange={(event) => { setCreated(null); setFailure(null); setChosen(event.target.value); }}>
+          {!farm ? <option value="">{t("team.pick")}</option> : null}
+          {farm && !real.some((entry) => entry.farm === farm) ? <option value={farm}>{record?.label ?? farm}</option> : null}
+          {real.map((entry) => <option key={entry.farm} value={entry.farm}>{entry.label ?? entry.farm}</option>)}
+        </select>
+      </Field>
+      {farm && team === null && !failure ? <p className="muted">{t("common.loading")}</p> : null}
+      {team !== null && team.length === 0 ? <p className="muted">{t("team.empty")}</p> : null}
       {team !== null && team.length > 0 ? (
         <ul className="list">
           {team.map((member) => (
-            <li key={member.membershipId ?? `${member.username}-${member.plot ?? ""}`}
-                className="row-item">
+            <li key={member.membershipId ?? `${member.username}-${member.plot ?? ""}`} className="row-item">
               <span className="row-main">
-                <span className="row-title">{member.username ?? t("common.unknown")}</span>
-                <span className="row-meta">
-                  {member.plot ? `${member.farm} · ${member.plot}` : member.farm}
-                </span>
+                <span className="row-title"><bdi>{member.username ?? t("common.unknown")}</bdi></span>
+                <span className="row-meta">{nameOf(member.plot)}</span>
               </span>
-              <Pill tone={member.role === "OWNER" ? "ok" : "muted"}>
-                {t(teamRoleKey(member.role))}
-              </Pill>
+              <Pill tone={member.role === "OWNER" ? "ok" : "muted"}>{t(teamRoleKey(member.role))}</Pill>
             </li>
           ))}
         </ul>
       ) : null}
+      {failure?.state === "denied" ? <p className="notice notice--warn" role="status">{t("team.denied")}</p>
+        : failure ? <FailurePanel failure={failure} onRetry={() => { void load(); }} /> : null}
+      {created ? (
+        <div className="notice notice--info" role="status">
+          <span><strong>{t("team.created", { username: created })}</strong> {t("team.created.body")}</span>
+        </div>
+      ) : null}
 
-      <fieldset className="field">
-        <legend>{t("settings.team.create")}</legend>
-        <div className="inline">
-          <Field id="account-username" label={t("settings.team.username")} required>
-            <input id="account-username" className="input" autoComplete="off"
-                   value={draft.username}
+      {account && !mayAdd ? <p className="card-sub">{t("team.notYours")}</p> : null}
+      {mayAdd && farm ? (
+        <form className="team-add" noValidate onSubmit={(event) => { event.preventDefault(); void create(); }}>
+          <h3>{t("team.add")}</h3>
+          <Field id="account-username" label={t("team.username")} error={errors.username ? t(errors.username) : undefined}>
+            <input id="account-username" className="input" autoComplete="off" autoCapitalize="none" spellCheck={false} dir="auto" maxLength={128}
+                   aria-invalid={errors.username ? true : undefined} value={draft.username}
                    onChange={(event) => setDraft({ ...draft, username: event.target.value })} />
           </Field>
-          <Field id="account-password" label={t("settings.team.password")} required
-                 hint={t("settings.team.passwordHint")}>
-            <input id="account-password" className="input" type="password" autoComplete="new-password"
-                   value={draft.password}
+          <Field id="account-password" label={t("team.password")} hint={t("team.passwordHint")} error={errors.password ? t(errors.password) : undefined}>
+            <input id="account-password" className="input" type="password" autoComplete="new-password" dir="auto"
+                   aria-invalid={errors.password ? true : undefined} value={draft.password}
                    onChange={(event) => setDraft({ ...draft, password: event.target.value })} />
           </Field>
-          <Field id="account-role" label={t("settings.team.role")}>
+          <Field id="account-role" label={t("team.role")}>
             <select id="account-role" className="input" value={draft.role}
                     onChange={(event) => setDraft({ ...draft, role: event.target.value })}>
-              <option value="OPERATOR">{t("settings.team.role.operator")}</option>
-              <option value="VIEWER">{t("settings.team.role.viewer")}</option>
-              <option value="OWNER">{t("settings.team.role.owner")}</option>
+              {(["VIEWER", "OPERATOR", "OWNER"] as const).map((role) => <option key={role} value={role}>{t(`team.role.${role}`)}</option>)}
             </select>
           </Field>
-        </div>
-        <Button variant="primary" disabled={busy} data-action="create-account"
-                onClick={() => { void create(); }}>
-          {t("settings.team.createAction")}
-        </Button>
-        {notice ? <p className="hint" role="status">{notice}</p> : null}
-      </fieldset>
-      {failure ? <FailurePanel failure={failure} onRetry={() => { void load(); }} /> : null}
+          <Field id="account-part" label={t("team.part")}>
+            <select id="account-part" className="input" value={part} onChange={(event) => setPart(event.target.value)}>
+              <option value="">{t("team.wholeFarm")}</option>
+              {plots.map((entry) => <option key={entry.plot} value={entry.plot}>{entry.label ?? entry.plot}</option>)}
+            </select>
+          </Field>
+          {refused ? <FailurePanel failure={refused} /> : null}
+          <Button variant="primary" type="submit" disabled={busy} data-action="create-account">{busy ? t("common.sending") : t("team.create")}</Button>
+        </form>
+      ) : null}
     </>
   );
 }
@@ -317,6 +320,8 @@ function PasswordCard() {
 /** What this account may do, as the authority reported it — never guessed by the page. */
 function PermissionsCard() {
   const { t } = useI18n();
+  const [farms, setFarms] = useState<FarmRecordView[]>([]);
+  useEffect(() => { void api.farms().then((result) => { if (result.state === "ok") setFarms(result.data.farms ?? []); }); }, []);
   const [account, setAccount] = useState<AccountView | null>(null);
   const [failure, setFailure] = useState<Failure | null>(null);
 
@@ -341,11 +346,8 @@ function PermissionsCard() {
           <li key={`${scope.farm ?? "global"}:${scope.plot ?? "*"}`} className="row-item">
             <span className="row-main">
               <span className="row-title">
-                {/* `*` is the authority's word for "every farm", not a name — and a grower
-                    is never shown a wildcard where a scope belongs. */}
-                {scope.farm === "*" ? t("settings.permissions.global")
-                  : scope.farm ? `${scope.farm}${scope.plot ? ` · ${scope.plot}` : ""}`
-                    : t("settings.permissions.global")}
+                {/* `*` is the authority's word for "every farm", not a name, so it is never shown. */}
+                {!scope.farm || scope.farm === "*" ? t("settings.permissions.global") : placeName(farms, scope.farm, scope.plot, t("practice.name"))}
               </span>
               <span className="row-meta">
                 {accountRoleKey(scope.role) ? t(accountRoleKey(scope.role)!) : scope.role}
@@ -357,6 +359,14 @@ function PermissionsCard() {
       </ul>
     </div>
   );
+}
+
+/** A place by the names the farm holds. A code stands in only when the farm has no name for it. */
+function placeName(farms: FarmRecordView[], farm: string, plot: string | null, practice: string): string {
+  if (isPractice(farm)) return practice;
+  const record = farms.find((entry) => entry.farm === farm);
+  const part = plot ? record?.plots?.find((entry) => entry.plot === plot)?.label ?? plot : null;
+  return [part, record?.label ?? farm].filter(Boolean).join(" · ");
 }
 
 function accountRoleKey(role: string): "role.owner" | "role.operator" | "role.viewer" | null {

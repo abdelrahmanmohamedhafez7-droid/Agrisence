@@ -3,6 +3,7 @@ import { api } from "../api/client";
 import type { Failure } from "../api/client";
 import type { AlertView } from "../api/contract";
 import { useI18n } from "../i18n/I18nProvider";
+import { statusLabel } from "../i18n/status";
 import { alertFactKey, alertStateKey } from "../i18n/catalogue";
 import { useSession } from "../state/Session";
 import { Button, Card, FailurePanel, PageHead, Pill, StatePanel } from "../components/ui";
@@ -182,7 +183,7 @@ export function AlertsPage() {
                 <span className="inline">
                   {alert.severity ? (
                     <Pill tone={SEVERITY_TONE[alert.severity] ?? "muted"}>
-                      {t("alerts.severity", { level: alert.severity })}
+                      {statusLabel(t, alert.severity)}
                     </Pill>
                   ) : null}
                   <Pill tone={TONE[alert.state ?? ""] ?? "muted"}>
