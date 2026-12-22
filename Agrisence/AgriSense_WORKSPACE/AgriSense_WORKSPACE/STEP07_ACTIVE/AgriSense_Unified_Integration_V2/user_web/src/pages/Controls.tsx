@@ -448,13 +448,22 @@ function Ventilation({ here }: { here: Here & { environment: "open_field" | "gre
   const { t } = useI18n();
   const { profile, failure } = useCropProfile(here);
   const [windowId, setWindowId] = useState<WindowId>("a");
+  // A movement left open on the second window is what the reader came back for.
+  const picked = useRef(false);
+  useEffect(() => {
+    let gone = false;
+    void api.ventilationStatus({ farm: here.farm, plot: here.plot }, "b").then((result) => {
+      if (!gone && !picked.current && result.state === "ok" && result.data.activeOperation) setWindowId("b");
+    });
+    return () => { gone = true; };
+  }, [here.farm, here.plot]);
   const [form, setForm] = useState({ stage: "", airT: "", airRh: "", outsideT: "", outsideRh: "", hazard: "" });
   return (
     <>
       {failure ? <FailurePanel failure={failure} /> : null}
       <div className="seg" role="group" aria-label={t("ventilation.window")}>
         {(["a", "b"] as WindowId[]).map((id) => (
-          <button key={id} type="button" aria-pressed={windowId === id} data-window={id} onClick={() => setWindowId(id)}>
+          <button key={id} type="button" aria-pressed={windowId === id} data-window={id} onClick={() => { picked.current = true; setWindowId(id); }}>
             {t("ventilation.windowValue", { window: t(id === "a" ? "ventilation.name.a" : "ventilation.name.b") })}
           </button>
         ))}

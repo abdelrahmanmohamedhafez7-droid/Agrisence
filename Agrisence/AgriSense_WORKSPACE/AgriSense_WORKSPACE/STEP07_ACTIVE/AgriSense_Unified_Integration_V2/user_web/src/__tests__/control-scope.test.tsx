@@ -198,6 +198,16 @@ describe("the ventilation page", () => {
     expect(button("vent-evaluate")).toBeNull();
   });
 
+  it("opens on the window that has a movement, unless the reader picked one", async () => {
+    const moving = { operationId: "vent-1", status: "acknowledged", window: "b", action: "open", version: 2, createdAtUtc: null, updatedAtUtc: null, deadlineAtUtc: null };
+    answers["/ventilation/status"] = (url: string) => (url.includes("window=b") ? vent("b", moving) : vent("a"));
+    page(<VentilationPage />);
+    await waitFor(() => expect(document.querySelector('[data-window="b"]')!.getAttribute("aria-pressed")).toBe("true"));
+    fireEvent.click(document.querySelector('[data-window="a"]')!);
+    await settled();
+    expect(document.querySelector('[data-window="a"]')!.getAttribute("aria-pressed")).toBe("true");
+  });
+
   it("finds an open practice movement after a reload, with its own next step", async () => {
     answers["/ventilation/status"] = vent("a", { operationId: "vs-1", status: "acknowledged", version: 2, window: "a", desiredState: "open",
       previousState: "closed", createdAtUtc: null, updatedAtUtc: null, events: [] });
