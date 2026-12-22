@@ -127,17 +127,14 @@ function renderPage() {
   );
 }
 
-/** Choose the greenhouse monitoring journey, its plot and its two readings. */
+/** Choose "check a crop already growing" in the plot's own greenhouse, and fill what it asks. */
 async function declareJourney(tickClimate: boolean) {
-  fireEvent.click(await screen.findByText("greenhouse:monitor_existing_crop"));
-  const plot = await screen.findByLabelText(/plot/i) as HTMLSelectElement;
-  await waitFor(() => expect(plot.options.length).toBeGreaterThan(1));
-  fireEvent.change(plot, { target: { value: "farm-a:plot-1" } });
-  fireEvent.change(await screen.findByLabelText(/air temperature/i), { target: { value: "24.5" } });
-  fireEvent.change(screen.getByLabelText(/relative humidity/i), { target: { value: "61" } });
-  if (tickClimate) {
-    fireEvent.click(screen.getByLabelText(/Ask the farm to run the climate cycle/i));
-  }
+  fireEvent.click(await screen.findByRole("button", { name: /Check a crop already growing/ }));
+  fireEvent.change(await screen.findByLabelText("Choose a crop"), { target: { value: "tomato" } });
+  fireEvent.change(screen.getByLabelText("Growth stage"), { target: { value: "vegetative" } });
+  fireEvent.change(screen.getByLabelText(/air temperature inside/i), { target: { value: "24.5" } });
+  fireEvent.change(screen.getByLabelText(/air humidity inside/i), { target: { value: "61" } });
+  if (tickClimate) fireEvent.click(screen.getByLabelText(/Also predict the greenhouse air/i));
 }
 
 beforeEach(() => { window.localStorage.clear(); });
@@ -148,7 +145,7 @@ describe("the climate cycle on the journeys page (UX-CP03-C)", () => {
     const bodies = stubBff(ANSWERED);
     renderPage();
     await declareJourney(false);
-    fireEvent.click(screen.getByRole("button", { name: /^submit|send/i }));
+    fireEvent.click(screen.getByRole("button", { name: /^Check my crop/ }));
     await waitFor(() => expect(bodies.length).toBe(1));
     expect((bodies[0] as Record<string, unknown>).run_climate_cycle).toBeUndefined();
   });
@@ -157,7 +154,7 @@ describe("the climate cycle on the journeys page (UX-CP03-C)", () => {
     const bodies = stubBff(ANSWERED);
     renderPage();
     await declareJourney(true);
-    fireEvent.click(screen.getByRole("button", { name: /^submit|send/i }));
+    fireEvent.click(screen.getByRole("button", { name: /^Check my crop/ }));
     await waitFor(() => expect(bodies.length).toBe(1));
     const sent = bodies[0] as Record<string, unknown>;
     expect(sent.run_climate_cycle).toBe(true);
@@ -169,7 +166,7 @@ describe("the climate cycle on the journeys page (UX-CP03-C)", () => {
     stubBff(ANSWERED);
     renderPage();
     await declareJourney(true);
-    fireEvent.click(screen.getByRole("button", { name: /^submit|send/i }));
+    fireEvent.click(screen.getByRole("button", { name: /^Check my crop/ }));
     // The farm reported no predicted air temperature, so a dash stands in its place.
     const label = await screen.findByText("Predicted air temperature");
     expect(label.parentElement?.textContent).toContain("—");
@@ -183,7 +180,7 @@ describe("the climate cycle on the journeys page (UX-CP03-C)", () => {
     stubBff(AWAITING);
     renderPage();
     await declareJourney(true);
-    fireEvent.click(screen.getByRole("button", { name: /^submit|send/i }));
+    fireEvent.click(screen.getByRole("button", { name: /^Check my crop/ }));
     expect(await screen.findByText(/3 of 6/)).toBeTruthy();
     expect(screen.getByText(/No prediction and no assessment were performed/)).toBeTruthy();
     // Nothing was predicted, so nothing about a prediction is displayed at all.
@@ -194,7 +191,7 @@ describe("the climate cycle on the journeys page (UX-CP03-C)", () => {
     stubBff(ANSWERED);
     renderPage();
     await declareJourney(true);
-    fireEvent.click(screen.getByRole("button", { name: /^submit|send/i }));
+    fireEvent.click(screen.getByRole("button", { name: /^Check my crop/ }));
     expect(await screen.findByText(/Outside weather/)).toBeTruthy();
     expect(screen.getByText(/never used as an indoor measurement/)).toBeTruthy();
     expect(screen.getByText(/No pump or window command is sent from this notebook/)).toBeTruthy();

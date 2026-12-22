@@ -96,7 +96,9 @@ describe("the journey reading (UX-CP05-D)", () => {
     expect(text).toMatch(/150 ml/);
     expect(text).toMatch(/85\.7/);
     expect(text).toMatch(/30 \/ 40 \/ 50/);
-    expect(text).toMatch(/mineral_soil_capacitive_calibrated/);
+    // The profile is named for a grower; its identifier stays off the page.
+    expect(text).toMatch(/Mineral soil, calibrated soil-moisture sensor/);
+    expect(text).not.toMatch(/mineral_soil_capacitive_calibrated/);
     expect(text).toMatch(/Provisional, not for production/);
     expect(text).toMatch(/25 %VWC/);
   });
@@ -113,7 +115,7 @@ describe("the journey reading (UX-CP05-D)", () => {
     const text = document.body.textContent ?? "";
     expect(text).toMatch(/Disease model/);
     expect(text).toMatch(/Waiting for a leaf photograph/);
-    expect(text).toMatch(/Required: ph · ec/);
+    expect(text).toMatch(/Required: soil pH · salt level \(EC\)/);
     expect(text).toMatch(/Optional: nitrogen/);
     expect(text).toMatch(/Weather screening is qualitative/);
   });

@@ -17,7 +17,7 @@ function declaration(journey: JourneyId, overrides: Partial<Parameters<typeof bu
     journey, crop: "tomato", stage: "vegetative",
     soil: { ph: 6.5, nitrogen: 40, phosphorus: null, potassium: 180, organic_matter: null },
     greenhouse: { ...DECLARED_GREENHOUSE },
-    observations: { air_temperature_c: 26.4, relative_humidity_pct: 68 },
+    observations: { air_temperature: 26.4, air_humidity: 68 },
     ...overrides
   }, scope);
 }
@@ -55,7 +55,7 @@ describe("the journey request builder", () => {
 
   it("refuses a monitoring journey with no indoor reading", () => {
     expect(() => declaration("greenhouse:monitor_existing_crop",
-      { observations: { air_temperature_c: null, relative_humidity_pct: null } }))
+      { observations: { air_temperature: null, air_humidity: null } }))
       .toThrowError("OBSERVATIONS_REQUIRED");
   });
 
@@ -116,11 +116,32 @@ describe("the journey request builder", () => {
     const greenhouse = declaration("greenhouse:monitor_existing_crop");
     expect(greenhouse.greenhouse_capability).toBeTruthy();
     expect(greenhouse.greenhouse_observations).toMatchObject({
-      air_temperature_c: 26.4, stage: "vegetative"
+      // The farm's own names: any other one is refused with a 422 before planting.
+      air_temperature: 26.4, air_humidity: 68, stage: "vegetative"
     });
     // CO2 and light are absent because this deployment has no such sensor.
     expect(greenhouse.greenhouse_observations).not.toHaveProperty("co2_ppm");
     expect(greenhouse.greenhouse_observations).not.toHaveProperty("light_ppfd");
+  });
+
+  it("carries the measurement methods, the month and the period only when they were declared", () => {
+    const silent = declaration("greenhouse:recommend_crop");
+    expect(silent.measurement_methods).toBeUndefined();
+    expect(silent.month).toBeUndefined();
+    expect(silent.greenhouse_observations).not.toHaveProperty("period");
+
+    const said = declaration("greenhouse:recommend_crop", {
+      measurementMethods: { ph: "soil_water_1:2", ec: "saturated_paste", nitrogen: "" }, month: 4, period: "day"
+    });
+    // EC was never measured here, so its method describes nothing and does not travel.
+    expect(said.measurement_methods).toEqual({ ph: "soil_water_1:2" });
+    expect(said.month).toBe(4);
+    expect(said.greenhouse_observations).toMatchObject({ period: "day" });
+    expect(said.crop).toBeUndefined();
+  });
+
+  it("does not default a growth stage nobody chose", () => {
+    expect(declaration("open_field:recommend_crop", { stage: null })).not.toHaveProperty("stage");
   });
 
   it("refuses to build without a farm", () => {
@@ -148,7 +169,7 @@ describe("the climate cycle declaration (UX-CP03-C)", () => {
     const base = {
       journey: "greenhouse:monitor_existing_crop" as const, crop: "tomato", stage: "fruiting",
       greenhouse: DECLARED_GREENHOUSE, soil: null,
-      observations: { air_temperature_c: 24.5, relative_humidity_pct: 61 }
+      observations: { air_temperature: 24.5, air_humidity: 61 }
     };
     const body = buildJourneyRequest(base, { farm: "farm-a", plot: "plot-1" });
     expect(body.run_climate_cycle).toBeUndefined();
@@ -166,7 +187,7 @@ describe("the climate cycle declaration (UX-CP03-C)", () => {
       expect(() => buildJourneyRequest({
         journey, crop: "tomato", runClimateCycle: true, stage: "vegetative",
         greenhouse: { ventilation_type: "ridge" },
-        soil: { ph: 6.2 }, observations: { air_temperature_c: 24.5, relative_humidity_pct: 61 }
+        soil: { ph: 6.2 }, observations: { air_temperature: 24.5, air_humidity: 61 }
       }, { farm: "farm-a", plot: "plot-1" })).toThrow(/CLIMATE_CYCLE_NOT_APPLICABLE/);
     }
   });
@@ -175,7 +196,7 @@ describe("the climate cycle declaration (UX-CP03-C)", () => {
     expect(() => buildJourneyRequest({
       journey: "greenhouse:monitor_existing_crop", crop: "tomato", runClimateCycle: true,
       stage: "fruiting", greenhouse: DECLARED_GREENHOUSE, soil: null,
-      observations: { air_temperature_c: 24.5, relative_humidity_pct: 61 }
+      observations: { air_temperature: 24.5, air_humidity: 61 }
     }, { farm: "farm-a", plot: null })).toThrow(/PLOT_REQUIRED_FOR_CLIMATE/);
   });
 });

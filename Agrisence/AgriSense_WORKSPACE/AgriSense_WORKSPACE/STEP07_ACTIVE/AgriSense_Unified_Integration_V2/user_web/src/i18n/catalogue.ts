@@ -6,6 +6,7 @@
  * Nothing here is a placeholder for a backend value: every string is interface language.
  * Numerals, dates and ids are formatted by Intl at the point of display.
  */
+import { guideAr, guideEn } from "./guide";
 import { uxAr, uxEn } from "./ux";
 
 export type Locale = "en" | "ar";
@@ -18,6 +19,7 @@ export const INTL_LOCALE: Record<Locale, string> = { en: "en-GB", ar: "ar-EG" };
 
 const en = {
   ...uxEn,
+  ...guideEn,
   "brand.name": "AgriSense",
   "brand.product": "Field Notebook",
   "app.skip": "Skip to content",
@@ -430,6 +432,7 @@ const en = {
   "journeys.limits.weather": "Weather",
   "journeys.limits.ventilation": "Ventilation",
   "journeys.irrigation.title": "Irrigation (Rule 4)",
+  "journeys.irrigation.basis": "Basis of the thresholds",
   "journeys.irrigation.decision": "Decision",
   "journeys.irrigation.dose": "Recommended dose",
   "journeys.irrigation.profile": "Threshold profile",
@@ -846,9 +849,9 @@ const en = {
   "journeys.climate.needsSix": "Six five-minute readings must already have been accepted for this plot. If they have not, the farm says how many it has and runs nothing.",
   "journeys.climate.needPlot": "A climate cycle names one plot. Choose a plot first.",
   "journeys.climate.notApplicable": "A climate cycle applies to greenhouse monitoring only.",
-  "journeys.climate.awaiting": "The farm has {received} of {required} cadenced readings. No prediction and no assessment were performed.",
-  "journeys.climate.indoor": "Inside the plot (measured)",
-  "journeys.climate.fromBuffer": "From the climate buffer",
+  "journeys.climate.awaiting": "The farm has {received} of {required} readings in a row. No prediction and no assessment were performed.",
+  "journeys.climate.indoor": "Inside the plot (last readings received)",
+  "journeys.climate.fromBuffer": "From the sensor history",
   "journeys.climate.prediction": "Model prediction",
   "journeys.climate.predictedAir": "Predicted air temperature",
   "journeys.climate.predictedHumidity": "Predicted humidity",
@@ -955,6 +958,7 @@ export type MessageKey = keyof typeof en;
 
 const ar: Record<MessageKey, string> = {
   ...uxAr,
+  ...guideAr,
   "brand.name": "أجري‌سنس",
   "brand.product": "دفتر الحقل",
   "app.skip": "تخطَّ إلى المحتوى",
@@ -1367,6 +1371,7 @@ const ar: Record<MessageKey, string> = {
   "journeys.limits.weather": "الطقس",
   "journeys.limits.ventilation": "التهوية",
   "journeys.irrigation.title": "الري (القاعدة 4)",
+  "journeys.irrigation.basis": "أساس هذه الحدود",
   "journeys.irrigation.decision": "القرار",
   "journeys.irrigation.dose": "الجرعة الموصى بها",
   "journeys.irrigation.profile": "ملف الحدود",
@@ -1784,7 +1789,7 @@ const ar: Record<MessageKey, string> = {
   "journeys.climate.needPlot": "دورة المناخ تسمّي قطعة واحدة. اختر قطعة أولًا.",
   "journeys.climate.notApplicable": "دورة المناخ تخص مراقبة البيوت المحمية فقط.",
   "journeys.climate.awaiting": "لدى المزرعة {received} من {required} قراءة منتظمة. لم يُجرَ أي تنبؤ ولا أي تقييم.",
-  "journeys.climate.indoor": "داخل القطعة (مقيس)",
+  "journeys.climate.indoor": "داخل القطعة (آخر قراءات وصلت)",
   "journeys.climate.fromBuffer": "من مخزن المناخ",
   "journeys.climate.prediction": "تنبؤ النموذج",
   "journeys.climate.predictedAir": "حرارة الهواء المتوقعة",

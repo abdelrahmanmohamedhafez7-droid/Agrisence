@@ -236,6 +236,7 @@ export function ReportsPage() {
   const [busy, setBusy] = useState(true);
   const [answer, setAnswer] = useState<JourneyAnswer | null>(null);
   const [savedAt, setSavedAt] = useState<string | null>(null);
+  const [example, setExample] = useState(false);
   const [foreignJourney, setForeignJourney] = useState(false);
 
   const [target, setTarget] = useState<{ farm: string; plot: string; derived: boolean } | null>(null);
@@ -293,6 +294,7 @@ export function ReportsPage() {
       farm: target.farm, plot: target.plot });
     setAnswer(found?.answer ?? null);
     setSavedAt(found?.binding.savedAt ?? null);
+    setExample(found?.binding.example === true);
     // Something is stored, but not for this plot: say so rather than print it.
     setForeignJourney(found === null && readLastJourney() !== null);
   }, [loaded, target?.farm, target?.plot, session?.actor.id]);
@@ -485,6 +487,7 @@ export function ReportsPage() {
                   at: asInstant(savedAt) ? formatDateTime(asInstant(savedAt)) : "—"
                 })}
               </p>
+              {example ? <p><strong>{t("guide.example.answer")}</strong></p> : null}
               <JourneyReading answer={answer} />
             </>
           ) : (

@@ -140,7 +140,7 @@ function ScopeSelector() {
   return (
     <div className="scope-selector">
       <label htmlFor="scope-select"><Icons.field size={18} /><span>{t("common.scope")}</span></label>
-      <select id="scope-select" className="input" value={current}
+      <select id="scope-select" className="input" dir="auto" value={current}
               onChange={(event) => {
                 const [farm, plot] = event.target.value.split("::");
                 if (farm) selectScope({ farm, plot: plot ? plot : null });

@@ -478,7 +478,7 @@ export function OverviewPage() {
  * No concrete place yet. The farms the farm itself lists are offered; one is never guessed,
  * and the wildcard an owner holds is never presented as if it were a farm.
  */
-function ChoosePlace({ farm }: { farm: string | null }) {
+export function ChoosePlace({ farm }: { farm: string | null }) {
   const { t } = useI18n();
   const { memberships, selectScope } = useSession();
   const [farms, setFarms] = useState<Result<{ farms: FarmRecordView[] }> | null>(null);

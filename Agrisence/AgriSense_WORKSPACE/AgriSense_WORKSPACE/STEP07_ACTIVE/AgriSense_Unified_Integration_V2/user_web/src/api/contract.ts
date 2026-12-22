@@ -420,9 +420,11 @@ export type GreenhouseAssumptions = {
   ventilation_controls_present: boolean;
 };
 
+/** The names the farm accepts. Any other name is refused with a 422 before planting. */
 export type IndoorObservations = {
-  air_temperature_c: number;
-  relative_humidity_pct: number;
+  air_temperature?: number;
+  air_humidity?: number;
+  co2_ppm?: number;
 };
 
 /** Every ability below is optional: an undeclared ability is absent, never a default. */

@@ -22,6 +22,8 @@ export type JourneyBinding = {
   plot: string;
   scenario: string | null;
   savedAt: string;
+  /** The question was filled in from example readings, so the document has to say so. */
+  example?: boolean;
 };
 
 type Entry = { answer: JourneyAnswer; binding: JourneyBinding };

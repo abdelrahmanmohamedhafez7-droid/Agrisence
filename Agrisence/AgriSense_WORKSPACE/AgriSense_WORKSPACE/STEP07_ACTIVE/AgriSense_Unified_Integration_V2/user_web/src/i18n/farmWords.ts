@@ -1,0 +1,141 @@
+/**
+ * The farm's own sentences, in plain words and in the reader's language.
+ *
+ * The rules answer with English sentences written for an engineer. Each one this file knows is
+ * restated; the restatement may drop detail (which stays under "How the farm worked this out")
+ * but may not add confidence. A sentence it does not know comes back as `own: true` and is
+ * shown exactly as the farm said it.
+ */
+import type { Locale, MessageKey } from "./catalogue";
+import { INTL_LOCALE } from "./catalogue";
+
+type Translate = (key: MessageKey, vars?: Record<string, string | number>) => string;
+export type Said = { text: string; own: boolean };
+
+const FIELDS: Record<string, MessageKey> = {
+  ph: "field.ph", ec: "field.ec", soil_moisture: "field.soil_moisture",
+  soil_temperature: "field.soil_temperature", nitrogen: "field.nitrogen",
+  phosphorus: "field.phosphorus", potassium: "field.potassium", salinity: "field.salinity",
+  tds: "field.tds", air_temperature: "field.air_temperature", air_humidity: "field.air_humidity",
+  co2: "field.co2_ppm", co2_ppm: "field.co2_ppm", dli_mol: "field.dli_mol", light: "field.light",
+  organic_matter: "field.organic_matter", weather_temperature: "field.weather",
+  weather: "field.weather", weather_temperature_c: "field.weather"
+};
+
+/** A reading's name. An unknown one is quoted rather than guessed. */
+export function fieldName(t: Translate, id: string): string {
+  const key = FIELDS[id];
+  return key ? t(key) : `“${id.replace(/_/g, " ")}”`;
+}
+
+/** The part of the farm behind a component id: its name, never the id. */
+export function partName(t: Translate, id: string): string {
+  if (/disease_model/.test(id)) return t("part.disease");
+  if (/climate/.test(id)) return t("part.climate");
+  const rule = /rule([1-5])/.exec(id);
+  return rule ? t(`part.rule${rule[1]}` as MessageKey) : t("part.other");
+}
+
+function monthNames(locale: Locale, list: number[]): string {
+  const name = new Intl.DateTimeFormat(INTL_LOCALE[locale], { month: "long", timeZone: "UTC" });
+  const say = (month: number) => name.format(Date.UTC(2024, month - 1, 15));
+  const runs: [number, number][] = [];
+  for (const month of [...new Set(list)].sort((a, b) => a - b)) {
+    const last = runs[runs.length - 1];
+    if (last && month === last[1] + 1) last[1] = month;
+    else runs.push([month, month]);
+  }
+  return runs.map(([from, to]) => (from === to ? say(from) : `${say(from)}–${say(to)}`))
+    .join(locale === "ar" ? "، " : ", ");
+}
+
+const STARTS: [string, MessageKey][] = [
+  ["All applicable criteria are within target ranges", "say.allWithin"],
+  ["Criteria outside target range", "say.outside"],
+  ["No usable criteria", "say.noCriteria"],
+  ["Month not declared", "say.seasonNone"],
+  ["High humidity advisory", "say.humid"],
+  ["Moderate weather exposure risk", "say.weatherModerate"],
+  ["Critical weather exposure risk", "say.weatherCritical"],
+  ["Region: farm region", "say.region"],
+  ["Farm region", "say.region"],
+  ["Advisory decision support; not a planting permit", "say.notPermit"],
+  ["Thresholds are research-backed estimates", "say.thresholds"],
+  ["Ventilation is not evaluated during pre-planting", "say.noVentBefore"],
+  ["Greenhouse ventilation is not applicable to open-field", "say.noVentOpen"],
+  ["The climate cycle requires six cadenced readings", "say.climateSix"],
+  ["The climate cycle was not requested", "say.climateNot"],
+  ["Weather screening is qualitative and not a certified", "say.weatherScreen"],
+  ["Full multi-day weather suitability is NOT evaluated", "say.weatherDays"],
+  ["Rule 2 advisory ranking (soil + weather", "say.basis"],
+  ["Only greenhouse observations with explicit crop profile", "say.observationPolicy"],
+  ["Season/region are contextual, advisory", "say.seasonRegion"],
+  ["Open-field weather temperature was evaluated", "say.weatherScored"],
+  ["no weather supplied", "say.noWeather"],
+  ["Outdoor weather and greenhouse-capability context are advisory", "say.indoorFirst"],
+  ["Submit six 5-minute readings through", "say.obsNotUsed"],
+  ["Submit 6 valid five-minute readings using", "say.sixFirst"],
+  ["Monitoring does not re-score crop suitability", "say.monitorWeather"],
+  ["No independent irrigation block was supplied", "say.noIrrigation"]
+];
+
+export function farmSays(t: Translate, locale: Locale, sentence: string): Said {
+  const format = (value: number) =>
+    new Intl.NumberFormat(INTL_LOCALE[locale], { maximumFractionDigits: 2 }).format(value);
+  // In an Arabic sentence a number and its unit are one left-to-right piece.
+  const piece = (text: string) => (locale === "ar" ? `\u2066${text}\u2069` : text);
+  const known = (text: string): Said => ({ text, own: false });
+
+  const outside = /^(\w+) outside target: (below|above)\S* \((-?[\d.]+) (\S+), target (.+)\)$/.exec(sentence);
+  if (outside) {
+    const [, field, direction, value, unit, target] = outside as unknown as string[];
+    // The grower typed EC in µS/cm; the rule answers in mS/cm. Same number, one unit on screen.
+    const scale = field === "ec" && unit === "mS/cm" ? 1000 : 1;
+    const shown = field === "ph" ? "" : ` ${scale === 1000 ? "µS/cm" : unit}`;
+    const bounds = (target!.match(/-?[\d.]+/g) ?? []).map((entry) => format(Number(entry) * scale));
+    if (bounds.length) {
+      const name = fieldName(t, field!);
+      return known(t(bounds.length > 1 ? (direction === "below" ? "say.below" : "say.above")
+        : direction === "below" ? "say.below" : "say.aboveMax", {
+        field: locale === "en" ? name.charAt(0).toUpperCase() + name.slice(1) : name,
+        value: piece(`${format(Number(value) * scale)}${shown}`),
+        target: piece(`${bounds.join("–")}${shown}`)
+      }));
+    }
+  }
+
+  const coverage = /^(\d+)\/(\d+) applicable criteria evaluated/.exec(sentence);
+  if (coverage) return known(t("say.coverage", { done: format(Number(coverage[1])), all: format(Number(coverage[2])) }));
+
+  const critical = /^Critical stress constraint violated: ([\w, ]+);/.exec(sentence);
+  if (critical) {
+    return known(t("say.critical", { fields: critical[1]!.split(", ").map((id) => fieldName(t, id))
+      .join(locale === "ar" ? "، " : ", ") }));
+  }
+
+  const months = /preferred months for this [\w ]*crop \(\[([\d, ]+)\]\)/.exec(sentence);
+  if (months) {
+    const list = months[1]!.split(",").map(Number);
+    if (/^Season is within/.test(sentence)) {
+      return known(new Set(list).size === 12 ? t("say.seasonAll")
+        : t("say.seasonIn", { months: monthNames(locale, list) }));
+    }
+    if (/outside the declared preferred months/.test(sentence)) {
+      return known(t("say.seasonOut", { months: monthNames(locale, list) }));
+    }
+  }
+
+  const start = STARTS.find(([prefix]) => sentence.startsWith(prefix));
+  return start ? known(t(start[1])) : { text: sentence, own: true };
+}
+
+/** Several sentences, each said once. */
+export function farmSaysAll(t: Translate, locale: Locale, sentences: (string | null | undefined)[]): Said[] {
+  const said: Said[] = [];
+  for (const sentence of sentences) {
+    if (!sentence) continue;
+    const next = farmSays(t, locale, sentence);
+    if (!said.some((entry) => entry.text === next.text)) said.push(next);
+  }
+  return said;
+}

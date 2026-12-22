@@ -41,7 +41,19 @@ function numberOrNull(value: unknown): number | null {
 }
 
 /** The page's inputs: the greenhouse and the readings are whatever was declared, blanks included. */
-export type JourneyInputs = Omit<JourneyDeclaration, "greenhouse" | "observations"> & {
+export type JourneyInputs = Omit<JourneyDeclaration, "greenhouse" | "observations" | "stage"> & {
+  /** Absent when the question does not involve a growth stage; never defaulted here. */
+  stage?: string | null;
+  /** Which part of the day the indoor readings describe. */
+  period?: string | null;
+  /**
+   * How each soil reading was measured, as the grower declared it. The farm compares a reading
+   * with a crop's range only when it knows the method, so an unknown method is left out and the
+   * farm's own partial answer follows.
+   */
+  measurementMethods?: Record<string, string | null | undefined> | null;
+  /** The month the grower means to plant in, 1 to 12. */
+  month?: number | null;
   greenhouse?: Record<string, unknown> | null;
   observations?: Record<string, unknown> | null;
   /**
@@ -81,6 +93,14 @@ export function buildJourneyRequest(declaration: JourneyInputs,
     }
     if (Object.keys(measurements).length === 0) throw new Error("SOIL_REQUIRED");
     body.soil = { timestamp: new Date().toISOString(), measurements };
+
+    const methods: Record<string, string> = {};
+    for (const [key, method] of Object.entries(declaration.measurementMethods ?? {})) {
+      // A method describes a reading; without the reading there is nothing to describe.
+      if (method && key in measurements) methods[key] = method;
+    }
+    if (Object.keys(methods).length) body.measurement_methods = methods;
+    if (declaration.month) body.month = declaration.month;
   }
 
   // One optional outdoor reading, declared by the grower, with the same timestamp rule. It is
@@ -111,14 +131,21 @@ export function buildJourneyRequest(declaration: JourneyInputs,
     body.run_climate_cycle = true;
   }
 
-  if (preset.requiresObservations) {
+  if (preset.environment === "greenhouse") {
+    // Monitoring needs one indoor reading; before planting they are optional and the farm says
+    // which checks it could not make without them.
     const observations: Record<string, number> = {};
     for (const [key, value] of Object.entries(declaration.observations ?? {})) {
       const parsed = numberOrNull(value);
       if (parsed !== null) observations[key] = parsed;
     }
-    if (Object.keys(observations).length === 0) throw new Error("OBSERVATIONS_REQUIRED");
-    body.greenhouse_observations = { ...observations, stage: declaration.stage };
+    if (Object.keys(observations).length) {
+      body.greenhouse_observations = {
+        ...observations,
+        ...(declaration.stage ? { stage: declaration.stage } : {}),
+        ...(declaration.period ? { period: declaration.period } : {})
+      };
+    } else if (preset.requiresObservations) throw new Error("OBSERVATIONS_REQUIRED");
   }
 
   return body;
