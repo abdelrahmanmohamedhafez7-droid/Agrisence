@@ -652,8 +652,6 @@ function RoofWindow({ here, readOnly, touch, windowId, stages, form, change }: {
           <div className="guide-head">
             <h2 ref={answer} tabIndex={-1}>{t(verdict.key, { window: name })}</h2>
             {said.map((reason) => <p key={reason}><Says text={reason} /></p>)}
-            {decision.rule3.status === "insufficient_data" && decision.rule3.missing.some((entry) => entry === "light" || entry === "co2")
-              ? <p className="notice"><Icons.info size={18} /><span>{t("ventilation.partial")}</span></p> : null}
             <dl className="facts">
               <div><dt>{t("ventilation.range.t")}</dt><dd>{range(decision.rule3.targets.t, "°C")}</dd></div>
               <div><dt>{t("ventilation.range.rh")}</dt><dd>{range(decision.rule3.targets.rh, "%RH")}</dd></div>

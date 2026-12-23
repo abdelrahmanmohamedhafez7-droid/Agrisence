@@ -5,6 +5,8 @@ import { I18nProvider } from "../i18n/I18nProvider";
 import { SessionProvider } from "../state/Session";
 import { ScopeSelector } from "../components/Shell";
 import { IrrigationPage, VentilationPage } from "../pages/Controls";
+import { translate } from "../i18n/catalogue";
+import { farmSays } from "../i18n/farmWords";
 
 /**
  * UX-R1.1 — the two control pages act on one named plot and on the farm's own record.
@@ -368,5 +370,35 @@ describe("the window's own card", () => {
     await waitFor(() => expect(button("vent-pending")).not.toBeNull());
     const card = [...document.querySelectorAll("dt")].find((node) => /relied on/i.test(node.textContent ?? ""));
     expect(card?.nextElementSibling?.textContent).toBe("No");
+  });
+});
+
+describe("the farm's sentences about a window", () => {
+  // Copied from services/vent_controller.py: what it can say when it holds, moves or refuses a window.
+  const LINES = ["ventilation demand persists — hold current open position", "inside hysteresis band — hold current open position",
+    "inside closed hysteresis band — hold closed", "inside humidity band — hold closed", "vent already closed — heat-loss protection satisfied",
+    "do not ventilate for cooling: indoor 33.0°C at/above target but outside 33.0°C is not sufficiently cooler",
+    "do not ventilate for cooling: outside temperature unavailable", "outside evidence is missing or invalid — ventilation cannot be authorized",
+    "humidity demand present but physical opportunity not met — hold closed", "weather safety is not eligible: weather hazard state is 'adverse' — movement blocked",
+    "weather safety is not eligible: weather hazard state is 'unknown' — movement blocked", "weather safety is not eligible: weather safety evidence is stale",
+    "weather safety is not eligible: weather safety evidence was not provided", "current position is not trusted — not authorizing movement",
+    "same-scope legacy reconciliation pending explicit resolution — not authorizing new movement", "active simulated operation in progress",
+    "active simulated operation is past its deadline — awaiting reconciliation; not authorizing new ordinary movement",
+    "missing or invalid indoor temperature/humidity evidence", "required climate evidence was rejected by the actual Rule 3 assessment",
+    "minimum closed dwell not met (elapsed 12.0s < 300s); minimum transition interval not met (elapsed 12.0s < 300s)",
+    "temperature/humidity demands cleared beyond release boundaries — permit close"];
+
+  it("are said in plain words in both languages, and never as a quote", () => {
+    for (const locale of ["en", "ar"] as const) for (const line of LINES) {
+      const said = farmSays((key, vars) => translate(locale, key, vars), locale, line);
+      expect(said, line).toMatchObject({ own: false });
+      if (locale === "ar") expect(said.text).not.toMatch(/[a-z]{3,}/i);
+    }
+  });
+
+  it("tell bad weather from weather nobody looked at", () => {
+    const say = (line: string) => farmSays((key, vars) => translate("en", key, vars), "en", line).text;
+    expect(say(LINES[9]!)).toMatch(/weather outside is bad/i);
+    expect(say(LINES[10]!)).toMatch(/not known/i);
   });
 });
