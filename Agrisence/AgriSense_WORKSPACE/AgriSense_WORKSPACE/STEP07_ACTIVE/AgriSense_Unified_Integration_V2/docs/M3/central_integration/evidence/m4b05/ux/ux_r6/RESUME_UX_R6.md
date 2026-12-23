@@ -77,6 +77,16 @@ While two planned page tests were added, one showed a real fault: after a pump s
 
 `UX_R6_PACKET.md` and the three files in `results/`. The commit that adds this line is the evidence commit.
 
+## UX-R6.1: pump state in the guided practice
+
+Narrow follow-up. Entry `02bd338eab7e0dcc4c5d4de8ace26f83d14e7be3`, tree `1051c17f7fe6639fac1c9336c35d7c55e1b967f5`: branch, clean worktree, remote ref and both protected refs were as expected.
+
+- This ledger entry was written after the edits, not before them as the working rule asks. The entry checks and the reproduction did come before any product change.
+- Reproduced first: on unchanged product code 5 of 7 new page tests failed.
+- Product files: `src/pages/Simulation.tsx`, `src/components/SoilSample.tsx`, `src/state/plotFacts.ts` (one constant exported).
+- Test files: `src/__tests__/practice-pump.test.tsx` (new), `src/__tests__/bench-watering.test.tsx` (one wait shortened), `ux_r6/pump_reply.mjs` (new browser check).
+- Checks: `tsc -b` clean, build ok, focused vitest 110 of 110 in 7 files, browser 34 of 34 on four fresh throwaway farms.
+
 ## Next action
 
-None. UX-R6 is finished and waits for review. UX-R7 needs its own directive.
+Publish `UX_R6_1_PACKET.md` and its results, then stop. UX-R7 needs its own directive.

@@ -13,7 +13,7 @@ export const PUMP_TRUST_MS = 12_000;
 /** Three idle checks. */
 export const WINDOW_TRUST_MS = 45_000;
 /** The farm records a stop a moment after the time it allowed. */
-const STOP_GRACE_MS = 2_000;
+export const STOP_GRACE_MS = 2_000;
 
 const OPEN_PUMP = new Set(["command_created", "command_acknowledged", "simulated_running", "awaiting_confirmation"]);
 

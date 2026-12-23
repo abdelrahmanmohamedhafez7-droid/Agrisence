@@ -44,6 +44,7 @@ import { CUSTOM_START, Practices } from "../components/Practices";
 import type { Custom, Held, Phase, Step } from "../components/Practices";
 import { SoilSample, startExamples } from "../components/SoilSample";
 import type { ExampleId, Examples, VentPicture } from "../components/SoilSample";
+import type { Shown } from "../components/Watering";
 import { Button, Card, FailurePanel, Icons } from "../components/ui";
 
 const BENCH_FARM_LABEL = "Synthetic bench (not a real farm)";
@@ -109,6 +110,8 @@ export function SimulationPage() {
   const [held, setHeld] = useState<Held | null>(null);
   /** The practice pump runs now, by the farm's own answer to `start`. */
   const [pumping, setPumping] = useState<boolean | "unknown">(false);
+  /** How the last practice watering stands. A guided practice and the example above write the same one. */
+  const [watering, setWatering] = useState<Shown | null>(null);
   /** Rises after a practice, so the watering example reads the plot again too. */
   const [round, setRound] = useState(0);
   const [checked, setChecked] = useState(false);
@@ -419,6 +422,8 @@ export function SimulationPage() {
            detail: say(advice.data.rule4.reasons[0]) });
     if (decision !== "irrigate_recommended") return;
 
+    // An earlier watering that is over is not about this one.
+    setWatering((now) => (now?.kind === "ended" || now?.kind === "refused" ? null : now));
     const end = await runCycle(moisturePct, {
       here: () => alive.current,
       running: (seconds) => { if (!alive.current) return; setPumping(true); push({ id: "water", label, state: "running", status: decision,
@@ -426,8 +431,11 @@ export function SimulationPage() {
       stopped: () => setPumping(false),
       lost: () => { if (alive.current) setPumping("unknown"); }
     }, tank);
-    setPumping(false);
     if (end.kind === "left") return;
+    // The walk is over and says nothing more about the pump. From this same moment its end does:
+    // the farm's own record, or that there was no answer. "Not walking" alone is not "off".
+    setWatering(end);
+    setPumping(false);
     if (end.kind === "refused" || end.kind === "unknown") {
       if (end.failure?.state === "unauthenticated") { halted.current = true; setFailure(end.failure); }
       push({ id: "water", label, state: end.kind === "refused" ? "refused" : "unknown", status: decision,
@@ -595,7 +603,7 @@ export function SimulationPage() {
       setRound((value) => value + 1);
       setPhase(halted.current ? "stopped" : "done");
     } finally {
-      if (alive.current) { setBusy(false); setPumping(false); }
+      if (alive.current) setBusy(false);
     }
   };
   /** Clears this page only. The farm keeps what it recorded, and the page says so. */
@@ -647,7 +655,7 @@ export function SimulationPage() {
 
       <SoilSample examples={examples} setExamples={setExamples} current={current} setCurrent={setCurrent}
                   ready={check.verified && !setupAgain && !settingUp} checking={!checked} setup={readable ? setup : <p className="notice notice--warn"><Icons.alert size={18} />{t("sim.unread")}</p>} vents={vents}
-                  look={checked && readable && !check.verified && !barred && !settingUp} round={round} pumping={pumping}
+                  look={checked && readable && !check.verified && !barred && !settingUp} round={round} pumping={pumping} end={watering} setEnd={setWatering}
                   vent={({ state }) => state === null || state === "uninitialized" ? t("sim.vent.none") : statusLabel(t, state)}
                   busy={busy} setBusy={setBusy} />
       {failure ? <FailurePanel failure={failure} onRetry={busy ? undefined : () => void load()} /> : null}

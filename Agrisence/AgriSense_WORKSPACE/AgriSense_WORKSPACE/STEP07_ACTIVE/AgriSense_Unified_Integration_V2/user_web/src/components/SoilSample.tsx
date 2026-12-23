@@ -6,16 +6,17 @@
  * farm keeps). Choosing an example or moving the slider changes only the first two.
  */
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { ReactNode } from "react";
+import type { Dispatch, ReactNode, SetStateAction } from "react";
 import { api } from "../api/client";
 import type { Failure } from "../api/client";
-import type { IrrigationAdviceView } from "../api/contract";
+import type { IrrigationAdviceView, PumpOperationView } from "../api/contract";
 import { useI18n } from "../i18n/I18nProvider";
 import type { MessageKey } from "../i18n/catalogue";
 import { readNumber } from "../i18n/number";
 import { SceneStage } from "../scene/SceneStage";
 import { irrigationBody, isOpen, MOISTURE, moistureOf, moveBench, readBench, runCycle } from "../state/bench";
 import type { BenchRecord, CycleEnd } from "../state/bench";
+import { STOP_GRACE_MS } from "../state/plotFacts";
 import { Says } from "./JourneyReading";
 import { answerOf, Watering } from "./Watering";
 import type { Shown } from "./Watering";
@@ -34,10 +35,15 @@ export const startExamples = (): Examples => ({
 
 export type VentPicture = { state: string | null; trusted: boolean };
 const seenIn = ({ state, trusted }: VentPicture) => (trusted && (state === "open" || state === "closed") ? state : "unknown");
+/** When the farm's own time for a running watering is over. After that, an old "running" proves nothing. */
+const dueAt = (operation: PumpOperationView | null): number | null => {
+  const from = Date.parse(operation?.startedAtUtc ?? "");
+  return operation?.status === "simulated_running" && operation.authorizedRunS && from ? from + operation.authorizedRunS * 1000 + STOP_GRACE_MS : null;
+};
 /** A watering this page is moving now. How it ended is kept apart, because it outlives the page. */
 type Cycle = { phase: "opening" | "closing" } | { phase: "running"; seconds: number; passed: number };
 
-export function SoilSample({ examples, setExamples, current, setCurrent, ready, checking, setup, look = false, round = 0, pumping = false,
+export function SoilSample({ examples, setExamples, current, setCurrent, ready, checking, setup, look = false, round = 0, pumping = false, end, setEnd,
                              vents, vent, busy, setBusy }: {
   examples: Examples;
   setExamples: (update: (now: Examples) => Examples) => void;
@@ -53,6 +59,9 @@ export function SoilSample({ examples, setExamples, current, setCurrent, ready, 
   round?: number;
   /** A guided practice has the pump running now, by the farm's own answer. */
   pumping?: boolean | "unknown";
+  /** How the last watering stands: the farm's record of it, or that the farm did not answer. */
+  end: Shown | null;
+  setEnd: Dispatch<SetStateAction<Shown | null>>;
   vents: { a: VentPicture; b: VentPicture };
   vent: (picture: VentPicture) => string;
   busy: boolean;
@@ -62,7 +71,6 @@ export function SoilSample({ examples, setExamples, current, setCurrent, ready, 
   const [asking, setAsking] = useState(false);
   const [failure, setFailure] = useState<Failure | null>(null);
   const [cycle, setCycle] = useState<Cycle | null>(null);
-  const [end, setEnd] = useState<Shown | null>(null);
   /** The farm's record of this plot, or null while it has not been read. */
   const [record, setRecord] = useState<BenchRecord | null>(null);
   /** Before setup is complete the farm may refuse this record. Then the page says so. */
@@ -91,8 +99,17 @@ export function SoilSample({ examples, setExamples, current, setCurrent, ready, 
   const started = running ? cycle.seconds : null;
   const open = end?.kind === "open" ? end.operation : null;
   // Said only from the farm's record: a request that failed does not say the pump is off.
-  const pumpState = lost || pumping === "unknown" ? "unknown" : running || pumping || open?.status === "simulated_running" ? "on"
-    : end?.kind === "unknown" || record === null ? "unknown" : "off";
+  const due = dueAt(open);
+  const overdue = due !== null && Date.now() >= due;
+  const pumpState = lost || pumping === "unknown" ? "unknown" : running || pumping || (open?.status === "simulated_running" && !overdue) ? "on"
+    : end?.kind === "unknown" || record === null || overdue ? "unknown" : "off";
+  // Nobody reads the plot by itself here, so the page has to notice that the time is up.
+  const [, wake] = useState(0);
+  useEffect(() => {
+    if (due === null || overdue) return undefined;
+    const timer = window.setTimeout(() => wake((value) => value + 1), due - Date.now());
+    return () => window.clearTimeout(timer);
+  }, [due, overdue]);
 
   useEffect(() => {
     if (started === null) return undefined;
@@ -120,7 +137,7 @@ export function SoilSample({ examples, setExamples, current, setCurrent, ready, 
     const last = result.data.last;
     setEnd((now) => last && isOpen(last) ? { kind: "open", operation: last, failure: null }
       : last && now && now.kind !== "refused" ? { kind: "ended", operation: last, failure: null } : null);
-  }, []);
+  }, [setEnd]);
   useEffect(() => { if (ready || look) void check(); }, [check, ready, look, round]);
 
   const forget = () => {
@@ -261,7 +278,7 @@ export function SoilSample({ examples, setExamples, current, setCurrent, ready, 
         </figure>
       </section>
 
-      {end ? <Watering end={end} record={record} busy={busy} onMove={(step) => void move(step)} onCheck={() => void check()} /> : null}
+      {end ? <Watering end={end} record={record} busy={busy} late={overdue ? t("today.water.overdue") : null} onMove={(step) => void move(step)} onCheck={() => void check()} /> : null}
 
       {advice ? (
         <section className="verdict" data-tone={answerOf(advice.view).tone}>

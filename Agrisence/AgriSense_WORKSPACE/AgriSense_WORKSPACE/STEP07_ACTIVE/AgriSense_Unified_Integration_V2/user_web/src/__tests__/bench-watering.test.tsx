@@ -113,7 +113,8 @@ describe("one practice watering (UX-R1.1-B)", () => {
     const { container } = await run(30_000);
     expect(container.textContent).toMatch(/Practice pump is running/);
     let release = () => {}; gate = new Promise((resolve) => { release = resolve; });
-    await act(async () => { await vi.advanceTimersByTimeAsync(60_000); });
+    // Past the stop at 81 seconds, and still inside the 85.7 the farm allowed.
+    await act(async () => { await vi.advanceTimersByTimeAsync(55_000); });
     expect(steps()).toEqual(["acknowledge", "start", "stop"]);
     expect(container.textContent).not.toMatch(/Practice pump is (running|off)/);
     expect(container.textContent).not.toMatch(/Recording the result/);
