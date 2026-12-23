@@ -134,7 +134,7 @@ describe("the watering example (UX-R1)", () => {
     open();
     expect(await screen.findByText(/This adds three things to your account/)).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Get watering advice" })).toBeNull();
-    expect((screen.getByRole("button", { name: "Start the full practice run", hidden: true }) as HTMLButtonElement).disabled).toBe(true);
+    expect((screen.getByRole("button", { name: "Start this practice" }) as HTMLButtonElement).disabled).toBe(true);
     expect(writes).toEqual([]);
     fireEvent.click(screen.getByRole("button", { name: "Set it up" }));
     await waitFor(() => expect(writes.length).toBeGreaterThan(0));

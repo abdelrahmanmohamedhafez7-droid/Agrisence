@@ -27,6 +27,9 @@ export const BENCH_DOSE_ML = 150;
 export const MOISTURE = { min: 0, max: 100 };
 
 /** The typed moisture as a number the farm accepts, or null. Nothing is clamped or guessed. */
+/** The practice tank, unless a practice says otherwise. */
+export const BENCH_TANK_PCT = 80;
+
 export function moistureOf(text: string): number | null {
   const value = readNumber(text);
   return value !== null && value >= MOISTURE.min && value <= MOISTURE.max ? value : null;
@@ -40,11 +43,11 @@ export function soilBlock(moisturePct: number): Record<string, unknown> {
   };
 }
 
-export function irrigationBody(moisturePct: number): Record<string, unknown> {
+export function irrigationBody(moisturePct: number, tankLevelPct = BENCH_TANK_PCT): Record<string, unknown> {
   return {
     ...BENCH, stage: "vegetative", medium: "mineral_soil",
     moistureMethod: "capacitive_calibrated", moisturePct, doseMl: BENCH_DOSE_ML,
-    tankLevelPct: 80, ...BENCH_LIMITS
+    tankLevelPct, ...BENCH_LIMITS
   };
 }
 
@@ -123,10 +126,10 @@ export async function movePump(place: Plot, operation: PumpOperationView, eventT
 }
 
 /** The same step on the practice plot, whose tank and result are fixtures. */
-export async function moveBench(operation: PumpOperationView, eventType: PumpStep): Promise<CycleEnd> {
+export async function moveBench(operation: PumpOperationView, eventType: PumpStep, tankLevelPct = BENCH_TANK_PCT): Promise<CycleEnd> {
   const amount = eventType === "confirm" ? practiceAmount(operation) : null;
   if (eventType === "confirm" && amount === null) return { kind: "open", operation, failure: null };
-  return movePump(BENCH, operation, eventType, { tankLevelPct: 80, ...(amount === null ? {} : { deliveredMl: amount }) });
+  return movePump(BENCH, operation, eventType, { tankLevelPct, ...(amount === null ? {} : { deliveredMl: amount }) });
 }
 
 /**
@@ -160,9 +163,9 @@ export async function openPump(place: Plot, body: Record<string, unknown>, here:
  * nothing is repeated, and nothing is sent once `on.here` says the reader has left.
  */
 export async function runCycle(moisturePct: number,
-  on: { running?: (seconds: number) => void; stopped?: () => void; here?: () => boolean } = {}): Promise<CycleEnd> {
+  on: { running?: (seconds: number) => void; stopped?: () => void; here?: () => boolean } = {}, tankLevelPct = BENCH_TANK_PCT): Promise<CycleEnd> {
   const here = on.here ?? (() => true);
-  const opened = await openPump(BENCH, irrigationBody(moisturePct), here);
+  const opened = await openPump(BENCH, irrigationBody(moisturePct, tankLevelPct), here);
   // A watering that was already open is not walked on: only a person moves it from here.
   if (opened.kind !== "open" || opened.failure || !opened.fresh) return opened;
   let operation = opened.operation;
@@ -177,7 +180,7 @@ export async function runCycle(moisturePct: number,
       await new Promise((resolve) => { setTimeout(resolve, seconds * 1000); });
     }
     if (!here()) return { kind: "left" };
-    const now = await moveBench(operation, step);
+    const now = await moveBench(operation, step, tankLevelPct);
     if (now.kind !== "open" || now.failure) return now;
     // The same state again means the step did not take; a person decides what happens next.
     if (now.operation.status === operation.status) return now;

@@ -16,8 +16,8 @@ Rules in force: English only, no new media, evidence is text and JSON, normal pu
 | # | Slice | State | Commit |
 |---|---|---|---|
 | A+B | Reports and History, on one shared set of reads | done, tested, pushed, read back | `326f6b80f0b9aa430495abcefae4d1a01111a5da`, tree `62a56b62652935d9931a512738bbef7eca4689fc` |
-| D | Live state and 3D | done and tested; the commit that adds this line | see the next slice's entry |
-| C | Simulation lab | planned | |
+| D | Live state and 3D | done, tested, pushed, read back | `13e45d94590f74ada1be158afcad416039c7b961`, tree `ba118c6324762f65bdc4a111337eeee36df9e020` |
+| C | Simulation lab | done and tested; the commit that adds this line | see the packet |
 | E | Browser pass, PDF inspection, packet, open-item ledger | planned | |
 
 ### Slice A+B: intended files, all under `user_web/`
@@ -59,6 +59,16 @@ Rules in force: English only, no new media, evidence is text and JSON, normal pu
 
 `src/pages/Simulation.tsx`, `src/components/SoilSample.tsx`, `src/state/bench.ts`, `src/i18n/sim.ts`, a new `src/state/practices.ts` for the prepared examples, `src/styles/ux.css`, and their tests. Purpose: a guided practice (choose, read what it will do, agree, run, see the answers and the records, start again or leave), an open watering named before setup is complete, and a step that is not available not stopping the others.
 
+## Slice C: done
+
+- New `src/state/practices.ts` (nine prepared practices) and `src/components/Practices.tsx` (choose, what it will do, agree, run, answers, records read back, start over). `src/pages/Simulation.tsx` runs the steps. The old "Full practice run" is now the practice "Your own numbers".
+- The R5 gap: before setup is complete the page reads the watering record of the practice plot. An open watering is named and can be finished there, and what is still missing is listed. If the farm does not show the record, the page says that and does not call the pump off.
+- A step that is refused, not available or not answered says which of the three it is and does not stop the others. An ended sign-in does stop them.
+- A window movement whose reply was lost is settled by reading the window, never by asking again.
+- Leaving the page stops the walk after the request on its way.
+- Also touched: `src/pages/Controls.tsx` (four exports), `src/state/bench.ts` (tank level as an input), `src/i18n/catalogue.ts`.
+- Checks: `tsc -b` clean, vitest 342 of 342, Node 183 of 183, build ok, browser groups `practice`, `live`, `look` on the real farm service. `look` found one real fault (a long label ran off a phone screen), which is fixed.
+
 ## Next action
 
-Slice C, then E.
+Slice E: packet, results files, final readback. No more product changes are planned.

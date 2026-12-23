@@ -37,8 +37,8 @@ const seenIn = ({ state, trusted }: VentPicture) => (trusted && (state === "open
 /** A watering this page is moving now. How it ended is kept apart, because it outlives the page. */
 type Cycle = { phase: "opening" | "closing" } | { phase: "running"; seconds: number; passed: number };
 
-export function SoilSample({ examples, setExamples, current, setCurrent, ready, checking, setup, vents,
-                             vent, busy, setBusy }: {
+export function SoilSample({ examples, setExamples, current, setCurrent, ready, checking, setup, look = false, round = 0, pumping = false,
+                             vents, vent, busy, setBusy }: {
   examples: Examples;
   setExamples: (update: (now: Examples) => Examples) => void;
   current: ExampleId;
@@ -47,6 +47,12 @@ export function SoilSample({ examples, setExamples, current, setCurrent, ready, 
   checking: boolean;
   /** Shown instead of the question until the practice plot exists. */
   setup: ReactNode;
+  /** Setup is not complete, but a watering may be open there all the same: read the record and say so. */
+  look?: boolean;
+  /** Rises when something else on the page changed the plot, so that its record is read again. */
+  round?: number;
+  /** A guided practice has the pump running now, by the farm's own answer. */
+  pumping?: boolean;
   vents: { a: VentPicture; b: VentPicture };
   vent: (picture: VentPicture) => string;
   busy: boolean;
@@ -59,11 +65,15 @@ export function SoilSample({ examples, setExamples, current, setCurrent, ready, 
   const [end, setEnd] = useState<Shown | null>(null);
   /** The farm's record of this plot, or null while it has not been read. */
   const [record, setRecord] = useState<BenchRecord | null>(null);
+  /** Before setup is complete the farm may refuse this record. Then the page says so. */
+  const [unread, setUnread] = useState(false);
   const [focused, setFocused] = useState(false);
   const input = useRef<HTMLInputElement | null>(null);
   const answer = useRef<HTMLHeadingElement | null>(null);
   /** Every change of input makes the question on its way an old question. */
   const question = useRef(0);
+  const settled = useRef(ready);
+  settled.current = ready;
   const alive = useRef(true);
   useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
 
@@ -79,8 +89,8 @@ export function SoilSample({ examples, setExamples, current, setCurrent, ready, 
   const started = running ? cycle.seconds : null;
   const open = end?.kind === "open" ? end.operation : null;
   // Said only from the farm's record: a request that failed does not say the pump is off.
-  const pumpState = running || open?.status === "simulated_running" ? "on"
-    : end?.kind === "unknown" || (ready && record === null) ? "unknown" : "off";
+  const pumpState = running || pumping || open?.status === "simulated_running" ? "on"
+    : end?.kind === "unknown" || record === null ? "unknown" : "off";
 
   useEffect(() => {
     if (started === null) return undefined;
@@ -94,8 +104,11 @@ export function SoilSample({ examples, setExamples, current, setCurrent, ready, 
   const check = useCallback(async () => {
     const result = await readBench();
     if (!alive.current) return;
+    setUnread(result.state !== "ok");
     if (result.state !== "ok") {
       setRecord(null);
+      // Nothing was asked for here yet, so a plot that cannot be read is not a lost watering.
+      if (!settled.current) { setEnd((now) => (now === null ? null : { kind: "unknown", failure: result })); return; }
       // An ended session says nothing about a watering, unless one was already on this page.
       setEnd((now) => (now === null && result.state === "unauthenticated" ? null : { kind: "unknown", failure: result }));
       if (result.state === "unauthenticated") setFailure(result);
@@ -106,7 +119,7 @@ export function SoilSample({ examples, setExamples, current, setCurrent, ready, 
     setEnd((now) => last && isOpen(last) ? { kind: "open", operation: last, failure: null }
       : last && now && now.kind !== "refused" ? { kind: "ended", operation: last, failure: null } : null);
   }, []);
-  useEffect(() => { if (ready) void check(); }, [check, ready]);
+  useEffect(() => { if (ready || look) void check(); }, [check, ready, look, round]);
 
   const forget = () => {
     question.current += 1; setAsking(false); setFailure(null);
@@ -220,6 +233,10 @@ export function SoilSample({ examples, setExamples, current, setCurrent, ready, 
                 {t(asking ? "sim.asking" : "sim.ask")}
               </Button>
             ) : setup}
+          {look && !ready ? (
+            <p className="small" role="status" data-open-check={open ? "open" : unread ? "unread" : record ? "none" : "reading"}>
+              {open ? t("sim.setup.openFirst") : unread ? t("sim.setup.openUnread") : record ? t("sim.setup.openNone") : t("sim.setup.openReading")}</p>
+          ) : null}
           {failure ? <FailurePanel failure={failure} onRetry={() => void ask()} /> : null}
         </div>
 

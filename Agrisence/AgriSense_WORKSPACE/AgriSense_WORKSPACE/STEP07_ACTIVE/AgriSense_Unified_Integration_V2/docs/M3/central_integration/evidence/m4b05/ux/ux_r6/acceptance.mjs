@@ -291,12 +291,89 @@ const GROUPS = {
       }
     } finally { await flat.close(); }
   },
+  /** The practice plot from its first setup to a finished practice. It needs a farm where setup was not completed. */
+  async practice(browser) {
+    const s = await open(browser), { page } = s, B = "farm=synthetic-lab&plot=bench-1", bench = { farm: "synthetic-lab", plot: "bench-1" };
+    const step = (id) => page.locator(`[data-step="${id}"]`), state = (id) => step(id).getAttribute("data-state"), said = (id) => step(id).innerText();
+    const home = async () => JSON.stringify([(await s.get("/farms")).farms.filter((f) => f.farm !== "synthetic-lab").map((f) => [f.farm, f.revision, f.plots.map((p) => [p.plot, p.revision])]),
+      (await s.get(`/irrigation/status?${HOME}&rows=200`)).operationCount, (await s.get(`/ventilation/status?${HOME}&window=a`)).state.reportedState, (await s.get("/crop-sessions?farm=farm-a")).count]);
+    const before = await home(), checks = () => page.locator("[data-open-check]").getAttribute("data-open-check");
+    const run = async (id, ms = 20000) => { await page.locator(`[data-practice="${id}"]`).click(); if (await s.has("practice-agree")) await page.locator('[data-action="practice-agree"]').check(); await page.locator('[data-action="practice-run"]').click(); return s.until(() => s.has("practice-reset"), ms); };
+    await s.go("/simulation");
+    ok("real", "before setup the page says whether a watering is open there, and writes nothing", await s.until(async () => await checks() === "none", 8000) && s.seen.writes.length === 0, { check: await checks().catch(() => null), writes: s.seen.writes });
+    ok("real", "a practice cannot start before the setup", await page.locator('[data-action="practice-run"]').isDisabled() && /Set up the practice plot above first/.test(await s.text()));
+    await page.getByRole("button", { name: "Set it up" }).click();
+    ok("real", "setup is confirmed by reading the farm back", await s.until(async () => /Practice plot is ready/.test(await s.text()), 15000), (await s.text()).slice(0, 900)); const settled = Date.now();
+
+    // A watering opened outside the page, then the crop season ends: setup is incomplete with a watering open.
+    const opened = await post(s, "/irrigation/simulation", { ...bench, stage: "vegetative", medium: "mineral_soil", moistureMethod: "capacitive_calibrated", moisturePct: 22, doseMl: 150, tankLevelPct: 80, maxDailyMl: 5000, maxCycleMl: 1000, maxRunS: 300, flowMlPerMin: 105 });
+    const live = (await s.get(`/crop-sessions?${B}`)).cropSessions.find((row) => row.status === "ACTIVE");
+    const ended = await post(s, `/crop-sessions/${live.cropSessionId}/close`, { reason: "practice check" });
+    await page.reload(); await page.waitForSelector("main h1");
+    ok("real", "with the setup incomplete, a watering that is open there is named, and what is missing is listed", await s.until(async () => await checks() === "open", 9000) && /A practice watering is still open/.test(await s.text()) && /Still missing:[\s\S]*No crop season is active/.test(await s.text()), { opened: opened.status, ended: ended.status, text: (await s.text()).slice(0, 1200) });
+    await page.getByRole("button", { name: "Cancel this watering" }).click();
+    ok("real", "it can be ended there, and the farm holds that end", await s.until(async () => /This practice watering was cancelled/.test(await s.text()), 9000) && (await s.get(`/irrigation/status?${B}`)).lastOperation.status === "cancelled", (await s.text()).slice(0, 900));
+    await page.getByRole("button", { name: "Set it up" }).click();
+    ok("real", "setup adds what was missing", await s.until(async () => /Practice plot is ready/.test(await s.text()), 15000));
+
+    let from = s.seen.writes.length; await run("stale");
+    ok("real", "old readings are called too old by the farm", /too old to rely on/.test(await said("soil")), await said("soil"));
+    ok("real", "a practice that only asks sent no command", s.seen.writes.slice(from).every((p) => p === "/journeys"), s.seen.writes.slice(from));
+    await run("missing"); ok("real", "missing readings are named, and no forecast is made up", /Not given:/.test(await said("soil")) && /needs 6 readings/.test(await said("climate")), [await said("soil"), await said("climate")]);
+    await run("tank"); ok("real", "an almost empty tank: the farm withholds the water", !/%VWC|undefined/.test(await said("water")) && (await s.get(`/irrigation/status?${B}`)).lastOperation.status === "cancelled", await said("water"));
+    await run("camera"); ok("real", "no camera: said as that, and the other checks ran", /No photo is recorded/.test(await said("camera")) && await state("soil") === "ok" && await state("alerts") === "ok");
+    if (LEAF) {
+      await page.locator('[data-practice="leaf"]').click();
+      ok("real", "the leaf practice waits for a photo", await page.locator('[data-action="practice-run"]').isDisabled());
+      await page.locator("#lab-frame").setInputFiles(LEAF); await run("leaf", 30000);
+      ok("real", "without the model runtime nothing is said about the leaf, and the next check still runs", await state("camera") === "unavailable" && /nothing is known about this leaf/.test(await said("camera")) && await state("alerts") === "ok", [await said("camera"), await state("alerts")]);
+    }
+    await page.route("**/api/bff/journeys", (route) => route.abort()); await run("normal");
+    ok("failure", "an unanswered check is not known, and the checks after it still run", await state("soil") === "unknown" && await state("water") === "ok" && await step("window-b").count() === 1, [await said("soil"), await state("water")]);
+    await page.unroute("**/api/bff/journeys");
+
+    await page.locator('[data-practice="dry"]').click(); await page.locator('[data-action="practice-agree"]').check(); await page.locator('[data-action="practice-run"]').click();
+    const wet = await s.until(async () => /Practice pump is running/.test(await s.text()), 20000);
+    ok("real", "the pump on the page runs while the farm reports the run", wet && (await s.get(`/irrigation/status?${B}`)).lastOperation.status === "simulated_running", { wet, text: (await s.text()).slice(0, 600) });
+    await s.until(() => s.has("practice-reset"), 110000);
+    const last = (await s.get(`/irrigation/status?${B}`)).lastOperation;
+    ok("real", "dry soil: one watering, confirmed by the farm, with asked, allowed, recorded and uncertain apart", last.status === "confirmed" && /Asked for 150 ml, allowed [\d.]+ ml, recorded [\d.]+ ml/.test(await page.locator(".practice-held").innerText()), { last: last.status, held: await page.locator(".practice-held").innerText() });
+    ok("real", "after it the pump is off", /Practice pump is off/.test(await s.text()));
+    await wait(Math.max(0, 302000 - (Date.now() - settled)));
+    const heat = await run("heat", 30000), at = async (w) => (await s.get(`/ventilation/status?${B}&window=${w}`)).state.reportedState, both = [await at("a"), await at("b")];
+    ok("real", "heat: the page shows both windows where the farm has them", heat && both.every((w) => w === "open") && /Window A: open\. Window B: open\./i.test(await s.text()), { both, a: await said("window-a"), b: await said("window-b") });
+    from = s.seen.writes.length; await run("heat", 30000);
+    ok("real", "again at once: the farm holds the windows, and the page gives that reason", /did not move|does not need to move/.test(await said("window-a")) && !s.seen.writes.slice(from).includes("/ventilation/simulation"), [await said("window-a"), s.seen.writes.slice(from)]);
+    from = s.seen.writes.length; await s.press("practice-reset");
+    ok("real", "starting over clears the page and sends nothing", await page.locator(".practice-answers").count() === 0 && s.seen.writes.length === from);
+    await page.reload(); await page.waitForSelector("main h1");
+    ok("real", "after a reload the same records are read from the farm, and nothing starts", await s.until(async () => /confirmed/i.test(await page.locator(".practice-held").innerText().catch(() => "")), 9000) && s.seen.writes.length === from, await page.locator(".practice-held").innerText().catch(() => null));
+    ok("real", "the real farm, its plots, waterings, window and seasons are as they were", await home() === before, { before, now: await home() });
+    const known = /^\/(farms\/synthetic-lab(\/plots\/bench-1)?|memberships|crop-sessions|journeys|irrigation\/(advice|simulation(\/transition)?)|ventilation\/(initialize|evaluate|simulation(\/transition)?)|analysis\/direct|alerts\/sync)$/;
+    ok("real", "the page used no device or reading-ingestion path", s.seen.writes.every((p) => known.test(p)), s.seen.writes.filter((p) => !known.test(p)));
+    ok("real", "no page error", !s.seen.errors.length, s.seen.errors);
+    await s.context.close();
+    if (process.env.UX_VIEWER) {
+      const v = await open(browser, { user: process.env.UX_VIEWER }); await v.go("/simulation"); await wait(800);
+      ok("real", "an account that may not practice is told so and gets no practice to start", /Practice is not open for your account/.test(await v.text()) && !(await v.has("practice-run")), (await v.text()).slice(0, 500));
+      const no = await post(v, "/irrigation/simulation", { ...bench, stage: "vegetative", medium: "mineral_soil", moistureMethod: "capacitive_calibrated", moisturePct: 22, doseMl: 150, tankLevelPct: 80, maxDailyMl: 5000, maxCycleMl: 1000, maxRunS: 300, flowMlPerMin: 105 });
+      ok("real", "a request sent by hand from it is refused by the service", [403, 404].includes(no.status), no.status);
+      await v.context.close();
+    }
+  },
   async look(browser) {
     const only = process.env.LOOK?.split(",") ?? PAGES;
     for (const [lang, theme, size, name] of [["en", "light", [1366, 900], "English, light, desktop"], ["ar", "dark", [1366, 900], "Arabic, dark, desktop"], ["ar", "light", [390, 844], "Arabic, light, phone"], ["en", "dark", [390, 844], "English, dark, phone"]]) {
       const s = await open(browser, { lang, theme, size });
       for (const to of only) {
         await s.go(to); if (/report|history/.test(to)) await settled(s);
+        if (to === "/simulation") { // With answers on the page, not only the choice of a practice.
+          await s.until(async () => await s.page.locator(".practice-held, .setup button").count() > 0, 9000);
+          if (await s.page.locator(".setup button").count()) await s.page.locator(".setup button").first().click();
+          await s.until(async () => await s.page.locator(".practice-held").count() > 0, 15000);
+          await s.page.locator('[data-practice="missing"]').click(); await s.press("practice-run");
+          ok("real", `${name} ${to}: a practice was answered`, await s.until(() => s.has("practice-reset"), 20000));
+        }
         await s.page.evaluate(() => document.querySelectorAll("main details").forEach((d) => d.setAttribute("open", ""))); await wait(300);
         const seen = await inspect(s);
         ok("real", `${name} ${to}: fits, names every control, prints no code`, fine(seen, lang === "ar" ? "rtl" : "ltr"), seen);

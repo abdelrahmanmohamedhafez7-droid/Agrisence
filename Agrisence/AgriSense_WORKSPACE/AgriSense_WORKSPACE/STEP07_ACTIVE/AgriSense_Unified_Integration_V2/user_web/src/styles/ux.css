@@ -698,3 +698,24 @@ button.welcome-aside { align-self: flex-start; color: var(--accent-strong); }
   .control-scene { block-size: clamp(170px, 24vh, 260px); }
   .verdict .track { font-size: var(--text-xs); }
 }
+
+/* ---- guided practices (UX-R6) */
+.practices { display: flex; flex-direction: column; gap: var(--space-5); }
+.practice-list { grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr)); margin-block: 0; }
+.practice-list button { min-block-size: 52px; padding: var(--space-2) var(--space-3); text-align: center; transition: border-color 160ms ease, background-color 160ms ease; }
+.practice-plan { display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-5); border-radius: var(--radius-lg); background: var(--bg-elevated); border: 1px solid var(--border); }
+.practice-plan h3, .practice-answers h3, .practice-held h3 { font-size: var(--text-lg); }
+.practice-plan h4 { font-size: var(--text-md); }
+.practice-plan fieldset { border: 0; margin: 0; padding: 0; min-inline-size: 0; }
+.practice-steps { margin: 0; padding-inline-start: 1.4em; display: grid; gap: var(--space-1); max-inline-size: 72ch; }
+.practice-photo { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-3); overflow-wrap: anywhere; }
+.practice-agree { display: flex; align-items: flex-start; gap: var(--space-3); padding: var(--space-3); border-radius: var(--radius-md); background: var(--accent-soft); cursor: pointer; }
+.practice-agree input { inline-size: 22px; block-size: 22px; flex: none; margin-block-start: 2px; }
+.practice-answers, .practice-held { display: flex; flex-direction: column; gap: var(--space-3); }
+.practice-answers .row-item { flex-wrap: wrap; }
+.practice-answers .row-main { flex: 1 1 14rem; min-inline-size: 0; }
+.practice-answers .pill { white-space: normal; max-inline-size: 100%; text-align: start; }
+.practice-answers .row-item { animation: practice-in 240ms ease-out; }
+@keyframes practice-in { from { opacity: 0; transform: translateY(6px); } }
+@media (prefers-reduced-motion: reduce) { .practice-answers .row-item { animation: none; } .practice-list button { transition: none; } }
+@media (max-width: 520px) { .practice-list { grid-template-columns: 1fr 1fr; } .practice-plan { padding: var(--space-4); } }

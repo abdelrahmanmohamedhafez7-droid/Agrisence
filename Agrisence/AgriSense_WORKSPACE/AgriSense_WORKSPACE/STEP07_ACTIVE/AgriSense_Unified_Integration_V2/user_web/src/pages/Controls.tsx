@@ -152,12 +152,12 @@ function useAlive() {
 
 type Bounds = { min: number; max: number };
 /** The typed number when it is inside its bounds, or null. */
-const inside = (text: string, { min, max }: Bounds): number | null => {
+export const inside = (text: string, { min, max }: Bounds): number | null => {
   const value = readNumber(text);
   return value !== null && value >= min && value <= max ? value : null;
 };
 
-function NumberInput({ id, label, value, bounds, onChange, hint }: {
+export function NumberInput({ id, label, value, bounds, onChange, hint }: {
   id: string; label: string; value: string; bounds: Bounds; onChange: (value: string) => void; hint?: string;
 }) {
   const { t, formatNumber } = useI18n();
@@ -219,7 +219,7 @@ function useWater() {
 
 /* --------------------------------------------------------------------- irrigation */
 
-const PERCENT: Bounds = { min: 0, max: 100 };
+export const PERCENT: Bounds = { min: 0, max: 100 };
 const WATER_FIELDS = {
   doseMl: { min: 1, max: 100_000 }, maxDaily: { min: 1, max: 1_000_000 }, maxCycle: { min: 1, max: 1_000_000 },
   maxRun: { min: 1, max: 86_400 }, flow: { min: 1, max: 100_000 }
@@ -483,7 +483,7 @@ function Irrigation({ here, readOnly, record }: Shared) {
 
 /* -------------------------------------------------------------------- ventilation */
 
-const AIR = { airT: { min: -40, max: 80 }, airRh: PERCENT, outsideT: { min: -40, max: 80 }, outsideRh: PERCENT } as const;
+export const AIR = { airT: { min: -40, max: 80 }, airRh: PERCENT, outsideT: { min: -40, max: 80 }, outsideRh: PERCENT } as const;
 const VENT_WORDS = ["awaiting_ack", "acknowledged", "moving", "result_pending", "confirmed", "failed", "cancelled", "expired"] as const;
 /** The states a movement goes through. One that failed, expired or was cancelled is on none of them. */
 const VENT_COURSE = ["awaiting_ack", "acknowledged", "moving", "result_pending", "confirmed"] as const;
