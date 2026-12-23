@@ -18,7 +18,7 @@ Rules in force: English only, no new media, evidence is text and JSON, normal pu
 | A+B | Reports and History, on one shared set of reads | done, tested, pushed, read back | `326f6b80f0b9aa430495abcefae4d1a01111a5da`, tree `62a56b62652935d9931a512738bbef7eca4689fc` |
 | D | Live state and 3D | done, tested, pushed, read back | `13e45d94590f74ada1be158afcad416039c7b961`, tree `ba118c6324762f65bdc4a111337eeee36df9e020` |
 | C | Simulation lab | done, tested, pushed, read back | `df2b74f856769455897090e367a565c690ab7a06`, tree `76af201c74f4d1cb3a3c922cde33469682841bd2` |
-| E | Browser pass, PDF inspection, packet, open-item ledger | planned | |
+| E | Browser pass, PDF inspection, packet, open-item ledger | done, pushed, read back | `86af025d59cef7a02b702bc41221123394023384`, tree `72789a580a1c2aa5baac8cc9eaf12f587a151436` |
 
 ### Slice A+B: intended files, all under `user_web/`
 
