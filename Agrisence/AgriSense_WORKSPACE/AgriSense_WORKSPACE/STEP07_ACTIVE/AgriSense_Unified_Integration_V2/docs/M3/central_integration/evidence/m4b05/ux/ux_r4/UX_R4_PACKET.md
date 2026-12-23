@@ -56,7 +56,10 @@ picture was a made pattern, not a leaf.
 - The answer shows each check with the reader's number, the range and the result; nutrients, soil type, crops left out.
 - The report keeps the latest answer to each question of a place, with its own time and inputs, until the tab closes.
 
-**Defects found and fixed, each with a control that failed first** (`results/failing_controls.txt`). Among them:
+**Defects found and fixed.** The tests were written first and failed first (`results/failing_controls.txt`). The 23 page
+tests failed together, partly because the new steps did not exist yet, so they do not isolate each defect. One further
+test, for readings outside the climate model's range, first ran with its fix half done; it is not a clean before-and-after.
+
 - After a partial check the farm names one crop only, and orders equal crops by name. The page showed cucumber alone at
   85.3; tomato had 85.3 too. All compared crops are now listed.
 - An open field showed an air section nobody had asked for.
