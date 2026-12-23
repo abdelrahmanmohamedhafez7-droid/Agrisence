@@ -55,6 +55,8 @@ export type SceneStageProps = {
   water?: boolean;
   /** The same facts in words. The still picture cannot show them, so they are always written. */
   facts?: { id: string; icon: keyof typeof Icons; text: string; tone?: "on" | "unknown" }[];
+  /** True while the page is still filling in. The picture is the last thing to start, never the first. */
+  wait?: boolean;
   selected?: boolean;
   onPickBed?: () => void;
   className?: string;
@@ -63,7 +65,7 @@ export type SceneStageProps = {
 const CLOSED = { a: "closed", b: "closed" } as const;
 
 export function SceneStage({ view, label, moisture = null, vents: told, water = false, facts,
-                             selected = false, onPickBed, className = "" }: SceneStageProps) {
+                             wait = false, selected = false, onPickBed, className = "" }: SceneStageProps) {
   const { t } = useI18n();
   const vents = told ?? CLOSED;
   const { reducedMotion, systemPrefersReducedMotion } = usePreferences();
@@ -78,6 +80,8 @@ export function SceneStage({ view, label, moisture = null, vents: told, water = 
   const pausedRef = useRef(paused);
   const [resting, setResting] = useState(() => tired);
   const visible = useRef(false);
+  const waiting = useRef(wait);
+  const start = useRef<(() => void) | null>(null);
 
   const state: SceneState = { view, dusk: resolved === "dark", moisture, vents, water, selected };
   const latest = useRef(state);
@@ -151,26 +155,36 @@ export function SceneStage({ view, label, moisture = null, vents: told, water = 
       }
     };
 
+    // Drawing the model for the first time can hold a slow device for a second, so whatever the
+    // reader came to press is on the page, and answering, before that begins.
     let started = false;
+    let pause = 0;
+    const go = () => {
+      if (started || gone || !visible.current || waiting.current) return;
+      started = true;
+      const idle = window.requestIdleCallback ?? ((run: () => void) => window.setTimeout(run, 120));
+      pause = window.setTimeout(() => idle(() => { if (!gone) void begin(); }), 700);
+    };
+    start.current = go;
     const watcher = new IntersectionObserver((entries) => {
       visible.current = entries.some((entry) => entry.isIntersecting);
-      if (visible.current && !started) {
-        started = true;
-        const idle = window.requestIdleCallback ?? ((run: () => void) => window.setTimeout(run, 120));
-        idle(() => { if (!gone) void begin(); });
-      }
+      go();
       settle();
     }, { threshold: 0.05 });
     watcher.observe(box);
 
     return () => {
       gone = true;
+      start.current = null;
+      window.clearTimeout(pause);
       watcher.disconnect();
       node.removeEventListener("webglcontextlost", onLost);
       document.removeEventListener("visibilitychange", settle);
       release();
     };
   }, [still, settle]);
+
+  useEffect(() => { waiting.current = wait; if (!wait) start.current?.(); }, [wait]);
 
   useEffect(() => { scene.current?.update(latest.current); },
     [view, resolved, moisture, vents.a, vents.b, water, selected, mode]);
@@ -229,8 +243,11 @@ export function SceneStage({ view, label, moisture = null, vents: told, water = 
         </div>
       ) : null}
       {live && paused && resting ? <p className="scene-note">{t("scene.resting")}</p> : null}
-      {mode === "still" && (reason === "unsupported" || reason === "lost") ? (
-        <p className="scene-note">{t(reason === "lost" ? "scene.lost" : "scene.unsupported")}</p>
+      {/* The fixed picture is one drawing for every state, so it may not stand for a window. */}
+      {mode === "still" && reason && (reason !== "reduced" || told) ? (
+        <p className="scene-note">
+          {reason === "reduced" ? null : <>{t(reason === "lost" ? "scene.lost" : "scene.unsupported")}{" "}</>}
+          {told ? t("scene.stillWindows") : null}</p>
       ) : null}
       {facts?.length ? (
         <ul className="scene-facts">

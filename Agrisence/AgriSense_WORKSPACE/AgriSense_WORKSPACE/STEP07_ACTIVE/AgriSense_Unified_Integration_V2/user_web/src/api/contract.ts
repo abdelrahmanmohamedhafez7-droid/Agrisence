@@ -222,6 +222,8 @@ export type ClimateAnswer = {
     predictedTairC: number | null;
     predictedRhairPct: number | null;
     catboostTairC: number | null;
+    /** How far ahead the prediction looks, from the farm's own configuration; null when it was not said. */
+    horizonMinutes?: number | null;
     method: string | null;
     distributionShift: boolean | null;
     outOfTrainingRange: unknown[] | null;

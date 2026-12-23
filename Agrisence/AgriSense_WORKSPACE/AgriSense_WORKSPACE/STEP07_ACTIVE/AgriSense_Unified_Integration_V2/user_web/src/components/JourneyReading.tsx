@@ -429,6 +429,7 @@ export function ClimateReading({ climate }: { climate: ClimateAnswer }) {
       {climate.prediction ? (
         <div className="climate-block">
           <p className="eyebrow">{t("journeys.climate.prediction")}</p>
+          <p>{climate.prediction.horizonMinutes ? t("journeys.climate.ahead", { minutes: formatNumber(climate.prediction.horizonMinutes) }) : t("journeys.climate.aheadUnknown")}</p>
           <dl className="facts">
             <div>
               <dt>{t("journeys.climate.predictedAir")}</dt>

@@ -269,6 +269,11 @@ describe("the picture says no more than the farm did", () => {
     expect(scene().dataset.water).toBeUndefined();
     expect(body()).toMatch(words);
   });
+  it("says that the fixed picture never shows where a window is", async () => {
+    await open();
+    expect(scene().dataset.scene).toBe("still");
+    expect(body()).toMatch(/read the windows here, not in it/);
+  });
   it("runs water only while the farm's own record says it is running", async () => {
     pump = running();
     await open();

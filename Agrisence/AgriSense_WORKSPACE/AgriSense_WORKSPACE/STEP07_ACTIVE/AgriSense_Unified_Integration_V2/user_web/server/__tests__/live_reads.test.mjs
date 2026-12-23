@@ -17,7 +17,7 @@ import { createBff } from "../bff.mjs";
 const T = { start: "2026-12-23T09:41:50.318954+00:00", stop: "2026-12-23T09:42:07.401008+00:00", confirm: "2026-12-23T09:42:17.962570+00:00" };
 const EVENTS = [["create", "created"], ["acknowledge", "applied"], ["start", "applied"], ["stop", "applied"], ["confirm", "confirmed"]]
   .map(([event_type, outcome]) => ({ event_type, outcome, timestamp_utc: T[event_type] ?? "2026-12-23T09:41:49+00:00" }));
-let upstreamServer; let appServer; let origin; let cookie; let calls = []; let op; let events; let detailStatus;
+let upstreamServer; let appServer; let origin; let cookie; let calls = []; let op; let events; let detailStatus; let predicted; let configStatus;
 const listen = async (server) => { await new Promise((done) => server.listen(0, "127.0.0.1", done)); return `http://127.0.0.1:${server.address().port}`; };
 
 before(async () => {
@@ -38,6 +38,10 @@ before(async () => {
     if (req.url.includes("/transitions")) return json(200, { status: "ok", operation: { ...op, status: JSON.parse(body).event_type === "stop" ? "awaiting_confirmation" : "confirmed", updated_at: T[JSON.parse(body).event_type] } });
     if (req.url.startsWith("/api/v1/pump-simulation/operations/")) return detailStatus === 200 ? json(200, { operation: { ...op, events } }) : json(detailStatus, { detail: "x" });
     if (req.url.startsWith("/api/v1/vent-simulation/state")) return json(200, { state: { state: "initialized", reported_state: "open", position_trusted: true, last_confirmed_transition_at: T.confirm, initialization_timestamp: T.start, active_operations: [] }, fault_assessment: null });
+    if (req.url === "/api/v1/workflow/evaluate") return json(200, { decision: "x", environment_monitoring: predicted
+      ? { status: "completed", prediction: { Current_Tair: 26, Predicted_Tair: 26, Predicted_Rhair: 66.9 } }
+      : { status: "awaiting_six_cadenced_readings", received: 3, required: 6, prediction_performed: false } });
+    if (req.url === "/api/v1/config") return configStatus === 200 ? json(200, { forecast_horizon_minutes: 10, sampling_interval_minutes: 5 }) : json(configStatus, {});
     return json(404, {});
   });
   const upstreamOrigin = await listen(upstreamServer);
@@ -58,7 +62,7 @@ const step = (eventType) => fetch(`${origin}/api/bff/irrigation/simulation/trans
   body: JSON.stringify({ farm: "farm-a", plot: "plot-1", operationId: "sim-1", eventType, deliveredMl: 29.8, tankLevelPct: 80 }) });
 
 beforeEach(async () => {
-  detailStatus = 200; events = EVENTS;
+  detailStatus = 200; predicted = true; configStatus = 200; events = EVENTS;
   op = { operation_id: "sim-1", status: "confirmed", version: 5, nominal_flow_ml_per_min: 105, reserved_dose_ml: 35, simulated_started_at: T.start, updated_at: T.confirm, delivered_ml: 29.8 };
   cookie = await signIn("first");
   calls = [];
@@ -102,5 +106,22 @@ describe("whose answer this is", () => {
   });
   it("says since when a window has stood where it was last confirmed", async () => {
     assert.equal((await (await read("/ventilation/status")).json()).state.lastConfirmedAtUtc, T.confirm);
+  });
+});
+
+describe("how far ahead a climate prediction looks", () => {
+  const ask = async () => (await (await fetch(`${origin}/api/bff/journeys`, { method: "POST", headers: { cookie, "x-notebook-request": "1", Origin: origin, "Content-Type": "application/json" },
+    body: JSON.stringify({ environment: "greenhouse", scenario: "monitor_existing_crop", crop: "tomato", farm: "farm-a", plot: "plot-1", run_climate_cycle: true }) })).json()).climate;
+  it("is the farm's own setting, read only when something was predicted", async () => {
+    assert.equal((await ask()).prediction.horizonMinutes, 10);
+    predicted = false; calls = [];
+    assert.equal((await ask()).prediction, null);
+    assert.ok(!calls.some((call) => call.includes("/config")));
+  });
+  it("is left open when the farm does not say it, and the prediction is kept", async () => {
+    configStatus = 503;
+    const { prediction } = await ask();
+    assert.equal(prediction.horizonMinutes, null);
+    assert.equal(prediction.predictedTairC, 26);
   });
 });

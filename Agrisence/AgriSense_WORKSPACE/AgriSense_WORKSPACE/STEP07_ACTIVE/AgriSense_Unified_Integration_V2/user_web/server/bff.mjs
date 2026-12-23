@@ -3209,7 +3209,16 @@ export function createBff({
           { method: "POST", token, body, contentType: "application/json",
             signal: AbortSignal.timeout(JOURNEY_TIMEOUT_MS) });
         if (result.status === 401) return revokedAnswer(res, id);
-        if (result.status === 200) return send(res, 200, journeyAnswer(result.json ?? {}));
+        if (result.status === 200) {
+          const answer = journeyAnswer(result.json ?? {});
+          if (answer.climate?.prediction) {
+            // The cycle's answer does not say how far ahead it looked; the farm's configuration does.
+            const config = await upstream(upstreamOrigin, "/api/v1/config", { token }).catch(() => null);
+            const minutes = config?.status === 200 ? config.json?.forecast_horizon_minutes : null;
+            answer.climate.prediction.horizonMinutes = Number.isFinite(minutes) && minutes > 0 ? minutes : null;
+          }
+          return send(res, 200, answer);
+        }
         if (result.status === 422 || result.status === 409 || result.status === 403) {
           // A refusal keeps the farm's own sentence. A screen that shows the decision word
           // without the reason it was refused has told the grower nothing they can act on.

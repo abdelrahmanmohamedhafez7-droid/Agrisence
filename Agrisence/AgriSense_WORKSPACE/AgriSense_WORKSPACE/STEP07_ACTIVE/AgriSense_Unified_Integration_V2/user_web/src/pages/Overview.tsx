@@ -363,7 +363,7 @@ export function OverviewPage() {
 
         <SceneStage view={plot?.environment === "greenhouse" ? "house" : plot?.environment === "open_field" ? "field" : "hero"}
                     label={t(plot?.environment === "greenhouse" ? "scene.label.house" : plot?.environment === "open_field" ? "scene.label.field" : "scene.label.farm")} className="today-scene"
-                    vents={field ? undefined : { a: vents.a.seen, b: vents.b.seen }} water={flowing} facts={facts} />
+                    vents={field ? undefined : { a: vents.a.seen, b: vents.b.seen }} water={flowing} facts={facts} wait={!next && !failure} />
 
         {/* The failure panel below already carries the one thing to do. */}
         <div className="next" aria-live="polite" hidden={Boolean(failure) && !next}>

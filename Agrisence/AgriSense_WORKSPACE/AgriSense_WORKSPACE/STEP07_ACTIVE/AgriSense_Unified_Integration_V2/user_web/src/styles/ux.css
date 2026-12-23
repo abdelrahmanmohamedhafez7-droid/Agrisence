@@ -78,6 +78,7 @@ h1, h2, h3, h4 { font-weight: 600; text-wrap: balance; }
 .scope-shown > * { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; text-align: start; }
 .scope-shown strong { font-weight: 600; }
 .scope-shown span { font-size: var(--text-xs); -webkit-line-clamp: 1; }
+@media (max-width: 700px) { .scope-shown { padding-inline: 12px 30px; } .scope-shown > strong { -webkit-line-clamp: 4; line-height: 1.2; font-size: var(--text-sm); } .scope-box::after { inset-inline-end: 12px; } }
 :root[dir="rtl"] .scope-shown > * { text-align: right; }
 :root[dir="ltr"] .scope-shown > * { text-align: left; }
 .scope-selector select { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; opacity: 0; cursor: pointer; font-size: 16px; }
@@ -602,3 +603,7 @@ button.welcome-aside { align-self: flex-start; color: var(--accent-strong); }
   .today-scene:has(.scene-facts) .scene-box { flex: 0 0 auto; block-size: clamp(150px, 21vh, 280px); }
   .scene-facts { padding-block-start: var(--space-1); }
 }
+
+/* The fixed picture fades at its sides instead of ending at a hard edge, and its note never lies on it. */
+.today-scene .scene-still { -webkit-mask-image: linear-gradient(to right, transparent, #000 7%, #000 93%, transparent); mask-image: linear-gradient(to right, transparent, #000 7%, #000 93%, transparent); }
+.today-scene[data-scene="still"] .scene-note { position: static; padding: var(--space-1) var(--space-4); text-align: start; background: none; color: inherit; max-inline-size: none; }

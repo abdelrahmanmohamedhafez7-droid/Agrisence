@@ -71,7 +71,7 @@ const ANSWERED = {
     receivedReadings: 6, requiredReadings: 6, predictionPerformed: true,
     reason: null, scope: { farm: "farm-a", plot: "plot-1" },
     prediction: { currentTairC: 18.7, currentRhairPct: 78.84, predictedTairC: null,
-                  predictedRhairPct: 79.29, catboostTairC: 18.52, method: "persistence_fallback",
+                  predictedRhairPct: 79.29, catboostTairC: 18.52, horizonMinutes: 10, method: "persistence_fallback",
                   distributionShift: false, outOfTrainingRange: {} },
     inputCompatibility: { classification: "legacy_scalar_unverified",
                           scientificCompatibility: "not_established",
