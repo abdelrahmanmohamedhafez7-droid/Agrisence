@@ -289,6 +289,7 @@ before(async () => {
           admitted: [{ alert_id: "alr-new", state: "ACTIVE" }, { alert_id: "alr-old", state: "ACTIVE", duplicate: true, occurrences: 2 }],
           skipped: [{ event_id: "ev-1", reason: "recovery_evidence" }, { event_id: "ev-2", reason: "FACT_STALE_REFUSED" },
                     { event_id: "ev-3", reason: "P7_REUSE_UNAVAILABLE" }] } } : {}),
+        ...(parsed.farm === "farm-new" ? { skipped: [], g02: { available: false, reason: "SCHEDULER_STORE_ABSENT", admitted: [], skipped: [] } } : {}),
         ...(parsed.farm === "farm-empty" ? { g02: { available: false, reason: "G02_ROOT_MISSING", admitted: [], skipped: [] } } : {}),
         note: "an admitted alert is G04's own durable row"
       });
@@ -1384,6 +1385,10 @@ describe("the alert sweep (UX-CP04-C)", () => {
     assert.equal(body.admittedCount, 0);
     assert.equal(body.unreadCount, 2);
     assert.ok(!JSON.stringify(body).includes("G02_ROOT_MISSING"), "the farm's own reason stays on the farm's side");
+  });
+
+  it("counts no unread record on a farm that never set up scheduled photos", async () => {
+    assert.equal((await (await sync({ farm: "farm-new" })).json()).unreadCount, 0);
   });
 
   it("refuses a wildcard or absent scope before the farm is asked", async () => {

@@ -3237,9 +3237,10 @@ export function createBff({
           // The farm raises no alert for a problem it recorded too long ago. That is not "none".
           oldCount: skipped.filter((row) => row?.reason === "FACT_STALE_REFUSED").length,
           // A record of an ended problem was read and is not an alert. Every other skip is a
-          // record the farm could not use, so the check was not complete.
+          // record the farm could not use, so the check was not complete. A scheduler that was never
+          // set up holds no record; one that is there and cannot be read leaves the check incomplete.
           unreadCount: skipped.filter((row) => !["recovery_evidence", "FACT_STALE_REFUSED"].includes(row?.reason)).length
-            + (tasks.available === false ? 1 : 0),
+            + (tasks.available === false && tasks.reason !== "SCHEDULER_STORE_ABSENT" ? 1 : 0),
           // The sweep's own statement about delivery: an admitted alert is a durable row, a
           // notification is an intent, and nothing is sent from here.
           delivery: answer.json.delivery ?? null,
