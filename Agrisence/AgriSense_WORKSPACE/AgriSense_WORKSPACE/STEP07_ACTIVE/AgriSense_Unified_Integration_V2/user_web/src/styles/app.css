@@ -180,15 +180,6 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .journey-name { font-weight: 650; }
 .journey-desc { color: var(--text-muted); font-size: var(--text-sm); }
 
-/* ------------------------------------------------------------------- camera */
-.camera-stage {
-  position: relative; aspect-ratio: 4 / 3; inline-size: 100%;
-  background: var(--bg-sunken); border: 1px solid var(--border);
-  border-radius: var(--radius-md); overflow: hidden;
-  display: grid; place-items: center; color: var(--text-muted);
-}
-.camera-stage video, .camera-stage img { inline-size: 100%; block-size: 100%; object-fit: cover; }
-.camera-controls { display: flex; gap: var(--space-2); flex-wrap: wrap; margin-block-start: var(--space-4); }
 /* A file picker has to look like the button it behaves as, without pretending to be one:
    it is a label wrapping a visually hidden input, so the keyboard and screen reader paths
    stay the ones the platform already gets right. */

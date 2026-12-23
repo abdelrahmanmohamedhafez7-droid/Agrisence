@@ -614,3 +614,53 @@ button.welcome-aside { align-self: flex-start; color: var(--accent-strong); }
 /* The fixed picture fades at its sides instead of ending at a hard edge, and its note never lies on it. */
 .today-scene .scene-still { -webkit-mask-image: linear-gradient(to right, transparent, #000 7%, #000 93%, transparent); mask-image: linear-gradient(to right, transparent, #000 7%, #000 93%, transparent); }
 .today-scene[data-scene="still"] .scene-note { position: static; padding: var(--space-1) var(--space-4); text-align: start; background: none; color: inherit; max-inline-size: none; }
+
+/* ----------------------------------------------------------- plant health */
+.leaf { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(19rem, 1fr); gap: var(--space-5) var(--space-6); align-items: start; }
+.leaf > .verdict, .leaf > .track { grid-column: 1 / -1; }
+.leaf-stage { position: relative; aspect-ratio: 4 / 3; max-block-size: 60vh; inline-size: 100%; overflow: hidden; border-radius: 28px; display: grid; place-items: center; background: linear-gradient(180deg, var(--sky-1), var(--sky-2)); }
+.leaf-stage img, .leaf-stage video { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; object-fit: contain; animation: arrive var(--dur-base) var(--ease) both; }
+.leaf-stage video[hidden] { display: none; }
+.leaf-empty { display: flex; flex-direction: column; align-items: center; gap: var(--space-3); padding: var(--space-5); text-align: center; max-inline-size: 26rem; }
+.leaf-empty svg { color: var(--accent); }
+@keyframes leaf-scan { from { inset-block-start: 0; } to { inset-block-start: calc(100% - 4px); } }
+.leaf-scan { position: absolute; inset-inline: 0; block-size: 4px; background: var(--accent); box-shadow: 0 0 28px 10px color-mix(in oklab, var(--accent) 45%, transparent); animation: leaf-scan 1.6s ease-in-out infinite alternate; }
+:root[data-reduced-motion="true"] .leaf-scan { display: none; }
+@media (prefers-reduced-motion: reduce) { .leaf-scan { display: none; } }
+.leaf-side { display: flex; flex-direction: column; gap: var(--space-4); min-inline-size: 0; }
+.leaf-way { border: 0; margin: 0; padding: 0; min-inline-size: 0; }
+.leaf-way legend { font-size: var(--text-lg); font-weight: 600; padding: 0; }
+.leaf-way .types button { flex-direction: column; align-items: flex-start; gap: 0; padding: var(--space-3) var(--space-4); text-align: start; min-block-size: 84px; }
+.leaf-way .types b { font-size: var(--text-md); }
+.leaf-way .types span { font-weight: 400; font-size: var(--text-sm); }
+.leaf-way .types button:disabled { cursor: default; color: var(--text-muted); border-style: dashed; }
+.leaf-acts { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+.leaf-now { min-block-size: 1.5em; margin: 0; }
+.leaf .verdict h2:focus { outline: none; }
+.leaf .verdict h2 { font-size: var(--text-xl); }
+.leaf .score-bar i { animation: grow 700ms var(--ease) both; transform-origin: left; }
+:root[dir="rtl"] .leaf .score-bar i { transform-origin: right; }
+@keyframes grow { from { transform: scaleX(0); } }
+.leaf-notes { grid-column: 2; display: flex; flex-direction: column; gap: var(--space-2); max-inline-size: 68ch; }
+.leaf-notes .explain { border: 0; padding: 0; }
+.leaf-every { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--space-3); }
+.leaf-saved .row-title, .leaf-plan .row-title { font-size: var(--text-md); }
+.leaf-saved .row-meta, .leaf-plan .row-meta { font-size: var(--text-sm); }
+
+.track { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); margin: 0; padding: 0; list-style: none; }
+.track li { position: relative; display: flex; flex-direction: column; align-items: center; gap: var(--space-2); text-align: center; font-size: var(--text-sm); color: var(--text-muted); }
+.track li:not(:first-child)::before { content: ""; position: absolute; inset-block-start: 15px; inset-inline-end: calc(50% + 22px); inline-size: calc(100% - 44px); block-size: 2px; background: var(--border-strong); }
+.track li:is([data-state="done"], [data-state="now"], [data-state="stop"]) { color: var(--text); font-weight: 600; }
+.track li:is([data-state="done"], [data-state="now"], [data-state="stop"]):not(:first-child)::before { background: var(--accent); }
+.track-dot { inline-size: 32px; block-size: 32px; border-radius: 50%; display: grid; place-items: center; border: 2px solid var(--border-strong); background: var(--bg); }
+.track li[data-state="done"] .track-dot { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
+.track li[data-state="now"] .track-dot { border-color: var(--accent); box-shadow: inset 0 0 0 7px var(--bg), inset 0 0 0 20px var(--accent); animation: pulse 1.4s ease-in-out infinite alternate; }
+.track li[data-state="stop"] .track-dot { border-color: var(--warn); color: var(--warn); background: var(--warn-soft); }
+@keyframes pulse { to { box-shadow: inset 0 0 0 10px var(--bg), inset 0 0 0 20px var(--accent); } }
+
+@media (max-width: 900px) {
+  .leaf { grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
+  .leaf-stage { border-radius: 22px; max-block-size: 42vh; }
+  .leaf-acts .btn { flex: 1 1 auto; }
+  .leaf-notes { grid-column: 1; }
+}

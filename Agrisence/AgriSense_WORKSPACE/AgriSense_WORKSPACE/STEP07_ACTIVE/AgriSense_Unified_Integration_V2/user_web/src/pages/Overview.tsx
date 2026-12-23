@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { api } from "../api/client";
 import type { Result } from "../api/client";
 import type {
-  AlertSummaryView, CaptureRequestView, CropOption, CropSessionView, FarmRecordView, FreshnessState,
+  AlertSummaryView, CaptureHistoryView, CaptureRequestView, CropOption, CropSessionView, FarmRecordView, FreshnessState,
   IrrigationStatusView, ObservationHistoryView, ObservationPoint, VentilationStatusView
 } from "../api/contract";
 import { useI18n } from "../i18n/I18nProvider";
@@ -18,6 +18,7 @@ import type { Slot } from "../state/live";
 import { pumpFact, pumpOpen, windowFact, windowMoving } from "../state/plotFacts";
 import type { PumpFact, WindowFact } from "../state/plotFacts";
 import { useSession } from "../state/Session";
+import { openRequests } from "../state/photos";
 import { isPractice } from "../state/places";
 import { Button, FailurePanel, Icons, Pill, StatePanel } from "../components/ui";
 import type { PillTone } from "../components/ui";
@@ -95,6 +96,7 @@ type Day = {
   ventA: VentilationStatusView;
   ventB: VentilationStatusView;
   requests: { requests: CaptureRequestView[] };
+  photos: CaptureHistoryView;
   summary: AlertSummaryView;
   farms: { farms: FarmRecordView[] };
   crops: { cropSessions: CropSessionView[] };
@@ -151,6 +153,7 @@ export function OverviewPage() {
     ventA: roof ? { id: "", every: soon, within: WAIT.short, read: (signal) => api.ventilationStatus(at, "a", signal) } : null,
     ventB: roof ? { id: "", every: soon, within: WAIT.short, read: (signal) => api.ventilationStatus(at, "b", signal) } : null,
     requests: { id: "", every: PACE.readings, within: WAIT.short, read: (signal) => api.captureRequests(at, signal) },
+    photos: { id: "", every: PACE.readings, within: WAIT.short, read: () => api.captureHistory(at, 50) },
     summary: { id: "", every: PACE.readings, within: WAIT.short, read: (signal) => api.alertSummary(at, signal) },
     farms: { id: "", every: PACE.readings, within: WAIT.short, read: (signal) => api.farms(signal) },
     crops: { id: "", every: PACE.readings, within: WAIT.short, read: (signal) => api.cropSessions(at, signal) },
@@ -226,7 +229,7 @@ export function OverviewPage() {
   const counts = summary?.data ? summary.data.counts ?? {} : null;
   const openAlerts = counts?.ACTIVE ?? 0;
   const seenAlerts = counts?.ACKNOWLEDGED ?? 0;
-  const requests = slots.requests?.data ? slots.requests.data.requests ?? [] : null;
+  const requests = slots.requests?.data ? openRequests(slots.requests.data.requests ?? [], slots.photos?.data?.captures ?? []) : null;
   const pump = slots.irrigation?.data ?? null;
   const pumping = pumpFact(slots.irrigation, time);
   const flowing = pumping === "running";

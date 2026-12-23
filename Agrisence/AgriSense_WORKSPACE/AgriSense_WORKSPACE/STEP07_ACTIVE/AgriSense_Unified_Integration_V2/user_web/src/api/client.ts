@@ -15,10 +15,10 @@ export type Failure =
   | { state: "unauthenticated" }
   | { state: "denied"; detail: string }
   | { state: "notFound" }
-  | { state: "conflict"; detail: string }
-  | { state: "invalid"; detail: string }
-  | { state: "unavailable"; detail: string }
-  | { state: "degraded"; detail: string }
+  | { state: "conflict"; detail: string; code?: string }
+  | { state: "invalid"; detail: string; code?: string }
+  | { state: "unavailable"; detail: string; code?: string }
+  | { state: "degraded"; detail: string; code?: string }
   | { state: "disconnected" }
   | { state: "error"; detail: string };
 
@@ -45,6 +45,14 @@ function detailOf(body: unknown): string {
     }
   }
   return "";
+}
+
+/** The service's own word for a refusal. It is read to choose a sentence and is never shown. */
+function codeOf(body: unknown): { code?: string } {
+  const record = body && typeof body === "object" ? body as Record<string, unknown> : {};
+  const inner = record.detail && typeof record.detail === "object" ? record.detail as Record<string, unknown> : {};
+  const code = record.code ?? inner.code;
+  return typeof code === "string" ? { code } : {};
 }
 
 /**
@@ -106,9 +114,9 @@ async function call<T>(path: string, init: RequestInit = {}): Promise<Result<T>>
     case 401: return { state: "unauthenticated" };
     case 403: return { state: "denied", detail };
     case 404: return { state: "notFound" };
-    case 409: return { state: "conflict", detail };
-    case 422: return { state: "invalid", detail };
-    case 503: return { state: "unavailable", detail };
+    case 409: return { state: "conflict", detail, ...codeOf(body) };
+    case 422: return { state: "invalid", detail, ...codeOf(body) };
+    case 503: return { state: "unavailable", detail, ...codeOf(body) };
     case 502:
     case 504: return { state: "degraded", detail };
     default: return { state: "error", detail };
@@ -292,20 +300,6 @@ export const api = {
     if (scope.plot && scope.farm !== "*") params.set("plot", scope.plot);
     params.set("limit", String(limit));
     return call<import("./contract").CaptureHistoryView>(`/captures?${params.toString()}`);
-  },
-  /**
-   * Direct analysis of a frame the operator supplies. The crop is not sent: the BFF resolves
-   * it from the scope's own crop session, so this page cannot ask for a crop the ground is
-   * not growing. The answer carries no durable capture — that is the other button.
-   */
-  analyseDirectly: (file: Blob, scope: ScopeQuery, setting: "greenhouse" | "open_field") => {
-    const form = new FormData();
-    form.set("file", file, "analysis.jpg");
-    form.set("setting", setting);
-    form.set("farm", scope.farm);
-    if (scope.plot) form.set("plot", scope.plot);
-    return call<import("./contract").DirectAnalysisView>("/analysis/direct",
-      { method: "POST", body: form });
   },
   runInference: (captureId: string) =>
     call<import("./contract").InferenceView>(

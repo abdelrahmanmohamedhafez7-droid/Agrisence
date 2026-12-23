@@ -29,7 +29,7 @@ import { useI18n } from "../i18n/I18nProvider";
 import { useSession } from "../state/Session";
 import { statusLabel } from "../i18n/status";
 import { farmSays, fieldName } from "../i18n/farmWords";
-import { cropName } from "../i18n/crops";
+import { cropName, leafName } from "../i18n/crops";
 import { STATUS_LABEL } from "../components/JourneyReading";
 import { windowPosition } from "../state/windowPosition";
 import { BENCH, BENCH_FARM, BENCH_PLOT, irrigationBody, moistureOf, runCycle, soilBlock } from "../state/bench";
@@ -698,10 +698,10 @@ export function SimulationPage() {
           <p className="hint">{t("lab.camera.note")}</p>
           {analysis ? (
             <dl className="facts">
-              <div><dt>{t("lab.camera.label")}</dt><dd>{analysis.label ?? "—"}</dd></div>
+              <div><dt>{t("lab.camera.label")}</dt><dd>{analysis.label ? leafName(locale, analysis.label) : "—"}</dd></div>
               <div><dt>{t("lab.camera.confidence")}</dt>
                 <dd>{analysis.confidence === null ? "—"
-                  : `${formatNumber(analysis.confidence, { maximumFractionDigits: 4 })} ${analysis.unit ?? ""}`}</dd></div>
+                  : formatNumber(analysis.unit === "percent" ? analysis.confidence / 100 : analysis.confidence, { style: "percent", maximumFractionDigits: 1 })}</dd></div>
               <div><dt>{t("lab.camera.durable")}</dt>
                 <dd>{analysis.durable ? t("common.yes") : t("common.no")}</dd></div>
             </dl>
