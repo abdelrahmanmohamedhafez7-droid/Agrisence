@@ -1299,7 +1299,14 @@ export function createBff({
     // A history that could not be read is not a history with nothing in it.
     const operationsRead = operations.status === 200 && Array.isArray(operations.json?.operations);
     const list = operationsRead ? operations.json.operations : [];
-    const last = list.length ? list[list.length - 1] : null;
+    let last = list.length ? list[list.length - 1] : null;
+    // The list carries no events. A closed watering gets one more read, for the time it stopped.
+    if (last?.operation_id && last.simulated_started_at && !["simulated_running", "awaiting_confirmation"].includes(last.status)) {
+      const detail = await upstream(upstreamOrigin,
+        `/api/v1/pump-simulation/operations/${encodeURIComponent(last.operation_id)}?${params}`, { token: session.token });
+      last = { ...last, events: detail.status === 200 && Array.isArray(detail.json?.operation?.events) ? detail.json.operation.events : [] };
+      list[list.length - 1] = last;
+    }
     return send(res, 200, {
       scope,
       recorded: Boolean(record),
@@ -1368,6 +1375,8 @@ export function createBff({
         positionTrusted: state.position_trusted ?? null,
         initializationConfirmed: state.initialization_confirmed ?? null,
         initializationTimestamp: state.initialization_timestamp ?? null,
+        // The last movement whose result was recorded; null when it never moved since it was set.
+        lastConfirmedAtUtc: state.last_confirmed_transition_at ?? null,
         desiredState: state.desired_state ?? null,
         stateVersion: state.state_version ?? null,
         awaitingReconciliation: state.awaiting_reconciliation ?? null,
@@ -1417,6 +1426,18 @@ export function createBff({
 
   const WINDOWS = new Set(["a", "b"]);
 
+  /**
+   * When the pump stopped: the farm's own `stop` event. Every later step moves the record's
+   * updated time on, so that one is the end of the watering only while the record still stands
+   * right after the stop. Null means no stop is recorded; undefined means it was not read.
+   */
+  function pumpStoppedAt(op) {
+    if (Array.isArray(op.events)) {
+      return op.events.filter((event) => event?.event_type === "stop").at(-1)?.timestamp_utc ?? null;
+    }
+    return op.status === "awaiting_confirmation" ? op.updated_at ?? null : undefined;
+  }
+
   function pumpOperationView(op, session) {
     if (!op || typeof op !== "object") return null;
     return {
@@ -1434,6 +1455,7 @@ export function createBff({
       authorizedRunS: finite(op.authorized_runtime_s) ? op.authorized_runtime_s : null,
       flowMlPerMin: finite(op.nominal_flow_ml_per_min) ? op.nominal_flow_ml_per_min : null,
       startedAtUtc: op.simulated_started_at ?? null,
+      stoppedAtUtc: pumpStoppedAt(op),
       // Whether this signed-in account opened it. Null when the record does not say; the
       // other account is never named.
       mine: typeof op.payload?.requested_by === "string"
@@ -1825,7 +1847,9 @@ export function createBff({
     }
     return send(res, 200, {
       status: result.json?.status ?? null,
-      operation: pumpOperationView(result.json?.operation, session),
+      // After the stop the record is only stamped with later steps, so its earlier events are kept.
+      operation: pumpOperationView(result.json?.operation && ["confirm", "cancel"].includes(eventType)
+        ? { events: current.json.operation.events, ...result.json.operation } : result.json?.operation, session),
       readAtUtc: new Date().toISOString(),
       simulated: true,
       physicalPumpCommand: false,
@@ -2600,6 +2624,9 @@ export function createBff({
       return send(res, 401, { detail: "the session has expired" },
         { "Set-Cookie": cookieHeader("", 0) });
     }
+    // Two tabs share one cookie. A page that is still open learns from this that the answer was
+    // given to somebody else. The id is the one the session answer already carries.
+    if (session?.userId) res.setHeader("x-notebook-actor", session.userId);
 
     // Every handler below reads a body, parses a cookie or talks upstream. One boundary
     // catches all of it: a body-size violation must answer 413, not become an internal

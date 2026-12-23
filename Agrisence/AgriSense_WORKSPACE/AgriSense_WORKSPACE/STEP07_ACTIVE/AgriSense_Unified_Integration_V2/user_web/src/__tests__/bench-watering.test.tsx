@@ -39,7 +39,7 @@ beforeEach(() => {
       sent.push({ at: Date.now(), eventType, deliveredMl: body.deliveredMl as number | undefined });
       if (refuse.includes(eventType)) return reply({ detail: "x" }, 503);
       const now = new Date().toISOString();
-      op = { ...op!, status: NEXT[eventType]!, updatedAtUtc: now, ...(eventType === "start" ? { startedAtUtc: now } : {}),
+      op = { ...op!, status: NEXT[eventType]!, updatedAtUtc: now, ...(eventType === "start" ? { startedAtUtc: now } : {}), ...(eventType === "stop" ? { stoppedAtUtc: now } : {}),
         ...(eventType === "confirm" ? { deliveredMl: body.deliveredMl } : {}), ...(eventType === "cancel" ? { uncertainMl: op!.reservedMl } : {}) };
       return lose.includes(eventType) ? reply({ detail: "x" }, 504) : reply({ operation: op });
     }

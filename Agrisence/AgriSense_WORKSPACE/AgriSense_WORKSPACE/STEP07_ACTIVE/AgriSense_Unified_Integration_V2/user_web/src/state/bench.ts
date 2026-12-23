@@ -96,12 +96,15 @@ async function settle(place: Plot, operationId: string | null, failure: Failure 
 }
 
 /**
- * The practice result: the pump time the farm recorded, times the flow it authorised, never above
- * what it reserved. It is a fixture for a plot with no pump, and it is sent labelled as one.
+ * The practice result: from the start the farm recorded to the stop it recorded, times the flow it
+ * authorised, never above what it set aside, rounded down to a tenth. It is a fixture for a plot
+ * with no pump, and it is sent labelled as one. The record's updated time is not used: any later
+ * step moves it. Without a recorded stop there is no result to work out.
  */
 export function practiceAmount(operation: PumpOperationView): number | null {
+  if (operation.status !== "awaiting_confirmation") return null;
   const from = Date.parse(operation.startedAtUtc ?? "");
-  const to = Date.parse(String(operation.updatedAtUtc ?? ""));
+  const to = Date.parse(operation.stoppedAtUtc ?? "");
   const flow = operation.flowMlPerMin ?? null;
   if (!(to > from) || flow === null || operation.reservedMl === null) return null;
   return Math.floor(Math.min(operation.reservedMl, ((to - from) / 60_000) * flow) * 10) / 10;

@@ -522,6 +522,8 @@ export type VentilationStatusView = {
     positionTrusted: boolean | null;
     initializationConfirmed: boolean | null;
     initializationTimestamp: string | null;
+    /** When the last movement's result was recorded; null when it never moved since it was set. */
+    lastConfirmedAtUtc?: string | null;
     desiredState: string | null;
     stateVersion: number | null;
     awaitingReconciliation: boolean | null;
@@ -686,6 +688,8 @@ export type PumpOperationView = {
   reservationMl: number | null; estimatedRunS: number | null; authorizedRunS: number | null;
   deliveredMl: number | null; uncertainMl: number | null; running: boolean | null;
   requestedMl?: number | null; flowMlPerMin?: number | null; startedAtUtc?: string | null;
+  /** The farm's own stop event. Null when none is recorded; absent when it was not read. */
+  stoppedAtUtc?: string | null;
   /** True when this signed-in account opened it, false when another did, null when unrecorded. */
   mine?: boolean | null;
   createdAtUtc: string | number | null; updatedAtUtc: string | number | null;

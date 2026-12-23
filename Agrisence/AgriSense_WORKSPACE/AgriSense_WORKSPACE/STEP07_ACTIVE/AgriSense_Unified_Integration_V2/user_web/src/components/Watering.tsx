@@ -71,6 +71,9 @@ export function Watering({ end, record, busy, onMove, onCheck, steps }: {
   const facts: [MessageKey, string][] = [
     ["sim.fact.asked", ml(operation.requestedMl ?? null)], ["sim.fact.reserved", ml(operation.reservedMl)],
     ["sim.fact.run", operation.authorizedRunS === null ? "—" : t("sim.fact.seconds", { value: formatNumber(operation.authorizedRunS) })],
+    // How long it was allowed to run and how long it did run are two facts; the second needs a recorded stop.
+    ["sim.fact.ran", operation.startedAtUtc && operation.stoppedAtUtc
+      ? t("sim.fact.seconds", { value: formatNumber((Date.parse(operation.stoppedAtUtc) - Date.parse(operation.startedAtUtc)) / 1000, { maximumFractionDigits: 1 }) }) : "—"],
     // Before the end nothing was recorded, and the farm's zero there is not a measured zero.
     ["sim.fact.recorded", sure ? ml(operation.deliveredMl) : "—"],
     ["sim.fact.uncertain", open ? "—" : ml(operation.uncertainMl)]

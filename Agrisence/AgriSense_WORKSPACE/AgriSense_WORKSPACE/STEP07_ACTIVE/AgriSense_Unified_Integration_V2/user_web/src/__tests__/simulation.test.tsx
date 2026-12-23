@@ -53,7 +53,7 @@ beforeEach(() => {
       body = advice(Number(sent.moisturePct));
     } else if (url.includes("/simulation/transition")) {
       const status = { acknowledge: "command_acknowledged", start: "simulated_running", stop: "awaiting_confirmation", confirm: "confirmed" }[String(sent.eventType)];
-      body = { status: "ok", operation: { ...OPERATION, status, startedAtUtc: "2026-12-22T10:00:00Z", updatedAtUtc: "2026-12-22T10:01:21Z", deliveredMl: sent.eventType === "confirm" ? sent.deliveredMl : null }, simulated: true, physicalPumpCommand: false, actuationEnabled: false };
+      body = { status: "ok", operation: { ...OPERATION, status, startedAtUtc: "2026-12-22T10:00:00Z", stoppedAtUtc: "2026-12-22T10:01:21Z", updatedAtUtc: "2026-12-22T10:01:21Z", deliveredMl: sent.eventType === "confirm" ? sent.deliveredMl : null }, simulated: true, physicalPumpCommand: false, actuationEnabled: false };
     } else if (url.includes("/irrigation/simulation")) body = { status: "ok", operation: OPERATION, simulated: true, physicalPumpCommand: false, actuationEnabled: false };
     else if (url.includes("/ventilation/status")) body = { scope: {}, assessedAtUtc: null, fault: null,
       state: { state: url.includes("window=a") ? "open" : "closed", positionTrusted: true } };
