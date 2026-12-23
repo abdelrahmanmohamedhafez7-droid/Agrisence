@@ -1,0 +1,532 @@
+{
+ "groups": {
+  "camera": [
+   {
+    "from": "real",
+    "name": "opening the page sends nothing",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "the quick check and the photo request are two choices",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "an uploaded picture is not called a farm photo",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "choosing a picture sends nothing",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "without a model runtime the quick check says so and shows no result",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "the quick check stored nothing",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "the requested photo is saved, its check has no result, and the two are shown apart",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "the farm holds the photo once",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "a crop without a model is refused before a photo is chosen",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "no page error",
+    "pass": true
+   }
+  ],
+  "alerts": [
+   {
+    "from": "real",
+    "name": "every alert of the plot is shown and none is added",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "it says that no message is sent",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "opening the page sends nothing",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "a check answers in words, and new alerts are counted only when they exist",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "acknowledging says that nothing is solved",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "the farm holds it as acknowledged, not resolved",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "closing without a recorded end is refused in words, and it stays open",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "no page error",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "a plot without alerts says there is none",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "a viewer reads the alerts and is offered no act",
+    "pass": true
+   }
+  ],
+  "irrigation": [
+   {
+    "from": "real",
+    "name": "nothing is asked before the button",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "the smaller amount is shown beside the one that was asked for",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "allowed is not running: no water in the picture",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "ready is not running: no water in the picture",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "water shows once the farm says that the pump runs",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "water stops when the farm records the stop",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "a stop is not a delivery: the amount is still empty",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "more than the allowed amount cannot be recorded",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "the recorded amount says that it was typed",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "the farm holds 31 ml of the 35 ml it allowed, as a simulation",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "no page error",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "plot-2: a crop the farm gives no advice for gets that answer, not a form",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "plot-3: a crop the farm gives no advice for gets that answer, not a form",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "a viewer sees the record and no action",
+    "pass": true
+   }
+  ],
+  "ventilation": [
+   {
+    "from": "real",
+    "name": "the picture shows each window where the farm has it",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "advice alone moves nothing",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "asked for is not moved",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "a moving window stands nowhere in the picture, and the other one is untouched",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "a stop without a report confirms nothing",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "the picture moves when the farm records the position",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "the farm holds window B there and window A where it was",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "the farm holds the window for its rest time, and no movement is offered",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "no page error",
+    "pass": true
+   },
+   {
+    "from": "failure",
+    "name": "without an answer no window is drawn open or closed",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "an open field has no roof windows and no picture of any",
+    "pass": true
+   }
+  ],
+  "look": [
+   {
+    "from": "real",
+    "name": "English, light, desktop /camera: fits, names every control, prints no code",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "English, light, desktop /camera: no text is cut off and no block lies on another",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "English, light, desktop /alerts: fits, names every control, prints no code",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "English, light, desktop /alerts: no text is cut off and no block lies on another",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "English, light, desktop /irrigation: fits, names every control, prints no code",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "English, light, desktop /irrigation: no text is cut off and no block lies on another",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "English, light, desktop /ventilation: fits, names every control, prints no code",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "English, light, desktop /ventilation: no text is cut off and no block lies on another",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "English, light, desktop: no page error",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "Arabic, dark, desktop /camera: fits, names every control, prints no code",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "Arabic, dark, desktop /camera: no text is cut off and no block lies on another",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "Arabic, dark, desktop /camera: no English sentence",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "Arabic, dark, desktop /alerts: fits, names every control, prints no code",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "Arabic, dark, desktop /alerts: no text is cut off and no block lies on another",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "Arabic, dark, desktop /alerts: no English sentence",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "Arabic, dark, desktop /irrigation: fits, names every control, prints no code",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "Arabic, dark, desktop /irrigation: no text is cut off and no block lies on another",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "Arabic, dark, desktop /irrigation: no English sentence",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "Arabic, dark, desktop /ventilation: fits, names every control, prints no code",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "Arabic, dark, desktop /ventilation: no text is cut off and no block lies on another",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "Arabic, dark, desktop /ventilation: no English sentence",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "Arabic, dark, desktop: no page error",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "Arabic, light, phone /camera: fits, names every control, prints no code",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "Arabic, light, phone /camera: no text is cut off and no block lies on another",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "Arabic, light, phone /camera: no English sentence",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "Arabic, light, phone /alerts: fits, names every control, prints no code",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "Arabic, light, phone /alerts: no text is cut off and no block lies on another",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "Arabic, light, phone /alerts: no English sentence",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "Arabic, light, phone /irrigation: fits, names every control, prints no code",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "Arabic, light, phone /irrigation: no text is cut off and no block lies on another",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "Arabic, light, phone /irrigation: no English sentence",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "Arabic, light, phone /ventilation: fits, names every control, prints no code",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "Arabic, light, phone /ventilation: no text is cut off and no block lies on another",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "Arabic, light, phone /ventilation: no English sentence",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "Arabic, light, phone: no page error",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "English, dark, phone /camera: fits, names every control, prints no code",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "English, dark, phone /camera: no text is cut off and no block lies on another",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "English, dark, phone /alerts: fits, names every control, prints no code",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "English, dark, phone /alerts: no text is cut off and no block lies on another",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "English, dark, phone /irrigation: fits, names every control, prints no code",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "English, dark, phone /irrigation: no text is cut off and no block lies on another",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "English, dark, phone /ventilation: fits, names every control, prints no code",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "English, dark, phone /ventilation: no text is cut off and no block lies on another",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "English, dark, phone: no page error",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "en phone, ventilation answer: plain words, says that it is partial, fits",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "en phone, bad weather: the refusal is said in words and no movement is offered",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "en phone, irrigation answer: plain words, fits",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "ar phone, ventilation answer: plain words, says that it is partial, fits",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "ar phone, bad weather: the refusal is said in words and no movement is offered",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "ar phone, irrigation answer: plain words, fits",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "the keyboard reaches an action and the focus is visible",
+    "pass": true
+   }
+  ],
+  "picture": [
+   {
+    "from": "real",
+    "name": "with reduced motion the picture is still, and the windows are in words",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "without WebGL the still picture stays and says why",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "with WebGL (software rendering) the live model starts",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "it stops drawing when it is scrolled away",
+    "pass": true
+   },
+   {
+    "from": "failure",
+    "name": "a lost graphics context falls back to the still picture",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "no page error",
+    "pass": true
+   }
+  ]
+ },
+ "summary": {
+  "passed": 102,
+  "total": 102,
+  "real": 100,
+  "failure": 2
+ }
+}
