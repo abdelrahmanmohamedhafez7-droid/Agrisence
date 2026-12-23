@@ -327,7 +327,7 @@ function Irrigation({ here, readOnly, record }: Shared) {
     const amount = inside(delivered, { min: 0, max: most });
     void settle(movePump(place, operation, eventType, {
       ...(eventType === "start" || eventType === "stop" ? { tankLevelPct: values.tankLevelPct ?? undefined } : {}),
-      ...(eventType === "confirm" && amount !== null ? { deliveredMl: amount } : {}) }));
+      ...(eventType === "confirm" && amount !== null ? { deliveredMl: amount } : {}) }, record.losePump));
   };
 
   /** The one step the farm's state allows. The amount and the tank level are always a person's. */
@@ -390,7 +390,7 @@ function Irrigation({ here, readOnly, record }: Shared) {
               <>
                 <div className="next-actions">
                   <Button variant="primary" disabled={busy} data-action="irrigation-run"
-                          onClick={() => void settle(openPump(place, body, () => alive.current))}>{t("irrigation.run")}</Button>
+                          onClick={() => void settle(openPump(place, body, () => alive.current, record.losePump))}>{t("irrigation.run")}</Button>
                 </div>
                 <p className="small">{t("irrigation.run.body")}</p>
               </>

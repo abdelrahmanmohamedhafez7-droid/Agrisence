@@ -52,7 +52,7 @@ export function SoilSample({ examples, setExamples, current, setCurrent, ready, 
   /** Rises when something else on the page changed the plot, so that its record is read again. */
   round?: number;
   /** A guided practice has the pump running now, by the farm's own answer. */
-  pumping?: boolean;
+  pumping?: boolean | "unknown";
   vents: { a: VentPicture; b: VentPicture };
   vent: (picture: VentPicture) => string;
   busy: boolean;
@@ -67,6 +67,8 @@ export function SoilSample({ examples, setExamples, current, setCurrent, ready, 
   const [record, setRecord] = useState<BenchRecord | null>(null);
   /** Before setup is complete the farm may refuse this record. Then the page says so. */
   const [unread, setUnread] = useState(false);
+  /** A reply was lost and the farm is being read back: the pump is neither on nor off here. */
+  const [lost, setLost] = useState(false);
   const [focused, setFocused] = useState(false);
   const input = useRef<HTMLInputElement | null>(null);
   const answer = useRef<HTMLHeadingElement | null>(null);
@@ -89,7 +91,7 @@ export function SoilSample({ examples, setExamples, current, setCurrent, ready, 
   const started = running ? cycle.seconds : null;
   const open = end?.kind === "open" ? end.operation : null;
   // Said only from the farm's record: a request that failed does not say the pump is off.
-  const pumpState = running || pumping || open?.status === "simulated_running" ? "on"
+  const pumpState = lost || pumping === "unknown" ? "unknown" : running || pumping || open?.status === "simulated_running" ? "on"
     : end?.kind === "unknown" || record === null ? "unknown" : "off";
 
   useEffect(() => {
@@ -151,6 +153,7 @@ export function SoilSample({ examples, setExamples, current, setCurrent, ready, 
   const finish = async (result: CycleEnd) => {
     if (!alive.current || result.kind === "left") return;
     setCycle(null);
+    setLost(false);
     setBusy(false);
     setEnd(result);
     const now = await readBench();
@@ -164,14 +167,15 @@ export function SoilSample({ examples, setExamples, current, setCurrent, ready, 
     await finish(await runCycle(example.advice.value, {
       here: () => alive.current,
       running: (seconds) => { if (alive.current) setCycle({ phase: "running", seconds: Math.round(seconds), passed: 0 }); },
-      stopped: () => { if (alive.current) setCycle({ phase: "closing" }); }
+      stopped: () => { if (alive.current) setCycle({ phase: "closing" }); },
+      lost: () => { if (alive.current) { setLost(true); setCycle({ phase: "closing" }); } }
     }));
   };
   /** One step a person asked for on a watering that was left open. */
   const move = async (eventType: "stop" | "confirm" | "cancel") => {
     if (!open) return;
     setBusy(true);
-    await finish(await moveBench(open, eventType));
+    await finish(await moveBench(open, eventType, undefined, () => { if (alive.current) setLost(true); }));
   };
 
   const pump = t(`sim.pump.${pumpState}` as const);
@@ -288,7 +292,7 @@ export function SoilSample({ examples, setExamples, current, setCurrent, ready, 
                 <div className="score">
                   <span aria-hidden={running ? "true" : undefined}>
                     {cycle.phase === "running" ? t("sim.cycle.running", { passed: formatNumber(cycle.passed), seconds: formatNumber(cycle.seconds) })
-                      : t(cycle.phase === "opening" ? "sim.cycle.opening" : "sim.cycle.closing")}
+                      : t(lost ? "alerts.looking" : cycle.phase === "opening" ? "sim.cycle.opening" : "sim.cycle.closing")}
                   </span>
                   {cycle.phase === "running" ? (
                     <><span className="sr-only">{pump}</span>

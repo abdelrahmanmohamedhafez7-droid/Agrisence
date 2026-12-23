@@ -45,4 +45,3 @@ export function practiceSoil({ moisture, soil }: Practice): Record<string, unkno
   if (soil === "missing") return { ...whole, measurements: { ph: whole.measurements.ph!, soil_temperature: whole.measurements.soil_temperature! } };
   return soil === "stale" ? { ...whole, timestamp: new Date(Date.now() - DAYS_OLD * 86_400_000).toISOString() } : whole;
 }
-export const PRACTICE_FACTS = { doseMl: BENCH_DOSE_ML, daysOld: DAYS_OLD } as const;

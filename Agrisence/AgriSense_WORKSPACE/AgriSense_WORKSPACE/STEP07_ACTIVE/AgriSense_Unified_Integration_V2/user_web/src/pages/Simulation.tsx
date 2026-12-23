@@ -108,7 +108,7 @@ export function SimulationPage() {
   const [phase, setPhase] = useState<Phase>("choose");
   const [held, setHeld] = useState<Held | null>(null);
   /** The practice pump runs now, by the farm's own answer to `start`. */
-  const [pumping, setPumping] = useState(false);
+  const [pumping, setPumping] = useState<boolean | "unknown">(false);
   /** Rises after a practice, so the watering example reads the plot again too. */
   const [round, setRound] = useState(0);
   const [checked, setChecked] = useState(false);
@@ -423,7 +423,8 @@ export function SimulationPage() {
       here: () => alive.current,
       running: (seconds) => { if (!alive.current) return; setPumping(true); push({ id: "water", label, state: "running", status: decision,
         detail: t("lab.step.water.running", { seconds: formatNumber(Math.round(seconds)) }) }); },
-      stopped: () => setPumping(false)
+      stopped: () => setPumping(false),
+      lost: () => { if (alive.current) setPumping("unknown"); }
     }, tank);
     setPumping(false);
     if (end.kind === "left") return;

@@ -1,0 +1,161 @@
+{
+ "how": "Each row is the output of the shipped functions pumpFact and windowFact (user_web/src/state/plotFacts.ts) for a made-up farm answer. The picture, the state cards and the water or window line all read these values.",
+ "trust": {
+  "pump_ms": 12000,
+  "window_ms": 45000
+ },
+ "pump": [
+  {
+   "farm": "not read yet",
+   "fact": "none",
+   "water_drawn": false
+  },
+  {
+   "farm": "could not be read, nothing known",
+   "fact": "unread",
+   "water_drawn": false
+  },
+  {
+   "farm": "the list could not be read",
+   "fact": "unread",
+   "water_drawn": false
+  },
+  {
+   "farm": "no watering",
+   "fact": "idle",
+   "water_drawn": false
+  },
+  {
+   "farm": "open, command_created",
+   "fact": "asked",
+   "water_drawn": false
+  },
+  {
+   "farm": "open, command_acknowledged",
+   "fact": "asked",
+   "water_drawn": false
+  },
+  {
+   "farm": "reported running, inside its time",
+   "fact": "running",
+   "water_drawn": true
+  },
+  {
+   "farm": "reported running, past its time",
+   "fact": "overdue",
+   "water_drawn": false
+  },
+  {
+   "farm": "reported running, answer older than the trust time",
+   "fact": "lost",
+   "water_drawn": false
+  },
+  {
+   "farm": "reported running, last check failed",
+   "fact": "lost",
+   "water_drawn": false
+  },
+  {
+   "farm": "running but not marked simulated",
+   "fact": "unread",
+   "water_drawn": false
+  },
+  {
+   "farm": "stopped, result not recorded",
+   "fact": "stopped",
+   "water_drawn": false
+  },
+  {
+   "farm": "confirmed",
+   "fact": "idle",
+   "water_drawn": false
+  },
+  {
+   "farm": "failed",
+   "fact": "unfinished",
+   "water_drawn": false
+  },
+  {
+   "farm": "cancelled",
+   "fact": "idle",
+   "water_drawn": false
+  }
+ ],
+ "window": [
+  {
+   "farm": "not read yet",
+   "drawn": "unknown",
+   "why": "loading",
+   "last_known": null
+  },
+  {
+   "farm": "no position recorded",
+   "drawn": "unknown",
+   "why": "none",
+   "last_known": null
+  },
+  {
+   "farm": "reported open, trusted",
+   "drawn": "open",
+   "why": null,
+   "last_known": null
+  },
+  {
+   "farm": "reported closed, trusted",
+   "drawn": "closed",
+   "why": null,
+   "last_known": null
+  },
+  {
+   "farm": "asked to close, not moved",
+   "drawn": "open",
+   "why": null,
+   "last_known": null
+  },
+  {
+   "farm": "moving",
+   "drawn": "unknown",
+   "why": "moving",
+   "last_known": "open"
+  },
+  {
+   "farm": "stopped, position not reported",
+   "drawn": "unknown",
+   "why": "moving",
+   "last_known": "open"
+  },
+  {
+   "farm": "reported, not trusted",
+   "drawn": "unknown",
+   "why": "unconfirmed",
+   "last_known": "open"
+  },
+  {
+   "farm": "awaiting reconciliation",
+   "drawn": "unknown",
+   "why": "unconfirmed",
+   "last_known": "open"
+  },
+  {
+   "farm": "last check failed",
+   "drawn": "unknown",
+   "why": "unread",
+   "last_known": "open"
+  },
+  {
+   "farm": "answer older than the trust time",
+   "drawn": "unknown",
+   "why": "unread",
+   "last_known": "open"
+  }
+ ],
+ "other_rules": {
+  "windows A and B": "read and drawn apart; one that cannot be read is unknown alone",
+  "open field": "windows are neither asked about nor drawn",
+  "scope change": "answers read for another plot or account are never returned; a late one is dropped",
+  "after an act": "the farm's own answer to that act is used at once, then the plot is read again",
+  "act without an answer": "unknown until the next reading",
+  "hidden tab": "no reads; one read at once on return, and the old answer's age counts from when it was read"
+ },
+ "shown_live": "browser groups live, windows and practice in checks.json"
+}

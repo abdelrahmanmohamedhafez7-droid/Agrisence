@@ -20,11 +20,11 @@ const NEXT: Record<string, string> = { acknowledge: "command_acknowledged", star
   stop: "awaiting_confirmation", confirm: "confirmed", cancel: "cancelled" };
 type Op = Record<string, unknown> & { status: string };
 let op: Op | null; let grant: Op; let sent: { at: number; eventType: string; deliveredMl?: number }[]; let opened: number;
-let refuse: string[]; let lose: string[]; let statusCode: number;
+let refuse: string[]; let lose: string[]; let gate: Promise<void> | null; let statusCode: number;
 
 beforeEach(() => {
   window.localStorage.clear(); window.sessionStorage.clear();
-  op = null; sent = []; opened = 0; refuse = []; lose = []; statusCode = 200;
+  op = null; sent = []; opened = 0; refuse = []; lose = []; gate = null; statusCode = 200;
   grant = { operationId: "op-1", status: "command_created", requestedMl: 150, doseMl: 150, reservedMl: 150, reservationMl: 150, estimatedRunS: 85.7, authorizedRunS: 85.7,
     flowMlPerMin: 105, mine: true, deliveredMl: 0, uncertainMl: 0, running: false, startedAtUtc: null, updatedAtUtc: null };
   vi.stubGlobal("fetch", vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
@@ -49,6 +49,7 @@ beforeEach(() => {
       op = { ...grant };
       return lose.includes("open") ? reply({ detail: "x" }, 504) : reply({ operation: op });
     }
+    if (url.includes("/irrigation/status") && gate) await gate;
     if (url.includes("/irrigation/status")) return reply(statusCode === 200 ? { operationsRead: true, lastOperation: op, history: op ? [op] : [],
       accounting: { deliveredTodayMl: op?.status === "confirmed" ? op.deliveredMl : 0, uncertainTodayMl: op?.uncertainMl ?? 0 } } : { detail: "x" }, statusCode);
     if (url.includes("/ventilation/status")) return reply({ state: null, fault: null });
@@ -105,6 +106,19 @@ describe("one practice watering (UX-R1.1-B)", () => {
     expect(steps()).toEqual(["acknowledge", "start", "stop", "stop"]);
     await press("Record the practice result");
     expect(screen.getByRole("heading", { name: "Practice watering finished" })).toBeTruthy();
+  });
+
+  it("does not show the pump running while a stop without an answer is read back", async () => {
+    refuse = ["stop"];
+    const { container } = await run(30_000);
+    expect(container.textContent).toMatch(/Practice pump is running/);
+    let release = () => {}; gate = new Promise((resolve) => { release = resolve; });
+    await act(async () => { await vi.advanceTimersByTimeAsync(60_000); });
+    expect(steps()).toEqual(["acknowledge", "start", "stop"]);
+    expect(container.textContent).not.toMatch(/Practice pump is (running|off)/);
+    expect(container.textContent).not.toMatch(/Recording the result/);
+    gate = null; release(); await act(async () => { await vi.advanceTimersByTimeAsync(50); });
+    expect(container.textContent).toMatch(/Practice pump is running/);
   });
 
   it.each(["open", "acknowledge", "start", "stop"])("reads the record back after a lost reply to %s, without sending it again", async (step) => {

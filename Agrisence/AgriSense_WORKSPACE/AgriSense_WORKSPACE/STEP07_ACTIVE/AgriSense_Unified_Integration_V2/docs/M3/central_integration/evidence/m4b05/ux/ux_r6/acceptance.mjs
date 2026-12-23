@@ -361,6 +361,21 @@ const GROUPS = {
       await v.context.close();
     }
   },
+  /** An account that holds House 1 only, asking for the open block by address, by a stored choice and by hand. */
+  async scope(browser) {
+    if (!process.env.UX_VIEWER) return;
+    const s = await open(browser, { user: process.env.UX_VIEWER, plot: "plot-2" }), other = "farm=farm-a&plot=plot-2";
+    for (const p of [`/irrigation/status?${other}`, `/captures?${other}&limit=5`, `/alerts?${other}`, `/observations?${other}&hours=24`, `/crop-sessions?${other}`]) {
+      const a = await s.context.request.get(`${ORIGIN}/api/bff${p}`, { headers: head }), body = await a.json().catch(() => null);
+      ok("real", `${p.split("?")[0]} of a plot this account does not hold gives no record`, a.status() >= 400 || !(body?.count || body?.alerts?.length || body?.cropSessions?.length || body?.lastOperation), { status: a.status(), body: JSON.stringify(body).slice(0, 200) });
+    }
+    for (const to of ["/reports", "/history", "/irrigation"]) {
+      await s.go(to); await wait(2500); const text = await s.text(), names = await s.page.evaluate(() => [...document.querySelectorAll(".report-place, .place-facts dd")].map((e) => e.textContent).join(" "));
+      ok("real", `${to}: a stored choice of that plot does not open it`, !/Open block|plot-2/.test(names + text), { names, text: text.slice(0, 400) });
+    }
+    ok("real", "no write was made", s.seen.writes.length === 0, s.seen.writes);
+    await s.context.close();
+  },
   async look(browser) {
     const only = process.env.LOOK?.split(",") ?? PAGES;
     for (const [lang, theme, size, name] of [["en", "light", [1366, 900], "English, light, desktop"], ["ar", "dark", [1366, 900], "Arabic, dark, desktop"], ["ar", "light", [390, 844], "Arabic, light, phone"], ["en", "dark", [390, 844], "English, dark, phone"]]) {

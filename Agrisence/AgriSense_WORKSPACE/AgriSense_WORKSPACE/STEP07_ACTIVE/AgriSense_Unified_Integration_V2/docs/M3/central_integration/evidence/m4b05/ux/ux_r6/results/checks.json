@@ -1,0 +1,858 @@
+{
+ "code_commit": "df2b74f856769455897090e367a565c690ab7a06",
+ "not_an_acceptance": true,
+ "typecheck": "npx tsc -b: clean",
+ "build": "npm run build: ok",
+ "vitest": {
+  "passed": 342,
+  "failed": 0,
+  "files": 28
+ },
+ "node_bridge_tests": {
+  "passed": 183,
+  "failed": 0
+ },
+ "browser": {
+  "summary": {
+   "passed": 157,
+   "total": 157,
+   "real": 147,
+   "failure": 10
+  },
+  "meaning": {
+   "real": "the farm service's own answer, on throwaway data",
+   "failure": "a request made to fail, or held back, on purpose"
+  },
+  "groups": {
+   "seed": {
+    "farm": "first throwaway farm",
+    "passed": 5,
+    "total": 5,
+    "checks": [
+     [
+      "real",
+      "the farm holds more waterings than a screen lists"
+     ],
+     [
+      "real",
+      "a screen gets six, a report gets all of them, and both know how many there are"
+     ],
+     [
+      "real",
+      "rows=0 is refused"
+     ],
+     [
+      "real",
+      "rows=201 is refused"
+     ],
+     [
+      "real",
+      "rows=abc is refused"
+     ]
+    ]
+   },
+   "report": {
+    "farm": "first throwaway farm",
+    "passed": 18,
+    "total": 18,
+    "checks": [
+     [
+      "real",
+      "the document says its plot, period, season and when it was read"
+     ],
+     [
+      "real",
+      "a complete reading is called complete, and nothing is listed as missing"
+     ],
+     [
+      "real",
+      "every watering of the period is there, not only the newest six"
+     ],
+     [
+      "real",
+      "example readings are called example data"
+     ],
+     [
+      "real",
+      "each measured value has its own chart, with a unit and a description"
+     ],
+     [
+      "real",
+      "asked, allowed, reserved, recorded and uncertain are separate columns"
+     ],
+     [
+      "real",
+      "the address keeps the choice"
+     ],
+     [
+      "real",
+      "a reload asks for the same period"
+     ],
+     [
+      "real",
+      "a range that is too long is refused in words"
+     ],
+     [
+      "real",
+      "days that are over say nothing about how things stand now"
+     ],
+     [
+      "real",
+      "no write was made"
+     ],
+     [
+      "real",
+      "no page error"
+     ],
+     [
+      "failure",
+      "the paper names what is missing and does not call itself complete"
+     ],
+     [
+      "failure",
+      "the other parts are still there"
+     ],
+     [
+      "failure",
+      "a late answer for the plot that was left changes nothing"
+     ],
+     [
+      "failure",
+      "an open field has no roof windows in its report"
+     ],
+     [
+      "real",
+      "a viewer reads the same report"
+     ],
+     [
+      "real",
+      "a viewer who asks for another plot by hand is refused by the farm"
+     ]
+    ]
+   },
+   "history": {
+    "farm": "first throwaway farm",
+    "passed": 9,
+    "total": 9,
+    "checks": [
+     [
+      "real",
+      "the timeline shows several kinds of record"
+     ],
+     [
+      "real",
+      "newest first"
+     ],
+     [
+      "real",
+      "it names the time zone and when it was read"
+     ],
+     [
+      "real",
+      "every entry says how far it got and where it came from"
+     ],
+     [
+      "real",
+      "past window movements are said to be missing from the farm, not absent"
+     ],
+     [
+      "real",
+      "one kind can be shown alone"
+     ],
+     [
+      "real",
+      "a cancelled watering is not called confirmed, and its unproven water stays uncertain"
+     ],
+     [
+      "failure",
+      "one source that is lost is named, and the others stay"
+     ],
+     [
+      "real",
+      "no write was made and no page error"
+     ]
+    ]
+   },
+   "paper": {
+    "farm": "first throwaway farm",
+    "passed": 5,
+    "total": 5,
+    "checks": [
+     [
+      "real",
+      "en 7d: the file is named after the plot and its days, and only while printing"
+     ],
+     [
+      "real",
+      "en 24h: the file is named after the plot and its days, and only while printing"
+     ],
+     [
+      "real",
+      "ar 7d: the file is named after the plot and its days, and only while printing"
+     ],
+     [
+      "real",
+      "ar 24h: the file is named after the plot and its days, and only while printing"
+     ],
+     [
+      "failure",
+      "a report with sixty waterings was printed"
+     ]
+    ]
+   },
+   "look": {
+    "farm": "first throwaway farm",
+    "passed": 59,
+    "total": 59,
+    "checks": [
+     [
+      "real",
+      "English, light, desktop /reports: fits, names every control, prints no code"
+     ],
+     [
+      "real",
+      "English, light, desktop /reports: no text is cut off and no block lies on another"
+     ],
+     [
+      "real",
+      "English, light, desktop /history: fits, names every control, prints no code"
+     ],
+     [
+      "real",
+      "English, light, desktop /history: no text is cut off and no block lies on another"
+     ],
+     [
+      "real",
+      "English, light, desktop /irrigation: fits, names every control, prints no code"
+     ],
+     [
+      "real",
+      "English, light, desktop /irrigation: no text is cut off and no block lies on another"
+     ],
+     [
+      "real",
+      "English, light, desktop /ventilation: fits, names every control, prints no code"
+     ],
+     [
+      "real",
+      "English, light, desktop /ventilation: no text is cut off and no block lies on another"
+     ],
+     [
+      "real",
+      "English, light, desktop /simulation: a practice was answered"
+     ],
+     [
+      "real",
+      "English, light, desktop /simulation: fits, names every control, prints no code"
+     ],
+     [
+      "real",
+      "English, light, desktop /simulation: no text is cut off and no block lies on another"
+     ],
+     [
+      "real",
+      "English, light, desktop: no page error"
+     ],
+     [
+      "real",
+      "Arabic, dark, desktop /reports: fits, names every control, prints no code"
+     ],
+     [
+      "real",
+      "Arabic, dark, desktop /reports: no text is cut off and no block lies on another"
+     ],
+     [
+      "real",
+      "Arabic, dark, desktop /reports: no English sentence"
+     ],
+     [
+      "real",
+      "Arabic, dark, desktop /history: fits, names every control, prints no code"
+     ],
+     [
+      "real",
+      "Arabic, dark, desktop /history: no text is cut off and no block lies on another"
+     ],
+     [
+      "real",
+      "Arabic, dark, desktop /history: no English sentence"
+     ],
+     [
+      "real",
+      "Arabic, dark, desktop /irrigation: fits, names every control, prints no code"
+     ],
+     [
+      "real",
+      "Arabic, dark, desktop /irrigation: no text is cut off and no block lies on another"
+     ],
+     [
+      "real",
+      "Arabic, dark, desktop /irrigation: no English sentence"
+     ],
+     [
+      "real",
+      "Arabic, dark, desktop /ventilation: fits, names every control, prints no code"
+     ],
+     [
+      "real",
+      "Arabic, dark, desktop /ventilation: no text is cut off and no block lies on another"
+     ],
+     [
+      "real",
+      "Arabic, dark, desktop /ventilation: no English sentence"
+     ],
+     [
+      "real",
+      "Arabic, dark, desktop /simulation: a practice was answered"
+     ],
+     [
+      "real",
+      "Arabic, dark, desktop /simulation: fits, names every control, prints no code"
+     ],
+     [
+      "real",
+      "Arabic, dark, desktop /simulation: no text is cut off and no block lies on another"
+     ],
+     [
+      "real",
+      "Arabic, dark, desktop /simulation: no English sentence"
+     ],
+     [
+      "real",
+      "Arabic, dark, desktop: no page error"
+     ],
+     [
+      "real",
+      "Arabic, light, phone /reports: fits, names every control, prints no code"
+     ],
+     [
+      "real",
+      "Arabic, light, phone /reports: no text is cut off and no block lies on another"
+     ],
+     [
+      "real",
+      "Arabic, light, phone /reports: no English sentence"
+     ],
+     [
+      "real",
+      "Arabic, light, phone /history: fits, names every control, prints no code"
+     ],
+     [
+      "real",
+      "Arabic, light, phone /history: no text is cut off and no block lies on another"
+     ],
+     [
+      "real",
+      "Arabic, light, phone /history: no English sentence"
+     ],
+     [
+      "real",
+      "Arabic, light, phone /irrigation: fits, names every control, prints no code"
+     ],
+     [
+      "real",
+      "Arabic, light, phone /irrigation: no text is cut off and no block lies on another"
+     ],
+     [
+      "real",
+      "Arabic, light, phone /irrigation: no English sentence"
+     ],
+     [
+      "real",
+      "Arabic, light, phone /ventilation: fits, names every control, prints no code"
+     ],
+     [
+      "real",
+      "Arabic, light, phone /ventilation: no text is cut off and no block lies on another"
+     ],
+     [
+      "real",
+      "Arabic, light, phone /ventilation: no English sentence"
+     ],
+     [
+      "real",
+      "Arabic, light, phone /simulation: a practice was answered"
+     ],
+     [
+      "real",
+      "Arabic, light, phone /simulation: fits, names every control, prints no code"
+     ],
+     [
+      "real",
+      "Arabic, light, phone /simulation: no text is cut off and no block lies on another"
+     ],
+     [
+      "real",
+      "Arabic, light, phone /simulation: no English sentence"
+     ],
+     [
+      "real",
+      "Arabic, light, phone: no page error"
+     ],
+     [
+      "real",
+      "English, dark, phone /reports: fits, names every control, prints no code"
+     ],
+     [
+      "real",
+      "English, dark, phone /reports: no text is cut off and no block lies on another"
+     ],
+     [
+      "real",
+      "English, dark, phone /history: fits, names every control, prints no code"
+     ],
+     [
+      "real",
+      "English, dark, phone /history: no text is cut off and no block lies on another"
+     ],
+     [
+      "real",
+      "English, dark, phone /irrigation: fits, names every control, prints no code"
+     ],
+     [
+      "real",
+      "English, dark, phone /irrigation: no text is cut off and no block lies on another"
+     ],
+     [
+      "real",
+      "English, dark, phone /ventilation: fits, names every control, prints no code"
+     ],
+     [
+      "real",
+      "English, dark, phone /ventilation: no text is cut off and no block lies on another"
+     ],
+     [
+      "real",
+      "English, dark, phone /simulation: a practice was answered"
+     ],
+     [
+      "real",
+      "English, dark, phone /simulation: fits, names every control, prints no code"
+     ],
+     [
+      "real",
+      "English, dark, phone /simulation: no text is cut off and no block lies on another"
+     ],
+     [
+      "real",
+      "English, dark, phone: no page error"
+     ],
+     [
+      "real",
+      "the keyboard reaches the filters and the focus is visible"
+     ]
+    ]
+   },
+   "live": {
+    "farm": "second throwaway farm",
+    "passed": 13,
+    "total": 13,
+    "checks": [
+     [
+      "real",
+      "the page says when it was read"
+     ],
+     [
+      "real",
+      "with nothing open, no water is drawn and no watering is shown"
+     ],
+     [
+      "real",
+      "Check now reads again"
+     ],
+     [
+      "real",
+      "a practice watering was opened outside the page"
+     ],
+     [
+      "real",
+      "it appears on the page by itself, and no water is drawn for it"
+     ],
+     [
+      "real",
+      "water is drawn only when the farm reports the run"
+     ],
+     [
+      "real",
+      "the picture and the card say the same at the same moment"
+     ],
+     [
+      "failure",
+      "an unreachable farm: no water drawn, the watering is unknown, the page says from when it is"
+     ],
+     [
+      "real",
+      "the next good answer puts it back"
+     ],
+     [
+      "real",
+      "after the recorded stop no water is drawn and no amount is claimed"
+     ],
+     [
+      "real",
+      "the farm confirms, and the page shows that end without a reload"
+     ],
+     [
+      "real",
+      "the page itself sent nothing"
+     ],
+     [
+      "real",
+      "no page error"
+     ]
+    ]
+   },
+   "windows": {
+    "farm": "second throwaway farm",
+    "passed": 13,
+    "total": 13,
+    "checks": [
+     [
+      "real",
+      "both windows are drawn where the farm has them"
+     ],
+     [
+      "real",
+      "a window movement was opened outside the page"
+     ],
+     [
+      "real",
+      "asked for is not moved, in the picture and on the card"
+     ],
+     [
+      "real",
+      "while it moves its position is not known, and window B is untouched"
+     ],
+     [
+      "real",
+      "the confirmed position is drawn when the farm holds it"
+     ],
+     [
+      "real",
+      "a reload shows the same"
+     ],
+     [
+      "failure",
+      "one window that cannot be read is unknown alone"
+     ],
+     [
+      "failure",
+      "a late answer about the house is not shown on the open field"
+     ],
+     [
+      "real",
+      "no page error"
+     ],
+     [
+      "real",
+      "with reduced motion the picture stands still and says the same"
+     ],
+     [
+      "real",
+      "without WebGL the page still gives its record and time"
+     ],
+     [
+      "real",
+      "a viewer sees the same reading and no action on the plot"
+     ],
+     [
+      "real",
+      "a request a viewer sends by hand is refused by the service"
+     ]
+    ]
+   },
+   "practice": {
+    "farm": "second throwaway farm",
+    "passed": 26,
+    "total": 26,
+    "checks": [
+     [
+      "real",
+      "before setup the page says whether a watering is open there, and writes nothing"
+     ],
+     [
+      "real",
+      "a practice cannot start before the setup"
+     ],
+     [
+      "real",
+      "setup is confirmed by reading the farm back"
+     ],
+     [
+      "real",
+      "with the setup incomplete, a watering that is open there is named, and what is missing is listed"
+     ],
+     [
+      "real",
+      "it can be ended there, and the farm holds that end"
+     ],
+     [
+      "real",
+      "setup adds what was missing"
+     ],
+     [
+      "real",
+      "old readings are called too old by the farm"
+     ],
+     [
+      "real",
+      "a practice that only asks sent no command"
+     ],
+     [
+      "real",
+      "missing readings are named, and no forecast is made up"
+     ],
+     [
+      "real",
+      "an almost empty tank: the farm withholds the water"
+     ],
+     [
+      "real",
+      "no camera: said as that, and the other checks ran"
+     ],
+     [
+      "real",
+      "the leaf practice waits for a photo"
+     ],
+     [
+      "real",
+      "without the model runtime nothing is said about the leaf, and the next check still runs"
+     ],
+     [
+      "failure",
+      "an unanswered check is not known, and the checks after it still run"
+     ],
+     [
+      "real",
+      "the pump on the page runs while the farm reports the run"
+     ],
+     [
+      "real",
+      "dry soil: one watering, confirmed by the farm, with asked, allowed, recorded and uncertain apart"
+     ],
+     [
+      "real",
+      "after it the pump is off"
+     ],
+     [
+      "real",
+      "heat: the page shows both windows where the farm has them"
+     ],
+     [
+      "real",
+      "again at once: the farm holds the windows, and the page gives that reason"
+     ],
+     [
+      "real",
+      "starting over clears the page and sends nothing"
+     ],
+     [
+      "real",
+      "after a reload the same records are read from the farm, and nothing starts"
+     ],
+     [
+      "real",
+      "the real farm, its plots, waterings, window and seasons are as they were"
+     ],
+     [
+      "real",
+      "the page used no device or reading-ingestion path"
+     ],
+     [
+      "real",
+      "no page error"
+     ],
+     [
+      "real",
+      "an account that may not practice is told so and gets no practice to start"
+     ],
+     [
+      "real",
+      "a request sent by hand from it is refused by the service"
+     ]
+    ]
+   },
+   "scope": {
+    "farm": "first throwaway farm",
+    "passed": 9,
+    "total": 9,
+    "checks": [
+     [
+      "real",
+      "/irrigation/status of a plot this account does not hold gives no record"
+     ],
+     [
+      "real",
+      "/captures of a plot this account does not hold gives no record"
+     ],
+     [
+      "real",
+      "/alerts of a plot this account does not hold gives no record"
+     ],
+     [
+      "real",
+      "/observations of a plot this account does not hold gives no record"
+     ],
+     [
+      "real",
+      "/crop-sessions of a plot this account does not hold gives no record"
+     ],
+     [
+      "real",
+      "/reports: a stored choice of that plot does not open it"
+     ],
+     [
+      "real",
+      "/history: a stored choice of that plot does not open it"
+     ],
+     [
+      "real",
+      "/irrigation: a stored choice of that plot does not open it"
+     ],
+     [
+      "real",
+      "no write was made"
+     ]
+    ]
+   }
+  }
+ },
+ "printed_reports": {
+  "ar-24h": {
+   "pages": 4,
+   "a4": true,
+   "title": "AgriSense - House 1 · North field - من 2026-12-22 إلى 2026-12-23",
+   "language": "ar",
+   "tagged": true,
+   "fonts_embedded": {
+    "Type 3 (glyphs inside the file; Readex Pro)": true
+   },
+   "arabic_letters": 3525,
+   "characters": 4813,
+   "watering_headings_on_pages": [
+    2,
+    3
+   ],
+   "characters_per_page": [
+    1593,
+    1315,
+    1520,
+    382
+   ],
+   "raw_words": [],
+   "practice_or_example_named": true
+  },
+  "ar-7d": {
+   "pages": 4,
+   "a4": true,
+   "title": "AgriSense - House 1 · North field - من 2026-12-16 إلى 2026-12-23",
+   "language": "ar",
+   "tagged": true,
+   "fonts_embedded": {
+    "Type 3 (glyphs inside the file; Readex Pro)": true
+   },
+   "arabic_letters": 3549,
+   "characters": 4837,
+   "watering_headings_on_pages": [
+    2,
+    3
+   ],
+   "characters_per_page": [
+    1614,
+    1318,
+    1520,
+    382
+   ],
+   "raw_words": [],
+   "practice_or_example_named": true
+  },
+  "en-24h": {
+   "pages": 4,
+   "a4": true,
+   "title": "AgriSense - House 1 · North field - 2026-12-22 to 2026-12-23",
+   "language": "en",
+   "tagged": true,
+   "fonts_embedded": {
+    "Type 3 (glyphs inside the file; Readex Pro)": true,
+    "/GAAAAA+DejaVuSans-Bold": true,
+    "/IAAAAA+DejaVuSans-Bold": true,
+    "/KAAAAA+DejaVuMathTeXGyre-Regular": true
+   },
+   "arabic_letters": 0,
+   "characters": 5339,
+   "watering_headings_on_pages": [
+    3
+   ],
+   "characters_per_page": [
+    1548,
+    1327,
+    1581,
+    880
+   ],
+   "raw_words": [],
+   "practice_or_example_named": true
+  },
+  "en-7d": {
+   "pages": 4,
+   "a4": true,
+   "title": "AgriSense - House 1 · North field - 2026-12-16 to 2026-12-23",
+   "language": "en",
+   "tagged": true,
+   "fonts_embedded": {
+    "Type 3 (glyphs inside the file; Readex Pro)": true,
+    "/GAAAAA+DejaVuSans-Bold": true,
+    "/IAAAAA+DejaVuSans-Bold": true,
+    "/KAAAAA+DejaVuMathTeXGyre-Regular": true
+   },
+   "arabic_letters": 0,
+   "characters": 5363,
+   "watering_headings_on_pages": [
+    3
+   ],
+   "characters_per_page": [
+    1569,
+    1330,
+    1581,
+    880
+   ],
+   "raw_words": [],
+   "practice_or_example_named": true
+  },
+  "long-table": {
+   "pages": 6,
+   "a4": true,
+   "title": "AgriSense - House 1 · North field - 2026-12-22 to 2026-12-23",
+   "language": "en",
+   "tagged": true,
+   "fonts_embedded": {
+    "Type 3 (glyphs inside the file; Readex Pro)": true,
+    "/GAAAAA+DejaVuSans-Bold": true,
+    "/IAAAAA+DejaVuSans-Bold": true,
+    "/KAAAAA+DejaVuMathTeXGyre-Regular": true
+   },
+   "arabic_letters": 0,
+   "characters": 8940,
+   "watering_headings_on_pages": [
+    3,
+    4
+   ],
+   "characters_per_page": [
+    1548,
+    1327,
+    2157,
+    2218,
+    1210,
+    475
+   ],
+   "raw_words": [],
+   "practice_or_example_named": true
+  }
+ },
+ "not_run": {
+  "Python suites": "no Python file changed",
+  "six journeys in the browser": "their shared behaviour did not change; their page tests are part of vitest",
+  "a model result for a leaf": "model runtime not installed",
+  "smoothness on a graphics card": "only software drawing is available here",
+  "looking at the pages by eye": "no screenshots were allowed or made; layout was measured in the browser"
+ }
+}

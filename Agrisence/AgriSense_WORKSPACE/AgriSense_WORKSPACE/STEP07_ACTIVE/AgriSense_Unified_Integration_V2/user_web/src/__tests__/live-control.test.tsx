@@ -10,6 +10,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { I18nProvider } from "../i18n/I18nProvider";
 import { PreferencesProvider } from "../state/Preferences";
 import { IrrigationPage, VentilationPage } from "../pages/Controls";
+import { ScopeSelector } from "../components/Shell";
 import { SessionProvider } from "../state/Session";
 
 const START = Date.parse("2026-12-23T09:00:00Z");
@@ -164,5 +165,56 @@ describe("the ventilation page and its picture", () => {
     await show(<VentilationPage />);
     expect(scene("window-a")).toBe("unknown");
     expect(words()).toMatch(/not known now/);
+  });
+});
+
+describe("an act the farm did not answer", () => {
+  it("leaves the watering unknown until the plot is read again, and is not sent twice", async () => {
+    answers["/irrigation/status"] = water(op("simulated_running"));
+    await show(<IrrigationPage />); await pass(1_000);
+    expect(scene("water")).toBe("true");
+    let release: (value: unknown) => void = () => undefined;
+    answers["/irrigation/simulation/transition"] = down;
+    answers["/irrigation/status"] = () => new Promise((resolve) => { release = resolve; });
+    fireEvent.change(document.getElementById("irr-tank")!, { target: { value: "80" } });
+    fireEvent.click(document.querySelector('[data-action="pump-stop"]')!); await pass(200);
+    expect(reads("/irrigation/simulation/transition")).toBe(1);
+    expect(scene("water")).toBeNull();
+    expect(words()).toMatch(/not known/i);
+    expect(words()).not.toMatch(/pump is running|pump is off/i);
+    answers["/irrigation/status"] = water(op("awaiting_confirmation"));
+    await act(async () => { release(water(op("awaiting_confirmation"))()); }); await pass(200);
+    expect(document.querySelector('[data-action="pump-confirm"]')).not.toBeNull();
+    expect(reads("/irrigation/simulation/transition")).toBe(1);
+  });
+});
+
+describe("going from one plot to another and back", () => {
+  it("never paints one plot's water on the other, not even for one frame", async () => {
+    answers["/session"] = { ...SESSION, memberships: [{ farm: "farm-a", plot: "plot-1" }, { farm: "farm-a", plot: "plot-2" }] };
+    const late: ((value: unknown) => void)[] = [], first = water(op("simulated_running")), other = water(null);
+    let hold = false;
+    answers["/irrigation/status"] = (url: URL) => {
+      const answer = url.searchParams.get("plot") === "plot-1" ? first() : other();
+      return hold ? new Promise((resolve) => { late.push(() => resolve(answer)); }) : answer;
+    };
+    await show(<><ScopeSelector /><IrrigationPage /></>); await pass(1_000);
+    expect(scene("water")).toBe("true");
+    const frames: string[] = [], pick = () => (document.getElementById("scope-select") as HTMLSelectElement | null);
+    const watch = new MutationObserver(() => { if (pick()) frames.push(`${pick()!.value} ${scene("water")}`); });
+    watch.observe(document.body, { subtree: true, childList: true, attributes: true, characterData: true });
+    hold = true; await pass(5_100); // A reading of the first plot is on its way when it is left.
+    fireEvent.change(pick()!, { target: { value: "farm-a::plot-2" } }); await pass(100);
+    const left = late.splice(0); expect(left.length).toBeGreaterThan(0);
+    await act(async () => { left.forEach((answer) => answer(null)); }); await pass(100);
+    expect(scene("water")).toBeNull();
+    hold = false; await pass(1_000);
+    expect(scene("water")).toBeNull();
+    fireEvent.change(pick()!, { target: { value: "farm-a::plot-1" } }); await pass(300);
+    watch.disconnect();
+    // The watch saw both plots, and it does see water when it is drawn.
+    expect(frames).toContain("farm-a::plot-2 null");
+    expect(frames).toContain("farm-a::plot-1 true");
+    expect(frames.filter((frame) => frame === "farm-a::plot-2 true")).toEqual([]);
   });
 });

@@ -34,6 +34,8 @@ export type PlotRecord = {
   check: () => void;
   /** The farm's own answer to a step, or null when it gave none. Then the plot is read again. */
   tellPump: (operation: PumpOperationView | null) => void;
+  /** A step on the pump got no answer: what was read before it no longer holds. */
+  losePump: () => void;
   tellWindow: (id: WindowId, operation: VentOperationView | null) => void;
 };
 
@@ -67,6 +69,7 @@ export function usePlotRecord(id: string, farm: string, plot: string, roof: bool
       history: (data.history ?? []).map((row) => (row.operationId === operation.operationId ? operation : row)) }));
     check();
   }, [amend, check, doubt]);
+  const losePump = useCallback(() => { doubt("irrigation"); }, [doubt]);
   const tellWindow = useCallback((window: WindowId, operation: VentOperationView | null) => {
     // A confirmed movement has a new position that only the window's own record can tell.
     if (!operation || operation.status === "confirmed") doubt(PART[window]);
@@ -81,6 +84,6 @@ export function usePlotRecord(id: string, farm: string, plot: string, roof: bool
     pumping: pumpFact(slots.irrigation, time),
     vents: roof ? { a: windowFact(slots.ventA, time), b: windowFact(slots.ventB, time) } : null,
     readAt: parts.every((slot) => slot?.readAt) ? Math.min(...parts.map((slot) => slot!.readAt!)) : null,
-    missed: parts.some((slot) => slot?.failure), checking, checked, check, tellPump, tellWindow
+    missed: parts.some((slot) => slot?.failure), checking, checked, check, tellPump, losePump, tellWindow
   };
 }

@@ -117,26 +117,27 @@ export type PumpStep = "acknowledge" | "start" | "stop" | "confirm" | "cancel";
 
 /** One step on one plot's watering, then the record the farm answers with. */
 export async function movePump(place: Plot, operation: PumpOperationView, eventType: PumpStep,
-                               evidence: { tankLevelPct?: number; deliveredMl?: number } = {}): Promise<CycleEnd> {
+                               evidence: { tankLevelPct?: number; deliveredMl?: number } = {}, lost?: () => void): Promise<CycleEnd> {
   const moved = await api.irrigationStep({ farm: place.farm, plot: place.plot, operationId: operation.operationId, eventType, ...evidence });
-  if (moved.state !== "ok") return settle(place, operation.operationId, moved);
+  // Until it is read back, nobody knows how far the watering got.
+  if (moved.state !== "ok") { if (unsure(moved)) lost?.(); return settle(place, operation.operationId, moved); }
   const now = moved.data.operation;
-  if (!now) return settle(place, operation.operationId, null);
+  if (!now) { lost?.(); return settle(place, operation.operationId, null); }
   return { kind: isOpen(now) ? "open" : "ended", operation: now, failure: null };
 }
 
 /** The same step on the practice plot, whose tank and result are fixtures. */
-export async function moveBench(operation: PumpOperationView, eventType: PumpStep, tankLevelPct = BENCH_TANK_PCT): Promise<CycleEnd> {
+export async function moveBench(operation: PumpOperationView, eventType: PumpStep, tankLevelPct = BENCH_TANK_PCT, lost?: () => void): Promise<CycleEnd> {
   const amount = eventType === "confirm" ? practiceAmount(operation) : null;
   if (eventType === "confirm" && amount === null) return { kind: "open", operation, failure: null };
-  return movePump(BENCH, operation, eventType, { tankLevelPct, ...(amount === null ? {} : { deliveredMl: amount }) });
+  return movePump(BENCH, operation, eventType, { tankLevelPct, ...(amount === null ? {} : { deliveredMl: amount }) }, lost);
 }
 
 /**
  * Open one watering. The farm is read first, so a watering it still holds is shown instead of a
  * second one being asked for; and a reply that was lost is answered by reading, never by asking again.
  */
-export async function openPump(place: Plot, body: Record<string, unknown>, here: () => boolean = () => true): Promise<CycleEnd> {
+export async function openPump(place: Plot, body: Record<string, unknown>, here: () => boolean = () => true, lost?: () => void): Promise<CycleEnd> {
   const before = await readBench(place);
   if (before.state !== "ok") return { kind: "unknown", failure: before };
   if (before.data.last && isOpen(before.data.last)) return { kind: "open", operation: before.data.last, failure: null };
@@ -145,27 +146,30 @@ export async function openPump(place: Plot, body: Record<string, unknown>, here:
   const created = await api.irrigationSimulate(body);
   if (created.state !== "ok") {
     if (!unsure(created)) return created.state === "unauthenticated" ? { kind: "unknown", failure: created } : { kind: "refused", failure: created };
+    lost?.();
     const after = await readBench(place);
     if (after.state !== "ok") return { kind: "unknown", failure: after };
     const last = after.data.last;
     if (!last || last.operationId === before.data.last?.operationId) return { kind: "refused", failure: created };
     return { kind: isOpen(last) ? "open" : "ended", operation: last, failure: created };
   }
-  return created.data.operation ? { kind: "open", operation: created.data.operation, failure: null, fresh: true } : settle(place, null, null);
+  if (created.data.operation) return { kind: "open", operation: created.data.operation, failure: null, fresh: true };
+  lost?.();
+  return settle(place, null, null);
 }
 
 /**
  * One practice watering, from its opening to its recorded end.
  *
  * `on.running` is called only after the farm accepted `start`, and `on.stopped` only after it
- * accepted `stop`. The wait between them is this page's; the farm holds the run to its own limit
+ * accepted `stop`; `on.lost` when a reply did not come, before the farm is read back. The wait between them is this page's; the farm holds the run to its own limit
  * whatever this page does. When a step fails, the same operation is read back and the walk ends:
  * nothing is repeated, and nothing is sent once `on.here` says the reader has left.
  */
 export async function runCycle(moisturePct: number,
-  on: { running?: (seconds: number) => void; stopped?: () => void; here?: () => boolean } = {}, tankLevelPct = BENCH_TANK_PCT): Promise<CycleEnd> {
+  on: { running?: (seconds: number) => void; stopped?: () => void; lost?: () => void; here?: () => boolean } = {}, tankLevelPct = BENCH_TANK_PCT): Promise<CycleEnd> {
   const here = on.here ?? (() => true);
-  const opened = await openPump(BENCH, irrigationBody(moisturePct, tankLevelPct), here);
+  const opened = await openPump(BENCH, irrigationBody(moisturePct, tankLevelPct), here, on.lost);
   // A watering that was already open is not walked on: only a person moves it from here.
   if (opened.kind !== "open" || opened.failure || !opened.fresh) return opened;
   let operation = opened.operation;
@@ -180,7 +184,7 @@ export async function runCycle(moisturePct: number,
       await new Promise((resolve) => { setTimeout(resolve, seconds * 1000); });
     }
     if (!here()) return { kind: "left" };
-    const now = await moveBench(operation, step, tankLevelPct);
+    const now = await moveBench(operation, step, tankLevelPct, on.lost);
     if (now.kind !== "open" || now.failure) return now;
     // The same state again means the step did not take; a person decides what happens next.
     if (now.operation.status === operation.status) return now;

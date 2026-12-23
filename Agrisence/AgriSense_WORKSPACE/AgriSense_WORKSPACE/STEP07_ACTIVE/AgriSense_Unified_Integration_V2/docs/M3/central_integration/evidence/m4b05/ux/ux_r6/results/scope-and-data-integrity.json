@@ -1,0 +1,74 @@
+{
+ "code_commit": "df2b74f856769455897090e367a565c690ab7a06",
+ "one_place_per_document": [
+  "the document says its plot, period, season and when it was read",
+  "a complete reading is called complete, and nothing is listed as missing",
+  "every watering of the period is there, not only the newest six",
+  "example readings are called example data",
+  "each measured value has its own chart, with a unit and a description",
+  "asked, allowed, reserved, recorded and uncertain are separate columns",
+  "the address keeps the choice",
+  "a reload asks for the same period",
+  "a range that is too long is refused in words",
+  "days that are over say nothing about how things stand now",
+  "no write was made",
+  "no page error",
+  "the paper names what is missing and does not call itself complete",
+  "the other parts are still there",
+  "a late answer for the plot that was left changes nothing",
+  "an open field has no roof windows in its report",
+  "a viewer reads the same report",
+  "a viewer who asks for another plot by hand is refused by the farm"
+ ],
+ "account_without_the_plot": [
+  "/irrigation/status of a plot this account does not hold gives no record",
+  "/captures of a plot this account does not hold gives no record",
+  "/alerts of a plot this account does not hold gives no record",
+  "/observations of a plot this account does not hold gives no record",
+  "/crop-sessions of a plot this account does not hold gives no record",
+  "/reports: a stored choice of that plot does not open it",
+  "/history: a stored choice of that plot does not open it",
+  "/irrigation: a stored choice of that plot does not open it",
+  "no write was made"
+ ],
+ "viewer": [
+  "a viewer sees the same reading and no action on the plot",
+  "a request a viewer sends by hand is refused by the service",
+  "an account that may not practice is told so and gets no practice to start",
+  "a request sent by hand from it is refused by the service"
+ ],
+ "practice_isolation": [
+  "before setup the page says whether a watering is open there, and writes nothing",
+  "a practice that only asks sent no command",
+  "starting over clears the page and sends nothing",
+  "the real farm, its plots, waterings, window and seasons are as they were",
+  "the page used no device or reading-ingestion path"
+ ],
+ "late_answers": [
+  "a late answer about the house is not shown on the open field"
+ ],
+ "bridge_change": "GET /api/bff/irrigation/status takes an optional rows (1 to 200, default 6). 0, 201 and abc are refused with 400. No new farm call, no new route.",
+ "never_sent_by_the_pages": [
+  "sensor readings",
+  "device commands",
+  "notifications"
+ ],
+ "data": {
+  "synthetic": [
+   "climate readings of House 1",
+   "every typed number",
+   "the leaf picture",
+   "sixty rows in long-table.pdf"
+  ],
+  "simulated_by_the_farm": [
+   "every watering",
+   "every window movement"
+  ],
+  "not_available": [
+   "a model result",
+   "a camera",
+   "a list of past window movements",
+   "a list of stored climate predictions or crop answers"
+  ]
+ }
+}
