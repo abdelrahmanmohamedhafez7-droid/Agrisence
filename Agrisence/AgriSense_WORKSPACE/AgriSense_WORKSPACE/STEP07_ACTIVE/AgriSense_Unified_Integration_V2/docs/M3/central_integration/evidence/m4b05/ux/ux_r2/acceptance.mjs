@@ -336,7 +336,7 @@ const GROUPS = {
     await p.fill("#account-username", name); await p.fill("#account-password", UX_PASSWORD); await p.click("[data-action=create-account]"); await p.waitForSelector(".team-add .panel"); 
     const twice = await p.locator(".team-add .panel").innerText(); ok("a name already in use is refused in words", !/http|\b4\d\d\b/i.test(twice), twice); await s.context.close();
     const v = await open(b, { origin: ORIGIN_EMPTY, user: name }); await v.go("/setup"); await v.page.waitForSelector(".setup-plots"); await v.page.waitForTimeout(500); const text = await v.page.locator("main").innerText();
-    ok("the viewer sees only that plot, and no add, edit or end action", text.includes("North field") && !text.includes("House") && !/Add a farm|Add a plot|Edit|End season|Record/.test(text), text); await v.shot("f-viewer-setup");
+    ok("the viewer sees only that plot, and no add, edit or end action", text.includes("North field") && !text.includes("House") && !/Add a farm|Add a plot|Edit|End season|Add the crop/.test(text), text); await v.shot("f-viewer-setup");
     await v.go("/settings"); await settle(v.page); const mine = await v.page.locator("main").innerText(); ok("the viewer is told who adds people and sees no form", await v.page.locator(".team-add").count() === 0 && !/failed|error/i.test(mine), mine.slice(0, 900)); await v.shot("f-viewer-settings");
     await v.go("/simulation"); await v.page.waitForSelector(".setup[data-barred]"); await v.page.waitForTimeout(600); await v.shot("f-viewer-simulation"); ok("practice says before any click that this account may not use it", !v.seen.writes.length && await v.page.locator(".setup .btn").count() === 0);
     await v.page.getByRole("button", { name: "Sign out" }).first().click(); await v.page.waitForURL("**/login");
@@ -344,6 +344,54 @@ const GROUPS = {
     // The practice plot and back, on the prepared farm with two plots.
     const o = await open(b, { scope: FIELD }); await o.go("/simulation"); await o.page.waitForSelector("[data-action=leave-practice]"); const label = await o.page.textContent("[data-action=leave-practice]"); await o.page.click("[data-action=leave-practice]"); await o.page.waitForURL("**/overview"); await settle(o.page);
     ok("practice names the plot it came from and returns to it", /Open block/.test(label) && (await o.page.locator("#today-title").textContent()) === "Open block", label); await o.context.close(); await b.close();
+  },
+
+  /** An operator of one farm: may add and edit plots there, may not add people or practise. Needs `setup` first. */
+  async operator() {
+    const b = await launch(); const name = `operator${Date.now().toString(36).slice(-5)}`;
+    const s = await open(b, { origin: ORIGIN_EMPTY }); const p = s.page; await s.go("/settings"); await p.waitForSelector("#account-username");
+    await p.fill("#account-username", name); await p.fill("#account-password", UX_PASSWORD); await p.selectOption("#account-role", "OPERATOR"); await p.click("[data-action=create-account]"); await p.waitForSelector(".team-card .notice--info"); await s.context.close();
+    const o = await open(b, { origin: ORIGIN_EMPTY, user: name }); await o.go("/setup"); await o.page.waitForSelector(".setup-plots"); await o.page.waitForTimeout(500);
+    const text = await o.page.locator("main").innerText(); ok("the operator may add and edit plots of this farm, and is offered no new farm", /Add (a|another) plot/.test(text) && /Edit/.test(text) && !/Add a farm/.test(text), text);
+    await o.page.getByRole("button", { name: /Add (a|another) plot/ }).first().click(); await o.page.waitForSelector(".types"); await o.page.fill("#setup-label", `East ${name.slice(-3)}`); await o.page.locator(".types button").first().click(); await o.page.click("form.guide [type=submit]"); await o.page.waitForSelector("#setup-crop, .verdict, form .panel");
+    await o.page.selectOption("#setup-crop", "tomato"); await o.page.click("form.guide [type=submit]"); await o.page.waitForFunction(() => document.querySelector(".verdict") && /Tomato/.test(document.querySelector("main").innerText));
+    ok("the farm accepted the operator's plot and crop, and nothing it refuses was asked", o.seen.http.every((entry) => /^(401|503)/.test(entry)), o.seen.http); await o.shot("f-operator-plot");
+    await o.go("/settings"); await settle(o.page); ok("the operator is offered no form for adding people", await o.page.locator(".team-add").count() === 0);
+    const sent = o.seen.writes.length; await o.go("/simulation"); await o.page.waitForSelector(".setup[data-barred]"); ok("practice is refused before any click", o.seen.writes.length === sent && await o.page.locator(".setup .btn").count() === 0); await o.context.close(); await b.close();
+  },
+
+  /** What the farm cannot do, and one number asked on two pages. */
+  async cases() {
+    const b = await launch();
+    for (const [lang, words] of [["en", "The farm cannot check Guava in a greenhouse yet. Choose another crop."], ["ar", "حتى الآن. اختر محصولًا آخر."]]) {
+      const s = await open(b, { lang, size: lang === "ar" ? "phone" : "desktop", scope: HOUSE }); await s.go("/journeys"); await s.page.waitForSelector(".guide-first .places button"); await s.page.waitForTimeout(700); await s.page.locator(".guide-first .places li button").nth(1).click();
+      await s.page.locator(".guide .btn", { hasText: lang === "en" ? "Fill in example readings" : "املأ بقراءات للتجربة" }).click(); await s.page.selectOption("#g-crop", "guava"); await s.page.locator(".guide-ask .btn--primary").click(); await s.page.waitForSelector(".field-error"); await s.page.waitForTimeout(500);
+      const text = await s.page.locator("main").innerText(); ok(`${lang}: a crop the farm cannot check here is explained beside the crop`, text.includes(words) && !/not enabled|'guava'/.test(text) && await s.page.locator(".verdict").count() === 0, { http: s.seen.http }); await s.shot(`c-unsupported-${lang}`); await s.context.close();
+    }
+    for (const value of [22, 35]) {
+      const s = await open(b, { scope: FIELD }); await s.go("/journeys"); await s.page.waitForSelector(".guide-first .places button"); await s.page.waitForTimeout(700); await s.page.locator(".guide-first .places li button").nth(1).click(); await s.page.getByRole("button", { name: /Fill in example/ }).click(); await s.page.selectOption("#g-crop", "tomato"); await s.page.fill("#g-soil_moisture", String(value)); await s.page.locator(".guide-ask .btn--primary").click(); await s.page.waitForSelector(".verdict"); const guide = await s.page.locator("main").innerText();
+      await s.go("/simulation"); await s.page.waitForSelector(".sample-form > .btn--primary, .setup .btn--primary"); if (await s.page.locator(".setup .btn--primary").count()) { await s.page.click(".setup .btn--primary"); await s.page.waitForSelector(".sample-form > .btn--primary"); }
+      await s.page.fill("#sim-moisture", String(value)); await s.page.locator(".sample-form > .btn--primary").click(); await s.page.waitForSelector(".verdict h2"); const practice = await s.page.locator(".verdict").innerText();
+      const low = /Soil moisture is too low: 22/.test(guide), water = await s.page.locator(".verdict[data-tone=act]").count() === 1 && /Yes/.test(practice);
+      ok(`moisture ${value}: the guide and the practice advice do not contradict each other`, value === 22 ? low && water : !/moisture is too/.test(guide) && !/Yes/.test(practice), { guide: guide.slice(0, 500), practice }); await s.context.close();
+    }
+    await b.close();
+  },
+
+  /** INJECTED: the farm receives "stop" and answers, and the browser never gets the answer. */
+  async recovery() {
+    const b = await launch(); const s = await open(b, { origin: ORIGIN_EMPTY }); const p = s.page; await s.go("/simulation"); await p.waitForSelector(".sample-form > .btn--primary, .setup .btn--primary");
+    if (await p.locator(".setup .btn--primary").count()) { await p.click(".setup .btn--primary"); await p.waitForSelector(".sample-form > .btn--primary"); }
+    // Higher than the 22% an earlier group watered at: the farm expects a higher number after a watering.
+    await p.fill("#sim-moisture", "26");
+    await p.locator(".sample-form > .btn--primary").click(); await p.waitForSelector(".verdict .btn--primary"); let lost = 0;
+    await p.route("**/irrigation/simulation/transition", async (route) => { if (!lost && JSON.parse(route.request().postData()).eventType === "stop") { lost += 1; await route.fetch(); return route.abort("connectionreset"); } return route.continue(); });
+    const steps = () => s.seen.writes.filter((w) => w.path.endsWith("/transition")).map((w) => w.body.eventType);
+    await p.locator(".verdict .btn--primary").click(); await p.waitForSelector(".score-bar"); await p.waitForFunction(() => !document.querySelector(".score") && document.querySelector(".verdict[role=status]"), null, { timeout: 150000 }); await p.waitForTimeout(1200);
+    const after = await p.locator(".verdict[role=status]").innerText(); ok("INJECTED lost reply: nothing is claimed as finished and nothing was sent again", lost === 1 && !/finished|is complete/i.test(after) && steps().join() === "acknowledge,start,stop", { after, steps: steps() }); await s.shot("g-lost-reply");
+    await p.reload(); await p.waitForSelector(".verdict[role=status]"); await p.waitForTimeout(800); const read = await p.locator(".verdict[role=status]").innerText(); ok("after a reload the farm's record shows the amount still waiting, and the page confirmed nothing by itself", /not recorded|waiting|has stopped/i.test(read) && steps().join() === "acknowledge,start,stop", { read, steps: steps() }); await s.shot("g-reload-awaiting");
+    await p.locator(".verdict[role=status] .btn--primary").click(); await p.waitForSelector(".verdict[role=status][data-tone=good]"); const done = await p.locator(".verdict[role=status]").innerText(); ok("one explicit click records the result, once", steps().join() === "acknowledge,start,stop,confirm", { done, steps: steps() }); await s.shot("g-recorded");
+    await b.close();
   },
 
   /** Two separate numbers: when a control can be used, and how fast the drawing goes afterwards. */

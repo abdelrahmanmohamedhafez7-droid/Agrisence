@@ -48,16 +48,18 @@ Anything else under `/api/**` is a 404 and never reaches the farm — including 
 
 ## What this shell does **not** pretend to do
 
-* **Readings / charts.** No historical-read route exists on this host. The dashboard says so
-  instead of drawing a chart from a buffer.
-* **Reports.** No report endpoint, so no download. A print dialog is not a report.
-* **Irrigation and ventilation actuation.** No route can move water or air here; the pages
-  say that and record the decision through the journey instead.
-* **Simulation Lab.** Ingestion stays disabled until scope enforcement and synthetic
-  isolation are proved.
-* **Password change.** Accounts are managed by the farm owner on this host.
-* **Free-text field notes in the journey.** The workflow contract has no field for them, so
-  the note stays on the device and is labelled as staying there.
+* **Readings and charts.** Only readings the farm accepted, for one named plot. A gap stays a gap,
+  and a plot without readings says so.
+* **Reports.** The page is composed from records the farm already holds, for one account and one
+  plot. The browser's own print window makes the PDF; nothing is created on the server.
+* **Irrigation and ventilation.** Practice only. No route can move water or air. A practice amount
+  is calculated from the recorded pump time, and is never called a measured delivery.
+* **Simulation.** It writes only to the practice plot, only for the main owner's account, and only
+  after a click.
+* **Accounts.** The main owner adds people and gives them a first password. There is no sign-up,
+  invitation or password-reset message.
+* **Notes in the crop guide.** The farm has no field for them, so a note stays on the device and
+  says so.
 
 ## Dependencies (exact, audited)
 

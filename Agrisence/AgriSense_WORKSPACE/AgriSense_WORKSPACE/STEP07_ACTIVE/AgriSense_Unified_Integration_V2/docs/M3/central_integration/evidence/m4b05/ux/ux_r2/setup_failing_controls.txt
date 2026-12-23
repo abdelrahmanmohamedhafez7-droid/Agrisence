@@ -1,0 +1,23 @@
+     × goes from no farm to one named, selected plot without asking for a crop or a code 1052ms
+     × creates new records only: a code already in use is refused by the farm, not overwritten 1013ms
+     × reads the farm back after a lost reply and does not create a second one 1015ms
+     × continues after a reload with what was saved and what was typed 1015ms
+     × goes back to the farm, edits the same record, and keeps the unsaved plot 1013ms
+     × names every missing answer beside its field and sends nothing 1014ms
+     × refuses a second farm with the same name 1009ms
+     × does not send a number it cannot read or that cannot be true 1010ms
+     × keeps the text and says so when somebody else changed the farm 1012ms
+     × says that a crop also makes the main owner a member, then records both 1009ms
+     × offers a viewer nothing that the farm would refuse 1008ms
+     × tells an account with no farm to ask, and offers no form 1021ms
+     × returns from practice to the plot the reader came from, not to another one 1008ms
+     × forgets an unfinished setup when the reader signs out 1008ms
+⎯⎯⎯⎯⎯⎯ Failed Tests 14 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: expected null to be truthy
+AssertionError: expected null to be truthy
+TestingLibraryElementError: Unable to find role="button" and name "Add a farm"
+TestingLibraryElementError: Unable to find role="button" and name "Edit"
+TestingLibraryElementError: Unable to find role="heading" and name "One"
+AssertionError: expected null to be truthy
+TestingLibraryElementError: Unable to find role="heading" and name "Two"
+      Tests  14 failed (14)
