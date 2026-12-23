@@ -16,7 +16,7 @@ import type { AskedJourney, AskedSource } from "../state/lastJourney";
 import { navigate } from "../app/router";
 import { Button, FailurePanel, Icons, StatePanel } from "../components/ui";
 import { ClimateReading, JourneyReading, STATUS_LABEL, StatusWord } from "../components/JourneyReading";
-import { CropChecks, LeftOutCrops, SoilResults, plainReasons, OtherCrops, isTied } from "../components/AnswerParts";
+import { CropChecks, LeftOutCrops, SoilResults, plainReasons, OtherCrops, hasOthers, isTied } from "../components/AnswerParts";
 import { answerOf } from "../components/Watering";
 import { AIR, GH_FLAGS, GH_NUMBERS, MORE, OUTDOOR, SOIL, SOIL_TYPES, WATER, WATER_LIMITS, askedRows, mediumName, monthName, sourceText } from "../components/GuideFields";
 import type { NumberSpec } from "../components/GuideFields";
@@ -949,7 +949,7 @@ function Answer({ answer, asked, goal, crop, leafCheck, undeclared, nameOf, head
             ? `${t("answer.ranked", { shown: formatNumber(list.length), all: formatNumber(answer.ranked) })} ` : ""}{tied ? `${t("answer.tie")} ` : ""}{t("answer.scoreNote")}</p>
         </section>
       ) : null}
-      {goal === "recommend_crop" && answer.others?.length
+      {goal === "recommend_crop" && hasOthers(answer)
         ? <details className="explain"><summary>{t("answer.others")}</summary><OtherCrops answer={answer} /></details> : null}
       {goal === "recommend_crop" && answer.excluded?.length
         ? <details className="explain"><summary>{t("answer.excluded")}</summary><LeftOutCrops answer={answer} /></details> : null}

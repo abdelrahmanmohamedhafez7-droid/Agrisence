@@ -112,6 +112,9 @@ export function OtherCrops({ answer }: { answer: JourneyAnswer }) {
   ) : null;
 }
 
+/** With nothing compared for any crop there is no list to show: the answer already says what is missing. */
+export const hasOthers = (answer: JourneyAnswer) => (answer.others ?? []).some((entry) => entry.score !== null);
+
 /** Whether another crop scored exactly what the first one did. The farm puts equal crops in name order. */
 export function isTied(answer: JourneyAnswer): boolean {
   const first = answer.recommendations?.[0]?.score ?? null;

@@ -20,7 +20,7 @@ import { usableZone } from "../components/Chart";
 import { ClimateReading, JourneyReading, StatusWord } from "../components/JourneyReading";
 import { Button, Icons, PageHead, StatePanel } from "../components/ui";
 import { askedRows } from "../components/GuideFields";
-import { CropChecks, LeftOutCrops, SoilResults, OtherCrops, isTied } from "../components/AnswerParts";
+import { CropChecks, LeftOutCrops, SoilResults, OtherCrops, hasOthers, isTied } from "../components/AnswerParts";
 import { exactly } from "../i18n/number";
 import { ChoosePlace } from "./Overview";
 
@@ -367,7 +367,7 @@ function Guide({ kept, place, when, season }: {
           </table>
           <p className="small">{answer.ranked && answer.ranked > answer.recommendations.length
             ? `${t("answer.ranked", { shown: formatNumber(answer.recommendations.length), all: formatNumber(answer.ranked) })} ` : ""}{isTied(answer) ? `${t("answer.tie")} ` : ""}{t("answer.scoreNote")}</p>
-          {answer.others?.length ? <><h3>{t("answer.others")}</h3><OtherCrops answer={answer} /></> : null}
+          {hasOthers(answer) ? <><h3>{t("answer.others")}</h3><OtherCrops answer={answer} /></> : null}
           {answer.recommendations.map((entry) => <CropChecks key={entry.crop} entry={entry} />)}
         </>
       ) : null}
