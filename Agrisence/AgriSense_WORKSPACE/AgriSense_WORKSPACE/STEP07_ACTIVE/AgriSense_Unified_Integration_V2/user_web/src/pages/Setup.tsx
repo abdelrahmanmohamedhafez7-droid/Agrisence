@@ -326,16 +326,18 @@ function Guide({ flow, records, load, go, farmStep, plotStep, cropStep, selected
   const farmTitle = farm?.label ?? "";
   const plotTitle = plot?.label ?? plot?.plot ?? "";
 
+  const mayJoin = mayDo(records.account, "membership:manage", "*");
   useEffect(() => { heading.current?.focus({ preventScroll: true }); }, []);
   // The record this step belongs to is gone, or was never this account's: start from the list.
   const lost = flow.step !== "farm" && (!farm || ((flow.step === "crop" || flow.step === "done") && !plot));
   useEffect(() => { if (lost) go(null); }, [lost]);   // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
-    if (flow.step !== "crop" || !flow.farm) return;
+    // Only the main owner can be missing from a plot, and only they may read who belongs to it.
+    if (flow.step !== "crop" || !flow.farm || !mayJoin) return;
     void api.team({ farm: flow.farm, plot: flow.plot }).then((result) =>
       setTeam(result.state === "ok" ? result.data.memberships ?? [] : "unread"));
-  }, [flow.step, flow.farm, flow.plot]);
+  }, [flow.step, flow.farm, flow.plot, mayJoin]);
 
   const type = (key: string, value: string) => {
     const next = { ...draft, [key]: value };
@@ -437,7 +439,6 @@ function Guide({ flow, records, load, go, farmStep, plotStep, cropStep, selected
   };
 
   const finish = () => { if (flow.farm && flow.plot) selected(flow.farm, flow.plot); go({ ...flow, step: "done", draft: {}, flags: {} }); };
-  const mayJoin = mayDo(records.account, "membership:manage", "*");
   const alone = Array.isArray(team) && flow.farm !== null && flow.plot !== null && !hasMember(team, flow.farm, flow.plot);
   /** Somebody signed in to this farm is itself a member, so only the main owner can meet an empty plot. */
   const blocked = mayJoin && team === "unread";

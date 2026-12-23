@@ -326,6 +326,12 @@ function Guide({ actor, farm, plot }: { actor: string | null; farm: string; plot
     // The reader changed something, went elsewhere or signed out while the farm was working.
     if (ask.current !== id) return;
     setBusy(false);
+    if (result.state === "invalid" && / is not enabled for (open_field|greenhouse)/.test(result.detail ?? "")) {
+      // The farm has no check for this crop in this kind of place: said beside the crop, in the reader's words.
+      setErrors({ crop: t(inside ? "guide.crop.noneInside" : "guide.crop.noneOutside", { crop: nameOf(form.crop) }) });
+      window.setTimeout(() => document.getElementById("g-crop")?.focus(), 0);
+      return;
+    }
     if (result.state !== "ok") { setFailure(result); return; }
     setAnswer({ data: result.data, example: form.example });
     // The report is a document about an answer that already happened, so the entry says which

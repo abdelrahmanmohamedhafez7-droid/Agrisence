@@ -119,7 +119,7 @@ describe("setting up the first farm", () => {
     await waitFor(() => expect(document.querySelector<HTMLSelectElement>("#scope-select")!.selectedOptions[0]!.textContent).toBe("North field · Palm Farm"));
   });
 
-  it("creates new records only: a code already in use is refused by the farm, not overwritten", async () => {
+  it("asks the farm to create a new record only, never to overwrite one", async () => {
     open(); await toPlot();
     expect(world.writes[0]!.body.expectedRevision).toBe(0);
   });
@@ -200,7 +200,7 @@ describe("setting up the first farm", () => {
     Object.assign(world, { global: false, role: "VIEWER", permissions: ["farms:read"], memberships: [{ farm: "palm-farm", plot: null, role: "VIEWER" }],
                            farms: [{ ...farm("palm-farm", "Palm Farm", [plot("p1", "One")]), role: "VIEWER" }] });
     open(); await screen.findByRole("heading", { name: "One" });
-    for (const name of [/Add a farm/, /Add a plot/, /^Edit$/, /End season/, /Record a crop/]) expect(screen.queryByRole("button", { name })).toBeNull();
+    for (const name of [/Add a farm/, /Add a plot/, /^Edit/, /End season/, /Add the crop/]) expect(screen.queryByRole("button", { name })).toBeNull();
   });
 
   it("tells an account with no farm to ask, and offers no form", async () => {
@@ -209,6 +209,35 @@ describe("setting up the first farm", () => {
     await waitFor(() => expect(document.querySelector(".first")).toBeTruthy());
     expect(within(document.querySelector<HTMLElement>(".first")!).queryByRole("button", { name: /Set up|Add/ })).toBeNull();
     expect(document.querySelector("form")).toBeNull();
+  });
+
+  it("offers the main owner each of those same buttons", async () => {
+    world.farms = [farm("palm-farm", "Palm Farm", [plot("p1", "One")])];
+    open(); await screen.findByRole("heading", { name: "One" });
+    for (const name of [/Add a farm/, /Add a plot/, /^Edit/, /Add the crop/]) expect(screen.queryAllByRole("button", { name }).length, String(name)).toBeGreaterThan(0);
+  });
+
+  it("lets an operator record a crop without asking for the team, which the farm would refuse", async () => {
+    Object.assign(world, { global: false, role: "OPERATOR", permissions: ["crops:write"], memberships: [{ farm: "palm-farm", plot: null, role: "OPERATOR" }],
+                           farms: [farm("palm-farm", "Palm Farm", [plot("p1", "One")])] });
+    open(); fireEvent.click(await screen.findByRole("button", { name: "Add the crop" }));
+    await waitFor(() => expect(field("crop")).toBeTruthy());
+    type("crop", "tomato"); send();
+    await waitFor(() => expect(world.sessions).toHaveLength(1));
+    expect(world.team).toEqual([]);
+    expect(vi.mocked(fetch).mock.calls.some(([input]) => String(input).includes("/api/bff/team"))).toBe(false);
+  });
+
+  it("shows no codes in the header while the names are on their way", async () => {
+    world.farms = [farm("palm-farm", "Palm Farm", [plot("p1", "One")])];
+    window.localStorage.setItem("agrisense.notebook.scope", JSON.stringify({ farm: "palm-farm", plot: "p1" }));
+    const real = globalThis.fetch; let release = () => {}; const held = new Promise<void>((resolve) => { release = resolve; });
+    vi.stubGlobal("fetch", async (...args: Parameters<typeof fetch>) => { if (String(args[0]).endsWith("/api/bff/farms")) await held; return real(...args); });
+    open();
+    await waitFor(() => expect(document.querySelector("#scope-select")).toBeTruthy());
+    const words = () => [...document.querySelectorAll("#scope-select option")].map((entry) => entry.textContent).join(" | ");
+    expect(words()).toContain("Loading"); expect(words()).not.toMatch(/palm-farm|p1/);
+    release(); await waitFor(() => expect(words()).toContain("One · Palm Farm"));
   });
 
   it("returns from practice to the plot the reader came from, not to another one", async () => {

@@ -35,8 +35,9 @@ const RECOMMENDED = {
 let bodies: Record<string, unknown>[] = [];
 let hold: (() => void)[] = [];
 let holding = false;
+let refusing: string | null = null;
 function stub() {
-  bodies = []; hold = []; holding = false;
+  bodies = []; hold = []; holding = false; refusing = null;
   vi.stubGlobal("fetch", vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
     const url = String(input);
     let body: unknown = {};
@@ -46,6 +47,7 @@ function stub() {
     else if (url.includes("/journeys")) {
       bodies.push(JSON.parse(String(init?.body)));
       if (holding) await new Promise<void>((resolve) => hold.push(resolve));
+      if (refusing) return new Response(JSON.stringify({ detail: refusing }), { status: 422, headers: { "Content-Type": "application/json" } });
       body = RECOMMENDED;
     }
     return new Response(JSON.stringify(body), { status: 200, headers: { "Content-Type": "application/json" } });
@@ -111,6 +113,19 @@ describe("the crop guide (UX-R1)", () => {
     // The typed value is left as typed: nothing is clamped behind the reader's back.
     expect((screen.getByLabelText("Soil pH") as HTMLInputElement).value).toBe("14");
     expect(bodies).toHaveLength(0);
+  });
+
+  it("says beside the crop that the farm cannot check it here, not in the service's words", async () => {
+    refusing = "Crop 'tomato' is not enabled for greenhouse";
+    open("plot-1");
+    fireEvent.click(await screen.findByRole("button", { name: GOALS.plant_selected_crop }));
+    fireEvent.change(screen.getByLabelText("Choose a crop"), { target: { value: "tomato" } });
+    fireEvent.click(screen.getByRole("button", { name: /Fill in example readings/ }));
+    fireEvent.click(screen.getByRole("button", { name: ASK.plant_selected_crop }));
+    expect(await screen.findByText("The farm cannot check Tomato in a greenhouse yet. Choose another crop.")).toBeTruthy();
+    expect(document.body.textContent).not.toMatch(/not enabled|declaration|'tomato'/);
+    fireEvent.change(screen.getByLabelText("Choose a crop"), { target: { value: "" } });
+    expect(screen.queryByText(/cannot check Tomato/)).toBeNull();
   });
 
   it("removes the answer when an input changes, and keeps the other inputs", async () => {

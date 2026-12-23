@@ -128,16 +128,18 @@ export function ScopeSelector() {
   // list is read, never assumed: an account that may not read them simply sees its memberships.
   // It is read again when the reader moves between pages, because setup can add a place.
   const [places, setPlaces] = useState<FarmRecordView[]>([]);
+  const [read, setRead] = useState(false);
   const global = Boolean(session?.scope.global);
   const actor = session?.actor.id ?? null;
 
   useEffect(() => {
-    if (!actor) { setPlaces([]); return; }
+    if (!actor) { setPlaces([]); setRead(false); return; }
     let cancelled = false;
     void (async () => {
       const result = await api.farms();
       if (cancelled) return;
       setPlaces(result.state === "ok" && Array.isArray(result.data.farms) ? result.data.farms : []);
+      setRead(true);
     })();
     return () => { cancelled = true; };
   }, [actor, route, scope?.farm, scope?.plot]);
@@ -147,6 +149,8 @@ export function ScopeSelector() {
       if (isPractice(farm)) return t("practice.name");
       const record = places.find((entry) => entry.farm === farm);
       const plotRecord = record?.plots?.find((entry) => entry.plot === plot);
+      // Codes are shown only when the farm has no name for the place, not while names are on their way.
+      if (!read && !record) return t("common.loading");
       const farmLabel = record?.label || farm;
       return plot ? `${plotRecord?.label || plot} · ${farmLabel}` : farmLabel;
     };
@@ -171,7 +175,7 @@ export function ScopeSelector() {
       seen.set(`${scope.farm}::${scope.plot ?? ""}`, named(scope.farm, scope.plot));
     }
     return [...seen.entries()];
-  }, [memberships, places, global, scope, t]);
+  }, [memberships, places, read, global, scope, t]);
 
   if (options.length === 0) {
     return <Pill tone="warn">{t("state.unavailable.noFarm.title")}</Pill>;
