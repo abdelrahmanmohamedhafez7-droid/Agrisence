@@ -17,7 +17,7 @@ import { createBff } from "../bff.mjs";
 const T = { start: "2026-12-23T09:41:50.318954+00:00", stop: "2026-12-23T09:42:07.401008+00:00", confirm: "2026-12-23T09:42:17.962570+00:00" };
 const EVENTS = [["create", "created"], ["acknowledge", "applied"], ["start", "applied"], ["stop", "applied"], ["confirm", "confirmed"]]
   .map(([event_type, outcome]) => ({ event_type, outcome, timestamp_utc: T[event_type] ?? "2026-12-23T09:41:49+00:00" }));
-let upstreamServer; let appServer; let origin; let cookie; let calls = []; let op; let events; let detailStatus; let predicted; let configStatus;
+let upstreamServer; let appServer; let origin; let cookie; let calls = []; let op; let events; let detailStatus; let predicted; let barred = false; let configStatus;
 const listen = async (server) => { await new Promise((done) => server.listen(0, "127.0.0.1", done)); return `http://127.0.0.1:${server.address().port}`; };
 
 before(async () => {
@@ -32,6 +32,7 @@ before(async () => {
     if (req.url === "/api/v1/g01/sessions") return json(200, { session_token: `token-${JSON.parse(body).username}-aaaaaaaaaaaaaaaaaaaa`, token_type: "bearer" });
     const who = /^token-(\w+)-/.exec(bearer)?.[1];
     if (!who) return json(401, { detail: "no" });
+    if (barred) return json(403, { detail: "no active membership for this session" });
     if (req.url === "/api/v1/g01/me") return json(200, { user_id: `usr-${who}`, session_id: "s", roles: ["OWNER"], memberships: [{ farm: "farm-a", plot: "plot-1", role: "OWNER" }] });
     if (req.url.startsWith("/api/v1/pump-simulation/accounting")) return json(200, { accounting: { today: "2026-12-23", delivered_today_ml: 29.8 } });
     if (req.url.startsWith("/api/v1/pump-simulation/operations?")) return json(200, { operations: [op], simulated: true });
@@ -62,7 +63,7 @@ const step = (eventType) => fetch(`${origin}/api/bff/irrigation/simulation/trans
   body: JSON.stringify({ farm: "farm-a", plot: "plot-1", operationId: "sim-1", eventType, deliveredMl: 29.8, tankLevelPct: 80 }) });
 
 beforeEach(async () => {
-  detailStatus = 200; predicted = true; configStatus = 200; events = EVENTS;
+  barred = false; detailStatus = 200; predicted = true; configStatus = 200; events = EVENTS;
   op = { operation_id: "sim-1", status: "confirmed", version: 5, nominal_flow_ml_per_min: 105, reserved_dose_ml: 35, simulated_started_at: T.start, updated_at: T.confirm, delivered_ml: 29.8 };
   cookie = await signIn("first");
   calls = [];
@@ -123,5 +124,20 @@ describe("how far ahead a climate prediction looks", () => {
     const { prediction } = await ask();
     assert.equal(prediction.horizonMinutes, null);
     assert.equal(prediction.predictedTairC, 26);
+  });
+});
+
+describe("an account with no place left", () => {
+  const session = (method = "GET") => fetch(`${origin}/api/bff/session`, { method, headers: { cookie, "x-notebook-request": "1", Origin: origin } });
+  it("is told so, instead of being told that the farm cannot be reached", async () => {
+    barred = true;
+    assert.equal((await session()).status, 403);
+    assert.equal((await fetch(`${origin}/api/bff/session`, { method: "POST", headers: { "Content-Type": "application/json", "x-notebook-request": "1", Origin: origin }, body: JSON.stringify({ username: "first", password: "pw-live-reads-2026" }) })).status, 403);
+  });
+  it("can sign out: the notebook gives up the only copy of its key", async () => {
+    barred = true;
+    assert.equal((await session("DELETE")).status, 204);
+    barred = false;
+    assert.equal((await session()).status, 401);
   });
 });

@@ -896,6 +896,7 @@ export function createBff({
     }
     const token = String(login.json.session_token);
     const me = await upstream(upstreamOrigin, "/api/v1/g01/me", { token });
+    if (me.status === 403) return send(res, 403, { detail: "this account has no farm open to it" });
     if (me.status !== 200 || !me.json) {
       return send(res, 503, { detail: "the farm answered a token it cannot verify" });
     }
@@ -915,6 +916,8 @@ export function createBff({
     if (!session) return send(res, 401, { detail: "no session" });
     const me = await upstream(upstreamOrigin, "/api/v1/g01/me", { token: session.token });
     if (me.status === 401) return revokedAnswer(res, id);
+    // The key is good, but its last place was taken away. That is an answer, not an outage.
+    if (me.status === 403) return send(res, 403, { detail: "this account has no farm open to it" });
     if (me.status !== 200 || !me.json) return send(res, 503, { detail: "the farm is unavailable" });
     return send(res, 200, sessionView(session, me.json));
   }
@@ -940,6 +943,13 @@ export function createBff({
     if (result.status === 401) {
       // G01 already considers it gone: authoritative, and the same outcome.
       logger("session.already_revoked", {});
+      return send(res, 204, undefined, { "Set-Cookie": cookieHeader("", 0) });
+    }
+    if (result.status === 403) {
+      // The farm hears nothing more from an account without a place, not even a sign-out. The only
+      // copy of the key is here, so giving it up ends its use; keeping it would trap the reader.
+      dropSession(id);
+      logger("session.closed_without_place", {});
       return send(res, 204, undefined, { "Set-Cookie": cookieHeader("", 0) });
     }
     if (result.status !== 200 && result.status !== 204) {

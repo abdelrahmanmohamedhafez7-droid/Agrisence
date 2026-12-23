@@ -31,7 +31,7 @@ const PAGES: Record<Route, () => JSX.Element> = {
 
 export function App() {
   const { t } = useI18n();
-  const { status, failure } = useSession();
+  const { status, failure, refresh, signOut } = useSession();
   const route = useRoute();
   const Page = PAGES[normalise(route)];
 
@@ -51,6 +51,19 @@ export function App() {
     return (
       <main className="main" id="main-content">
         <div className="main-inner"><StatePanel kind="loading" /></div>
+      </main>
+    );
+  }
+
+  if (status === "unreachable" && failure?.state === "denied") {
+    return (
+      <main className="main" id="main-content">
+        <div className="main-inner">
+          <StatePanel kind="denied" title={t("state.noPlace.title")} body={t("state.noPlace.body")} actions={<>
+            <button type="button" className="btn btn--primary" onClick={() => { void refresh(); }}>{t("state.noPlace.again")}</button>
+            <button type="button" className="btn" onClick={() => { void signOut(); }}>{t("common.signOut")}</button>
+          </>} />
+        </div>
       </main>
     );
   }

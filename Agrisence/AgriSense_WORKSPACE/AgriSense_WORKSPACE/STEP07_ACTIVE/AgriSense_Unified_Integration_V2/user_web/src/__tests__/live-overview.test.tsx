@@ -3,6 +3,7 @@ import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { PreferencesProvider } from "../state/Preferences";
 import { I18nProvider } from "../i18n/I18nProvider";
 import { SessionProvider, useSession } from "../state/Session";
+import { App } from "../App";
 import { OverviewPage } from "../pages/Overview";
 
 /**
@@ -304,5 +305,22 @@ describe("the picture says no more than the farm did", () => {
   it("uses no wiring words for how a position is known", async () => {
     await open();
     expect(body()).not.toMatch(/contract|feedback/i);
+  });
+});
+
+describe("an account whose last place was taken away", () => {
+  it("drops the farm data, says why, and leaves a way out", async () => {
+    render(<PreferencesProvider><I18nProvider><SessionProvider><App /></SessionProvider></I18nProvider></PreferencesProvider>);
+    await pass(600);
+    expect(body()).toContain("House 1");
+    special = () => ({ status: 403, body: { detail: "no active membership for this session" } });
+    await pass(70_000);
+    expect(body()).not.toMatch(/House 1|cannot reach/);
+    expect(body()).toMatch(/no farm open to it/);
+    expect(screen.getByRole("button", { name: "Sign out" })).toBeTruthy();
+    special = null;
+    await press("Check again");
+    await pass(600);
+    expect(body()).toContain("House 1");
   });
 });
