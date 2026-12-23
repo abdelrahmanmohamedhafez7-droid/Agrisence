@@ -111,6 +111,10 @@ describe("a planting answer in full (UX-R4)", () => {
     assert.deepEqual(got.excluded, [{ crop: "garlic", name: "Garlic", reason: "unsupported_environment" }, { crop: "pepper", name: "Pepper", reason: "growing_medium_not_applicable" }]);
     assert.equal(got.ranked, 1);
   });
+  it("keeps a class worked out from sand, silt and clay apart from the grower's own word", async () => {
+    const got = await ask({ ...PLANT, soil_texture: { ...PLANT.soil_texture, classification: { value: "clay", basis: "particle_size" } } });
+    assert.equal(got.texture.label, "clay_loam"); assert.equal(got.texture.measured, "clay");
+  });
   it("carries the nutrient and texture results as results, without inventing an interpretation", async () => {
     const got = await ask(PLANT);
     assert.deepEqual(got.nutrition, { status: "assessment_unavailable_ineligible", supplied: ["nitrogen"], eligible: [], missing: ["phosphorus", "potassium"],
@@ -152,6 +156,14 @@ describe("a monitoring answer in full (UX-R4)", () => {
     assert.equal((await post({ watering: { ...watering, moisturePct: 140 } })).status, 422);
     assert.equal((await post({ watering, irrigation: {} })).status, 422);
     assert.deepEqual(calls, []);
+  });
+  it("names the readings the climate model was not trained on, which the farm sends by name", async () => {
+    const run = (range) => ask({ ...MONITOR, environment_monitoring: { status: "completed", prediction: { Predicted_Tair: 26, Predicted_Tair_CatBoost: 26.109,
+      temperature_forecast_method: "persistence_fallback", input_diagnostics: { has_distribution_shift_warning: false, out_of_training_range: range } } } });
+    assert.deepEqual((await run({ Rhair: { value: 5 } })).climate.prediction.outOfTrainingRange, ["Rhair"]);
+    assert.deepEqual((await run({})).climate.prediction.outOfTrainingRange, []);
+    assert.equal((await run(undefined)).climate.prediction.outOfTrainingRange, null);
+    assert.equal((await run({})).climate.prediction.catboostTairC, 26.109);
   });
   it("passes the outside temperature the farm read", async () => {
     assert.equal((await ask(MONITOR)).climate.outdoor.temperatureC, 24.5);

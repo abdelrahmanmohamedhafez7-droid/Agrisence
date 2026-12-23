@@ -173,6 +173,7 @@ function climateAnswer(body) {
   const strings = (value) => (Array.isArray(value)
     ? value.filter((entry) => typeof entry === "string").slice(0, 12) : []);
 
+  const outside = prediction?.input_diagnostics?.out_of_training_range;
   const predictionView = prediction === null ? null : {
     currentTairC: number(prediction.Current_Tair),
     currentRhairPct: number(prediction.Current_Rhair),
@@ -181,8 +182,9 @@ function climateAnswer(body) {
     catboostTairC: number(prediction.Predicted_Tair_CatBoost),
     method: text(prediction.temperature_forecast_method),
     distributionShift: prediction.input_diagnostics?.has_distribution_shift_warning ?? null,
-    outOfTrainingRange: Array.isArray(prediction.input_diagnostics?.out_of_training_range)
-      ? prediction.input_diagnostics.out_of_training_range.slice(0, 12) : null
+    // The farm sends an object of the readings outside the range, by name; empty means none were.
+    outOfTrainingRange: outside && typeof outside === "object"
+      ? (Array.isArray(outside) ? outside : Object.keys(outside)).slice(0, 12) : null
   };
 
   const cycleStatus = text(monitoring?.status);
