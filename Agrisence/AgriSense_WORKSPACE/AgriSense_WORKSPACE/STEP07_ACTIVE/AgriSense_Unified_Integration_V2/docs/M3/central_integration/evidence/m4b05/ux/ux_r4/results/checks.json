@@ -1,0 +1,52 @@
+{
+ "tested_commit": "6059f5ef703b757be5c35a185077ca4add6ef353",
+ "tested_tree": "8eba16057032823f3ee21b43fadacc867ea328b8",
+ "entry": "534f8e8a2847ae60b26bd9565b979cfafda6497f",
+ "typecheck": "npx tsc --noEmit -p . : no errors",
+ "build": "npx vite build : ok",
+ "bridge_tests": {
+  "command": "node --test server/__tests__/*.mjs",
+  "pass": 179,
+  "fail": 0,
+  "skipped": 0
+ },
+ "page_tests": {
+  "command": "npx vitest run",
+  "files": 24,
+  "pass": 267,
+  "fail": 0
+ },
+ "browser": {
+  "command": "node acceptance.mjs results",
+  "passed": 107,
+  "total": 107,
+  "by_evidence": {
+   "real": 102,
+   "doubled": 1,
+   "failure": 4
+  },
+  "groups": {
+   "journeys": 65,
+   "climate": 9,
+   "edges": 13,
+   "timing": 6,
+   "screens": 6,
+   "handoffs": 8
+  },
+  "note": "The climate group ran 25 minutes after the others on the same commit: the farm refused its readings the first time because they were older than ones it already held (422)."
+ },
+ "ux_r3_browser_checks_rerun": {
+  "command": "node ../ux_r3/acceptance.mjs /tmp/out calls,facts,people,failures,refresh",
+  "passed": 34,
+  "total": 34
+ },
+ "rule4_text_risks": {
+  "command": "python tools/rule4_text_risks.py 6758e1230d09191719a4a69ff8b8d4a4118f0e87",
+  "cases": 237
+ },
+ "not_rerun": [
+  "full Python campaign (no Python file changed)",
+  "the six r25 nodes (nothing they read changed; see ../ux_r3/results/integrity.json)",
+  "UX-R3 history, picture, matrix, timing and revoked groups (their code did not change)"
+ ]
+}

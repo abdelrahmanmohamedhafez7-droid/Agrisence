@@ -1,0 +1,1151 @@
+{
+ "groups": {
+  "journeys": [
+   {
+    "from": "real",
+    "name": "greenhouse:plant_selected_crop: the review lists the question, and nothing was sent before it",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "greenhouse:plant_selected_crop: the farm got this environment, question and place",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "greenhouse:plant_selected_crop: crop is sent",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "greenhouse:plant_selected_crop: answered once, 200, for the question asked",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "greenhouse:plant_selected_crop: every command flag is false",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "greenhouse:plant_selected_crop: answer has no internal words, no sideways scroll, no more than one canvas",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "greenhouse:plant_selected_crop: the report names the place, keeps the question and says when it was asked",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "greenhouse:plant_selected_crop: back from the report keeps the place",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "J4: every soil number is in the table with the farm's range, and in the report",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "J4: the score is said not to be a yield or a permission",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "greenhouse:recommend_crop: the review lists the question, and nothing was sent before it",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "greenhouse:recommend_crop: the farm got this environment, question and place",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "greenhouse:recommend_crop: crop is not sent",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "greenhouse:recommend_crop: answered once, 200, for the question asked",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "greenhouse:recommend_crop: every command flag is false",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "greenhouse:recommend_crop: answer has no internal words, no sideways scroll, no more than one canvas",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "greenhouse:recommend_crop: the report names the place, keeps the question and says when it was asked",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "greenhouse:recommend_crop: back from the report keeps the place",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "J5: no crop goes with it although one is growing and one was just checked",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "J5: crops left out are named with a reason",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "J5: every other crop compared is listed, and equal scores are said to have no order",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "greenhouse:monitor_existing_crop: the review lists the question, and nothing was sent before it",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "greenhouse:monitor_existing_crop: the farm got this environment, question and place",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "greenhouse:monitor_existing_crop: crop is sent",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "greenhouse:monitor_existing_crop: answered once, 200, for the question asked",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "greenhouse:monitor_existing_crop: every command flag is false",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "greenhouse:monitor_existing_crop: answer has no internal words, no sideways scroll, no more than one canvas",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "greenhouse:monitor_existing_crop: the report names the place, keeps the question and says when it was asked",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "greenhouse:monitor_existing_crop: back from the report keeps the place",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "J6: watering is judged without the climate model or a photo",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "J6: 29.96% is shown as 29.96%, not as the 30% limit, in the answer and the report",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "J6: the answer and the report both say nothing was watered",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "J6: disease is left to the camera page, with no result claimed",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "open_field:plant_selected_crop: the review lists the question, and nothing was sent before it",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "open_field:plant_selected_crop: the farm got this environment, question and place",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "open_field:plant_selected_crop: crop is sent",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "open_field:plant_selected_crop: answered once, 200, for the question asked",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "open_field:plant_selected_crop: every command flag is false",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "open_field:plant_selected_crop: answer has no internal words, no sideways scroll, no more than one canvas",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "open_field:plant_selected_crop: the report names the place, keeps the question and says when it was asked",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "open_field:plant_selected_crop: back from the report keeps the place",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "J1: the outside temperature is sent as outside weather, not as inside air",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "open_field:recommend_crop: the review lists the question, and nothing was sent before it",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "open_field:recommend_crop: the farm got this environment, question and place",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "open_field:recommend_crop: crop is not sent",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "open_field:recommend_crop: answered once, 200, for the question asked",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "open_field:recommend_crop: every command flag is false",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "open_field:recommend_crop: answer has no internal words, no sideways scroll, no more than one canvas",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "open_field:recommend_crop: the report names the place, keeps the question and says when it was asked",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "open_field:recommend_crop: back from the report keeps the place",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "J2: no crop goes with it although one is growing and one was just checked",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "J2: the nutrient number is noted but not scored, with no amount to add; soil type is shown",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "open_field:monitor_existing_crop: the review lists the question, and nothing was sent before it",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "open_field:monitor_existing_crop: the farm got this environment, question and place",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "open_field:monitor_existing_crop: crop is sent",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "open_field:monitor_existing_crop: answered once, 200, for the question asked",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "open_field:monitor_existing_crop: every command flag is false",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "open_field:monitor_existing_crop: answer has no internal words, no sideways scroll, no more than one canvas",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "open_field:monitor_existing_crop: the report names the place, keeps the question and says when it was asked",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "open_field:monitor_existing_crop: back from the report keeps the place",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "J3: works in an open field with no greenhouse words",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "the report of the open field has its three questions and none of House 1's",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "after all six: watering, windows, seasons and alerts are exactly as before",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "after all six: the only requests that were not reads are the six questions",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "no page error",
+    "pass": true
+   }
+  ],
+  "climate": [
+   {
+    "from": "real",
+    "name": "climate is off until the reader ticks it",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "J6 climate, three readings: says 3 of 6 and predicts nothing",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "climate is off until the reader ticks it",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "J6 climate, six readings: a real prediction for this plot",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "observation, forecast, raw model output and method are shown apart",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "a missing window decision is said, both window positions are named, nothing is executed",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "no internal words in the climate answer",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "the report shows the same forecast and method",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "only the two questions were sent",
+    "pass": true
+   }
+  ],
+  "edges": [
+   {
+    "from": "real",
+    "name": "garlic recorded in a greenhouse: says the farm cannot check it, offers setup, asks nothing",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "a long Arabic place name fits",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "no season: says so and never starts one",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "no reading at all: explained at the field, nothing sent",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "a number that could mean two things is asked about",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "zero is kept and named; the rest is listed as left out",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "Arabic digits arrive as 6.5 and a missing number is absent, not zero",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "without methods the farm's partial answer is shown as partial, and says what to add",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "a crop the farm cannot check is not in the list",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "example values are named at the field, the review, the answer and the report",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "air taken from the farm's record keeps its time and that it is demonstration data",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "a serious pH says so, with the farm's own unrounded score",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "no page error",
+    "pass": true
+   }
+  ],
+  "timing": [
+   {
+    "from": "failure",
+    "name": "a double press sends one question",
+    "pass": true
+   },
+   {
+    "from": "failure",
+    "name": "House 1, Open block, House 1: the late answer is not shown and not kept",
+    "pass": true
+   },
+   {
+    "from": "failure",
+    "name": "signing out while the farm works: no answer appears or is kept",
+    "pass": true
+   },
+   {
+    "from": "failure",
+    "name": "farm unreachable: said plainly, inputs stay, nothing invented",
+    "pass": true
+   },
+   {
+    "from": "doubled",
+    "name": "a season changed meanwhile: nothing is asked and the new crop is named",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "another account in the same tab does not see the kept answer",
+    "pass": true
+   }
+  ],
+  "screens": [
+   {
+    "from": "real",
+    "name": "ar light 360 px, reduced motion: three questions and the report, every step fits and reads in plain words",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "reduced motion: nothing keeps moving",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "en dark 1366 px: three questions and the report, every step fits and reads in plain words",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "ar dark 1366 px: three questions and the report, every step fits and reads in plain words",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "en light 390 px: three questions and the report, every step fits and reads in plain words",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "keyboard only: from the picker to an answer, starting each step at its heading",
+    "pass": true
+   }
+  ],
+  "handoffs": [
+   {
+    "from": "real",
+    "name": "a question can be opened before the 3D scene has finished",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "from the dashboard, the guide opens for the same place",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "one 3D canvas on the first step, none on the others",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "no canvas while answering",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "the irrigation page opens for the same place and starts nothing",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "the camera page opens for the same place, and no old photo result is attached",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "tomato, with no disease model on this machine: the page says so and names no disease",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "garlic, a crop with no leaf model: no result and no other crop's model used",
+    "pass": true
+   }
+  ]
+ },
+ "journeys": {
+  "J4": {
+   "sent": {
+    "fields": [
+     "environment",
+     "scenario",
+     "crop",
+     "farm",
+     "plot",
+     "stage",
+     "soil",
+     "measurement_methods",
+     "month",
+     "greenhouse_capability",
+     "greenhouse_observations"
+    ],
+    "crop": "tomato",
+    "stage": "vegetative",
+    "measurements": {
+     "ph": 6.5,
+     "ec": 1500,
+     "soil_moisture": 30,
+     "soil_temperature": 22
+    },
+    "methods": {
+     "ph": "soil_water_1:2",
+     "ec": "saturated_paste",
+     "soil_moisture": "capacitance_calibrated",
+     "soil_temperature": "thermistor"
+    },
+    "observations": {
+     "air_temperature": 24,
+     "air_humidity": 70,
+     "stage": "vegetative",
+     "period": "day"
+    },
+    "weather": null,
+    "month": 4
+   },
+   "status": 200,
+   "decision": "partial_assessment",
+   "shown": "Only part of the check for Tomato was possible, so this is not certain",
+   "crops": [
+    [
+     "tomato",
+     85.3,
+     "partial_assessment"
+    ]
+   ],
+   "ranked": 1,
+   "excluded": 0,
+   "rules": [
+    [
+     "rule1_soil_analysis",
+     "partial_assessment"
+    ],
+    [
+     "rule2_crop_suitability",
+     "partial_assessment"
+    ],
+    [
+     "rule3_ventilation",
+     "not_applicable"
+    ]
+   ],
+   "skipped": [
+    "rule3_control",
+    "rule4_irrigation",
+    "disease_model",
+    "rule5_disease"
+   ],
+   "blocked": []
+  },
+  "J5": {
+   "sent": {
+    "fields": [
+     "environment",
+     "scenario",
+     "farm",
+     "plot",
+     "stage",
+     "soil",
+     "measurement_methods",
+     "greenhouse_capability",
+     "greenhouse_observations"
+    ],
+    "crop": null,
+    "stage": "vegetative",
+    "measurements": {
+     "ph": 6.5,
+     "ec": 1500,
+     "soil_moisture": 30,
+     "soil_temperature": 22
+    },
+    "methods": {
+     "ph": "soil_water_1:2",
+     "ec": "saturated_paste",
+     "soil_moisture": "capacitance_calibrated",
+     "soil_temperature": "thermistor"
+    },
+    "observations": {
+     "air_temperature": 24,
+     "air_humidity": 70,
+     "stage": "vegetative",
+     "period": "day"
+    },
+    "weather": null,
+    "month": null
+   },
+   "status": 200,
+   "decision": "partial_assessment",
+   "shown": "Here is a first look, from part of the checks",
+   "crops": [
+    [
+     "cucumber",
+     85.3,
+     "partial_assessment"
+    ]
+   ],
+   "ranked": 9,
+   "excluded": 11,
+   "rules": [
+    [
+     "rule1_soil_analysis",
+     "partial_assessment"
+    ],
+    [
+     "rule2_crop_suitability",
+     "partial_assessment"
+    ],
+    [
+     "rule3_ventilation",
+     "not_applicable"
+    ]
+   ],
+   "skipped": [
+    "rule3_control",
+    "rule4_irrigation",
+    "disease_model",
+    "rule5_disease"
+   ],
+   "blocked": [],
+   "others": [
+    [
+     "tomato",
+     85.3
+    ],
+    [
+     "melon",
+     81
+    ],
+    [
+     "onion",
+     81
+    ],
+    [
+     "pepper",
+     81
+    ],
+    [
+     "strawberry",
+     81
+    ],
+    [
+     "watermelon",
+     81
+    ],
+    [
+     "eggplant",
+     79.8
+    ],
+    [
+     "lettuce",
+     68.2
+    ]
+   ]
+  },
+  "J6": {
+   "sent": {
+    "fields": [
+     "environment",
+     "scenario",
+     "crop",
+     "farm",
+     "plot",
+     "stage",
+     "greenhouse_capability",
+     "watering"
+    ],
+    "crop": "tomato",
+    "stage": "vegetative",
+    "measurements": null,
+    "methods": null,
+    "observations": null,
+    "weather": null,
+    "month": null
+   },
+   "status": 200,
+   "decision": "monitoring_partial_without_image",
+   "shown": "A leaf photo is needed to finish this check",
+   "crops": [],
+   "ranked": null,
+   "excluded": 0,
+   "rules": [
+    [
+     "rule4_irrigation",
+     "irrigate_recommended"
+    ],
+    [
+     "rule3_ventilation",
+     "not_requested"
+    ]
+   ],
+   "skipped": [
+    "rule1_missing_soil_data",
+    "climate_model",
+    "rule3",
+    "disease_model_no_image",
+    "rule5_no_prediction"
+   ],
+   "blocked": [
+    [
+     "disease_model",
+     "awaiting_leaf_image"
+    ],
+    [
+     "soil_sensor",
+     "awaiting_7in1_soil_sensor_data"
+    ],
+    [
+     "climate_model",
+     "climate_cycle_not_requested"
+    ]
+   ],
+   "irrigation": {
+    "decision": "irrigate_recommended",
+    "reasons": [
+     "Moisture 29.96% VWC is below start threshold 30.0%. Recommended dose is 150.0 ml (estimated 85.7 s), subject to independent controller safety checks.",
+     "Software-only simulation: provisional thresholds; decision is advisory and must never be treated as production or physical actuation."
+    ]
+   }
+  },
+  "J1": {
+   "sent": {
+    "fields": [
+     "environment",
+     "scenario",
+     "crop",
+     "farm",
+     "plot",
+     "soil",
+     "measurement_methods",
+     "month",
+     "weather"
+    ],
+    "crop": "tomato",
+    "stage": null,
+    "measurements": {
+     "ph": 6.5,
+     "ec": 1500,
+     "soil_moisture": 30,
+     "soil_temperature": 22
+    },
+    "methods": {
+     "ph": "soil_water_1:2",
+     "ec": "saturated_paste",
+     "soil_moisture": "capacitance_calibrated",
+     "soil_temperature": "thermistor"
+    },
+    "observations": null,
+    "weather": 24,
+    "month": 4
+   },
+   "status": 200,
+   "decision": "evaluated",
+   "shown": "Tomato suits the readings you gave",
+   "crops": [
+    [
+     "tomato",
+     100,
+     "suitable_per_available"
+    ]
+   ],
+   "ranked": 1,
+   "excluded": 0,
+   "rules": [
+    [
+     "rule1_soil_analysis",
+     "partial_assessment"
+    ],
+    [
+     "rule2_crop_suitability",
+     "evaluated"
+    ],
+    [
+     "rule3_ventilation",
+     "not_applicable"
+    ]
+   ],
+   "skipped": [
+    "rule3_control",
+    "rule4_irrigation",
+    "disease_model",
+    "rule5_disease"
+   ],
+   "blocked": []
+  },
+  "J2": {
+   "sent": {
+    "fields": [
+     "environment",
+     "scenario",
+     "farm",
+     "plot",
+     "soil",
+     "soil_type",
+     "measurement_methods",
+     "weather"
+    ],
+    "crop": null,
+    "stage": null,
+    "measurements": {
+     "ph": 6.5,
+     "ec": 1500,
+     "soil_moisture": 30,
+     "soil_temperature": 22,
+     "nitrogen": 20
+    },
+    "methods": {
+     "ph": "soil_water_1:2",
+     "ec": "saturated_paste",
+     "soil_moisture": "capacitance_calibrated",
+     "soil_temperature": "thermistor"
+    },
+    "observations": null,
+    "weather": 24,
+    "month": null
+   },
+   "status": 200,
+   "decision": "evaluated",
+   "shown": "These crops suit the readings you gave",
+   "crops": [
+    [
+     "cucumber",
+     100,
+     "suitable_per_available"
+    ],
+    [
+     "garlic",
+     100,
+     "suitable_per_available"
+    ],
+    [
+     "grapes",
+     100,
+     "suitable_per_available"
+    ],
+    [
+     "guava",
+     100,
+     "suitable_per_available"
+    ],
+    [
+     "mango",
+     100,
+     "suitable_per_available"
+    ]
+   ],
+   "ranked": 18,
+   "excluded": 2,
+   "rules": [
+    [
+     "rule1_soil_analysis",
+     "partial_assessment"
+    ],
+    [
+     "rule2_crop_suitability",
+     "evaluated"
+    ],
+    [
+     "rule3_ventilation",
+     "not_applicable"
+    ]
+   ],
+   "skipped": [
+    "rule3_control",
+    "rule4_irrigation",
+    "disease_model",
+    "rule5_disease"
+   ],
+   "blocked": [],
+   "nutrition": {
+    "status": "assessment_unavailable_ineligible",
+    "supplied": [
+     "nitrogen"
+    ],
+    "eligible": [],
+    "missing": [
+     "phosphorus",
+     "potassium"
+    ],
+    "ineligible": [
+     {
+      "nutrient": "nitrogen",
+      "reason": "device_reported_unverified"
+     }
+    ],
+    "note": "No nutrient reading passes the documented eligibility gate, so no bounded interpretation is possible."
+   },
+   "texture": {
+    "status": "recognized",
+    "label": "clay",
+    "measured": null,
+    "applies": "unspecified",
+    "drainage": null,
+    "waterRetention": null
+   }
+  },
+  "J3": {
+   "sent": {
+    "fields": [
+     "environment",
+     "scenario",
+     "crop",
+     "farm",
+     "plot",
+     "stage",
+     "watering"
+    ],
+    "crop": "tomato",
+    "stage": "fruiting",
+    "measurements": null,
+    "methods": null,
+    "observations": null,
+    "weather": null,
+    "month": null
+   },
+   "status": 200,
+   "decision": "monitoring_partial_without_image",
+   "shown": "A leaf photo is needed to finish this check",
+   "crops": [],
+   "ranked": null,
+   "excluded": 0,
+   "rules": [
+    [
+     "rule4_irrigation",
+     "target_reached"
+    ],
+    [
+     "rule3_ventilation",
+     "not_applicable"
+    ]
+   ],
+   "skipped": [
+    "rule1_missing_soil_data",
+    "greenhouse_climate_model",
+    "rule3_greenhouse",
+    "disease_model_no_image",
+    "rule5_no_prediction"
+   ],
+   "blocked": [
+    [
+     "disease_model",
+     "awaiting_leaf_image"
+    ],
+    [
+     "soil_sensor",
+     "awaiting_7in1_soil_sensor_data"
+    ]
+   ],
+   "irrigation": {
+    "decision": "target_reached",
+    "reasons": [
+     "Moisture is 45.0% VWC, at or above the target 40.0%; no irrigation is needed.",
+     "Software-only simulation: provisional thresholds; decision is advisory and must never be treated as production or physical actuation."
+    ]
+   }
+  },
+  "J6_climate": {
+   "sent": {
+    "fields": [
+     "environment",
+     "scenario",
+     "crop",
+     "farm",
+     "plot",
+     "stage",
+     "greenhouse_capability",
+     "run_climate_cycle"
+    ],
+    "crop": "tomato",
+    "stage": "vegetative",
+    "measurements": null,
+    "methods": null,
+    "observations": null,
+    "weather": null,
+    "month": null
+   },
+   "status": 200,
+   "decision": "monitoring_partial_without_image",
+   "shown": "see climate",
+   "crops": [],
+   "ranked": null,
+   "excluded": 0,
+   "rules": [
+    [
+     "rule4_irrigation",
+     "not_requested"
+    ],
+    [
+     "rule3_ventilation",
+     "insufficient_data"
+    ]
+   ],
+   "skipped": [
+    "rule1_missing_soil_data",
+    "rule4_irrigation_not_requested",
+    "disease_model_no_image",
+    "rule5_no_prediction"
+   ],
+   "blocked": [
+    [
+     "disease_model",
+     "awaiting_leaf_image"
+    ],
+    [
+     "soil_sensor",
+     "awaiting_7in1_soil_sensor_data"
+    ]
+   ],
+   "climate": {
+    "status": "completed",
+    "prediction": {
+     "currentTairC": 26,
+     "currentRhairPct": 66.5,
+     "predictedTairC": 26,
+     "predictedRhairPct": 66.87596426010131,
+     "catboostTairC": 26.108557073674937,
+     "method": "persistence_fallback",
+     "distributionShift": false,
+     "outOfTrainingRange": [],
+     "horizonMinutes": 10
+    },
+    "rule3": "insufficient_data",
+    "ventilation": {
+     "status": "blocked",
+     "rule3Status": "insufficient_data",
+     "reason": "Simulation advisory only; no movement operation or hardware command is issued.",
+     "mode": "recommendation_only",
+     "executed": false,
+     "simulated": true,
+     "physicalVentCommand": false,
+     "actuationEnabled": false,
+     "advisory": null,
+     "windows": [
+      "a",
+      "b"
+     ],
+     "positions": {
+      "a": "closed",
+      "b": "closed"
+     }
+    },
+    "outdoor": "missing"
+   }
+  }
+ },
+ "partial": {
+  "decision": "insufficient_data",
+  "shown": "The farm needs more before it can suggest a crop"
+ },
+ "disease": {
+  "tomato": {
+   "requests": [
+    "/analysis/direct"
+   ],
+   "said": [
+    "This part of the service is not available",
+    "The service answered that it cannot serve this screen. It is not an empty result and nothing has been guessed in its place.",
+    "The model could not run here: No module named 'torch'"
+   ]
+  },
+  "garlic": {
+   "requests": [
+    "/analysis/direct"
+   ],
+   "said": [
+    "The service refused this declaration. Nothing was recorded; the refusal is shown as it was given.",
+    "CROP_MODEL_UNSUPPORTED: the model registry pins no model for 'garlic'; this capture is refused rather than scored by a model for another crop",
+    "The farm refused this: CROP_MODEL_UNSUPPORTED: the model registry pins no model for 'garlic'; this capture is refused rather than scored by a model for another crop"
+   ]
+  }
+ },
+ "total": 107,
+ "passed": 107,
+ "by": {
+  "real": 102,
+  "doubled": 1,
+  "failure": 4
+ }
+}

@@ -1,0 +1,18 @@
+{
+ "entry": "6758e1230d09191719a4a69ff8b8d4a4118f0e87",
+ "cases": 237,
+ "non_text_output_identical": 237,
+ "sentences_with_moisture_checked": 165,
+ "sentences_on_the_wrong_side_now": 0,
+ "sentences_on_the_wrong_side_at_entry": 45,
+ "raised_by_both_alike": [],
+ "longest_moisture_text": "29.999999999999996",
+ "decisions": {
+  "no_action": 21,
+  "irrigate_recommended": 82,
+  "target_reached": 60,
+  "stop_target_reached": 42,
+  "flow_fault": 5,
+  "blocked_sensor": 27
+ }
+}

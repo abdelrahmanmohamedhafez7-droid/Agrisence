@@ -1,0 +1,43 @@
+# Failing controls, before their fix (UX-R4)
+
+## Bridge
+    not ok 1 - answers from the farm's profiles, and says unknown where one could not be read
+    not ok 1 - keeps every limiting factor, and the sentence that caps the score
+    not ok 1 - reports the soil rule that ran, with what it rejected
+    not ok 2 - carries each check with its value, range and the reason it could not be made
+    not ok 2 - does not turn the farm's empty score into nought out of 100, and keeps a real nought
+    not ok 2 - passes the outside temperature the farm read
+    not ok 3 - names the crops the farm left out and its own reason for each
+    not ok 4 - carries the nutrient and texture results as results, without inventing an interpretation
+
+Later in the stage, found by the browser pass:
+not ok - carries the other crops the farm compared, so one name is not taken for the only match
+not ok - does not say an open field was asked for a climate prediction
+
+## Page
+      Tests  23 failed (23)
+     × asks about a comma that could mean two numbers, and never picks one
+     × asks about watering only while a crop is growing
+     × asks nothing when the recorded crop changed after the page was opened
+     × does not ask what kind of place it is when the record says so, and changes place by name
+     × does not call an unread season an empty one
+     × does not carry a stage or a crop from one kind of question into another
+     × does not send a grower to a leaf check the farm does not have
+     × drops a growth stage the chosen crop has no range for
+     × explains an unsupported crop instead of asking about another
+     × fills only what is empty, and stops calling a value an example once it is replaced
+     × keeps each place's own answers, newest first, with the question, source and time
+     × keeps the time and unit of an air value that came from the sensor
+     × lets the reader name the crop when several are in season, and picks none itself
+     × needs no greenhouse description and no typed air: the farm answers without them
+     × offers only crops the farm can check here, and names the others
+     × prints the farm's number as the farm gave it, so a limit is never crossed by rounding
+     × says in plain words that no crop is recorded, and starts nothing
+     × says who the soil numbers came from, so the farm does not call them a sensor's
+     × sends an optional watering question, shows the answer, and starts nothing
+     × sends one question however often the button is pressed, and drops an answer to an older one
+     × shows each check with the reader's number, its range and why one was not made
+     × shows everything that will be sent before it is sent, and lets each part be changed
+     × uses the last sensor reading exactly, with its time, age and origin
+⎯⎯⎯⎯⎯⎯ Failed Tests 23 ⎯⎯⎯⎯⎯⎯⎯
+× lists the other crops compared and says that equal scores have no order (later in the stage)
