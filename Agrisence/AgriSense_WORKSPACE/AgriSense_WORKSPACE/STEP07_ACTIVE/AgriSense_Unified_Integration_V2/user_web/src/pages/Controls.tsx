@@ -163,9 +163,14 @@ function StageSelect({ id, stages, value, onChange }: {
           {(stages ?? []).map((stage) => <option key={stage} value={stage}>{t(`journeys.stage.${stage}` as MessageKey)}</option>)}
         </select>
       </Field>
-      {stages?.length === 0 ? <p className="hint" role="status">{t("control.stages.none")}</p> : null}
     </>
   );
+}
+
+/** Advice needs a growth stage. Where the farm lists none for this crop, no form is shown that could never be sent. */
+function NoStages() {
+  const { t } = useI18n();
+  return <StatePanel kind="custom" tone="unavailable" title={t("control.stages.none.title")} body={t("control.stages.none")} />;
 }
 
 function useCropProfile(here: { crop: string; environment: "open_field" | "greenhouse" }) {
@@ -180,7 +185,9 @@ function useCropProfile(here: { crop: string; environment: "open_field" | "green
     });
     return () => { gone = true; };
   }, [crop, environment]);
-  return { profile, failure };
+  // "Not covered" is the farm's answer about this crop, not a fault to try again.
+  const uncovered = failure?.state === "notFound";
+  return { profile, failure: uncovered ? null : failure, stages: uncovered ? [] : profile?.stages ?? null };
 }
 
 /** An absent record value is a dash, never a zero. */
@@ -208,7 +215,7 @@ function Irrigation({ here, readOnly, touch }: Shared) {
   const water = useWater();
   const alive = useAlive();
   const place = useMemo<Plot>(() => ({ farm: here.farm, plot: here.plot }), [here.farm, here.plot]);
-  const { profile, failure: profileFailure } = useCropProfile(here);
+  const { profile, failure: profileFailure, stages } = useCropProfile(here);
   const [pairs, setPairs] = useState<SimulationProfileView[] | null>(null);
   const [form, setForm] = useState({ stage: "", medium: "", moisture: "", tank: "", doseMl: "150",
                                      maxDaily: "400", maxCycle: "300", maxRun: "300", flow: "105" });
@@ -337,6 +344,8 @@ function Irrigation({ here, readOnly, touch }: Shared) {
   const time = (value: string | number | null) => (value !== null && !Number.isNaN(new Date(value).getTime())
     ? new Intl.DateTimeFormat(INTL_LOCALE[locale], { dateStyle: "medium", timeStyle: "short", timeZone: here.zone }).format(new Date(value)) : "—");
   const verdict = shown ? answerOf(shown) : null;
+  // A watering that is already open still needs the tank level, so its form stays.
+  const noStages = !readOnly && stages?.length === 0 && !operation;
   const policy = shown?.rule4.policy ?? {};
   const reasons = shown?.rule4.reasons.filter((reason) => !reason.startsWith("Software-only simulation")) ?? [];
 
@@ -375,10 +384,11 @@ function Irrigation({ here, readOnly, touch }: Shared) {
         </section>
       ) : null}
 
-      <div className={readOnly ? undefined : "grid two"}>
-        {readOnly ? null : <Card>
+      {noStages ? <NoStages /> : null}
+      <div className={readOnly || noStages ? undefined : "grid two"}>
+        {readOnly || noStages ? null : <Card>
           <div className="card-head"><h2>{t("irrigation.inputs")}</h2></div>
-          <StageSelect id="irr-stage" stages={profile ? profile.stages : null} value={form.stage} onChange={(stage) => change({ stage })} />
+          <StageSelect id="irr-stage" stages={stages} value={form.stage} onChange={(stage) => change({ stage })} />
           <Field id="irr-medium" label={t("irrigation.medium")}>
             <select id="irr-medium" className="input" value={form.medium} onChange={(event) => change({ medium: event.target.value })}>
               <option value="">{t("control.choose")}</option>
@@ -467,7 +477,7 @@ export function VentilationPage() {
 
 function Ventilation({ here, readOnly, touch }: Shared) {
   const { t } = useI18n();
-  const { profile, failure } = useCropProfile(here);
+  const { failure, stages } = useCropProfile(here);
   const [windowId, setWindowId] = useState<WindowId>("a");
   // A movement left open on the second window is what the reader came back for.
   const picked = useRef(false);
@@ -490,7 +500,7 @@ function Ventilation({ here, readOnly, touch }: Shared) {
         ))}
       </div>
       {/* Each window has its own record, advice and movement. The typed air is the same air. */}
-      <RoofWindow key={windowId} here={here} readOnly={readOnly} touch={touch} windowId={windowId} stages={profile ? profile.stages : null}
+      <RoofWindow key={windowId} here={here} readOnly={readOnly} touch={touch} windowId={windowId} stages={stages}
                   form={form} change={(part) => setForm((now) => ({ ...now, ...part }))} />
     </>
   );
@@ -574,8 +584,10 @@ function RoofWindow({ here, readOnly, touch, windowId, stages, form, change }: {
 
   const state = status?.state ?? null;
   const settled = state?.reportedState === "open" || state?.reportedState === "closed";
-  const since = state?.initializationTimestamp && !Number.isNaN(Date.parse(state.initializationTimestamp))
-    ? new Intl.DateTimeFormat(INTL_LOCALE[locale], { dateStyle: "medium", timeStyle: "short", timeZone: here.zone }).format(new Date(state.initializationTimestamp)) : "—";
+  // The day of the position that is shown: a later movement replaces the first record.
+  const recorded = state?.lastConfirmedAtUtc ?? state?.initializationTimestamp;
+  const since = recorded && !Number.isNaN(Date.parse(recorded))
+    ? new Intl.DateTimeFormat(INTL_LOCALE[locale], { dateStyle: "medium", timeStyle: "short", timeZone: here.zone }).format(new Date(recorded)) : "—";
   const goal = decision?.desiredState ?? decision?.advisory?.to ?? null;
   const verdict: { key: MessageKey; tone: "good" | "act" | "stop" } | null = !decision ? null
     : decision.status === "blocked" ? { key: "ventilation.say.blocked", tone: "stop" }
@@ -585,6 +597,7 @@ function RoofWindow({ here, readOnly, touch, windowId, stages, form, change }: {
     ? `\u2066${formatNumber(pair[0]!)}–${formatNumber(pair[1]!)} ${unit}\u2069` : "—");
   const said = decision ? [...new Set([decision.blocked, decision.advisory?.reason ?? null, ...decision.reasons, ...decision.rule3.reasons]
     .filter((entry): entry is string => Boolean(entry)))] : [];
+  const noStages = !readOnly && stages?.length === 0 && !moving;
   const word = VENT_WORDS.find((entry) => entry === operation?.status);
 
   return (
@@ -639,6 +652,8 @@ function RoofWindow({ here, readOnly, touch, windowId, stages, form, change }: {
           <div className="guide-head">
             <h2 ref={answer} tabIndex={-1}>{t(verdict.key, { window: name })}</h2>
             {said.map((reason) => <p key={reason}><Says text={reason} /></p>)}
+            {decision.rule3.status === "insufficient_data" && decision.rule3.missing.some((entry) => entry === "light" || entry === "co2")
+              ? <p className="notice"><Icons.info size={18} /><span>{t("ventilation.partial")}</span></p> : null}
             <dl className="facts">
               <div><dt>{t("ventilation.range.t")}</dt><dd>{range(decision.rule3.targets.t, "°C")}</dd></div>
               <div><dt>{t("ventilation.range.rh")}</dt><dd>{range(decision.rule3.targets.rh, "%RH")}</dd></div>
@@ -653,8 +668,9 @@ function RoofWindow({ here, readOnly, touch, windowId, stages, form, change }: {
         </section>
       ) : null}
 
-      <div className={readOnly ? undefined : "grid two"}>
-        {readOnly ? null : <Card>
+      {noStages ? <NoStages /> : null}
+      <div className={readOnly || noStages ? undefined : "grid two"}>
+        {readOnly || noStages ? null : <Card>
           <div className="card-head"><h2>{t("ventilation.evidence")}</h2></div>
           <p className="card-sub">{t("ventilation.evidence.hint")}</p>
           <StageSelect id="vent-stage" stages={stages} value={form.stage} onChange={(stage) => change({ stage })} />
@@ -684,7 +700,7 @@ function RoofWindow({ here, readOnly, touch, windowId, stages, form, change }: {
             <>
               <dl className="facts">
                 <div><dt>{t("ventilation.position")}</dt><dd>{settled ? statusLabel(t, state?.reportedState) : t("status.window.uninitialized")}</dd></div>
-                <div><dt>{t("ventilation.trusted")}</dt><dd>{state?.positionTrusted === true ? t("ventilation.trusted.yes") : t("ventilation.trusted.no")}</dd></div>
+                <div><dt>{t("ventilation.trusted")}</dt><dd>{state?.positionTrusted === true && !moving && movement !== "unknown" ? t("ventilation.trusted.yes") : t("ventilation.trusted.no")}</dd></div>
                 <div><dt>{t("ventilation.feedback")}</dt><dd>{statusLabel(t, status.fault?.feedbackStatus)}</dd></div>
                 <div><dt>{t("ventilation.since")}</dt><dd>{since}</dd></div>
               </dl>

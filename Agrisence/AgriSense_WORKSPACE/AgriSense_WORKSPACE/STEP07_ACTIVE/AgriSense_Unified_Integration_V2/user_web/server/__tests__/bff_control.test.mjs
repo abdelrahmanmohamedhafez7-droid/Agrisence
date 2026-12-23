@@ -130,10 +130,10 @@ before(async () => {
     if (req.url.includes("/transitions") && req.method === "POST") {
       pumpSteps.push(JSON.parse(body || "{}"));
       const step = pumpSteps.at(-1);
+      // As the farm does it: the answer to a step carries no list of events.
       if (step.event_type === "confirm" && req.url.includes("/pump-simulation/")) {
         return json(res, 200, { status: "confirmed", simulated: true, physical_pump_command: false,
-          operation: { operation_id: "sim-1", status: "confirmed", version: 5, delivered_ml: step.evidence.delivered_ml,
-            events: [{ event_type: "confirm", event_id: step.event_id, payload: JSON.stringify({ evidence: step.evidence }) }] } });
+          operation: { operation_id: "sim-1", status: "confirmed", version: 5, delivered_ml: step.evidence.delivered_ml } });
       }
       return json(res, 200, { status: "transition_recorded", simulated: true,
         physical_pump_command: false, operation: { operation_id: "sim-1",

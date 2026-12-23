@@ -688,8 +688,11 @@ button.welcome-aside { align-self: flex-start; color: var(--accent-strong); }
 .track li[data-state="wait"] .track-dot { border-style: dashed; border-color: var(--accent); }
 @media (max-width: 600px) {
   .alert { padding: var(--space-4); }
-  .alert-counts { gap: var(--space-2); }
-  .alert-counts > div { padding: var(--space-3); }
+  .alert-counts { grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
+  .alert-counts > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; padding: var(--space-3) var(--space-4); }
+  .alert-counts dd { display: contents; }
+  .alert-counts strong { font-size: var(--text-xl); grid-column: 2; grid-row: 1; }
+  .alert-counts span { grid-column: 1 / -1; font-size: var(--text-sm); }
 }
 @media (max-width: 760px) {
   .control-scene { block-size: clamp(170px, 24vh, 260px); }

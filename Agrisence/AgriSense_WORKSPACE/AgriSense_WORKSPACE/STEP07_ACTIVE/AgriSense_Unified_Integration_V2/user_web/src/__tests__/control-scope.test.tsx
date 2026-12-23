@@ -319,3 +319,54 @@ describe("the amounts of a watering", () => {
     expect(steps[3]!.getAttribute("aria-current")).toBe("step");
   });
 });
+
+describe("a crop the farm lists no growth stages for", () => {
+  it("shows the water record and says why, instead of a form that can never be sent", async () => {
+    answers["/crop-profile"] = { ...CROP, stages: [] };
+    page(<IrrigationPage />);
+    await waitFor(() => expect(words()).toMatch(/no advice for this crop here/i));
+    expect(button("irrigation-advice")).toBeNull();
+    expect(words()).toContain("Recorded today");
+  });
+
+  it("still lets a watering that is open be finished", async () => {
+    answers["/crop-profile"] = { ...CROP, stages: [] };
+    answers["/irrigation/status"] = status(op({ status: "command_acknowledged" }));
+    page(<IrrigationPage />);
+    await waitFor(() => expect(button("pump-start")).not.toBeNull());
+    fireEvent.change(document.getElementById("irr-tank")!, { target: { value: "80" } });
+    expect(button("pump-start")!.disabled).toBe(false);
+  });
+
+  it("reads \"not covered\" as an answer about the crop, on both pages", async () => {
+    answers["/crop-profile"] = () => json({ detail: "the farm's profile does not cover this environment" }, 404);
+    for (const node of [<IrrigationPage key="i" />, <VentilationPage key="v" />]) {
+      page(node);
+      await waitFor(() => expect(words()).toMatch(/no advice for this crop here/i));
+      expect(button("irrigation-advice")).toBeNull();
+      expect(button("vent-evaluate")).toBeNull();
+      cleanup();
+    }
+  });
+});
+
+describe("the window's own card", () => {
+  const moved = (active: unknown) => { const base = vent("a", active); return { ...base, state: { ...base.state, state: "open", reportedState: "open",
+    initializationTimestamp: "2026-10-01T09:00:00Z", lastConfirmedAtUtc: "2026-12-17T09:00:00Z" } }; };
+
+  it("dates the position it shows, not the first one ever recorded", async () => {
+    answers["/ventilation/status"] = moved(null);
+    page(<VentilationPage />);
+    await waitFor(() => expect(words()).toMatch(/17 Dec 2026/));
+    expect(words()).not.toMatch(/0?1 Oct 2026/);
+  });
+
+  it("does not call a position reliable while the window moves", async () => {
+    answers["/ventilation/status"] = moved({ operationId: "vs-1", status: "moving", version: 3, window: "a", desiredState: "closed",
+      previousState: "open", reportedState: null, simulated: true });
+    page(<VentilationPage />);
+    await waitFor(() => expect(button("vent-pending")).not.toBeNull());
+    const card = [...document.querySelectorAll("dt")].find((node) => /relied on/i.test(node.textContent ?? ""));
+    expect(card?.nextElementSibling?.textContent).toBe("No");
+  });
+});

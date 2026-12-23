@@ -1949,9 +1949,12 @@ export function createBff({
     }
     return send(res, 200, {
       status: result.json?.status ?? null,
-      // After the stop the record is only stamped with later steps, so its earlier events are kept.
+      // After the stop the record is only stamped with later steps. The farm's answer lists no events,
+      // so the ones it already held are kept, and the step it has just accepted is put after them.
       operation: pumpOperationView(result.json?.operation && ["confirm", "cancel"].includes(eventType)
-        ? { events: current.json.operation.events, ...result.json.operation } : result.json?.operation, session),
+        ? { events: [...(current.json.operation.events ?? []),
+          { event_type: eventType, event_id: body.event_id, payload: { evidence: body.evidence } }],
+        ...result.json.operation } : result.json?.operation, session),
       readAtUtc: new Date().toISOString(),
       simulated: true,
       physicalPumpCommand: false,
