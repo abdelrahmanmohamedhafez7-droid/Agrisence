@@ -6,7 +6,7 @@ NOT an acceptance record. Read this first when continuing.
 |---|---|
 | Branch | `arena/fd54290f-agrisence` (the only branch this session may push) |
 | Entry commit / tree | `946336e22a003441e6f3e128c14ae3ced0c2a993` / `2885a46c2994ee87afe90ab3ce587c29554f98df` |
-| Last code commit pushed and read back | `fc5aa65b4526c17f6ef43f41d09a55d1bd758976`, tree `ebf7ef1976949f94993b1e67ae0fc57903e96785` |
+| Last code commit pushed and read back | `39a7cdd9e1ebef9d99f1c3d29398fe3361aff819`, tree `1f98588ca80c1284139cc211fdc9c2ba8379109e` |
 | Worktree at that commit | clean, apart from this ledger (committed right after it) |
 
 ## Slices
@@ -15,16 +15,16 @@ NOT an acceptance record. Read this first when continuing.
 |---|---|---|---|
 | 1 | Plant health and camera | done | `d2517c57beedfdd8bb390b783aa8c0b8fbc5d17e` |
 | 2 | Alerts | done | `fc5aa65b4526c17f6ef43f41d09a55d1bd758976` |
-| 3 | Irrigation | not started | |
-| 4 | Ventilation | not started | |
-| 5 | Shared 3D, browser pass, packet | not started | |
+| 3 | Irrigation | done, one commit with 4 because they share `ControlPage` | `39a7cdd9e1ebef9d99f1c3d29398fe3361aff819` |
+| 4 | Ventilation | done | `39a7cdd9e1ebef9d99f1c3d29398fe3361aff819` |
+| 5 | Shared 3D, browser pass, packet | picture is on both control pages (same commit); browser pass and packet not done | |
 
-## Tests on the slice 2 code
+## Tests on the slice 3 and 4 code
 
 | Check | Result |
 |---|---|
 | `npx tsc -b` | clean |
-| `npx vitest run` | 286 passed, 0 failed (25 files) |
+| `npx vitest run` | 295 passed, 0 failed (25 files) |
 | `node --test server/__tests__/*.test.mjs` | 181 passed, 0 failed |
 | `npm run build` | ok |
 | Live calls through the bridge, throwaway farm | sync, acknowledge, wrong version 409, close refused 409 `NO_RECOVERY_EVENT`, viewer 403 twice |
@@ -50,4 +50,4 @@ Changed paths in slice 2, under `user_web/`: `server/bff.mjs`, `server/__tests__
 
 ## Next action
 
-Slice 3: read `src/pages/Controls.tsx` (`IrrigationPage`), `src/components/Watering.tsx`, `src/__tests__/control.test.tsx` and the irrigation routes in `server/bff.mjs` against part C of the directive. Write failing tests only for real gaps, then fix.
+Slice 5: write `ux_r5/acceptance.mjs` (short, text and JSON only), run it with the farm on 8127 and the notebook on 8098, fix what it finds, then write `UX_R5_PACKET.md`. Stop before UX-R6.
