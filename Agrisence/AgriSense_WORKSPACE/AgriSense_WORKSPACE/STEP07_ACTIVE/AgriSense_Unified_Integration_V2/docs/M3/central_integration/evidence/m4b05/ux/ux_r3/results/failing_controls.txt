@@ -1,0 +1,64 @@
+Practice stop time (before c7e64066)
+  not ok 1 - keeps the stop time apart from the time the result was recorded
+  not ok 2 - needs no second read while the record itself still stands at the stop
+  not ok 3 - says nothing was recorded when a watering failed without a stop
+  not ok 4 - still answers when that one read fails, and names no time
+  not ok 5 - carries the same stop time through stopping and recording
+  not ok 1 - when the practice pump stopped
+  not ok 1 - names the account each answer was given to
+  not ok 2 - says since when a window has stood where it was last confirmed
+  not ok 2 - whose answer this is
+  # pass 0
+  # fail 7
+  × does not grow when the record is touched after the pump stopped 9ms
+  × never passes what the farm set aside 1ms
+  × claims nothing without a recorded stop (null) 1ms
+  × claims nothing without a recorded stop (undefined) 1ms
+  × claims nothing without a recorded stop () 1ms
+  × claims nothing without a recorded stop (not a time) 1ms
+  × works out nothing for a watering that is simulated_running 1ms
+  × works out nothing for a watering that is failed 1ms
+  × works out nothing for a watering that is cancelled 1ms
+  × works out nothing for a watering that is confirmed 1ms
+  Tests  10 failed | 1 passed (11)
+
+Dashboard on the R2 source (before fedeb9f8)
+  × reads again by itself, and only ever reads 135ms
+  × looks more often while a watering is open, and less often when nothing is 53ms
+  × asks less and less often while the farm does not answer, then recovers on request 49ms
+  × keeps the last reading, its own time and the time of the last check apart 48ms
+  × drops the first answer for a plot when the reader left it and came back 167ms
+  × clears the page at once when this account may no longer see the plot 35ms
+  × ends the page when any read finds the session gone (/irrigation/status) 28ms
+  × ends the page when any read finds the session gone (/alerts/summary) 24ms
+  × ends the page when any read finds the session gone (/farms) 22ms
+  × does not show an answer that was given to another account in the same browser 31ms
+  × leaves the readings on the page while photo requests hang 62ms
+  × opens each window from its own confirmed position 22ms
+  × draws an unconfirmed position as not known, never as closed 17ms
+  × draws a window that was never set as not known, never as closed 17ms
+  × draws a read that failed as not known, never as closed 24ms
+  × draws a movement under way as not known, never as closed 16ms
+  × tells a movement that was asked for from the position now 16ms
+  × stops calling a window closed once it can no longer be checked 16ms
+  × runs water only while the farm's own record says it is running 16ms
+  × stops the water promptly when the farm stops answering 20ms
+  × stops the water promptly when the answer never comes 17ms
+  × stops the water promptly when the time it was allowed has passed 17ms
+  × uses no wiring words for how a position is known 16ms
+  Tests  23 failed | 6 passed (29)
+
+Prediction horizon (before 7e10cf1d)
+  not ok 1 - is the farm's own setting, read only when something was predicted
+  not ok 2 - is left open when the farm does not say it, and the prediction is kept
+  not ok 3 - how far ahead a climate prediction looks
+  # pass 7
+  # fail 2
+
+Access removed (before f2ae1e3b)
+  Tests  1 failed | 35 passed (36)
+  not ok 1 - is told so, instead of being told that the farm cannot be reached
+  not ok 2 - can sign out: the notebook gives up the only copy of its key
+  not ok 4 - an account with no place left
+  # pass 9
+  # fail 2

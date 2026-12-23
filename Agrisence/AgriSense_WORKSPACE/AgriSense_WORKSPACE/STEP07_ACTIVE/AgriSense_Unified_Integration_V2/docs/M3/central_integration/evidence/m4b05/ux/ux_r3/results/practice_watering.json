@@ -1,0 +1,697 @@
+{
+ "scope": "synthetic-lab / bench-1, real simulation, real browser, nothing injected",
+ "runs": [
+  {
+   "run": "code before the fix",
+   "code": "256afac",
+   "reads": [
+    {
+     "tag": "after advice",
+     "operations": 0,
+     "op": null,
+     "accounting": {
+      "today": "2026-12-23",
+      "deliveredTodayMl": 0,
+      "reservedTodayMl": 0,
+      "uncertainTodayMl": 0,
+      "deliveredLifetimeMl": 0,
+      "currentCycleStatus": null,
+      "currentCycleBudgetMl": null,
+      "currentCycleUsageMl": 0,
+      "note": "Current-cycle quantities are scoped to the active persisted cycle; lifetime quantities sum all cycles. Neither is conflated with uncertainty (fail/fail-confirm/timeout) amounts."
+     }
+    },
+    {
+     "tag": "created",
+     "operations": 1,
+     "op": {
+      "operationId": "sim-notebook-sim-d72d7aea428e280ba54b7836",
+      "status": "command_created",
+      "version": 1,
+      "requestedMl": 150,
+      "reservedMl": 35,
+      "authorizedRunS": 20,
+      "flowMlPerMin": 105,
+      "startedAtUtc": null,
+      "updatedAtUtc": "2026-12-23T09:41:49.236064+00:00",
+      "deliveredMl": 0,
+      "uncertainMl": 0,
+      "physicalPumpCommand": false
+     },
+     "accounting": {
+      "today": "2026-12-23",
+      "deliveredTodayMl": 0,
+      "reservedTodayMl": 35,
+      "uncertainTodayMl": 0,
+      "deliveredLifetimeMl": 0,
+      "currentCycleStatus": "active",
+      "currentCycleBudgetMl": 300,
+      "currentCycleUsageMl": 35,
+      "note": "Current-cycle quantities are scoped to the active persisted cycle; lifetime quantities sum all cycles. Neither is conflated with uncertainty (fail/fail-confirm/timeout) amounts."
+     }
+    },
+    {
+     "tag": "running",
+     "operations": 1,
+     "op": {
+      "operationId": "sim-notebook-sim-d72d7aea428e280ba54b7836",
+      "status": "simulated_running",
+      "version": 3,
+      "requestedMl": 150,
+      "reservedMl": 35,
+      "authorizedRunS": 20,
+      "flowMlPerMin": 105,
+      "startedAtUtc": "2026-12-23T09:41:50.318954+00:00",
+      "updatedAtUtc": "2026-12-23T09:41:50.318954+00:00",
+      "deliveredMl": 0,
+      "uncertainMl": 0,
+      "physicalPumpCommand": false
+     },
+     "accounting": {
+      "today": "2026-12-23",
+      "deliveredTodayMl": 0,
+      "reservedTodayMl": 35,
+      "uncertainTodayMl": 0,
+      "deliveredLifetimeMl": 0,
+      "currentCycleStatus": "active",
+      "currentCycleBudgetMl": 300,
+      "currentCycleUsageMl": 35,
+      "note": "Current-cycle quantities are scoped to the active persisted cycle; lifetime quantities sum all cycles. Neither is conflated with uncertainty (fail/fail-confirm/timeout) amounts."
+     }
+    },
+    {
+     "tag": "stopped",
+     "operations": 1,
+     "op": {
+      "operationId": "sim-notebook-sim-d72d7aea428e280ba54b7836",
+      "status": "awaiting_confirmation",
+      "version": 4,
+      "requestedMl": 150,
+      "reservedMl": 35,
+      "authorizedRunS": 20,
+      "flowMlPerMin": 105,
+      "startedAtUtc": "2026-12-23T09:41:50.318954+00:00",
+      "updatedAtUtc": "2026-12-23T09:42:07.401008+00:00",
+      "deliveredMl": 0,
+      "uncertainMl": 0,
+      "physicalPumpCommand": false
+     },
+     "accounting": {
+      "today": "2026-12-23",
+      "deliveredTodayMl": 0,
+      "reservedTodayMl": 35,
+      "uncertainTodayMl": 0,
+      "deliveredLifetimeMl": 0,
+      "currentCycleStatus": "active",
+      "currentCycleBudgetMl": 300,
+      "currentCycleUsageMl": 35,
+      "note": "Current-cycle quantities are scoped to the active persisted cycle; lifetime quantities sum all cycles. Neither is conflated with uncertainty (fail/fail-confirm/timeout) amounts."
+     }
+    },
+    {
+     "tag": "after refresh and six more seconds",
+     "operations": 1,
+     "op": {
+      "operationId": "sim-notebook-sim-d72d7aea428e280ba54b7836",
+      "status": "awaiting_confirmation",
+      "version": 4,
+      "requestedMl": 150,
+      "reservedMl": 35,
+      "authorizedRunS": 20,
+      "flowMlPerMin": 105,
+      "startedAtUtc": "2026-12-23T09:41:50.318954+00:00",
+      "updatedAtUtc": "2026-12-23T09:42:07.401008+00:00",
+      "deliveredMl": 0,
+      "uncertainMl": 0,
+      "physicalPumpCommand": false
+     },
+     "accounting": {
+      "today": "2026-12-23",
+      "deliveredTodayMl": 0,
+      "reservedTodayMl": 35,
+      "uncertainTodayMl": 0,
+      "deliveredLifetimeMl": 0,
+      "currentCycleStatus": "active",
+      "currentCycleBudgetMl": 300,
+      "currentCycleUsageMl": 35,
+      "note": "Current-cycle quantities are scoped to the active persisted cycle; lifetime quantities sum all cycles. Neither is conflated with uncertainty (fail/fail-confirm/timeout) amounts."
+     }
+    },
+    {
+     "tag": "confirmed",
+     "operations": 1,
+     "op": {
+      "operationId": "sim-notebook-sim-d72d7aea428e280ba54b7836",
+      "status": "confirmed",
+      "version": 5,
+      "requestedMl": 150,
+      "reservedMl": 35,
+      "authorizedRunS": 20,
+      "flowMlPerMin": 105,
+      "startedAtUtc": "2026-12-23T09:41:50.318954+00:00",
+      "updatedAtUtc": "2026-12-23T09:42:17.962570+00:00",
+      "deliveredMl": 29.8,
+      "uncertainMl": 0,
+      "physicalPumpCommand": false
+     },
+     "accounting": {
+      "today": "2026-12-23",
+      "deliveredTodayMl": 29.8,
+      "reservedTodayMl": 0,
+      "uncertainTodayMl": 0,
+      "deliveredLifetimeMl": 29.8,
+      "currentCycleStatus": "active",
+      "currentCycleBudgetMl": 300,
+      "currentCycleUsageMl": 29.8,
+      "note": "Current-cycle quantities are scoped to the active persisted cycle; lifetime quantities sum all cycles. Neither is conflated with uncertainty (fail/fail-confirm/timeout) amounts."
+     }
+    },
+    {
+     "tag": "after a second refresh",
+     "operations": 1,
+     "op": {
+      "operationId": "sim-notebook-sim-d72d7aea428e280ba54b7836",
+      "status": "confirmed",
+      "version": 5,
+      "requestedMl": 150,
+      "reservedMl": 35,
+      "authorizedRunS": 20,
+      "flowMlPerMin": 105,
+      "startedAtUtc": "2026-12-23T09:41:50.318954+00:00",
+      "updatedAtUtc": "2026-12-23T09:42:17.962570+00:00",
+      "deliveredMl": 29.8,
+      "uncertainMl": 0,
+      "physicalPumpCommand": false
+     },
+     "accounting": {
+      "today": "2026-12-23",
+      "deliveredTodayMl": 29.8,
+      "reservedTodayMl": 0,
+      "uncertainTodayMl": 0,
+      "deliveredLifetimeMl": 29.8,
+      "currentCycleStatus": "active",
+      "currentCycleBudgetMl": 300,
+      "currentCycleUsageMl": 29.8,
+      "note": "Current-cycle quantities are scoped to the active persisted cycle; lifetime quantities sum all cycles. Neither is conflated with uncertainty (fail/fail-confirm/timeout) amounts."
+     }
+    }
+   ],
+   "advice": "Yes, water it\n\nThe soil is at 22%. Watering starts below 30%.\n\nSuggested amount: 35 ml.\n\nStart a practice watering\n\nThis opens a practice record. You move it on step by step, and no real water flows.\n\nLimits used: 400 ml a day, 300 ml at one time, 20 seconds, 105 ml per minute.\n\nThe limits behind this advice are for practice only. An agronomist has not checked them, so do not use them on a real crop.",
+   "waitingText": "A practice watering is still open\n\nThe pump has stopped. The amount has not been recorded yet.\n\nAsked for\n150 ml\nAllowed by the farm\n35 ml\nLongest pump time\n20 seconds\nPractice result recorded\n—\nUncertain\n—\nRecord the practice result\nCancel this watering\nCheck again\n\nIf you cancel, the farm keeps the reserved amount as uncertain.",
+   "sent": [
+    {
+     "farm": "synthetic-lab",
+     "plot": "bench-1",
+     "operationId": "sim-notebook-sim-d72d7aea428e280ba54b7836",
+     "eventType": "confirm",
+     "tankLevelPct": 80,
+     "deliveredMl": 29.8
+    }
+   ],
+   "resultText": "Practice watering finished\n\nThe farm recorded 29.8 ml for the practice plot. This is a practice result, worked out from the pump time; no real water moved. The soil number above stays as you typed it.\n\nAsked for\n150 ml\nAllowed by the farm\n35 ml\nLongest pump time\n20 seconds\nPractice result recorded\n29.8 ml\nUncertain\n0 ml\n\nPractice total today: 29.8 ml recorded, 0 ml uncertain. Irrigation",
+   "historyText": [
+    "23 Dec 2026, 09:41\n35 ml allowed\nconfirmed"
+   ],
+   "recordFacts": "Day (UTC)\n23 Dec 2026\nRecorded today\n29.8 ml\nSet aside today\n0 ml\nUncertain today\n0 ml\nRecorded in total\n29.8 ml",
+   "report": [
+    "Read from the farm on 23 Dec 2026, 09:42",
+    "Times are in the farm's time zone, UTC.",
+    "23 Dec 2026",
+    "Practice water on 23 Dec 2026 (day counted in UTC)",
+    "29.8 ml",
+    "0 ml",
+    "0 ml",
+    "29.8 ml",
+    "23 Dec 2026, 09:41\tconfirmed\t150 ml\t35 ml\t29.8 ml\t0 ml\t…a54b7836",
+    "AgriSense report. Records read on 23 Dec 2026, 09:42. Bench plot · Synthetic bench (not a real farm)"
+   ],
+   "confirms": 1,
+   "creates": 1,
+   "errors": []
+  },
+  {
+   "run": "fixed code",
+   "code": "7e10cf1d",
+   "reads": [
+    {
+     "tag": "after advice",
+     "operations": 0,
+     "op": null,
+     "accounting": {
+      "today": "2026-12-23",
+      "deliveredTodayMl": 0,
+      "reservedTodayMl": 0,
+      "uncertainTodayMl": 0,
+      "deliveredLifetimeMl": 0,
+      "currentCycleStatus": null,
+      "currentCycleBudgetMl": null,
+      "currentCycleUsageMl": 0,
+      "note": "Current-cycle quantities are scoped to the active persisted cycle; lifetime quantities sum all cycles. Neither is conflated with uncertainty (fail/fail-confirm/timeout) amounts."
+     }
+    },
+    {
+     "tag": "created",
+     "operations": 1,
+     "op": {
+      "operationId": "sim-notebook-sim-78322a12c5bbe2d6738cd4bf",
+      "status": "command_created",
+      "version": 1,
+      "requestedMl": 150,
+      "reservedMl": 35,
+      "authorizedRunS": 20,
+      "flowMlPerMin": 105,
+      "startedAtUtc": null,
+      "updatedAtUtc": "2026-12-23T10:43:13.129413+00:00",
+      "deliveredMl": 0,
+      "uncertainMl": 0,
+      "physicalPumpCommand": false
+     },
+     "accounting": {
+      "today": "2026-12-23",
+      "deliveredTodayMl": 0,
+      "reservedTodayMl": 35,
+      "uncertainTodayMl": 0,
+      "deliveredLifetimeMl": 0,
+      "currentCycleStatus": "active",
+      "currentCycleBudgetMl": 300,
+      "currentCycleUsageMl": 35,
+      "note": "Current-cycle quantities are scoped to the active persisted cycle; lifetime quantities sum all cycles. Neither is conflated with uncertainty (fail/fail-confirm/timeout) amounts."
+     }
+    },
+    {
+     "tag": "running",
+     "operations": 1,
+     "op": {
+      "operationId": "sim-notebook-sim-78322a12c5bbe2d6738cd4bf",
+      "status": "simulated_running",
+      "version": 3,
+      "requestedMl": 150,
+      "reservedMl": 35,
+      "authorizedRunS": 20,
+      "flowMlPerMin": 105,
+      "startedAtUtc": "2026-12-23T10:43:14.204181+00:00",
+      "updatedAtUtc": "2026-12-23T10:43:14.204181+00:00",
+      "deliveredMl": 0,
+      "uncertainMl": 0,
+      "physicalPumpCommand": false
+     },
+     "accounting": {
+      "today": "2026-12-23",
+      "deliveredTodayMl": 0,
+      "reservedTodayMl": 35,
+      "uncertainTodayMl": 0,
+      "deliveredLifetimeMl": 0,
+      "currentCycleStatus": "active",
+      "currentCycleBudgetMl": 300,
+      "currentCycleUsageMl": 35,
+      "note": "Current-cycle quantities are scoped to the active persisted cycle; lifetime quantities sum all cycles. Neither is conflated with uncertainty (fail/fail-confirm/timeout) amounts."
+     }
+    },
+    {
+     "tag": "stopped",
+     "operations": 1,
+     "op": {
+      "operationId": "sim-notebook-sim-78322a12c5bbe2d6738cd4bf",
+      "status": "awaiting_confirmation",
+      "version": 4,
+      "requestedMl": 150,
+      "reservedMl": 35,
+      "authorizedRunS": 20,
+      "flowMlPerMin": 105,
+      "startedAtUtc": "2026-12-23T10:43:14.204181+00:00",
+      "stoppedAtUtc": "2026-12-23T10:43:31.261916+00:00",
+      "updatedAtUtc": "2026-12-23T10:43:31.261916+00:00",
+      "deliveredMl": 0,
+      "uncertainMl": 0,
+      "physicalPumpCommand": false
+     },
+     "accounting": {
+      "today": "2026-12-23",
+      "deliveredTodayMl": 0,
+      "reservedTodayMl": 35,
+      "uncertainTodayMl": 0,
+      "deliveredLifetimeMl": 0,
+      "currentCycleStatus": "active",
+      "currentCycleBudgetMl": 300,
+      "currentCycleUsageMl": 35,
+      "note": "Current-cycle quantities are scoped to the active persisted cycle; lifetime quantities sum all cycles. Neither is conflated with uncertainty (fail/fail-confirm/timeout) amounts."
+     }
+    },
+    {
+     "tag": "after refresh and six more seconds",
+     "operations": 1,
+     "op": {
+      "operationId": "sim-notebook-sim-78322a12c5bbe2d6738cd4bf",
+      "status": "awaiting_confirmation",
+      "version": 4,
+      "requestedMl": 150,
+      "reservedMl": 35,
+      "authorizedRunS": 20,
+      "flowMlPerMin": 105,
+      "startedAtUtc": "2026-12-23T10:43:14.204181+00:00",
+      "stoppedAtUtc": "2026-12-23T10:43:31.261916+00:00",
+      "updatedAtUtc": "2026-12-23T10:43:31.261916+00:00",
+      "deliveredMl": 0,
+      "uncertainMl": 0,
+      "physicalPumpCommand": false
+     },
+     "accounting": {
+      "today": "2026-12-23",
+      "deliveredTodayMl": 0,
+      "reservedTodayMl": 35,
+      "uncertainTodayMl": 0,
+      "deliveredLifetimeMl": 0,
+      "currentCycleStatus": "active",
+      "currentCycleBudgetMl": 300,
+      "currentCycleUsageMl": 35,
+      "note": "Current-cycle quantities are scoped to the active persisted cycle; lifetime quantities sum all cycles. Neither is conflated with uncertainty (fail/fail-confirm/timeout) amounts."
+     }
+    },
+    {
+     "tag": "confirmed",
+     "operations": 1,
+     "op": {
+      "operationId": "sim-notebook-sim-78322a12c5bbe2d6738cd4bf",
+      "status": "confirmed",
+      "version": 5,
+      "requestedMl": 150,
+      "reservedMl": 35,
+      "authorizedRunS": 20,
+      "flowMlPerMin": 105,
+      "startedAtUtc": "2026-12-23T10:43:14.204181+00:00",
+      "stoppedAtUtc": "2026-12-23T10:43:31.261916+00:00",
+      "updatedAtUtc": "2026-12-23T10:43:41.724303+00:00",
+      "deliveredMl": 29.8,
+      "uncertainMl": 0,
+      "physicalPumpCommand": false
+     },
+     "accounting": {
+      "today": "2026-12-23",
+      "deliveredTodayMl": 29.8,
+      "reservedTodayMl": 0,
+      "uncertainTodayMl": 0,
+      "deliveredLifetimeMl": 29.8,
+      "currentCycleStatus": "active",
+      "currentCycleBudgetMl": 300,
+      "currentCycleUsageMl": 29.8,
+      "note": "Current-cycle quantities are scoped to the active persisted cycle; lifetime quantities sum all cycles. Neither is conflated with uncertainty (fail/fail-confirm/timeout) amounts."
+     }
+    },
+    {
+     "tag": "after a second refresh",
+     "operations": 1,
+     "op": {
+      "operationId": "sim-notebook-sim-78322a12c5bbe2d6738cd4bf",
+      "status": "confirmed",
+      "version": 5,
+      "requestedMl": 150,
+      "reservedMl": 35,
+      "authorizedRunS": 20,
+      "flowMlPerMin": 105,
+      "startedAtUtc": "2026-12-23T10:43:14.204181+00:00",
+      "stoppedAtUtc": "2026-12-23T10:43:31.261916+00:00",
+      "updatedAtUtc": "2026-12-23T10:43:41.724303+00:00",
+      "deliveredMl": 29.8,
+      "uncertainMl": 0,
+      "physicalPumpCommand": false
+     },
+     "accounting": {
+      "today": "2026-12-23",
+      "deliveredTodayMl": 29.8,
+      "reservedTodayMl": 0,
+      "uncertainTodayMl": 0,
+      "deliveredLifetimeMl": 29.8,
+      "currentCycleStatus": "active",
+      "currentCycleBudgetMl": 300,
+      "currentCycleUsageMl": 29.8,
+      "note": "Current-cycle quantities are scoped to the active persisted cycle; lifetime quantities sum all cycles. Neither is conflated with uncertainty (fail/fail-confirm/timeout) amounts."
+     }
+    }
+   ],
+   "advice": "Yes, water it\n\nThe soil is at 22%. Watering starts below 30%.\n\nSuggested amount: 35 ml.\n\nStart a practice watering\n\nThis opens a practice record. You move it on step by step, and no real water flows.\n\nLimits used: 400 ml a day, 300 ml at one time, 20 seconds, 105 ml per minute.\n\nThe limits behind this advice are for practice only. An agronomist has not checked them, so do not use them on a real crop.",
+   "waitingText": "A practice watering is still open\n\nThe pump has stopped. The amount has not been recorded yet.\n\nAsked for\n150 ml\nAllowed by the farm\n35 ml\nLongest pump time\n20 seconds\nThe pump ran for\n17.1 seconds\nPractice result recorded\n—\nUncertain\n—\nRecord the practice result\nCancel this watering\nCheck again\n\nIf you cancel, the farm keeps the reserved amount as uncertain.",
+   "sent": [
+    {
+     "farm": "synthetic-lab",
+     "plot": "bench-1",
+     "operationId": "sim-notebook-sim-78322a12c5bbe2d6738cd4bf",
+     "eventType": "confirm",
+     "tankLevelPct": 80,
+     "deliveredMl": 29.8
+    }
+   ],
+   "resultText": "Practice watering finished\n\nThe farm recorded 29.8 ml for the practice plot. This is a practice result, worked out from the pump time; no real water moved. The soil number above stays as you typed it.\n\nAsked for\n150 ml\nAllowed by the farm\n35 ml\nLongest pump time\n20 seconds\nThe pump ran for\n17.1 seconds\nPractice result recorded\n29.8 ml\nUncertain\n0 ml\n\nPractice total today: 29.8 ml recorded, 0 ml uncertain. Irrigation",
+   "historyText": [
+    "23 Dec 2026, 10:43\n35 ml allowed\nconfirmed"
+   ],
+   "recordFacts": "Day (UTC)\n23 Dec 2026\nRecorded today\n29.8 ml\nSet aside today\n0 ml\nUncertain today\n0 ml\nRecorded in total\n29.8 ml",
+   "report": [
+    "Read from the farm on 23 Dec 2026, 10:43",
+    "Times are in the farm's time zone, UTC.",
+    "23 Dec 2026",
+    "Practice water on 23 Dec 2026 (day counted in UTC)",
+    "29.8 ml",
+    "0 ml",
+    "0 ml",
+    "29.8 ml",
+    "23 Dec 2026, 10:43\tconfirmed\t150 ml\t35 ml\t29.8 ml\t0 ml\t…738cd4bf",
+    "AgriSense report. Records read on 23 Dec 2026, 10:43. Bench plot · Synthetic bench (not a real farm)"
+   ],
+   "confirms": 1,
+   "creates": 1,
+   "errors": []
+  },
+  {
+   "run": "fixed code, stopped a little too early",
+   "code": "7e10cf1d",
+   "reads": [
+    {
+     "tag": "after advice",
+     "operations": 0,
+     "op": null,
+     "accounting": {
+      "today": "2026-12-23",
+      "deliveredTodayMl": 0,
+      "reservedTodayMl": 0,
+      "uncertainTodayMl": 0,
+      "deliveredLifetimeMl": 0,
+      "currentCycleStatus": null,
+      "currentCycleBudgetMl": null,
+      "currentCycleUsageMl": 0,
+      "note": "Current-cycle quantities are scoped to the active persisted cycle; lifetime quantities sum all cycles. Neither is conflated with uncertainty (fail/fail-confirm/timeout) amounts."
+     }
+    },
+    {
+     "tag": "created",
+     "operations": 1,
+     "op": {
+      "operationId": "sim-notebook-sim-a536b6b6c98bbae585cd5bbb",
+      "status": "command_created",
+      "version": 1,
+      "requestedMl": 150,
+      "reservedMl": 35,
+      "authorizedRunS": 20,
+      "flowMlPerMin": 105,
+      "startedAtUtc": null,
+      "updatedAtUtc": "2026-12-23T10:42:12.707999+00:00",
+      "deliveredMl": 0,
+      "uncertainMl": 0,
+      "physicalPumpCommand": false
+     },
+     "accounting": {
+      "today": "2026-12-23",
+      "deliveredTodayMl": 0,
+      "reservedTodayMl": 35,
+      "uncertainTodayMl": 0,
+      "deliveredLifetimeMl": 0,
+      "currentCycleStatus": "active",
+      "currentCycleBudgetMl": 300,
+      "currentCycleUsageMl": 35,
+      "note": "Current-cycle quantities are scoped to the active persisted cycle; lifetime quantities sum all cycles. Neither is conflated with uncertainty (fail/fail-confirm/timeout) amounts."
+     }
+    },
+    {
+     "tag": "running",
+     "operations": 1,
+     "op": {
+      "operationId": "sim-notebook-sim-a536b6b6c98bbae585cd5bbb",
+      "status": "simulated_running",
+      "version": 3,
+      "requestedMl": 150,
+      "reservedMl": 35,
+      "authorizedRunS": 20,
+      "flowMlPerMin": 105,
+      "startedAtUtc": "2026-12-23T10:42:13.808688+00:00",
+      "updatedAtUtc": "2026-12-23T10:42:13.808688+00:00",
+      "deliveredMl": 0,
+      "uncertainMl": 0,
+      "physicalPumpCommand": false
+     },
+     "accounting": {
+      "today": "2026-12-23",
+      "deliveredTodayMl": 0,
+      "reservedTodayMl": 35,
+      "uncertainTodayMl": 0,
+      "deliveredLifetimeMl": 0,
+      "currentCycleStatus": "active",
+      "currentCycleBudgetMl": 300,
+      "currentCycleUsageMl": 35,
+      "note": "Current-cycle quantities are scoped to the active persisted cycle; lifetime quantities sum all cycles. Neither is conflated with uncertainty (fail/fail-confirm/timeout) amounts."
+     }
+    },
+    {
+     "tag": "stopped",
+     "operations": 1,
+     "op": {
+      "operationId": "sim-notebook-sim-a536b6b6c98bbae585cd5bbb",
+      "status": "awaiting_confirmation",
+      "version": 4,
+      "requestedMl": 150,
+      "reservedMl": 35,
+      "authorizedRunS": 20,
+      "flowMlPerMin": 105,
+      "startedAtUtc": "2026-12-23T10:42:13.808688+00:00",
+      "stoppedAtUtc": "2026-12-23T10:42:30.461777+00:00",
+      "updatedAtUtc": "2026-12-23T10:42:30.461777+00:00",
+      "deliveredMl": 0,
+      "uncertainMl": 0,
+      "physicalPumpCommand": false
+     },
+     "accounting": {
+      "today": "2026-12-23",
+      "deliveredTodayMl": 0,
+      "reservedTodayMl": 35,
+      "uncertainTodayMl": 0,
+      "deliveredLifetimeMl": 0,
+      "currentCycleStatus": "active",
+      "currentCycleBudgetMl": 300,
+      "currentCycleUsageMl": 35,
+      "note": "Current-cycle quantities are scoped to the active persisted cycle; lifetime quantities sum all cycles. Neither is conflated with uncertainty (fail/fail-confirm/timeout) amounts."
+     }
+    },
+    {
+     "tag": "after refresh and six more seconds",
+     "operations": 1,
+     "op": {
+      "operationId": "sim-notebook-sim-a536b6b6c98bbae585cd5bbb",
+      "status": "awaiting_confirmation",
+      "version": 4,
+      "requestedMl": 150,
+      "reservedMl": 35,
+      "authorizedRunS": 20,
+      "flowMlPerMin": 105,
+      "startedAtUtc": "2026-12-23T10:42:13.808688+00:00",
+      "stoppedAtUtc": "2026-12-23T10:42:30.461777+00:00",
+      "updatedAtUtc": "2026-12-23T10:42:30.461777+00:00",
+      "deliveredMl": 0,
+      "uncertainMl": 0,
+      "physicalPumpCommand": false
+     },
+     "accounting": {
+      "today": "2026-12-23",
+      "deliveredTodayMl": 0,
+      "reservedTodayMl": 35,
+      "uncertainTodayMl": 0,
+      "deliveredLifetimeMl": 0,
+      "currentCycleStatus": "active",
+      "currentCycleBudgetMl": 300,
+      "currentCycleUsageMl": 35,
+      "note": "Current-cycle quantities are scoped to the active persisted cycle; lifetime quantities sum all cycles. Neither is conflated with uncertainty (fail/fail-confirm/timeout) amounts."
+     }
+    },
+    {
+     "tag": "confirmed",
+     "operations": 1,
+     "op": {
+      "operationId": "sim-notebook-sim-a536b6b6c98bbae585cd5bbb",
+      "status": "failed",
+      "version": 5,
+      "requestedMl": 150,
+      "reservedMl": 35,
+      "authorizedRunS": 20,
+      "flowMlPerMin": 105,
+      "startedAtUtc": "2026-12-23T10:42:13.808688+00:00",
+      "stoppedAtUtc": "2026-12-23T10:42:30.461777+00:00",
+      "updatedAtUtc": "2026-12-23T10:42:40.942375+00:00",
+      "deliveredMl": 0,
+      "uncertainMl": 35,
+      "physicalPumpCommand": false
+     },
+     "accounting": {
+      "today": "2026-12-23",
+      "deliveredTodayMl": 0,
+      "reservedTodayMl": 0,
+      "uncertainTodayMl": 35,
+      "deliveredLifetimeMl": 0,
+      "currentCycleStatus": "active",
+      "currentCycleBudgetMl": 300,
+      "currentCycleUsageMl": 35,
+      "note": "Current-cycle quantities are scoped to the active persisted cycle; lifetime quantities sum all cycles. Neither is conflated with uncertainty (fail/fail-confirm/timeout) amounts."
+     }
+    },
+    {
+     "tag": "after a second refresh",
+     "operations": 1,
+     "op": {
+      "operationId": "sim-notebook-sim-a536b6b6c98bbae585cd5bbb",
+      "status": "failed",
+      "version": 5,
+      "requestedMl": 150,
+      "reservedMl": 35,
+      "authorizedRunS": 20,
+      "flowMlPerMin": 105,
+      "startedAtUtc": "2026-12-23T10:42:13.808688+00:00",
+      "stoppedAtUtc": "2026-12-23T10:42:30.461777+00:00",
+      "updatedAtUtc": "2026-12-23T10:42:40.942375+00:00",
+      "deliveredMl": 0,
+      "uncertainMl": 35,
+      "physicalPumpCommand": false
+     },
+     "accounting": {
+      "today": "2026-12-23",
+      "deliveredTodayMl": 0,
+      "reservedTodayMl": 0,
+      "uncertainTodayMl": 35,
+      "deliveredLifetimeMl": 0,
+      "currentCycleStatus": "active",
+      "currentCycleBudgetMl": 300,
+      "currentCycleUsageMl": 35,
+      "note": "Current-cycle quantities are scoped to the active persisted cycle; lifetime quantities sum all cycles. Neither is conflated with uncertainty (fail/fail-confirm/timeout) amounts."
+     }
+    }
+   ],
+   "advice": "Yes, water it\n\nThe soil is at 22%. Watering starts below 30%.\n\nSuggested amount: 35 ml.\n\nStart a practice watering\n\nThis opens a practice record. You move it on step by step, and no real water flows.\n\nLimits used: 400 ml a day, 300 ml at one time, 20 seconds, 105 ml per minute.\n\nThe limits behind this advice are for practice only. An agronomist has not checked them, so do not use them on a real crop.",
+   "waitingText": "A practice watering is still open\n\nThe pump has stopped. The amount has not been recorded yet.\n\nAsked for\n150 ml\nAllowed by the farm\n35 ml\nLongest pump time\n20 seconds\nThe pump ran for\n16.7 seconds\nPractice result recorded\n—\nUncertain\n—\nRecord the practice result\nCancel this watering\nCheck again\n\nIf you cancel, the farm keeps the reserved amount as uncertain.",
+   "sent": [
+    {
+     "farm": "synthetic-lab",
+     "plot": "bench-1",
+     "operationId": "sim-notebook-sim-a536b6b6c98bbae585cd5bbb",
+     "eventType": "confirm",
+     "tankLevelPct": 80,
+     "deliveredMl": 29.1
+    }
+   ],
+   "resultText": "This practice watering ended without a confirmed amount\n\nThe farm could not confirm how much water this practice watering gave. It keeps 35 ml as uncertain.\n\nAsked for\n150 ml\nAllowed by the farm\n35 ml\nLongest pump time\n20 seconds\nThe pump ran for\n16.7 seconds\nPractice result recorded\n—\nUncertain\n35 ml\n\nPractice total today: 0 ml recorded, 35 ml uncertain. Irrigation",
+   "historyText": [
+    "23 Dec 2026, 10:42\n35 ml allowed\nfailed"
+   ],
+   "recordFacts": "Day (UTC)\n23 Dec 2026\nRecorded today\n0 ml\nSet aside today\n0 ml\nUncertain today\n35 ml\nRecorded in total\n0 ml",
+   "report": [
+    "Read from the farm on 23 Dec 2026, 10:42",
+    "Times are in the farm's time zone, UTC.",
+    "23 Dec 2026",
+    "Practice water on 23 Dec 2026 (day counted in UTC)",
+    "0 ml",
+    "35 ml",
+    "0 ml",
+    "0 ml",
+    "23 Dec 2026, 10:42\tfailed\t150 ml\t35 ml\t0 ml\t35 ml\t…85cd5bbb",
+    "AgriSense report. Records read on 23 Dec 2026, 10:42. Bench plot · Synthetic bench (not a real farm)"
+   ],
+   "confirms": 1,
+   "creates": 1,
+   "errors": []
+  }
+ ]
+}

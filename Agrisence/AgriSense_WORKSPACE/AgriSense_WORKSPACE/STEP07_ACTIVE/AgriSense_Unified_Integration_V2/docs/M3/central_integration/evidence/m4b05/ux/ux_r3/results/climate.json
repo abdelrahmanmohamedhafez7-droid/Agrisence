@@ -1,0 +1,203 @@
+{
+ "runs": [
+  {
+   "name": "none",
+   "ms": 1303,
+   "requests": [
+    "/journeys"
+   ],
+   "body": "{\"environment\":\"greenhouse\",\"scenario\":\"monitor_existing_crop\",\"crop\":\"tomato\",\"farm\":\"farm-a\",\"plot\":\"plot-1\",\"stage\":\"vegetative\",\"greenhouse_capability\":{\"heat_load_kw\":18,\"roof_coverage_percent\":90,\"roof_insulation_installed\":false,\"ventilation_capacity_m3_h\":12000,\"ventilation_controls_present\":true,\"ventilation_type\":\"ridge\",\"wind_shield_installed\":true,\"window_area_sqm\":40},\"run_climate_cycle\":true,\"greenhouse_observations\":{\"air_temperature\":26,\"air_humidity\":66.5,\"stage\":\"vegetative\"}}",
+   "text": "Change my readings\n\nStep 3 of 3\n\nA leaf photo is needed to finish this check\n\nFor House 1, Greenhouse\n\nWhy\nThe air readings you typed were filed but not used. The climate check reads the sensor history instead.\nThe air, now and next\n\nThe farm has 0 of 6 readings in a row. No prediction and no assessment were performed.\n\nWhat to do next\n\nTake a clear photo of one leaf. The farm can then look for disease.\n\nSix readings, five minutes apart, are needed to predict the air.\n\nTake a leaf photo\nHow the farm worked this out\n\nParts of the farm that were not used for this question: soil check, climate prediction, ventilation, irrigation, leaf photo check, disease advice.\n\nChecks the farm ran\n\nIrrigation\nNot requested\nNo irrigation question was asked, so watering was not assessed.\nNot checked for this question\nVentilation\nWaiting for the greenhouse's reading history\nThe climate check needs six readings in a row, so ventilation was not assessed.\nNot checked for this question\n\nIrrigation\n\nDecision\nNot requested\n\nNo irrigation question was asked, so watering was not assessed.\n\nNo pump command was sent. This is a check, not an instruction.\n\nVentilation\n\nResult\nWaiting for the greenhouse's reading history\n\nThe climate check needs six readings in a row, so ventilation was not assessed.\n\nNo window was moved: the controller ran in simulation only and sent no physical command.\n\nModel results\n\nDisease model\nWaiting for a leaf photograph\nSoil sensor\nWaiting for the soil sensor\nGreenhouse climate model\nWaiting for six greenhouse readings\nSupplementary observations\nReceived, not used for this decision\nThe air readings you typed were filed but not used. The climate check reads the sensor history instead.\n\nWhat the farm is still missing\n\nDisease model\nWaiting for a leaf photograph\nSoil sensor\nWaiting for the soil sensor\nGreenhouse climate model\nWaiting for six greenhouse readings\n\nWhat this answer cannot do\n\nWeather\nNo outside weather was given.\nVentilation\nThe climate check needs six readings in a row, so ventilation was not assessed.\nSupplementary observations\nThe air readings you typed were filed but not used. The climate check reads the sensor history instead.\nSupplementary observations\nOutside weather and the greenhouse description are extra advice. Sensor readings from inside come first.\n\nWhat this answer did not do\n\nNothing was executed, no command was sent, no hardware was contacted, and no treatment was applied.\n\nOutside weather (context, not a measurement of this plot)\n\nMissing\n\nNo outside weather was given.\n\nProvider weather describes the sky. It is never used as an indoor measurement.\n\nVentilation\n\nWaiting for the greenhouse's reading history · not executed\n\nThe climate check needs six readings in a row, so ventilation was not assessed.\n\nRecommendation only. No pump or window command is sent from this notebook.\n\nAsk something else\nOpen the report\n\nThis answer is kept for the report of this plot until you close the tab."
+  },
+  {
+   "name": "three",
+   "ms": 1341,
+   "requests": [
+    "/journeys"
+   ],
+   "body": "{\"environment\":\"greenhouse\",\"scenario\":\"monitor_existing_crop\",\"crop\":\"tomato\",\"farm\":\"farm-a\",\"plot\":\"plot-1\",\"stage\":\"vegetative\",\"greenhouse_capability\":{\"heat_load_kw\":18,\"roof_coverage_percent\":90,\"roof_insulation_installed\":false,\"ventilation_capacity_m3_h\":12000,\"ventilation_controls_present\":true,\"ventilation_type\":\"ridge\",\"wind_shield_installed\":true,\"window_area_sqm\":40},\"run_climate_cycle\":true,\"greenhouse_observations\":{\"air_temperature\":26,\"air_humidity\":66.5,\"stage\":\"vegetative\"}}",
+   "text": "Change my readings\n\nStep 3 of 3\n\nA leaf photo is needed to finish this check\n\nFor House 1, Greenhouse\n\nWhy\nThe air readings you typed were filed but not used. The climate check reads the sensor history instead.\nThe air, now and next\n\nThe farm has 3 of 6 readings in a row. No prediction and no assessment were performed.\n\nWhat to do next\n\nTake a clear photo of one leaf. The farm can then look for disease.\n\nSix readings, five minutes apart, are needed to predict the air.\n\nTake a leaf photo\nHow the farm worked this out\n\nParts of the farm that were not used for this question: soil check, climate prediction, ventilation, irrigation, leaf photo check, disease advice.\n\nChecks the farm ran\n\nIrrigation\nNot requested\nNo irrigation question was asked, so watering was not assessed.\nNot checked for this question\nVentilation\nWaiting for the greenhouse's reading history\nThe climate check needs six readings in a row, so ventilation was not assessed.\nNot checked for this question\n\nIrrigation\n\nDecision\nNot requested\n\nNo irrigation question was asked, so watering was not assessed.\n\nNo pump command was sent. This is a check, not an instruction.\n\nVentilation\n\nResult\nWaiting for the greenhouse's reading history\n\nThe climate check needs six readings in a row, so ventilation was not assessed.\n\nNo window was moved: the controller ran in simulation only and sent no physical command.\n\nModel results\n\nDisease model\nWaiting for a leaf photograph\nSoil sensor\nWaiting for the soil sensor\nGreenhouse climate model\nWaiting for six greenhouse readings\nSupplementary observations\nReceived, not used for this decision\nThe air readings you typed were filed but not used. The climate check reads the sensor history instead.\n\nWhat the farm is still missing\n\nDisease model\nWaiting for a leaf photograph\nSoil sensor\nWaiting for the soil sensor\nGreenhouse climate model\nWaiting for six greenhouse readings\n\nWhat this answer cannot do\n\nWeather\nNo outside weather was given.\nVentilation\nThe climate check needs six readings in a row, so ventilation was not assessed.\nSupplementary observations\nThe air readings you typed were filed but not used. The climate check reads the sensor history instead.\nSupplementary observations\nOutside weather and the greenhouse description are extra advice. Sensor readings from inside come first.\n\nWhat this answer did not do\n\nNothing was executed, no command was sent, no hardware was contacted, and no treatment was applied.\n\nOutside weather (context, not a measurement of this plot)\n\nMissing\n\nNo outside weather was given.\n\nProvider weather describes the sky. It is never used as an indoor measurement.\n\nVentilation\n\nWaiting for the greenhouse's reading history · not executed\n\nThe climate check needs six readings in a row, so ventilation was not assessed.\n\nRecommendation only. No pump or window command is sent from this notebook.\n\nAsk something else\nOpen the report\n\nThis answer is kept for the report of this plot until you close the tab."
+  },
+  {
+   "name": "six",
+   "ms": 5618,
+   "requests": [
+    "/journeys"
+   ],
+   "body": "{\"environment\":\"greenhouse\",\"scenario\":\"monitor_existing_crop\",\"crop\":\"tomato\",\"farm\":\"farm-a\",\"plot\":\"plot-1\",\"stage\":\"vegetative\",\"greenhouse_capability\":{\"heat_load_kw\":18,\"roof_coverage_percent\":90,\"roof_insulation_installed\":false,\"ventilation_capacity_m3_h\":12000,\"ventilation_controls_present\":true,\"ventilation_type\":\"ridge\",\"wind_shield_installed\":true,\"window_area_sqm\":40},\"run_climate_cycle\":true,\"greenhouse_observations\":{\"air_temperature\":26,\"air_humidity\":66.5,\"stage\":\"vegetative\"}}",
+   "text": "Change my readings\n\nStep 3 of 3\n\nA leaf photo is needed to finish this check\n\nFor House 1, Greenhouse\n\nWhy\nThe air readings you typed were filed but not used. The climate check reads the sensor history instead.\nThe air, now and next\n\nINSIDE THE PLOT (LAST READINGS RECEIVED)\n\nAir temperature\n26\n°C\nFrom the sensor history\nRelative humidity\n66.5\n%RH\nFrom the sensor history\n\nMODEL PREDICTION\n\nFor 10 minutes after the last reading.\n\nPredicted air temperature\n26 °C\nPredicted humidity\n66.9 %RH\nMethod\nAssumes little change from the last reading\n\nInputs: not verified as field sensors · scientific compatibility: not established. These inputs do not establish commissioned physical measurements, so no actuation follows from them.\n\nRULE 3 OUTCOME\n\nNot enough data to decide\n\nThe ranges for this crop come from research and still need checking on local farms.\nLight was not given, so it was not checked.\n\nInputs the rule reported missing: light\n\nOUTSIDE WEATHER (CONTEXT, NOT A MEASUREMENT OF THIS PLOT)\n\nMissing\n\nNo outside weather was given.\n\nProvider weather describes the sky. It is never used as an indoor measurement.\n\nVENTILATION\n\nBlocked · not executed\n\nSimulation advisory only; no movement operation or hardware command is issued.\n\nRecommendation only. No pump or window command is sent from this notebook.\n\nWhat to do next\n\nTake a clear photo of one leaf. The farm can then look for disease.\n\nTake a leaf photo\nHow the farm worked this out\n\nParts of the farm that were not used for this question: soil check, irrigation, leaf photo check, disease advice.\n\nChecks the farm ran\n\nIrrigation\nNot requested\nNo irrigation question was asked, so watering was not assessed.\nNot checked for this question\nVentilation\nNot enough data to decide\nSimulation advisory only; no movement operation or hardware command is issued.\nindoor temperature: reading is missing or is not a Reading object\nindoor humidity: reading is missing or is not a Reading object\nmissing or invalid indoor temperature/humidity evidence\nMissing for this check: “indoor temperature” · “indoor humidity” · “measurements”\nNot checked for this question\n\nIrrigation\n\nDecision\nNot requested\n\nNo irrigation question was asked, so watering was not assessed.\n\nNo pump command was sent. This is a check, not an instruction.\n\nVentilation\n\nResult\nNot enough data to decide\nWindows assessed\na · b\n\nSimulation advisory only; no movement operation or hardware command is issued.\n\nNo window was moved: the controller ran in simulation only and sent no physical command.\n\nModel results\n\nDisease model\nWaiting for a leaf photograph\nSoil sensor\nWaiting for the soil sensor\nGreenhouse climate model\nCompleted\nSupplementary observations\nReceived, not used for this decision\nThe air readings you typed were filed but not used. The climate check reads the sensor history instead.\n\nWhat the farm is still missing\n\nVentilation evaluation\nRequired: “indoor temperature” · “indoor humidity” · “measurements”\nDisease model\nWaiting for a leaf photograph\nSoil sensor\nWaiting for the soil sensor\n\nWhat this answer cannot do\n\nWeather\nNo outside weather was given.\nVentilation\nSimulation advisory only; no movement operation or hardware command is issued.\nSupplementary observations\nThe air readings you typed were filed but not used. The climate check reads the sensor history instead.\nSupplementary observations\nOutside weather and the greenhouse description are extra advice. Sensor readings from inside come first.\n\nWhat this answer did not do\n\nNothing was executed, no command was sent, no hardware was contacted, and no treatment was applied.\n\nAsk something else\nOpen the report\n\nThis answer is kept for the report of this plot until you close the tab."
+  }
+ ],
+ "answers": [
+  {
+   "requested": true,
+   "status": "awaiting_six_cadenced_readings",
+   "receivedReadings": 0,
+   "requiredReadings": 6,
+   "predictionPerformed": false,
+   "reason": null,
+   "scope": {
+    "farm": "farm-a",
+    "plot": "plot-1"
+   },
+   "prediction": null,
+   "inputCompatibility": null,
+   "rule3": null,
+   "ventilation": {
+    "status": "awaiting_climate_history",
+    "device": "ventilation",
+    "mode": "recommendation_only",
+    "executed": false,
+    "reason": "The climate cycle requires six cadenced readings; no ventilation assessment was performed.",
+    "decision": null,
+    "windows": []
+   },
+   "irrigationController": null,
+   "indoor": null,
+   "outdoor": {
+    "status": "missing",
+    "source": "missing",
+    "provider": "none",
+    "usableForScoring": false,
+    "role": "advisory_external_not_planting_clearance",
+    "reason": "no weather supplied and no weather_source configured",
+    "temperatureC": null
+   },
+   "safety": null,
+   "awaiting": true
+  },
+  {
+   "requested": true,
+   "status": "awaiting_six_cadenced_readings",
+   "receivedReadings": 3,
+   "requiredReadings": 6,
+   "predictionPerformed": false,
+   "reason": null,
+   "scope": {
+    "farm": "farm-a",
+    "plot": "plot-1"
+   },
+   "prediction": null,
+   "inputCompatibility": null,
+   "rule3": null,
+   "ventilation": {
+    "status": "awaiting_climate_history",
+    "device": "ventilation",
+    "mode": "recommendation_only",
+    "executed": false,
+    "reason": "The climate cycle requires six cadenced readings; no ventilation assessment was performed.",
+    "decision": null,
+    "windows": []
+   },
+   "irrigationController": null,
+   "indoor": null,
+   "outdoor": {
+    "status": "missing",
+    "source": "missing",
+    "provider": "none",
+    "usableForScoring": false,
+    "role": "advisory_external_not_planting_clearance",
+    "reason": "no weather supplied and no weather_source configured",
+    "temperatureC": null
+   },
+   "safety": null,
+   "awaiting": true
+  },
+  {
+   "requested": true,
+   "status": "completed",
+   "receivedReadings": null,
+   "requiredReadings": null,
+   "predictionPerformed": true,
+   "reason": null,
+   "scope": {
+    "farm": "farm-a",
+    "plot": "plot-1"
+   },
+   "prediction": {
+    "currentTairC": 26,
+    "currentRhairPct": 66.5,
+    "predictedTairC": 26,
+    "predictedRhairPct": 66.87596426010131,
+    "catboostTairC": 26.108557073674937,
+    "method": "persistence_fallback",
+    "distributionShift": false,
+    "outOfTrainingRange": null,
+    "horizonMinutes": 10
+   },
+   "inputCompatibility": {
+    "classification": "legacy_scalar_unverified",
+    "scientificCompatibility": "not_established",
+    "physicalModelEligible": false,
+    "actuatorAuthorized": false,
+    "reason": "Scalar inputs may be regression fixtures or unverified client data; they do not establish commissioned physical measurements."
+   },
+   "rule3": {
+    "status": "insufficient_data",
+    "reasons": [
+     "Crop greenhouse thresholds are provisional/unverified; environment assessment is advisory, not a verified agronomic verdict.",
+     "PPFD time series is missing; Lux cannot substitute for PPFD."
+    ],
+    "missing": [
+     "light"
+    ]
+   },
+   "ventilation": {
+    "status": "blocked",
+    "device": "ventilation",
+    "mode": "recommendation_only",
+    "executed": false,
+    "reason": "Simulation advisory only; no movement operation or hardware command is issued.",
+    "decision": {
+     "status": "blocked",
+     "reasons": [
+      "indoor temperature: reading is missing or is not a Reading object",
+      "indoor humidity: reading is missing or is not a Reading object",
+      "missing or invalid indoor temperature/humidity evidence"
+     ]
+    },
+    "windows": [
+     "a",
+     "b"
+    ]
+   },
+   "irrigationController": {
+    "mode": "recommendation_only",
+    "executed": false,
+    "reason": "Hardware driver and verified interlocks are not configured."
+   },
+   "indoor": {
+    "airTairC": 26,
+    "airRhairPct": 66.5,
+    "source": "climate_buffer"
+   },
+   "outdoor": {
+    "status": "missing",
+    "source": "missing",
+    "provider": "none",
+    "usableForScoring": false,
+    "role": "advisory_external_not_planting_clearance",
+    "reason": "no weather supplied and no weather_source configured",
+    "temperatureC": null
+   },
+   "safety": {
+    "actuator_execution_performed": false,
+    "pump_command_sent": false,
+    "esp32_connected": false,
+    "note": "Recommendation-only. No pump/window command is sent; hardware adapters and independent safety interlocks are not commissioned."
+   },
+   "awaiting": false
+  }
+ ],
+ "feed3": [
+  "2026-12-23T10:31:11Z {'status': 'collecting', 'readings_received': None, 'readings_required': 6, 'ready': None}",
+  "2026-12-23T10:36:11Z {'status': 'collecting', 'readings_received': None, 'readings_required': 6, 'ready': None}",
+  "2026-12-23T10:41:11Z {'status': 'collecting', 'readings_received': None, 'readings_required': 6, 'ready': None}"
+ ],
+ "feed6": [
+  "2026-12-23T10:46:11Z {'status': 'collecting', 'readings_received': None, 'readings_required': 6, 'ready': None}",
+  "2026-12-23T10:51:11Z {'status': 'collecting', 'readings_received': None, 'readings_required': 6, 'ready': None}",
+  "2026-12-23T10:56:11Z {'status': 'ready', 'readings_received': None, 'readings_required': 6, 'ready': None}"
+ ],
+ "errors": []
+}

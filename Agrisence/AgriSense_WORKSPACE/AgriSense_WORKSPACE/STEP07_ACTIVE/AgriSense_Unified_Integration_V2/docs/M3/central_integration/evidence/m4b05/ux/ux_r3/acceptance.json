@@ -1,0 +1,1051 @@
+{
+ "groups": {
+  "matrix": {
+   "passed": 40,
+   "total": 40,
+   "rows": [
+    {
+     "name": "house en light 360 px: no sideways scroll, no cut place name, no internal words",
+     "pass": true,
+     "detail": {
+      "overflow": 0,
+      "dir": "ltr",
+      "cutPlace": false,
+      "smallTargets": [],
+      "raw": []
+     }
+    },
+    {
+     "name": "field en light 360 px: no sideways scroll, no cut place name, no internal words",
+     "pass": true,
+     "detail": {
+      "overflow": 0,
+      "dir": "ltr",
+      "cutPlace": false,
+      "smallTargets": [],
+      "raw": []
+     }
+    },
+    {
+     "name": "long en light 360 px: no sideways scroll, no cut place name, no internal words",
+     "pass": true,
+     "detail": {
+      "overflow": 0,
+      "dir": "ltr",
+      "cutPlace": false,
+      "smallTargets": [],
+      "raw": []
+     }
+    },
+    {
+     "name": "en light 360 px: nothing was written and no page error",
+     "pass": true,
+     "detail": [
+      [],
+      []
+     ]
+    },
+    {
+     "name": "house en dark 390 px: no sideways scroll, no cut place name, no internal words",
+     "pass": true,
+     "detail": {
+      "overflow": 0,
+      "dir": "ltr",
+      "cutPlace": false,
+      "smallTargets": [],
+      "raw": []
+     }
+    },
+    {
+     "name": "field en dark 390 px: no sideways scroll, no cut place name, no internal words",
+     "pass": true,
+     "detail": {
+      "overflow": 0,
+      "dir": "ltr",
+      "cutPlace": false,
+      "smallTargets": [],
+      "raw": []
+     }
+    },
+    {
+     "name": "long en dark 390 px: no sideways scroll, no cut place name, no internal words",
+     "pass": true,
+     "detail": {
+      "overflow": 0,
+      "dir": "ltr",
+      "cutPlace": false,
+      "smallTargets": [],
+      "raw": []
+     }
+    },
+    {
+     "name": "en dark 390 px: nothing was written and no page error",
+     "pass": true,
+     "detail": [
+      [],
+      []
+     ]
+    },
+    {
+     "name": "house en light 420 px: no sideways scroll, no cut place name, no internal words",
+     "pass": true,
+     "detail": {
+      "overflow": 0,
+      "dir": "ltr",
+      "cutPlace": false,
+      "smallTargets": [],
+      "raw": []
+     }
+    },
+    {
+     "name": "field en light 420 px: no sideways scroll, no cut place name, no internal words",
+     "pass": true,
+     "detail": {
+      "overflow": 0,
+      "dir": "ltr",
+      "cutPlace": false,
+      "smallTargets": [],
+      "raw": []
+     }
+    },
+    {
+     "name": "long en light 420 px: no sideways scroll, no cut place name, no internal words",
+     "pass": true,
+     "detail": {
+      "overflow": 0,
+      "dir": "ltr",
+      "cutPlace": false,
+      "smallTargets": [],
+      "raw": []
+     }
+    },
+    {
+     "name": "en light 420 px: nothing was written and no page error",
+     "pass": true,
+     "detail": [
+      [],
+      []
+     ]
+    },
+    {
+     "name": "house en light 820 px: no sideways scroll, no cut place name, no internal words",
+     "pass": true,
+     "detail": {
+      "overflow": 0,
+      "dir": "ltr",
+      "cutPlace": false,
+      "smallTargets": [],
+      "raw": []
+     }
+    },
+    {
+     "name": "field en light 820 px: no sideways scroll, no cut place name, no internal words",
+     "pass": true,
+     "detail": {
+      "overflow": 0,
+      "dir": "ltr",
+      "cutPlace": false,
+      "smallTargets": [],
+      "raw": []
+     }
+    },
+    {
+     "name": "long en light 820 px: no sideways scroll, no cut place name, no internal words",
+     "pass": true,
+     "detail": {
+      "overflow": 0,
+      "dir": "ltr",
+      "cutPlace": false,
+      "smallTargets": [],
+      "raw": []
+     }
+    },
+    {
+     "name": "en light 820 px: nothing was written and no page error",
+     "pass": true,
+     "detail": [
+      [],
+      []
+     ]
+    },
+    {
+     "name": "house en dark 1366 px: no sideways scroll, no cut place name, no internal words",
+     "pass": true,
+     "detail": {
+      "overflow": 0,
+      "dir": "ltr",
+      "cutPlace": false,
+      "smallTargets": [],
+      "raw": []
+     }
+    },
+    {
+     "name": "field en dark 1366 px: no sideways scroll, no cut place name, no internal words",
+     "pass": true,
+     "detail": {
+      "overflow": 0,
+      "dir": "ltr",
+      "cutPlace": false,
+      "smallTargets": [],
+      "raw": []
+     }
+    },
+    {
+     "name": "long en dark 1366 px: no sideways scroll, no cut place name, no internal words",
+     "pass": true,
+     "detail": {
+      "overflow": 0,
+      "dir": "ltr",
+      "cutPlace": false,
+      "smallTargets": [],
+      "raw": []
+     }
+    },
+    {
+     "name": "en dark 1366 px: nothing was written and no page error",
+     "pass": true,
+     "detail": [
+      [],
+      []
+     ]
+    },
+    {
+     "name": "house ar light 360 px: no sideways scroll, no cut place name, no internal words",
+     "pass": true,
+     "detail": {
+      "overflow": 0,
+      "dir": "rtl",
+      "cutPlace": false,
+      "smallTargets": [],
+      "raw": []
+     }
+    },
+    {
+     "name": "field ar light 360 px: no sideways scroll, no cut place name, no internal words",
+     "pass": true,
+     "detail": {
+      "overflow": 0,
+      "dir": "rtl",
+      "cutPlace": false,
+      "smallTargets": [],
+      "raw": []
+     }
+    },
+    {
+     "name": "long ar light 360 px: no sideways scroll, no cut place name, no internal words",
+     "pass": true,
+     "detail": {
+      "overflow": 0,
+      "dir": "rtl",
+      "cutPlace": false,
+      "smallTargets": [],
+      "raw": []
+     }
+    },
+    {
+     "name": "ar light 360 px: nothing was written and no page error",
+     "pass": true,
+     "detail": [
+      [],
+      []
+     ]
+    },
+    {
+     "name": "house ar dark 390 px: no sideways scroll, no cut place name, no internal words",
+     "pass": true,
+     "detail": {
+      "overflow": 0,
+      "dir": "rtl",
+      "cutPlace": false,
+      "smallTargets": [],
+      "raw": []
+     }
+    },
+    {
+     "name": "field ar dark 390 px: no sideways scroll, no cut place name, no internal words",
+     "pass": true,
+     "detail": {
+      "overflow": 0,
+      "dir": "rtl",
+      "cutPlace": false,
+      "smallTargets": [],
+      "raw": []
+     }
+    },
+    {
+     "name": "long ar dark 390 px: no sideways scroll, no cut place name, no internal words",
+     "pass": true,
+     "detail": {
+      "overflow": 0,
+      "dir": "rtl",
+      "cutPlace": false,
+      "smallTargets": [],
+      "raw": []
+     }
+    },
+    {
+     "name": "ar dark 390 px: nothing was written and no page error",
+     "pass": true,
+     "detail": [
+      [],
+      []
+     ]
+    },
+    {
+     "name": "house ar light 420 px: no sideways scroll, no cut place name, no internal words",
+     "pass": true,
+     "detail": {
+      "overflow": 0,
+      "dir": "rtl",
+      "cutPlace": false,
+      "smallTargets": [],
+      "raw": []
+     }
+    },
+    {
+     "name": "field ar light 420 px: no sideways scroll, no cut place name, no internal words",
+     "pass": true,
+     "detail": {
+      "overflow": 0,
+      "dir": "rtl",
+      "cutPlace": false,
+      "smallTargets": [],
+      "raw": []
+     }
+    },
+    {
+     "name": "long ar light 420 px: no sideways scroll, no cut place name, no internal words",
+     "pass": true,
+     "detail": {
+      "overflow": 0,
+      "dir": "rtl",
+      "cutPlace": false,
+      "smallTargets": [],
+      "raw": []
+     }
+    },
+    {
+     "name": "ar light 420 px: nothing was written and no page error",
+     "pass": true,
+     "detail": [
+      [],
+      []
+     ]
+    },
+    {
+     "name": "house ar light 820 px: no sideways scroll, no cut place name, no internal words",
+     "pass": true,
+     "detail": {
+      "overflow": 0,
+      "dir": "rtl",
+      "cutPlace": false,
+      "smallTargets": [],
+      "raw": []
+     }
+    },
+    {
+     "name": "field ar light 820 px: no sideways scroll, no cut place name, no internal words",
+     "pass": true,
+     "detail": {
+      "overflow": 0,
+      "dir": "rtl",
+      "cutPlace": false,
+      "smallTargets": [],
+      "raw": []
+     }
+    },
+    {
+     "name": "long ar light 820 px: no sideways scroll, no cut place name, no internal words",
+     "pass": true,
+     "detail": {
+      "overflow": 0,
+      "dir": "rtl",
+      "cutPlace": false,
+      "smallTargets": [],
+      "raw": []
+     }
+    },
+    {
+     "name": "ar light 820 px: nothing was written and no page error",
+     "pass": true,
+     "detail": [
+      [],
+      []
+     ]
+    },
+    {
+     "name": "house ar dark 1366 px: no sideways scroll, no cut place name, no internal words",
+     "pass": true,
+     "detail": {
+      "overflow": 0,
+      "dir": "rtl",
+      "cutPlace": false,
+      "smallTargets": [],
+      "raw": []
+     }
+    },
+    {
+     "name": "field ar dark 1366 px: no sideways scroll, no cut place name, no internal words",
+     "pass": true,
+     "detail": {
+      "overflow": 0,
+      "dir": "rtl",
+      "cutPlace": false,
+      "smallTargets": [],
+      "raw": []
+     }
+    },
+    {
+     "name": "long ar dark 1366 px: no sideways scroll, no cut place name, no internal words",
+     "pass": true,
+     "detail": {
+      "overflow": 0,
+      "dir": "rtl",
+      "cutPlace": false,
+      "smallTargets": [],
+      "raw": []
+     }
+    },
+    {
+     "name": "ar dark 1366 px: nothing was written and no page error",
+     "pass": true,
+     "detail": [
+      [],
+      []
+     ]
+    }
+   ]
+  },
+  "calls": {
+   "passed": 10,
+   "total": 10,
+   "rows": [
+    {
+     "name": "/overview opens, reads, and writes nothing",
+     "pass": true,
+     "detail": [
+      [],
+      {
+       "overflow": 0,
+       "dir": "ltr",
+       "cutPlace": false,
+       "smallTargets": [],
+       "raw": []
+      },
+      []
+     ]
+    },
+    {
+     "name": "/journeys opens, reads, and writes nothing",
+     "pass": true,
+     "detail": [
+      [],
+      {
+       "overflow": 0,
+       "dir": "ltr",
+       "cutPlace": false,
+       "smallTargets": [],
+       "raw": []
+      },
+      []
+     ]
+    },
+    {
+     "name": "/irrigation opens, reads, and writes nothing",
+     "pass": true,
+     "detail": [
+      [],
+      {
+       "overflow": 0,
+       "dir": "ltr",
+       "cutPlace": false,
+       "smallTargets": [],
+       "raw": []
+      },
+      []
+     ]
+    },
+    {
+     "name": "/ventilation opens, reads, and writes nothing",
+     "pass": true,
+     "detail": [
+      [],
+      {
+       "overflow": 0,
+       "dir": "ltr",
+       "cutPlace": false,
+       "smallTargets": [],
+       "raw": []
+      },
+      []
+     ]
+    },
+    {
+     "name": "/simulation opens, reads, and writes nothing",
+     "pass": true,
+     "detail": [
+      [],
+      {
+       "overflow": 0,
+       "dir": "ltr",
+       "cutPlace": false,
+       "smallTargets": [],
+       "raw": []
+      },
+      []
+     ]
+    },
+    {
+     "name": "/alerts opens, reads, and writes nothing",
+     "pass": true,
+     "detail": [
+      [],
+      {
+       "overflow": 0,
+       "dir": "ltr",
+       "cutPlace": false,
+       "smallTargets": [],
+       "raw": []
+      },
+      []
+     ]
+    },
+    {
+     "name": "/camera opens, reads, and writes nothing",
+     "pass": true,
+     "detail": [
+      [],
+      {
+       "overflow": 0,
+       "dir": "ltr",
+       "cutPlace": false,
+       "smallTargets": [],
+       "raw": []
+      },
+      []
+     ]
+    },
+    {
+     "name": "/reports opens, reads, and writes nothing",
+     "pass": true,
+     "detail": [
+      [],
+      {
+       "overflow": 0,
+       "dir": "ltr",
+       "cutPlace": false,
+       "smallTargets": [],
+       "raw": []
+      },
+      []
+     ]
+    },
+    {
+     "name": "/setup opens, reads, and writes nothing",
+     "pass": true,
+     "detail": [
+      [],
+      {
+       "overflow": 0,
+       "dir": "ltr",
+       "cutPlace": false,
+       "smallTargets": [],
+       "raw": []
+      },
+      []
+     ]
+    },
+    {
+     "name": "/settings opens, reads, and writes nothing",
+     "pass": true,
+     "detail": [
+      [],
+      {
+       "overflow": 0,
+       "dir": "ltr",
+       "cutPlace": false,
+       "smallTargets": [],
+       "raw": []
+      },
+      []
+     ]
+    }
+   ]
+  },
+  "facts": {
+   "passed": 8,
+   "total": 8,
+   "rows": [
+    {
+     "name": "the greenhouse shows two windows, each with its own position",
+     "pass": true,
+     "detail": {
+      "scene": "still",
+      "windowA": "closed",
+      "windowB": "closed",
+      "stillReason": "unsupported"
+     }
+    },
+    {
+     "name": "reading age and the time of the last check are two separate statements",
+     "pass": true
+    },
+    {
+     "name": "demonstration readings are named as such beside every value",
+     "pass": true
+    },
+    {
+     "name": "the open field has no roof windows, in the picture or in words",
+     "pass": true,
+     "detail": {
+      "scene": "still",
+      "stillReason": "unsupported"
+     }
+    },
+    {
+     "name": "a plot without readings says so and shows no zero",
+     "pass": true
+    },
+    {
+     "name": "none of House 1's values are left on the other plot",
+     "pass": true
+    },
+    {
+     "name": "going to a page and back keeps the plot",
+     "pass": true
+    },
+    {
+     "name": "nothing was written",
+     "pass": true,
+     "detail": []
+    }
+   ]
+  },
+  "history": {
+   "passed": 10,
+   "total": 10,
+   "rows": [
+    {
+     "name": "the chart answers the keyboard, with exact time and unit in words",
+     "pass": true,
+     "detail": [
+      [
+       "279",
+       "18.6 °C, 23 Dec, 13:11"
+      ],
+      [
+       "278",
+       "18.5 °C, 23 Dec, 13:06"
+      ],
+      [
+       "0",
+       "22.4 °C, 22 Dec, 13:21"
+      ]
+     ]
+    },
+    {
+     "name": "the chart answers the pointer",
+     "pass": true,
+     "detail": [
+      [
+       "0",
+       "22.4 °C, 22 Dec, 13:21"
+      ],
+      [
+       "77",
+       "28.6 °C, 22 Dec, 19:46"
+      ],
+      "28.6 °C 22 Dec, 19:46 · Demonstration data (synthetic)"
+     ]
+    },
+    {
+     "name": "the table carries the same readings as the chart, with source, and a row for each break",
+     "pass": true,
+     "detail": {
+      "head": [
+       "Time",
+       "Value",
+       "Source"
+      ],
+      "count": 281,
+      "said": 280
+     }
+    },
+    {
+     "name": "the break is stated in the table",
+     "pass": true
+    },
+    {
+     "name": "Last 6 hours: drawn from the readings of that time only",
+     "pass": true,
+     "detail": 64
+    },
+    {
+     "name": "Last 3 days: drawn from the readings of that time only",
+     "pass": true,
+     "detail": 353
+    },
+    {
+     "name": "Last 7 days: drawn from the readings of that time only",
+     "pass": true,
+     "detail": 353
+    },
+    {
+     "name": "another measurement keeps its own unit",
+     "pass": true,
+     "detail": [
+      "352",
+      "78.5 %RH, 23 Dec, 13:11"
+     ]
+    },
+    {
+     "name": "nothing was written",
+     "pass": true
+    },
+    {
+     "name": "the chart answers touch, in Arabic",
+     "pass": true,
+     "detail": [
+      "279",
+      [
+       "90",
+       "٢٩٫٢ °C, ٢٢ ديسمبر، ٠٨:٥١ م"
+      ]
+     ]
+    }
+   ]
+  },
+  "refresh": {
+   "passed": 5,
+   "total": 5,
+   "rows": [
+    {
+     "name": "an idle page reads by itself, a bounded number of times",
+     "pass": true,
+     "detail": {
+      "seconds": 46,
+      "reads": {
+       "/irrigation/status": 3,
+       "/ventilation/status": 6
+      }
+     }
+    },
+    {
+     "name": "Check now works from the keyboard and reads each source once",
+     "pass": true,
+     "detail": 9
+    },
+    {
+     "name": "injected hidden tab: nothing is read for 20 seconds",
+     "pass": true,
+     "detail": 0
+    },
+    {
+     "name": "coming back to the tab reads at once",
+     "pass": true
+    },
+    {
+     "name": "nothing was written by watching, refreshing or returning",
+     "pass": true,
+     "detail": []
+    }
+   ]
+  },
+  "failures": {
+   "passed": 6,
+   "total": 6,
+   "rows": [
+    {
+     "name": "offline: the last values stay, and the page says the check failed",
+     "pass": true,
+     "detail": "House 1\n\nNorth field · Greenhouse\nGrowing Tomato\n\nLate\nLast reading 8 minutes ago\nCheck now\nThis could not be checked just now. What you see was read at 13:19.\nThis could not be checked just now. What you see was read at 13:19. Last reading 8 minutes ago\n\nWater and vents are simulated\n\nThis browser cannot show the 3D view, so a picture is shown instead. The picture does not change, so read the windows here, not in it.\n\nWindow A: not known now\nWindow B: not known now\nCheck how your Tomato is doin"
+    },
+    {
+     "name": "offline: a window position nobody confirmed for 45 seconds is no longer claimed",
+     "pass": true,
+     "detail": 2
+    },
+    {
+     "name": "back online: one press brings everything back",
+     "pass": true,
+     "detail": 107
+    },
+    {
+     "name": "injected: alerts and camera unreadable, and the readings, water and windows still show",
+     "pass": true
+    },
+    {
+     "name": "injected race: a late answer about House 1 never appears on Open block",
+     "pass": true,
+     "detail": "Open block\n\nNorth field · Open field\nGrowing Tomato\n\nNo reading\nNo reading yet\nCheck now\nChecked at 13:19\n\nWater is simulated\n\nThis browser cannot show the 3D view, so a picture is shown instead.\n\nCheck this plot without a sensor\n\nType your own readings in the crop guide and get an answer now.\n\nChec"
+    },
+    {
+     "name": "House, field, House quickly: House 1's own readings",
+     "pass": true
+    }
+   ]
+  },
+  "people": {
+   "passed": 5,
+   "total": 5,
+   "rows": [
+    {
+     "name": "a viewer of one plot sees that plot and no other place",
+     "pass": true,
+     "detail": [
+      "House 1 · North field"
+     ]
+    },
+    {
+     "name": "the viewer's page writes nothing",
+     "pass": true
+    },
+    {
+     "name": "the server refuses the other plot and names nothing about it",
+     "pass": true,
+     "detail": [
+      403,
+      "{\"detail\":\"this farm and plot are not in your scope\"}"
+     ]
+    },
+    {
+     "name": "another account in a second tab: the first account's data leaves the page by itself",
+     "pass": true,
+     "detail": {
+      "afterMs": 14008,
+      "now": "Skip to content\nAgriSense\nPlace\nOpen block\nNorth field\nOpen block · North field\nEN\nع\nLight\nDark\nSystem\nSign out\n\nWork\n\nMy farm today\nCrop guide\nCamera\nAlerts\n\nFarm controls\n\nIrrigation\nVentilation\nSimulation\nFarm setup\n\nAccount\n\nReports\nSet"
+     }
+    },
+    {
+     "name": "a session that ended: farm data leaves the page without a click",
+     "pass": true,
+     "detail": {
+      "afterMs": 14065,
+      "url": "/login"
+     }
+    }
+   ]
+  },
+  "picture": {
+   "passed": 10,
+   "total": 10,
+   "rows": [
+    {
+     "name": "one picture, with controls to turn, pause and resume",
+     "pass": true
+    },
+    {
+     "name": "turning works while the picture rests",
+     "pass": true
+    },
+    {
+     "name": "injected running pump: drops appear",
+     "pass": true,
+     "detail": 131
+    },
+    {
+     "name": "injected unreadable pump: drops stop within the trust limit",
+     "pass": true,
+     "detail": 3326
+    },
+    {
+     "name": "and the words say the state is not known",
+     "pass": true
+    },
+    {
+     "name": "the drops had started again before the plot was changed",
+     "pass": true,
+     "detail": 120
+    },
+    {
+     "name": "changing the plot stops the drops at once",
+     "pass": true,
+     "detail": {
+      "scene": "live",
+      "paused": "true",
+      "resting": "true"
+     }
+    },
+    {
+     "name": "injected loss of the 3D picture: a still takes its place and the window facts stay in words",
+     "pass": true,
+     "detail": {
+      "scene": "still",
+      "paused": "true",
+      "resting": "true",
+      "windowA": "closed",
+      "windowB": "closed",
+      "stillReason": "lost"
+     }
+    },
+    {
+     "name": "reduced motion: nothing moves by itself",
+     "pass": true,
+     "detail": {
+      "scene": "still",
+      "windowA": "closed",
+      "windowB": "closed",
+      "stillReason": "reduced"
+     }
+    },
+    {
+     "name": "no page error",
+     "pass": true,
+     "detail": [
+      [],
+      []
+     ]
+    }
+   ]
+  },
+  "timing": {
+   "passed": 1,
+   "total": 1,
+   "rows": [
+    {
+     "name": "usable no more than half a second later than R2 on the same software renderer",
+     "pass": true,
+     "detail": [
+      {
+       "build": "R2",
+       "name": "desktop",
+       "round": 1,
+       "usableMs": 2235,
+       "sceneShownMs": 2239,
+       "restedAfterMs": 6058,
+       "frames": {
+        "frames": "39",
+        "frameMs": "81.5",
+        "frameWorstMs": "383.3",
+        "pixelRatio": "0.8"
+       }
+      },
+      {
+       "build": "R2",
+       "name": "phone",
+       "round": 1,
+       "usableMs": 997,
+       "sceneShownMs": 1003,
+       "restedAfterMs": null,
+       "frames": {
+        "frames": "257",
+        "frameMs": "79.6",
+        "frameWorstMs": "100.1",
+        "pixelRatio": "0.8"
+       }
+      },
+      {
+       "build": "R3",
+       "name": "desktop",
+       "round": 1,
+       "usableMs": 1603,
+       "sceneShownMs": 2228,
+       "restedAfterMs": 5990,
+       "frames": {
+        "frames": "39",
+        "frameMs": "77.9",
+        "frameWorstMs": "449.9",
+        "pixelRatio": "0.8"
+       }
+      },
+      {
+       "build": "R3",
+       "name": "phone",
+       "round": 1,
+       "usableMs": 688,
+       "sceneShownMs": 2129,
+       "restedAfterMs": 5835,
+       "frames": {
+        "frames": "55",
+        "frameMs": "72.3",
+        "frameWorstMs": "283.2",
+        "pixelRatio": "0.8"
+       }
+      },
+      {
+       "build": "R2",
+       "name": "desktop",
+       "round": 2,
+       "usableMs": 973,
+       "sceneShownMs": 978,
+       "restedAfterMs": 6730,
+       "frames": {
+        "frames": "48",
+        "frameMs": "105.8",
+        "frameWorstMs": "1333.3",
+        "pixelRatio": "0.8"
+       }
+      },
+      {
+       "build": "R2",
+       "name": "phone",
+       "round": 2,
+       "usableMs": 964,
+       "sceneShownMs": 968,
+       "restedAfterMs": null,
+       "frames": {
+        "frames": "250",
+        "frameMs": "81.1",
+        "frameWorstMs": "166.7",
+        "pixelRatio": "0.8"
+       }
+      },
+      {
+       "build": "R3",
+       "name": "desktop",
+       "round": 2,
+       "usableMs": 617,
+       "sceneShownMs": 2566,
+       "restedAfterMs": 6720,
+       "frames": {
+        "frames": "39",
+        "frameMs": "104.9",
+        "frameWorstMs": "516.6",
+        "pixelRatio": "0.8"
+       }
+      },
+      {
+       "build": "R3",
+       "name": "phone",
+       "round": 2,
+       "usableMs": 1590,
+       "sceneShownMs": 1595,
+       "restedAfterMs": 5916,
+       "frames": {
+        "frames": "49",
+        "frameMs": "79.8",
+        "frameWorstMs": "300.1",
+        "pixelRatio": "0.8"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  "revoked": {
+   "passed": 3,
+   "total": 3,
+   "rows": [
+    {
+     "name": "an owner takes the access away: the open page drops the plot's data by itself",
+     "pass": true,
+     "detail": {
+      "revoke": 200,
+      "afterMs": 13973,
+      "now": "This account has no farm open to it now\n\nThe main owner may have changed what you can see. Ask them to open a place for you, then check again.\n\nCheck again\nSign out"
+     }
+    },
+    {
+     "name": "the page then says why, and is not called an outage",
+     "pass": true,
+     "detail": "This account has no farm open to it now\n\nThe main owner may have changed what you can see. Ask them to open a place for you, then check again.\n\nCheck again\nSign out"
+    },
+    {
+     "name": "and that account can still sign out",
+     "pass": true,
+     "detail": "http://127.0.0.1:8098/login"
+    }
+   ]
+  }
+ }
+}

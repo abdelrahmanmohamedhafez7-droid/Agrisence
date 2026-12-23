@@ -1,0 +1,437 @@
+{
+ "compared": [
+  "6758e12",
+  "256afac"
+ ],
+ "method": "isolated clean clones, one Python environment; inventories recomputed from file bytes, independently of the tests",
+ "tests": {
+  "6758e12": {
+   "summary": "6 failed, 13 passed, 22 warnings in 18.86s",
+   "failed": [
+    "tests/test_f02_b3_2_s3_r25_global_inventory.py::test_condition_source_callsite_and_proof_references_resolve",
+    "tests/test_f02_b3_2_s3_r25_global_inventory.py::test_g01_g02_candidate_source_adoption_is_separate_and_fail_closed",
+    "tests/test_f02_b3_2_s3_r25_global_inventory.py::test_g01_g02_global_gate_is_conditional_and_accepts_complete_inputs",
+    "tests/test_f02_b3_2_s3_r25_global_inventory.py::test_g01_g02_global_gate_rejects_identity_and_source_inventory_mutations",
+    "tests/test_f02_b3_2_s3_r25_global_inventory.py::test_g01_g02_global_gate_requires_child_and_generator_prerequisites",
+    "tests/test_f02_b3_2_s3_r25_global_inventory.py::test_guard_callsite_inventory_matches_independent_source_transcription"
+   ],
+   "assertions": [
+    "  ",
+    "  ...Full output truncated, use '-vv' to show",
+    "  At index 1 diff: ('api/unified_workflow.py', '_independent_rule4', 'irrigation', 403) != ('api/unified_workflow.py', '_independent_rule4', 'irrigation', 363)",
+    "  At index 1 diff: {'id': 'api/unified_workflow.py::_independent_rule4@363#irrigation', 'source_file': 'api/unified_workflow.py', 'line': 363, 'callable_symbol': 'api.unified_workflow._independent_rule4', 'consumer': 'irrigation', 'scope_class': 'S3', 'guard_symbol': 'preprocessing.feature_compatibility.guard_consumer_evidence', 'signature_id': 'api/unified_workflow.py::_independent_rule4', 'argument_bindings': {'positional': [\"'irrigation'\", 'item.irrigation'], 'keywords': []}} != {'id': 'api/unified_workflow.py::_independent_rule4@403#irrigation', 'source_file': 'api/un...",
+    "  Left contains 2 more items, first extra item: ('services/vent_simulation.py', 'VentSimulation.cancel_operation', 'vent_lifecycle', 3559)",
+    "  Use -v to get more diff",
+    "AssertionError: assert [('agrisense/...e3', 39), ...] == [('agrisense/...e3', 39), ...]",
+    "ValueError: candidate source adoption failed: api/app.py: adopted digest does not match the source; api/app.py: unauthorized source drift; api/unified_workflow.py: adopted digest does not match the source; api/unified_workflow.py: unauthorized source drift; services/core_component_registry.py: adopted digest does not match the source; services/core_component_registry.py: unauthorized source drift; services/pump_simulation.py: adopted digest does not match the source; services/pump_simulation.py: unauthorized source drift; tests/test_f02_b3_2_s3_r1.py: adopted digest does not match the source; tests/test_f02_b3_2_s3_r1.py: unauthorized source drift; tests/test_f02_b3_2_s3_r12_callers.py: adopted digest does not match the source; tests/test_f02_b3_2_s3_r12_callers.py: unauthorized source drift; tests/test_f02_b3_2_s3_r13_flags.py: adopted digest does not match the source; tests/test_f02_b3_2_s3_r13_flags.py: unauthorized source drift; tests/test_f02_b3_2_s3_r14_downstream.py: adopted digest does not match the source; tests/test_f02_b3_2_s3_r14_downstream.py: unauthorized source drift; tests/test_f02_b3_2_s3_r15_numerical.py: adopted digest does not match the source; tests/test_f02_b3_2_s3_r15_numerical.py: unauthorized source drift; tests/test_f02_b3_2_s3_r16_numerical.py: adopted digest does not match the source; tests/test_f02_b3_2_s3_r18_a06.py: adopted digest does not match the source; tests/test_f02_b3_2_s3_r18_accounting.py: adopted digest does not match the source; tests/test_f02_b3_2_s3_r18_flow.py: adopted digest does not match the source; tests/test_f02_b3_2_s3_r18_flow.py: unauthorized source drift; tests/test_f02_b3_2_s3_r2.py: adopted digest does not match the source; tests/test_f02_b3_2_s3_r2.py: unauthorized source drift; tests/test_f02_b3_2_s3_r22_d03.py: adopted digest does not match the source; tests/test_f02_b3_2_s3_r22_d03.py: unauthorized source drift; tests/test_f02_b3_2_s3_r3.py: adopted digest does not match the source; tests/test_f02_b3_2_s3_r3.py: unauthorized source drift; tests/test_f02_b3_2_s3_r4.py: adopted digest does not match the source; tests/test_f02_b3_2_s3_r4.py: unauthorized source drift",
+    "assert [{'id': 'agri...e', ...}, ...] == [{'id': 'agri...e', ...}, ...]"
+   ]
+  },
+  "256afac": {
+   "summary": "6 failed, 13 passed, 22 warnings in 18.40s",
+   "failed": [
+    "tests/test_f02_b3_2_s3_r25_global_inventory.py::test_condition_source_callsite_and_proof_references_resolve",
+    "tests/test_f02_b3_2_s3_r25_global_inventory.py::test_g01_g02_candidate_source_adoption_is_separate_and_fail_closed",
+    "tests/test_f02_b3_2_s3_r25_global_inventory.py::test_g01_g02_global_gate_is_conditional_and_accepts_complete_inputs",
+    "tests/test_f02_b3_2_s3_r25_global_inventory.py::test_g01_g02_global_gate_rejects_identity_and_source_inventory_mutations",
+    "tests/test_f02_b3_2_s3_r25_global_inventory.py::test_g01_g02_global_gate_requires_child_and_generator_prerequisites",
+    "tests/test_f02_b3_2_s3_r25_global_inventory.py::test_guard_callsite_inventory_matches_independent_source_transcription"
+   ],
+   "assertions": [
+    "  ",
+    "  ...Full output truncated, use '-vv' to show",
+    "  At index 1 diff: ('api/unified_workflow.py', '_independent_rule4', 'irrigation', 403) != ('api/unified_workflow.py', '_independent_rule4', 'irrigation', 363)",
+    "  At index 1 diff: {'id': 'api/unified_workflow.py::_independent_rule4@363#irrigation', 'source_file': 'api/unified_workflow.py', 'line': 363, 'callable_symbol': 'api.unified_workflow._independent_rule4', 'consumer': 'irrigation', 'scope_class': 'S3', 'guard_symbol': 'preprocessing.feature_compatibility.guard_consumer_evidence', 'signature_id': 'api/unified_workflow.py::_independent_rule4', 'argument_bindings': {'positional': [\"'irrigation'\", 'item.irrigation'], 'keywords': []}} != {'id': 'api/unified_workflow.py::_independent_rule4@403#irrigation', 'source_file': 'api/un...",
+    "  Left contains 2 more items, first extra item: ('services/vent_simulation.py', 'VentSimulation.cancel_operation', 'vent_lifecycle', 3559)",
+    "  Use -v to get more diff",
+    "AssertionError: assert [('agrisense/...e3', 39), ...] == [('agrisense/...e3', 39), ...]",
+    "ValueError: candidate source adoption failed: api/app.py: adopted digest does not match the source; api/app.py: unauthorized source drift; api/unified_workflow.py: adopted digest does not match the source; api/unified_workflow.py: unauthorized source drift; services/core_component_registry.py: adopted digest does not match the source; services/core_component_registry.py: unauthorized source drift; services/pump_simulation.py: adopted digest does not match the source; services/pump_simulation.py: unauthorized source drift; services/rule4_simulation.py: adopted digest does not match the source; services/rule4_simulation.py: unauthorized source drift; tests/test_f02_b3_2_s3_r1.py: adopted digest does not match the source; tests/test_f02_b3_2_s3_r1.py: unauthorized source drift; tests/test_f02_b3_2_s3_r12_callers.py: adopted digest does not match the source; tests/test_f02_b3_2_s3_r12_callers.py: unauthorized source drift; tests/test_f02_b3_2_s3_r13_flags.py: adopted digest does not match the source; tests/test_f02_b3_2_s3_r13_flags.py: unauthorized source drift; tests/test_f02_b3_2_s3_r14_downstream.py: adopted digest does not match the source; tests/test_f02_b3_2_s3_r14_downstream.py: unauthorized source drift; tests/test_f02_b3_2_s3_r15_numerical.py: adopted digest does not match the source; tests/test_f02_b3_2_s3_r15_numerical.py: unauthorized source drift; tests/test_f02_b3_2_s3_r16_numerical.py: adopted digest does not match the source; tests/test_f02_b3_2_s3_r18_a06.py: adopted digest does not match the source; tests/test_f02_b3_2_s3_r18_accounting.py: adopted digest does not match the source; tests/test_f02_b3_2_s3_r18_flow.py: adopted digest does not match the source; tests/test_f02_b3_2_s3_r18_flow.py: unauthorized source drift; tests/test_f02_b3_2_s3_r2.py: adopted digest does not match the source; tests/test_f02_b3_2_s3_r2.py: unauthorized source drift; tests/test_f02_b3_2_s3_r22_d03.py: adopted digest does not match the source; tests/test_f02_b3_2_s3_r22_d03.py: unauthorized source drift; tests/test_f02_b3_2_s3_r3.py: adopted digest does not match the source; tests/test_f02_b3_2_s3_r3.py: unauthorized source drift; tests/test_f02_b3_2_s3_r4.py: adopted digest does not match the source; tests/test_f02_b3_2_s3_r4.py: unauthorized source drift",
+    "assert [{'id': 'agri...e', ...}, ...] == [{'id': 'agri...e', ...}, ...]"
+   ]
+  }
+ },
+ "drift_counts": {
+  "6758e12": {
+   "r25_drift": 19,
+   "adoption_drift": 17,
+   "protected_drift": 19
+  },
+  "256afac": {
+   "r25_drift": 20,
+   "adoption_drift": 18,
+   "protected_drift": 20
+  }
+ },
+ "only_new_path": {
+  "r25_drift": [
+   "services/rule4_simulation.py"
+  ],
+  "adoption_drift": [
+   "services/rule4_simulation.py"
+  ],
+  "protected_drift": [
+   "services/rule4_simulation.py"
+  ]
+ },
+ "changed_live_digest_among_older_drift": {
+  "r25_drift": [],
+  "adoption_drift": [],
+  "protected_drift": []
+ },
+ "record_documents_identical": true,
+ "record_documents_sha256": {
+  "docs/M3/evidence/f02-b3-2-s3-r25/g01-g02-independent-source-inventory.json": "812dfdac13a77f4276011ea1eb69d1c6a9df41742a64b811ce139ddb39c593e2",
+  "docs/M3/central_integration/evidence/cp01-b/r4-r3-r4-r3-s3-reconciliation/source-adoption/candidate-source-adoption.json": "77414032ccd8b788eeccda7c44806fe3966e94d7336a2f1b8cd345464bff7759",
+  "docs/M3/central_integration/evidence/cp00-r1/cp01_protected_identities.json": "5f0a49fdfb56f5e3575783b1b1bbbb814ea2c18471e2ec7d6a68bb46ea4c3e4e"
+ },
+ "new_path_detail": {
+  "r25_drift": {
+   "recorded": "9fcc48f6a20b3d43d43c15d36baeb6c33e9dcb1d0c067f3739ae9312ec128190",
+   "live": "8251aaa910b5f465a2864f01f8fa62bff925b5fb53f04f1afaed8b7507591468"
+  },
+  "adoption_drift": {
+   "disposition": "UNCHANGED",
+   "adopted": "9fcc48f6a20b3d43d43c15d36baeb6c33e9dcb1d0c067f3739ae9312ec128190",
+   "live": "8251aaa910b5f465a2864f01f8fa62bff925b5fb53f04f1afaed8b7507591468"
+  },
+  "protected_drift": {
+   "categories": [
+    "73_source_identities"
+   ],
+   "recorded": "9fcc48f6a20b3d43d43c15d36baeb6c33e9dcb1d0c067f3739ae9312ec128190",
+   "live": "8251aaa910b5f465a2864f01f8fa62bff925b5fb53f04f1afaed8b7507591468"
+  }
+ },
+ "drift_at_256afac": {
+  "r25_drift": {
+   "api/app.py": {
+    "recorded": "8fb3ad2c70a9c22ec2a86f74dc744fcfe1187be9a2f7154abd9afbcbf20245be",
+    "live": "680a0a39f26ae24a92ff5650052a8cf8d697d5a4712be88cd70e7b2299b7d5d4"
+   },
+   "api/unified_workflow.py": {
+    "recorded": "21f036b97bb7352347fb691256506f1586dffb750c8446b3cea9d4a5923118ad",
+    "live": "9486a34ab2d8f039959d972d4239bd9d889c01de2382aebc35d684b102c47ed4"
+   },
+   "services/core_component_registry.py": {
+    "recorded": "1023e21c7273e22de5e9eafadc7309ec26d8887295a0fd1e54d7536c62a22d28",
+    "live": "00a8cd79832a942da5829fcfb2399137672d1949786f8ca72d022bb6331efb7e"
+   },
+   "services/pump_simulation.py": {
+    "recorded": "024075cc0ef01686cfa5ac2259453bd9a85befa60b161573fefec4dcf0554af7",
+    "live": "202f16c026a7b9b50a8b65dbb5268d6207dd3048d57c67ae5ab35e0597b1de4a"
+   },
+   "services/rule4_simulation.py": {
+    "recorded": "9fcc48f6a20b3d43d43c15d36baeb6c33e9dcb1d0c067f3739ae9312ec128190",
+    "live": "8251aaa910b5f465a2864f01f8fa62bff925b5fb53f04f1afaed8b7507591468"
+   },
+   "tests/test_f02_b3_2_s3_r1.py": {
+    "recorded": "447539a4330de3b261d3aa5683c9768da837dcef0d2b9ebd64050c2808d1c464",
+    "live": "ef66e3bbdcc323bb41c2cfaccb067c9d166de8b0aa8ae355943fb6715230af00"
+   },
+   "tests/test_f02_b3_2_s3_r12_callers.py": {
+    "recorded": "d06d80408e22724a5815c80eece5cf09de03c98f0d28cf38907fd7c2cec68a9a",
+    "live": "810df8ef0962a255b9179060d3bf51f3c92ba51b6bfa35e1a591e8139c8e33cd"
+   },
+   "tests/test_f02_b3_2_s3_r13_flags.py": {
+    "recorded": "58f9007fe69ae6438927c1784d04f83f54ba1d82aa1c12114ce3f2221ba3782d",
+    "live": "aa2957d05bc7fedc228e8afad64a8105455ec741c0461ce390254197470717a2"
+   },
+   "tests/test_f02_b3_2_s3_r14_downstream.py": {
+    "recorded": "eee202c98242070c6cca55b8e13cd2fe632a0cbed19040bdb192c52333be6784",
+    "live": "ae602d6188c659c63c5523729f120f32659a74018dd683e3e2cc77b2c748c959"
+   },
+   "tests/test_f02_b3_2_s3_r15_numerical.py": {
+    "recorded": "8fb4df599bcc0ac73bb85d993311edc62d8b54d32196c0d012155bcc5819743a",
+    "live": "788dde352848693926fc191f2dde0cbed1ff5016b4ac61eca81e9af89911b39a"
+   },
+   "tests/test_f02_b3_2_s3_r16_numerical.py": {
+    "recorded": "d5b12bdd7682f6ef24aa9542835491d86b54c16f4df1af4936db3de82ba20ea6",
+    "live": "7c6bd90f3b6a34f5fd0708074533fe08486a445cb64e51e37d3da94d0c7795e5"
+   },
+   "tests/test_f02_b3_2_s3_r17_accounting.py": {
+    "recorded": "080c81f30748c378b7ed38cb55aaa392a7e7eee9e28dc5663e30ccffadbcb1f3",
+    "live": "6e0b8c119b0e2726f037116d1b9962e374229356352a39a07fe5d62282bd1a14"
+   },
+   "tests/test_f02_b3_2_s3_r18_a06.py": {
+    "recorded": "b600cc5298308798567eaf004e4b9a198b5f78f5ab6a7f974670f5b0b5b5dbc2",
+    "live": "4b996747f68ad4f555cf18de77eaeb31bbf078a158e5e8f3a1b9ca7387532842"
+   },
+   "tests/test_f02_b3_2_s3_r18_accounting.py": {
+    "recorded": "7f86afee3568f93d0d8c85bc1a7da148d3dae0febeb3b2b4d8662a3e7ad9d75f",
+    "live": "2f6fd8110d0862f282e453f3ee5b8eda8b3b7defda4d3797e08eaef4fbba9762"
+   },
+   "tests/test_f02_b3_2_s3_r18_flow.py": {
+    "recorded": "e111464f701a57f09e5e7d5e5daf00553b7d52d424598c0a013823018feb3361",
+    "live": "3d6de666774851cd4b483dde2c0de31f2cb0144e4a31ac78aa43e6ce041f6a6e"
+   },
+   "tests/test_f02_b3_2_s3_r2.py": {
+    "recorded": "1525342bbd71ba66a7deeecbf929f6302b3f1be4046acb675aee4d3936370870",
+    "live": "31b2b24e8ece80b1a9db91998b9d475eb9afdf8c5e226eb77db495b16efedf2e"
+   },
+   "tests/test_f02_b3_2_s3_r22_d03.py": {
+    "recorded": "96a308590ec1bfd0fcb998f38646f65151f72422b3dbfd44d15faccd91ba6903",
+    "live": "2d481f3dc75cced51f98e08b0359382ede72cdfd0f9e5e70fb0f5bc7f51acb0a"
+   },
+   "tests/test_f02_b3_2_s3_r25_global_inventory.py": {
+    "recorded": "bc3b6a8dcf2762b63875eb164a19f9022e78fd829d6335f77f1ad8a4accb7494",
+    "live": "2c877795812576512830588d5be2191b6ecf7e1356eb10e52f876d7b05153a73"
+   },
+   "tests/test_f02_b3_2_s3_r3.py": {
+    "recorded": "2850f29c63fff6f524ddf3045ca81f92f02f4251a2425acbf852d5454355c802",
+    "live": "8b787544c165ab6ef5813dc77173b98aa5d3f2e142d4e6197b4e98b200e9f469"
+   },
+   "tests/test_f02_b3_2_s3_r4.py": {
+    "recorded": "6293a0626cd6bc4f742745dd980350f215382aa5f79c2af6f8ac0bdd753a6f20",
+    "live": "41034ef0d0cacec23f602e14663b293700d8da5eea040652f8740feef2008fe8"
+   }
+  },
+  "adoption_drift": {
+   "api/app.py": {
+    "disposition": "UNCHANGED",
+    "adopted": "8fb3ad2c70a9c22ec2a86f74dc744fcfe1187be9a2f7154abd9afbcbf20245be",
+    "live": "680a0a39f26ae24a92ff5650052a8cf8d697d5a4712be88cd70e7b2299b7d5d4"
+   },
+   "api/unified_workflow.py": {
+    "disposition": "UNCHANGED",
+    "adopted": "21f036b97bb7352347fb691256506f1586dffb750c8446b3cea9d4a5923118ad",
+    "live": "9486a34ab2d8f039959d972d4239bd9d889c01de2382aebc35d684b102c47ed4"
+   },
+   "services/core_component_registry.py": {
+    "disposition": "UNCHANGED",
+    "adopted": "1023e21c7273e22de5e9eafadc7309ec26d8887295a0fd1e54d7536c62a22d28",
+    "live": "00a8cd79832a942da5829fcfb2399137672d1949786f8ca72d022bb6331efb7e"
+   },
+   "services/pump_simulation.py": {
+    "disposition": "UNCHANGED",
+    "adopted": "024075cc0ef01686cfa5ac2259453bd9a85befa60b161573fefec4dcf0554af7",
+    "live": "202f16c026a7b9b50a8b65dbb5268d6207dd3048d57c67ae5ab35e0597b1de4a"
+   },
+   "services/rule4_simulation.py": {
+    "disposition": "UNCHANGED",
+    "adopted": "9fcc48f6a20b3d43d43c15d36baeb6c33e9dcb1d0c067f3739ae9312ec128190",
+    "live": "8251aaa910b5f465a2864f01f8fa62bff925b5fb53f04f1afaed8b7507591468"
+   },
+   "tests/test_f02_b3_2_s3_r1.py": {
+    "disposition": "UNCHANGED",
+    "adopted": "447539a4330de3b261d3aa5683c9768da837dcef0d2b9ebd64050c2808d1c464",
+    "live": "ef66e3bbdcc323bb41c2cfaccb067c9d166de8b0aa8ae355943fb6715230af00"
+   },
+   "tests/test_f02_b3_2_s3_r12_callers.py": {
+    "disposition": "UNCHANGED",
+    "adopted": "d06d80408e22724a5815c80eece5cf09de03c98f0d28cf38907fd7c2cec68a9a",
+    "live": "810df8ef0962a255b9179060d3bf51f3c92ba51b6bfa35e1a591e8139c8e33cd"
+   },
+   "tests/test_f02_b3_2_s3_r13_flags.py": {
+    "disposition": "UNCHANGED",
+    "adopted": "58f9007fe69ae6438927c1784d04f83f54ba1d82aa1c12114ce3f2221ba3782d",
+    "live": "aa2957d05bc7fedc228e8afad64a8105455ec741c0461ce390254197470717a2"
+   },
+   "tests/test_f02_b3_2_s3_r14_downstream.py": {
+    "disposition": "UNCHANGED",
+    "adopted": "eee202c98242070c6cca55b8e13cd2fe632a0cbed19040bdb192c52333be6784",
+    "live": "ae602d6188c659c63c5523729f120f32659a74018dd683e3e2cc77b2c748c959"
+   },
+   "tests/test_f02_b3_2_s3_r15_numerical.py": {
+    "disposition": "UNCHANGED",
+    "adopted": "8fb4df599bcc0ac73bb85d993311edc62d8b54d32196c0d012155bcc5819743a",
+    "live": "788dde352848693926fc191f2dde0cbed1ff5016b4ac61eca81e9af89911b39a"
+   },
+   "tests/test_f02_b3_2_s3_r16_numerical.py": {
+    "disposition": "ADOPTED",
+    "adopted": "6c6a342ef198ec1e0af97327524481f4ef4803ab61a16974a3d5ec29bf3da994",
+    "live": "7c6bd90f3b6a34f5fd0708074533fe08486a445cb64e51e37d3da94d0c7795e5"
+   },
+   "tests/test_f02_b3_2_s3_r18_a06.py": {
+    "disposition": "ADOPTED",
+    "adopted": "91489143606178707266b2647e60fafd20eaec37f8ddaf3f3bb358aae02eab3b",
+    "live": "4b996747f68ad4f555cf18de77eaeb31bbf078a158e5e8f3a1b9ca7387532842"
+   },
+   "tests/test_f02_b3_2_s3_r18_accounting.py": {
+    "disposition": "ADOPTED",
+    "adopted": "ecff040aab5378ffa3c2bf9c3c0742b397bb240cba5beb44f90078693d07f0ea",
+    "live": "2f6fd8110d0862f282e453f3ee5b8eda8b3b7defda4d3797e08eaef4fbba9762"
+   },
+   "tests/test_f02_b3_2_s3_r18_flow.py": {
+    "disposition": "UNCHANGED",
+    "adopted": "e111464f701a57f09e5e7d5e5daf00553b7d52d424598c0a013823018feb3361",
+    "live": "3d6de666774851cd4b483dde2c0de31f2cb0144e4a31ac78aa43e6ce041f6a6e"
+   },
+   "tests/test_f02_b3_2_s3_r2.py": {
+    "disposition": "UNCHANGED",
+    "adopted": "1525342bbd71ba66a7deeecbf929f6302b3f1be4046acb675aee4d3936370870",
+    "live": "31b2b24e8ece80b1a9db91998b9d475eb9afdf8c5e226eb77db495b16efedf2e"
+   },
+   "tests/test_f02_b3_2_s3_r22_d03.py": {
+    "disposition": "UNCHANGED",
+    "adopted": "96a308590ec1bfd0fcb998f38646f65151f72422b3dbfd44d15faccd91ba6903",
+    "live": "2d481f3dc75cced51f98e08b0359382ede72cdfd0f9e5e70fb0f5bc7f51acb0a"
+   },
+   "tests/test_f02_b3_2_s3_r3.py": {
+    "disposition": "UNCHANGED",
+    "adopted": "2850f29c63fff6f524ddf3045ca81f92f02f4251a2425acbf852d5454355c802",
+    "live": "8b787544c165ab6ef5813dc77173b98aa5d3f2e142d4e6197b4e98b200e9f469"
+   },
+   "tests/test_f02_b3_2_s3_r4.py": {
+    "disposition": "UNCHANGED",
+    "adopted": "6293a0626cd6bc4f742745dd980350f215382aa5f79c2af6f8ac0bdd753a6f20",
+    "live": "41034ef0d0cacec23f602e14663b293700d8da5eea040652f8740feef2008fe8"
+   }
+  },
+  "protected_drift": {
+   "api/app.py": {
+    "categories": [
+     "73_source_identities"
+    ],
+    "recorded": "8fb3ad2c70a9c22ec2a86f74dc744fcfe1187be9a2f7154abd9afbcbf20245be",
+    "live": "680a0a39f26ae24a92ff5650052a8cf8d697d5a4712be88cd70e7b2299b7d5d4"
+   },
+   "api/unified_workflow.py": {
+    "categories": [
+     "73_source_identities"
+    ],
+    "recorded": "21f036b97bb7352347fb691256506f1586dffb750c8446b3cea9d4a5923118ad",
+    "live": "9486a34ab2d8f039959d972d4239bd9d889c01de2382aebc35d684b102c47ed4"
+   },
+   "services/core_component_registry.py": {
+    "categories": [
+     "73_source_identities"
+    ],
+    "recorded": "1023e21c7273e22de5e9eafadc7309ec26d8887295a0fd1e54d7536c62a22d28",
+    "live": "00a8cd79832a942da5829fcfb2399137672d1949786f8ca72d022bb6331efb7e"
+   },
+   "services/pump_simulation.py": {
+    "categories": [
+     "73_source_identities"
+    ],
+    "recorded": "024075cc0ef01686cfa5ac2259453bd9a85befa60b161573fefec4dcf0554af7",
+    "live": "202f16c026a7b9b50a8b65dbb5268d6207dd3048d57c67ae5ab35e0597b1de4a"
+   },
+   "services/rule4_simulation.py": {
+    "categories": [
+     "73_source_identities"
+    ],
+    "recorded": "9fcc48f6a20b3d43d43c15d36baeb6c33e9dcb1d0c067f3739ae9312ec128190",
+    "live": "8251aaa910b5f465a2864f01f8fa62bff925b5fb53f04f1afaed8b7507591468"
+   },
+   "tests/test_f02_b3_2_s3_r1.py": {
+    "categories": [
+     "49_proof_suite_files",
+     "73_source_identities"
+    ],
+    "recorded": "447539a4330de3b261d3aa5683c9768da837dcef0d2b9ebd64050c2808d1c464",
+    "live": "ef66e3bbdcc323bb41c2cfaccb067c9d166de8b0aa8ae355943fb6715230af00"
+   },
+   "tests/test_f02_b3_2_s3_r12_callers.py": {
+    "categories": [
+     "49_proof_suite_files",
+     "73_source_identities"
+    ],
+    "recorded": "d06d80408e22724a5815c80eece5cf09de03c98f0d28cf38907fd7c2cec68a9a",
+    "live": "810df8ef0962a255b9179060d3bf51f3c92ba51b6bfa35e1a591e8139c8e33cd"
+   },
+   "tests/test_f02_b3_2_s3_r13_flags.py": {
+    "categories": [
+     "49_proof_suite_files",
+     "73_source_identities"
+    ],
+    "recorded": "58f9007fe69ae6438927c1784d04f83f54ba1d82aa1c12114ce3f2221ba3782d",
+    "live": "aa2957d05bc7fedc228e8afad64a8105455ec741c0461ce390254197470717a2"
+   },
+   "tests/test_f02_b3_2_s3_r14_downstream.py": {
+    "categories": [
+     "49_proof_suite_files",
+     "73_source_identities"
+    ],
+    "recorded": "eee202c98242070c6cca55b8e13cd2fe632a0cbed19040bdb192c52333be6784",
+    "live": "ae602d6188c659c63c5523729f120f32659a74018dd683e3e2cc77b2c748c959"
+   },
+   "tests/test_f02_b3_2_s3_r15_numerical.py": {
+    "categories": [
+     "49_proof_suite_files",
+     "73_source_identities"
+    ],
+    "recorded": "8fb4df599bcc0ac73bb85d993311edc62d8b54d32196c0d012155bcc5819743a",
+    "live": "788dde352848693926fc191f2dde0cbed1ff5016b4ac61eca81e9af89911b39a"
+   },
+   "tests/test_f02_b3_2_s3_r16_numerical.py": {
+    "categories": [
+     "49_proof_suite_files",
+     "73_source_identities"
+    ],
+    "recorded": "d5b12bdd7682f6ef24aa9542835491d86b54c16f4df1af4936db3de82ba20ea6",
+    "live": "7c6bd90f3b6a34f5fd0708074533fe08486a445cb64e51e37d3da94d0c7795e5"
+   },
+   "tests/test_f02_b3_2_s3_r17_accounting.py": {
+    "categories": [
+     "49_proof_suite_files",
+     "73_source_identities"
+    ],
+    "recorded": "080c81f30748c378b7ed38cb55aaa392a7e7eee9e28dc5663e30ccffadbcb1f3",
+    "live": "6e0b8c119b0e2726f037116d1b9962e374229356352a39a07fe5d62282bd1a14"
+   },
+   "tests/test_f02_b3_2_s3_r18_a06.py": {
+    "categories": [
+     "49_proof_suite_files",
+     "73_source_identities"
+    ],
+    "recorded": "b600cc5298308798567eaf004e4b9a198b5f78f5ab6a7f974670f5b0b5b5dbc2",
+    "live": "4b996747f68ad4f555cf18de77eaeb31bbf078a158e5e8f3a1b9ca7387532842"
+   },
+   "tests/test_f02_b3_2_s3_r18_accounting.py": {
+    "categories": [
+     "49_proof_suite_files",
+     "73_source_identities"
+    ],
+    "recorded": "7f86afee3568f93d0d8c85bc1a7da148d3dae0febeb3b2b4d8662a3e7ad9d75f",
+    "live": "2f6fd8110d0862f282e453f3ee5b8eda8b3b7defda4d3797e08eaef4fbba9762"
+   },
+   "tests/test_f02_b3_2_s3_r18_flow.py": {
+    "categories": [
+     "49_proof_suite_files",
+     "73_source_identities"
+    ],
+    "recorded": "e111464f701a57f09e5e7d5e5daf00553b7d52d424598c0a013823018feb3361",
+    "live": "3d6de666774851cd4b483dde2c0de31f2cb0144e4a31ac78aa43e6ce041f6a6e"
+   },
+   "tests/test_f02_b3_2_s3_r2.py": {
+    "categories": [
+     "73_source_identities"
+    ],
+    "recorded": "1525342bbd71ba66a7deeecbf929f6302b3f1be4046acb675aee4d3936370870",
+    "live": "31b2b24e8ece80b1a9db91998b9d475eb9afdf8c5e226eb77db495b16efedf2e"
+   },
+   "tests/test_f02_b3_2_s3_r22_d03.py": {
+    "categories": [
+     "49_proof_suite_files",
+     "73_source_identities"
+    ],
+    "recorded": "96a308590ec1bfd0fcb998f38646f65151f72422b3dbfd44d15faccd91ba6903",
+    "live": "2d481f3dc75cced51f98e08b0359382ede72cdfd0f9e5e70fb0f5bc7f51acb0a"
+   },
+   "tests/test_f02_b3_2_s3_r25_global_inventory.py": {
+    "categories": [
+     "49_proof_suite_files",
+     "73_source_identities"
+    ],
+    "recorded": "bc3b6a8dcf2762b63875eb164a19f9022e78fd829d6335f77f1ad8a4accb7494",
+    "live": "2c877795812576512830588d5be2191b6ecf7e1356eb10e52f876d7b05153a73"
+   },
+   "tests/test_f02_b3_2_s3_r3.py": {
+    "categories": [
+     "49_proof_suite_files",
+     "73_source_identities"
+    ],
+    "recorded": "2850f29c63fff6f524ddf3045ca81f92f02f4251a2425acbf852d5454355c802",
+    "live": "8b787544c165ab6ef5813dc77173b98aa5d3f2e142d4e6197b4e98b200e9f469"
+   },
+   "tests/test_f02_b3_2_s3_r4.py": {
+    "categories": [
+     "49_proof_suite_files",
+     "73_source_identities"
+    ],
+    "recorded": "6293a0626cd6bc4f742745dd980350f215382aa5f79c2af6f8ac0bdd753a6f20",
+    "live": "41034ef0d0cacec23f602e14663b293700d8da5eea040652f8740feef2008fe8"
+   }
+  }
+ }
+}

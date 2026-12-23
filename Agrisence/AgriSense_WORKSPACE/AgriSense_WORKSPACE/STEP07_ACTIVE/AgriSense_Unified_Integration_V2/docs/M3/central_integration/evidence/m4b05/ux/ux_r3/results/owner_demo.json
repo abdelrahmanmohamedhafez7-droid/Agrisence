@@ -1,0 +1,475 @@
+{
+ "dashboardAccount": "viewer (may only read)",
+ "controlAccount": "operator",
+ "plot": {
+  "farm": "farm-a",
+  "plot": "plot-1"
+ },
+ "steps": [
+  {
+   "step": "before",
+   "at": "2026-12-23T10:48:39.175Z",
+   "clip": 7.012,
+   "dashboardFollowedAfterMs": null,
+   "dashboard": {
+    "water": false,
+    "a": "closed",
+    "b": "closed",
+    "scene": "live",
+    "facts": [
+     "Window A: closed",
+     "Window B: closed"
+    ],
+    "pump": "No watering cycle is running",
+    "windows": [
+     "Window A | closed | Recorded at 12:42",
+     "Window B | closed | Recorded at 12:42"
+    ]
+   }
+  },
+  {
+   "step": "operator opens a watering",
+   "at": "2026-12-23T10:48:42.803Z",
+   "clip": 10.64,
+   "dashboardFollowedAfterMs": 3836,
+   "dashboard": {
+    "water": false,
+    "a": "closed",
+    "b": "closed",
+    "scene": "live",
+    "facts": [
+     "Window A: closed",
+     "Window B: closed"
+    ],
+    "pump": "A simulated watering is open. The pump has not started.",
+    "windows": [
+     "Window A | closed | Recorded at 12:42",
+     "Window B | closed | Recorded at 12:42"
+    ]
+   }
+  },
+  {
+   "step": "pump starts",
+   "at": "2026-12-23T10:48:48.716Z",
+   "clip": 16.553,
+   "dashboardFollowedAfterMs": 3420,
+   "dashboard": {
+    "water": true,
+    "a": "closed",
+    "b": "closed",
+    "scene": "live",
+    "facts": [
+     "Window A: closed",
+     "Window B: closed",
+     "Simulated water is running"
+    ],
+    "pump": "A simulated watering cycle is running",
+    "windows": [
+     "Window A | closed | Recorded at 12:42",
+     "Window B | closed | Recorded at 12:42"
+    ]
+   }
+  },
+  {
+   "step": "still running",
+   "at": "2026-12-23T10:48:52.712Z",
+   "clip": 20.549,
+   "dashboardFollowedAfterMs": null,
+   "dashboard": {
+    "water": true,
+    "a": "closed",
+    "b": "closed",
+    "scene": "live",
+    "facts": [
+     "Window A: closed",
+     "Window B: closed",
+     "Simulated water is running"
+    ],
+    "pump": "A simulated watering cycle is running",
+    "windows": [
+     "Window A | closed | Recorded at 12:42",
+     "Window B | closed | Recorded at 12:42"
+    ]
+   }
+  },
+  {
+   "step": "pump stops",
+   "at": "2026-12-23T10:49:06.308Z",
+   "clip": 34.145,
+   "dashboardFollowedAfterMs": 806,
+   "dashboard": {
+    "water": false,
+    "a": "closed",
+    "b": "closed",
+    "scene": "live",
+    "facts": [
+     "Window A: closed",
+     "Window B: closed"
+    ],
+    "pump": "The pump has stopped. The result is not recorded yet.",
+    "windows": [
+     "Window A | closed | Recorded at 12:42",
+     "Window B | closed | Recorded at 12:42"
+    ]
+   }
+  },
+  {
+   "step": "operator records 30.7 ml",
+   "at": "2026-12-23T10:49:10.238Z",
+   "clip": 38.075,
+   "dashboardFollowedAfterMs": 1507,
+   "dashboard": {
+    "water": false,
+    "a": "closed",
+    "b": "closed",
+    "scene": "live",
+    "facts": [
+     "Window A: closed",
+     "Window B: closed"
+    ],
+    "pump": "No watering cycle is running",
+    "windows": [
+     "Window A | closed | Recorded at 12:42",
+     "Window B | closed | Recorded at 12:42"
+    ]
+   }
+  },
+  {
+   "step": "window A: asked to open",
+   "at": "2026-12-23T10:49:22.242Z",
+   "clip": 50.079,
+   "dashboardFollowedAfterMs": 9889,
+   "dashboard": {
+    "water": false,
+    "a": "closed",
+    "b": "closed",
+    "scene": "live",
+    "facts": [
+     "Window A: closed",
+     "Window B: closed"
+    ],
+    "pump": "No watering cycle is running",
+    "windows": [
+     "Window A | closed | Asked to open. It has not moved yet. | Recorded at 12:42",
+     "Window B | closed | Recorded at 12:42"
+    ]
+   }
+  },
+  {
+   "step": "window A: movement starts",
+   "at": "2026-12-23T10:49:33.279Z",
+   "clip": 61.116,
+   "dashboardFollowedAfterMs": 3721,
+   "dashboard": {
+    "water": false,
+    "a": "unknown",
+    "b": "closed",
+    "scene": "live",
+    "facts": [
+     "Window A: not known now",
+     "Window B: closed"
+    ],
+    "pump": "No watering cycle is running",
+    "windows": [
+     "Window A | not known now | It is moving. The new position is not confirmed yet. | Last known: closed",
+     "Window B | closed | Recorded at 12:42"
+    ]
+   }
+  },
+  {
+   "step": "window A: open confirmed",
+   "at": "2026-12-23T10:49:41.795Z",
+   "clip": 69.632,
+   "dashboardFollowedAfterMs": 5028,
+   "dashboard": {
+    "water": false,
+    "a": "open",
+    "b": "closed",
+    "scene": "live",
+    "facts": [
+     "Window A: open",
+     "Window B: closed"
+    ],
+    "pump": "No watering cycle is running",
+    "windows": [
+     "Window A | open | Recorded at 12:49",
+     "Window B | closed | Recorded at 12:42"
+    ]
+   }
+  },
+  {
+   "step": "window A open, B untouched",
+   "at": "2026-12-23T10:49:50.683Z",
+   "clip": 78.52,
+   "dashboardFollowedAfterMs": null,
+   "dashboard": {
+    "water": false,
+    "a": "open",
+    "b": "closed",
+    "scene": "live",
+    "facts": [
+     "Window A: open",
+     "Window B: closed"
+    ],
+    "pump": "No watering cycle is running",
+    "windows": [
+     "Window A | open | Recorded at 12:49",
+     "Window B | closed | Recorded at 12:42"
+    ]
+   }
+  },
+  {
+   "step": "window B: asked to open",
+   "at": "2026-12-23T10:49:54.992Z",
+   "clip": 82.829,
+   "dashboardFollowedAfterMs": 7146,
+   "dashboard": {
+    "water": false,
+    "a": "open",
+    "b": "closed",
+    "scene": "live",
+    "facts": [
+     "Window A: open",
+     "Window B: closed"
+    ],
+    "pump": "No watering cycle is running",
+    "windows": [
+     "Window A | open | Recorded at 12:49",
+     "Window B | closed | Asked to open. It has not moved yet. | Recorded at 12:42"
+    ]
+   }
+  },
+  {
+   "step": "window B: movement starts",
+   "at": "2026-12-23T10:50:03.265Z",
+   "clip": 91.102,
+   "dashboardFollowedAfterMs": 3640,
+   "dashboard": {
+    "water": false,
+    "a": "open",
+    "b": "unknown",
+    "scene": "live",
+    "facts": [
+     "Window A: open",
+     "Window B: not known now"
+    ],
+    "pump": "No watering cycle is running",
+    "windows": [
+     "Window A | open | Recorded at 12:49",
+     "Window B | not known now | It is moving. The new position is not confirmed yet. | Last known: closed"
+    ]
+   }
+  },
+  {
+   "step": "window B: open confirmed",
+   "at": "2026-12-23T10:50:11.771Z",
+   "clip": 99.608,
+   "dashboardFollowedAfterMs": 309,
+   "dashboard": {
+    "water": false,
+    "a": "open",
+    "b": "open",
+    "scene": "live",
+    "facts": [
+     "Window A: open",
+     "Window B: open"
+    ],
+    "pump": "No watering cycle is running",
+    "windows": [
+     "Window A | open | Recorded at 12:49",
+     "Window B | open | Recorded at 12:50"
+    ]
+   }
+  },
+  {
+   "step": "both open",
+   "at": "2026-12-23T10:50:15.672Z",
+   "clip": 103.509,
+   "dashboardFollowedAfterMs": null,
+   "dashboard": {
+    "water": false,
+    "a": "open",
+    "b": "open",
+    "scene": "live",
+    "facts": [
+     "Window A: open",
+     "Window B: open"
+    ],
+    "pump": "No watering cycle is running",
+    "windows": [
+     "Window A | open | Recorded at 12:49",
+     "Window B | open | Recorded at 12:50"
+    ]
+   }
+  },
+  {
+   "step": "window A: asked to close",
+   "at": "2026-12-23T10:54:52.128Z",
+   "clip": 379.965,
+   "dashboardFollowedAfterMs": 5055,
+   "dashboard": {
+    "water": false,
+    "a": "open",
+    "b": "open",
+    "scene": "live",
+    "facts": [
+     "Window A: open",
+     "Window B: open"
+    ],
+    "pump": "No watering cycle is running",
+    "windows": [
+     "Window A | open | Asked to close. It has not moved yet. | Recorded at 12:49",
+     "Window B | open | Recorded at 12:50"
+    ]
+   }
+  },
+  {
+   "step": "window A: movement starts",
+   "at": "2026-12-23T10:54:58.329Z",
+   "clip": 386.166,
+   "dashboardFollowedAfterMs": 3624,
+   "dashboard": {
+    "water": false,
+    "a": "unknown",
+    "b": "open",
+    "scene": "live",
+    "facts": [
+     "Window A: not known now",
+     "Window B: open"
+    ],
+    "pump": "No watering cycle is running",
+    "windows": [
+     "Window A | not known now | It is moving. The new position is not confirmed yet. | Last known: open",
+     "Window B | open | Recorded at 12:50"
+    ]
+   }
+  },
+  {
+   "step": "window A: close confirmed",
+   "at": "2026-12-23T10:55:06.797Z",
+   "clip": 394.634,
+   "dashboardFollowedAfterMs": 4954,
+   "dashboard": {
+    "water": false,
+    "a": "closed",
+    "b": "open",
+    "scene": "live",
+    "facts": [
+     "Window A: closed",
+     "Window B: open"
+    ],
+    "pump": "No watering cycle is running",
+    "windows": [
+     "Window A | closed | Recorded at 12:55",
+     "Window B | open | Recorded at 12:50"
+    ]
+   }
+  },
+  {
+   "step": "end",
+   "at": "2026-12-23T10:55:15.756Z",
+   "clip": 403.593,
+   "dashboardFollowedAfterMs": null,
+   "dashboard": {
+    "water": false,
+    "a": "closed",
+    "b": "open",
+    "scene": "live",
+    "facts": [
+     "Window A: closed",
+     "Window B: open"
+    ],
+    "pump": "No watering cycle is running",
+    "windows": [
+     "Window A | closed | Recorded at 12:55",
+     "Window B | open | Recorded at 12:50"
+    ]
+   }
+  }
+ ],
+ "offsets": {
+  "d": 1798022912163,
+  "c": 1798022912259
+ },
+ "watering": {
+  "operationId": "sim-notebook-sim-ce858e4c415e78235488f03f",
+  "status": "confirmed",
+  "startedAtUtc": "2026-12-23T10:48:49.307477+00:00",
+  "stoppedAtUtc": "2026-12-23T10:49:06.887072+00:00",
+  "authorizedRunS": 20,
+  "deliveredMl": 30.7,
+  "accounting": {
+   "today": "2026-12-23",
+   "deliveredTodayMl": 30.7,
+   "reservedTodayMl": 0,
+   "uncertainTodayMl": 0,
+   "deliveredLifetimeMl": 30.7,
+   "currentCycleStatus": "active",
+   "currentCycleBudgetMl": 300,
+   "currentCycleUsageMl": 30.7,
+   "note": "Current-cycle quantities are scoped to the active persisted cycle; lifetime quantities sum all cycles. Neither is conflated with uncertainty (fail/fail-confirm/timeout) amounts."
+  },
+  "physicalPumpCommand": false
+ },
+ "windows": [
+  {
+   "window": "A",
+   "target": "open",
+   "at": "2026-12-23T10:49:22.241Z",
+   "before": {
+    "reported": "closed",
+    "trusted": true
+   },
+   "answer": "Open window A\n\nThe air outside is drier, so opening would lower the humidity.\n\nIt is too warm inside and cooler outside, so opening would help.\n\nThe ranges for this crop come from research and still need checking on local farms.\n\nAir temperature is too high: 33 °C. The range is 24–29 °C.\n\nAir humidity is too high: 88 %RH. The range is 60–80 %RH.\n\nLight was not given, so it was not checked.\n\nCO₂ was not given, so it was not checked.\n\nGood temperature here\n⁦24–29 °C⁩\nGood humidity here\n⁦60–80 %RH⁩\nStart a practice movement\n\nThis opens a practice record for this window only. The real window does not move.",
+   "offered": true,
+   "after": {
+    "reported": "open",
+    "trusted": true,
+    "confirmedAt": "2026-12-23T10:49:42.663133+00:00",
+    "activeOperation": null
+   }
+  },
+  {
+   "window": "B",
+   "target": "open",
+   "at": "2026-12-23T10:49:54.992Z",
+   "before": {
+    "reported": "closed",
+    "trusted": true
+   },
+   "answer": "Open window B\n\nThe air outside is drier, so opening would lower the humidity.\n\nIt is too warm inside and cooler outside, so opening would help.\n\nThe ranges for this crop come from research and still need checking on local farms.\n\nAir temperature is too high: 33 °C. The range is 24–29 °C.\n\nAir humidity is too high: 88 %RH. The range is 60–80 %RH.\n\nLight was not given, so it was not checked.\n\nCO₂ was not given, so it was not checked.\n\nGood temperature here\n⁦24–29 °C⁩\nGood humidity here\n⁦60–80 %RH⁩\nStart a practice movement\n\nThis opens a practice record for this window only. The real window does not move.",
+   "offered": true,
+   "after": {
+    "reported": "open",
+    "trusted": true,
+    "confirmedAt": "2026-12-23T10:50:12.366268+00:00",
+    "activeOperation": null
+   }
+  },
+  {
+   "window": "A",
+   "target": "close",
+   "at": "2026-12-23T10:54:52.128Z",
+   "before": {
+    "reported": "open",
+    "trusted": true
+   },
+   "answer": "Close window A\n\nIt is cold inside, so closing keeps the warmth in.\n\nThe ranges for this crop come from research and still need checking on local farms.\n\nAir temperature is too low: 18 °C. The range is 24–29 °C.\n\nLight was not given, so it was not checked.\n\nCO₂ was not given, so it was not checked.\n\nGood temperature here\n⁦24–29 °C⁩\nGood humidity here\n⁦60–80 %RH⁩\nStart a practice movement\n\nThis opens a practice record for this window only. The real window does not move.",
+   "offered": true,
+   "after": {
+    "reported": "closed",
+    "trusted": true,
+    "confirmedAt": "2026-12-23T10:55:07.783726+00:00",
+    "activeOperation": null
+   }
+  }
+ ],
+ "dashboardWrites": 0,
+ "dashboardErrors": [
+  "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+  "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+  "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+  "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+ ],
+ "controlErrors": []
+}
