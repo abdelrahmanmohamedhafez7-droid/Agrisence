@@ -1,0 +1,228 @@
+/**
+ * UX-R6: one browser pass over reports, history, live state and the simulation lab, on the built
+ * app, the bridge and the real farm service with a throwaway farm. No recording, no screenshots.
+ *
+ *   real      the farm service's own answer
+ *   failure   a request made to fail, or held back, on purpose
+ *
+ *   ORIGIN UX_OWNER UX_PASSWORD UX_CHROMIUM UX_LIBS UX_FONTS   (never printed)
+ *   PDFS      a scratch folder for the printed reports, which inspect_pdf.py reads and nobody commits
+ *   node acceptance.mjs <result folder> [group,group]
+ */
+import { createRequire } from "node:module";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+const { chromium } = createRequire(path.resolve(HERE, "../../../../../../../user_web/package.json"))("playwright");
+const { ORIGIN = "http://127.0.0.1:8098", UX_OWNER, UX_PASSWORD, UX_CHROMIUM, UX_LIBS, UX_FONTS, LEAF, PDFS } = process.env;
+const OUT = path.resolve(process.argv[2] ?? path.join(HERE, "results")), ONLY = process.argv[3]?.split(",");
+mkdirSync(OUT, { recursive: true });
+const FILE = path.join(OUT, "browser.json");
+const report = ONLY && existsSync(FILE) ? JSON.parse(readFileSync(FILE, "utf8")) : { groups: {} };
+let rows = [];
+const ok = (from, name, pass, detail) => { rows.push({ from, name, pass: Boolean(pass), ...(pass || detail === undefined ? {} : { detail }) }); console.log(pass ? "  ok  " : "  FAIL", `[${from}]`, name, pass ? "" : JSON.stringify(detail)?.slice(0, 900)); };
+const wait = (ms) => new Promise((done) => setTimeout(done, ms));
+const launch = (webgl = false) => chromium.launch({ executablePath: UX_CHROMIUM,
+  env: { ...process.env, LD_LIBRARY_PATH: UX_LIBS, FONTCONFIG_PATH: UX_FONTS, FONTCONFIG_FILE: `${UX_FONTS}/fonts.conf` },
+  args: ["--no-sandbox", "--disable-dev-shm-usage", ...(webgl ? ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] : ["--disable-gpu", "--disable-3d-apis"])] });
+
+async function open(browser, { lang = "en", theme = "light", size = [1366, 900], plot = "plot-1", user = UX_OWNER, reduced = false } = {}) {
+  const context = await browser.newContext({ viewport: { width: size[0], height: size[1] }, reducedMotion: reduced ? "reduce" : "no-preference" });
+  await context.addInitScript(([l, t, s]) => { if (localStorage.getItem("agrisense.notebook.locale")) return;
+    localStorage.setItem("agrisense.notebook.locale", l); localStorage.setItem("agrisense.notebook.theme", t); localStorage.setItem("agrisense.notebook.scope", JSON.stringify(s)); },
+  [lang, theme, { farm: "farm-a", plot }]);
+  const head = { "x-notebook-request": "1", origin: ORIGIN };
+  const r = await context.request.post(`${ORIGIN}/api/bff/session`, { data: { username: user, password: UX_PASSWORD }, headers: head });
+  if (r.status() !== 200) throw new Error(`sign-in answered ${r.status()}`);
+  const page = await context.newPage(), seen = { errors: [], writes: [] };
+  page.on("pageerror", (e) => seen.errors.push(String(e).slice(0, 200)));
+  page.on("console", (m) => { if (m.type() === "error" && !/Failed to load resource/.test(m.text())) seen.errors.push(m.text().slice(0, 200)); });
+  page.on("request", (q) => { const p = q.url().split("/api/bff")[1]; if (p && q.method() !== "GET") seen.writes.push(p); });
+  const s = { context, page, seen,
+    go: async (to) => { await page.goto(ORIGIN + to); await page.waitForSelector("main h1"); await wait(900); },
+    text: () => page.locator("main").innerText(),
+    press: async (action) => { await page.locator(`[data-action="${action}"]`).click(); await wait(500); },
+    has: (action) => page.locator(`[data-action="${action}"]`).count().then((n) => n > 0),
+    scene: (name) => page.locator(".scene").first().getAttribute(`data-${name}`),
+    get: (p) => context.request.get(`${ORIGIN}/api/bff${p}`, { headers: head }).then((a) => a.json()),
+    until: async (test, ms = 15000) => { const end = Date.now() + ms; while (Date.now() < end) { if (await test()) return true; await wait(200); } return false; } };
+  return s;
+}
+const inspect = (s) => s.page.evaluate(() => {
+  const main = document.querySelector("main"), text = main.innerText;
+  return { over: document.documentElement.scrollWidth - innerWidth, dir: document.documentElement.dir, canvases: document.querySelectorAll("canvas").length,
+    small: [...main.querySelectorAll("button, select, input:not([type=file]):not([type=checkbox])")].filter((e) => e.offsetParent && e.offsetHeight < 32).map((e) => (e.textContent || e.id).slice(0, 30)),
+    unnamed: [...main.querySelectorAll("button, select, input:not([type=file])")].filter((e) => e.offsetParent && !(e.textContent.trim() || e.getAttribute("aria-label") || e.labels?.length)).length,
+    raw: [...new Set(text.match(/\b[a-z0-9]+_[a-z0-9_]+\b|\b[A-Z]{2,}_[A-Z_]+\b|\/api\/\S*|\bplot-\d\b|\bfarm-a\b|\bG0[1-4]\b|undefined|\bNaN\b|\[object/g) ?? [])] };
+});
+/** Text that is cut off, runs out of its box, or lies on other text. A picture is not needed to see that. */
+const layout = (s) => s.page.evaluate(() => {
+  const main = document.querySelector("main"), out = [];
+  const shown = (e) => e.offsetParent && !e.closest(".sr-only") && getComputedStyle(e).visibility !== "hidden";
+  for (const e of main.querySelectorAll("h1,h2,h3,p,dt,dd,button,label,.track li,.pill,.scene-facts li,summary")) {
+    if (!shown(e)) continue;
+    if (e.scrollWidth > e.clientWidth + 2 && getComputedStyle(e).display !== "inline") out.push(["wide", e.textContent.trim().slice(0, 40), e.scrollWidth - e.clientWidth]);
+    const box = e.getBoundingClientRect(); if (box.width && (box.left < -1 || box.right > innerWidth + 1)) out.push(["off screen", e.textContent.trim().slice(0, 40)]);
+  }
+  const blocks = [...main.querySelectorAll(".scene, .card, .verdict, .alert, .alert-counts, .notice, .place-facts, .seg, .leaf-stage, .leaf-side")].filter(shown);
+  for (const [i, x] of blocks.entries()) for (const y of blocks.slice(i + 1)) {
+    if (x.contains(y) || y.contains(x)) continue;
+    const p = x.getBoundingClientRect(), q = y.getBoundingClientRect();
+    if (Math.min(p.right, q.right) - Math.max(p.left, q.left) > 2 && Math.min(p.bottom, q.bottom) - Math.max(p.top, q.top) > 2) out.push(["overlap", x.className, y.className]);
+  }
+  return out;
+});
+const fine = (seen, dir = "ltr") => seen.over <= 0 && !seen.raw.length && !seen.small.length && !seen.unnamed && seen.dir === dir && seen.canvases <= 1;
+const PAGES = ["/reports", "/history", "/irrigation", "/ventilation", "/simulation"];
+const HOME = "farm=farm-a&plot=plot-1";
+const head = { "x-notebook-request": "1", origin: ORIGIN };
+const post = (s, p, data) => s.context.request.post(`${ORIGIN}/api/bff${p}`, { data, headers: head }).then(async (a) => ({ status: a.status(), body: await a.json().catch(() => null) }));
+const settled = (s) => s.until(async () => await s.page.locator("article.report, .history-item, .panel--empty").count() > 0, 25000);
+
+const GROUPS = {
+  /** More waterings than a screen lists: opened and cancelled before the practice pump ran. */
+  async seed(browser) {
+    const s = await open(browser), before = (await s.get(`/irrigation/status?${HOME}&rows=200`)).operationCount;
+    let made = 0, last = null;
+    for (let i = 0; i < 12 && before + made < 9; i += 1) {
+      const opened = last = await post(s, "/irrigation/simulation", { farm: "farm-a", plot: "plot-1", stage: "vegetative", medium: "mineral_soil", moistureMethod: "capacitive_calibrated",
+        moisturePct: 25, doseMl: 150, tankLevelPct: 80, maxDailyMl: 400, maxCycleMl: 300, maxRunS: 20, flowMlPerMin: 105 });
+      if (!opened.body?.operation) break;
+      const ended = await post(s, "/irrigation/simulation/transition", { farm: "farm-a", plot: "plot-1", operationId: opened.body.operation.operationId, eventType: "cancel" });
+      if (ended.status >= 300) { last = ended; break; }
+      made += 1;
+    }
+    const all = await s.get(`/irrigation/status?${HOME}&rows=200`), few = await s.get(`/irrigation/status?${HOME}`);
+    ok("real", "the farm holds more waterings than a screen lists", all.operationCount > 6, { before, made, last });
+    ok("real", "a screen gets six, a report gets all of them, and both know how many there are", few.history.length === 6 && all.history.length === all.operationCount && few.operationCount === all.operationCount);
+    for (const wrong of ["0", "201", "abc"]) ok("real", `rows=${wrong} is refused`, (await s.context.request.get(`${ORIGIN}/api/bff/irrigation/status?${HOME}&rows=${wrong}`, { headers: head })).status() === 400);
+    await s.context.close();
+  },
+  async report(browser) {
+    const s = await open(browser), { page } = s;
+    await s.go("/reports"); await settled(s);
+    const paper = () => page.locator("article.report").innerText(), all = await s.get(`/irrigation/status?${HOME}&rows=200`);
+    ok("real", "the document says its plot, period, season and when it was read", /House 1/.test(await paper()) && /Period: /.test(await paper()) && /Crop season: /.test(await paper()) && /Read from the farm on/.test(await paper()), (await paper()).slice(0, 600));
+    ok("real", "a complete reading is called complete, and nothing is listed as missing", /Every part of this report was read/.test(await paper()) && await page.locator(".report-gaps").count() === 0, (await paper()).slice(0, 900));
+    const rows = await page.locator("article.report .report-table").evaluateAll((t) => t.map((x) => [x.querySelector("th").textContent, x.querySelectorAll("tbody tr").length]));
+    ok("real", "every watering of the period is there, not only the newest six", rows.some(([, n]) => n === all.operationCount), { rows, count: all.operationCount });
+    ok("real", "example readings are called example data", /example data, not measurements/.test(await paper()) && /Demonstration data \(synthetic\)/.test(await paper()));
+    ok("real", "each measured value has its own chart, with a unit and a description", await page.locator("svg.report-chart[aria-label]").count() >= 4);
+    ok("real", "asked, allowed, reserved, recorded and uncertain are separate columns", (await page.locator("article.report thead").allInnerTexts()).some((t) => ["Asked for", "Allowed by the farm", "Reserved", "Recorded", "Uncertain"].every((w) => t.includes(w))));
+    await page.getByRole("button", { name: "Last 24 hours" }).click(); await settled(s);
+    ok("real", "the address keeps the choice", /period=24h/.test(page.url()));
+    await page.reload(); await settled(s);
+    ok("real", "a reload asks for the same period", await page.getByRole("button", { name: "Last 24 hours" }).getAttribute("aria-pressed") === "true");
+    await page.getByRole("button", { name: "Choose dates" }).click();
+    await page.getByLabel("First day").fill("2020-01-01"); await page.getByRole("button", { name: "Show these days" }).click();
+    ok("real", "a range that is too long is refused in words", /31 days or fewer/.test(await s.text()));
+    const day = (back) => new Date(Date.now() - back * 864e5).toISOString().slice(0, 10);
+    await page.getByLabel("First day").fill(day(5)); await page.getByLabel("Last day").fill(day(3)); await page.getByRole("button", { name: "Show these days" }).click();
+    await s.until(async () => await page.locator("article.report").count() > 0 && !/This is where the windows stood/.test(await paper()), 20000);
+    ok("real", "days that are over say nothing about how things stand now", !/Practice water on|This is where the windows stood/.test(await paper()) && /No watering was recorded/.test(await paper()), (await paper()).slice(0, 700));
+    ok("real", "no write was made", s.seen.writes.length === 0, s.seen.writes);
+    ok("real", "no page error", !s.seen.errors.length, s.seen.errors);
+    // One part that fails, and one that is refused.
+    await page.route("**/api/bff/captures**", (route) => route.fulfill({ status: 503, body: "{}" })); await page.route("**/api/bff/alerts?**", (route) => route.fulfill({ status: 403, body: "{}" }));
+    await page.goto(`${ORIGIN}/reports?period=24h`); await settled(s);
+    ok("failure", "the paper names what is missing and does not call itself complete", /Leaf photos: could not be read/.test(await paper()) && /Alerts: your account may not read it/.test(await paper()) && !/Every part of this report was read/.test(await paper()), (await paper()).slice(0, 900));
+    ok("failure", "the other parts are still there", /Relative humidity/.test(await paper()) && /Window A/.test(await paper()));
+    await page.unroute("**/api/bff/captures**"); await page.unroute("**/api/bff/alerts?**");
+    // House 1, the open field, House 1 again: the first answer arrives last.
+    let let1; const gate = new Promise((go) => { let1 = go; }); let held = 0;
+    await page.route(/irrigation\/status.*plot=plot-1/, async (route) => { if (held++ === 0) await gate; await route.continue(); });
+    await page.goto(`${ORIGIN}/reports?period=24h`); await page.waitForSelector("main h1"); await wait(600);
+    const names = []; page.on("console", () => {});
+    await page.evaluate(() => { window.__seen = []; new MutationObserver(() => { const p = document.querySelector(".report-place")?.textContent; if (p && window.__seen.at(-1) !== p) window.__seen.push(p); }).observe(document.querySelector("main"), { subtree: true, childList: true, characterData: true }); });
+    const selects = page.locator(".scope-selector select, .topbar select"); const n = await selects.count();
+    if (n) { const last = selects.nth(n - 1), values = await last.locator("option").evaluateAll((all) => all.map((e) => e.value)); await last.selectOption(values.find((v) => v.includes("plot-2"))); }
+    await s.until(async () => await page.locator("article.report").count() > 0, 20000); let1(); await wait(1500);
+    names.push(...await page.evaluate(() => window.__seen));
+    ok("failure", "a late answer for the plot that was left changes nothing", n > 0 && names.length === 1 && !/House 1/.test(names[0]), { n, names, held });
+    ok("failure", "an open field has no roof windows in its report", /open field plot, so it has no roof windows/.test(await paper()));
+    await s.context.close();
+    const viewer = await open(browser, { user: "viewer.house1" });
+    await viewer.go("/reports"); await settled(viewer);
+    ok("real", "a viewer reads the same report", /House 1/.test(await viewer.text()) && /Every part of this report was read/.test(await viewer.text()), (await viewer.text()).slice(0, 500));
+    ok("real", "a viewer who asks for another plot by hand is refused by the farm", (await viewer.context.request.get(`${ORIGIN}/api/bff/irrigation/status?farm=farm-a&plot=plot-2&rows=200`, { headers: head })).status() === 403);
+    await viewer.context.close();
+  },
+  async history(browser) {
+    const s = await open(browser), { page } = s, items = page.locator(".history-item");
+    await s.go("/history"); await settled(s);
+    const kinds = async () => page.locator(".history-item").evaluateAll((all) => [...new Set(all.map((e) => e.dataset.kind))]);
+    ok("real", "the timeline shows several kinds of record", (await kinds()).length >= 3, await kinds());
+    const times = await page.locator(".history-item time").evaluateAll((all) => all.map((e) => Date.parse(e.dateTime)));
+    ok("real", "newest first", times.every((t, i) => !i || times[i - 1] >= t));
+    ok("real", "it names the time zone and when it was read", /Read from the farm on .*Times are in \S+ time/.test(await s.text()), (await s.text()).slice(0, 400));
+    ok("real", "every entry says how far it got and where it came from", await items.evaluateAll((all) => all.every((e) => e.dataset.stage && e.querySelector(".pill").textContent.trim() && e.querySelector(".row-meta").textContent.split(" · ").length >= 2)));
+    ok("real", "past window movements are said to be missing from the farm, not absent", /no list of older movements/.test(await s.text()));
+    await page.getByRole("button", { name: "Watering", exact: true }).click(); await wait(300);
+    ok("real", "one kind can be shown alone", JSON.stringify(await kinds()) === '["water"]', await kinds());
+    const listed = (await s.get(`/irrigation/status?${HOME}&rows=200`)).history, stages = await items.evaluateAll((all) => all.map((e) => e.dataset.stage));
+    ok("real", "a cancelled watering is not called confirmed, and its unproven water stays uncertain", listed.every((row, i) => row.status !== "cancelled" || stages[i] === (row.uncertainMl > 0 ? "uncertain" : "cancelled")), { stages, listed: listed.map((row) => [row.status, row.uncertainMl]) });
+    await page.getByRole("button", { name: "Everything" }).click();
+    await page.route("**/api/bff/irrigation/status**", (route) => route.abort());
+    await page.goto(`${ORIGIN}/history?period=7d`); await settled(s);
+    ok("failure", "one source that is lost is named, and the others stay", /Practice watering: could not be read/.test(await s.text()) && (await kinds()).length >= 2 && !(await kinds()).includes("water"), await kinds());
+    ok("real", "no write was made and no page error", !s.seen.writes.length && !s.seen.errors.length, s.seen);
+    await s.context.close();
+  },
+  /** The browser's own print output, read afterwards by inspect_pdf.py. */
+  async paper(browser) {
+    for (const lang of ["en", "ar"]) for (const period of ["7d", "24h"]) {
+      const s = await open(browser, { lang, theme: "dark" });
+      await s.page.goto(`${ORIGIN}/reports?period=${period}`); await settled(s);
+      await s.page.evaluate(() => dispatchEvent(new Event("beforeprint")));
+      const title = await s.page.title();
+      await s.page.pdf({ path: path.join(PDFS, `${lang}-${period}.pdf`), preferCSSPageSize: true, printBackground: true, tagged: true });
+      await s.page.evaluate(() => dispatchEvent(new Event("afterprint")));
+      ok("real", `${lang} ${period}: the file is named after the plot and its days, and only while printing`, /House 1/.test(title) && title !== await s.page.title(), title);
+      await s.context.close();
+    }
+    // Sixty made-up waterings, only to see a long table go over the page.
+    const long = await open(browser);
+    await long.page.route("**/api/bff/irrigation/status**", async (route) => { const real = await route.fetch(), body = await real.json(), row = body.history[0];
+      await route.fulfill({ response: real, json: { ...body, operationCount: 60, history: Array.from({ length: 60 }, (_, i) => ({ ...row, operationId: `long-${String(i).padStart(4, "0")}` })) } }); });
+    await long.page.goto(`${ORIGIN}/reports?period=24h`); await settled(long);
+    await long.page.pdf({ path: path.join(PDFS, "long-table.pdf"), preferCSSPageSize: true, printBackground: true, tagged: true });
+    ok("failure", "a report with sixty waterings was printed", await long.page.locator("article.report tbody tr").count() > 60);
+    await long.context.close();
+  },
+  async look(browser) {
+    const only = process.env.LOOK?.split(",") ?? PAGES;
+    for (const [lang, theme, size, name] of [["en", "light", [1366, 900], "English, light, desktop"], ["ar", "dark", [1366, 900], "Arabic, dark, desktop"], ["ar", "light", [390, 844], "Arabic, light, phone"], ["en", "dark", [390, 844], "English, dark, phone"]]) {
+      const s = await open(browser, { lang, theme, size });
+      for (const to of only) {
+        await s.go(to); if (/report|history/.test(to)) await settled(s);
+        await s.page.evaluate(() => document.querySelectorAll("main details").forEach((d) => d.setAttribute("open", ""))); await wait(300);
+        const seen = await inspect(s);
+        ok("real", `${name} ${to}: fits, names every control, prints no code`, fine(seen, lang === "ar" ? "rtl" : "ltr"), seen);
+        const cut = await layout(s); ok("real", `${name} ${to}: no text is cut off and no block lies on another`, cut.length === 0, cut);
+        if (lang === "ar") { const latin = (await s.text()).split("\n").filter((line) => /[a-z]{4,}/i.test(line) && !/House 1|North field|JPEG|Africa\/Cairo|AgriSense|PDF|…[0-9a-f]{8}/i.test(line)); ok("real", `${name} ${to}: no English sentence`, latin.length === 0, latin); }
+      }
+      ok("real", `${name}: no page error`, !s.seen.errors.length, s.seen.errors);
+      await s.context.close();
+    }
+    const s = await open(browser); await s.go("/history"); await settled(s);
+    await s.page.locator("main h1").click(); let reached = false;
+    for (let i = 0; i < 25 && !reached; i += 1) { await s.page.keyboard.press("Tab"); reached = await s.page.evaluate(() => { const e = document.activeElement; return Boolean(e?.closest("main .period, main .history-kinds")) && getComputedStyle(e).outlineStyle !== "none"; }); }
+    ok("real", "the keyboard reaches the filters and the focus is visible", reached);
+    await s.context.close();
+  },
+};
+
+const browser = await launch();
+try {
+  for (const [name, run] of Object.entries(GROUPS)) {
+    if (ONLY && !ONLY.includes(name)) continue;
+    rows = []; console.log(name);
+    try { await run(browser); } catch (error) { ok("real", `${name} ran to its end`, false, String(error).slice(0, 500)); }
+    report.groups[name] = rows;
+  }
+} finally { await browser.close(); }
+const all = Object.values(report.groups).flat();
+report.summary = { passed: all.filter((row) => row.pass).length, total: all.length, real: all.filter((row) => row.from === "real").length, failure: all.filter((row) => row.from === "failure").length };
+writeFileSync(FILE, `${JSON.stringify(report, null, 1)}\n`);
+console.log(JSON.stringify(report.summary));

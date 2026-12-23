@@ -26,6 +26,8 @@ const water = (plot: string) => ({ operationsRead: true, operationCount: 9, last
     deliveredMl: plot === "plot-1" ? 111 : 222, uncertainMl: 0, createdAtUtc: "2026-12-20T09:00:00Z" })) });
 
 beforeEach(() => {
+  vi.useFakeTimers({ toFake: ["Date"], now: Date.parse("2026-12-20T12:00:00Z") });
+  window.history.replaceState(null, "", "/reports");
   window.localStorage.clear(); window.sessionStorage.clear();
   user = "usr-1"; global = false; signedIn = true; held = []; hold = null; fail = {};
   accounting = { today: "2026-12-20", deliveredTodayMl: 5, reservedTodayMl: 0, uncertainTodayMl: 0, deliveredLifetimeMl: 5, note: "farm note in English" };
@@ -51,7 +53,7 @@ beforeEach(() => {
     return reply({});
   }));
 });
-afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
+afterEach(() => { cleanup(); vi.useRealTimers(); vi.unstubAllGlobals(); });
 
 let choose: (scope: FarmScope) => void; let leave: () => Promise<void>; let enter: () => Promise<unknown>; let scopeNow: FarmScope | null;
 function Hands() { const s = useSession(); choose = s.selectScope; leave = s.signOut; enter = () => s.signIn("u", "p"); scopeNow = s.scope; return s.status === "signedIn" ? <ReportsPage /> : <p>signed out</p>; }
@@ -140,16 +142,25 @@ describe("a report belongs to one place, one account and one reading", () => {
   });
 
   it("keeps the asked crop apart from the season's crop, and an old answer apart from today's reading", async () => {
-    rememberJourney(answer, bound({ savedAt: "2025-11-01T09:30:00Z", example: true,
+    seasons = [{ cropSessionId: "cs-1", farm: "farm-a", plot: "plot-1", crop: "tomato", status: "ACTIVE", startedAt: Date.parse("2026-12-20T06:00:00Z") / 1000, endedAt: null }];
+    rememberJourney(answer, bound({ savedAt: "2026-12-19T09:30:00Z", example: true,
       asked: { crop: "cucumber", stage: "vegetative", period: null, month: 4, numbers: { ph: 6.5, soil_moisture: 35 }, how: { ph: "soil_water_1:2" }, house: {} } } as never));
     open();
     await waitFor(() => expect(text()).toMatch(/Cucumber|cucumber/));
-    expect(text()).toMatch(/not the crop now in season/);
+    expect(text()).toMatch(/not the crop of this season/);
     expect(text()).toMatch(/before the season now open/);
     expect(text()).toMatch(/example/i);
     expect(text()).toMatch(/6\.5/);
     expect(text()).toMatch(/Asked on/); // its own date, apart from the reading's
     expect(text()).toMatch(/Read from the farm on/);
+  });
+
+  it("leaves out an answer from outside the period, and says so", async () => {
+    rememberJourney(answer, bound({ savedAt: "2026-11-01T09:30:00Z", asked: { crop: "cucumber", stage: null, period: null, month: 4, numbers: {}, how: {}, house: {} } } as never));
+    open();
+    await waitFor(() => expect(text()).toMatch(/111 ml/));
+    expect(text()).not.toMatch(/Cucumber|cucumber/);
+    expect(text()).toMatch(/outside this period that were left out: 1/);
   });
 
   it("does not present an ended season as the current one", async () => {
@@ -158,5 +169,72 @@ describe("a report belongs to one place, one account and one reading", () => {
     await waitFor(() => expect(text()).toMatch(/111 ml/));
     expect(text()).toMatch(/No crop is in season/);
     expect(text()).toMatch(/Last season/);
+  });
+
+  const asked = (part: string) => (fetch as unknown as { mock: { calls: [string][] } }).mock.calls.map(([url]) => decodeURIComponent(String(url))).filter((url) => url.includes(part));
+
+  it("asks the farm for exactly the chosen days, counted in the farm's own time zone", async () => {
+    open();
+    await waitFor(() => expect(text()).toMatch(/111 ml/));
+    expect(asked("/observations")[0]).toMatch(/start=2026-12-13T12:00:00Z&end=2026-12-20T12:00:00Z/);
+    fireEvent.click(screen.getByRole("button", { name: "Choose dates" }));
+    fireEvent.change(screen.getByLabelText("First day"), { target: { value: "2026-12-18" } });
+    fireEvent.change(screen.getByLabelText("Last day"), { target: { value: "2026-12-19" } });
+    fireEvent.click(screen.getByRole("button", { name: "Show these days" }));
+    // Midnight in Cairo in December is 22:00 UTC of the day before.
+    await waitFor(() => expect(asked("/observations").pop()).toMatch(/start=2026-12-17T22:00:00Z&end=2026-12-19T21:59:59Z/));
+    await waitFor(() => expect(text()).toMatch(/Period: 18 Dec 2026/));
+    // The waterings of the 20th are not in it, and neither is what stands now.
+    expect(text()).toMatch(/No watering was recorded for this plot in this period/);
+    expect(text()).not.toMatch(/Practice water on/);
+    expect(text()).not.toMatch(/This is where the windows stood/);
+    expect(window.location.search).toBe("?from=2026-12-18&to=2026-12-19");
+  });
+
+  it("asks nothing for dates that cannot be a period", async () => {
+    open();
+    await waitFor(() => expect(text()).toMatch(/111 ml/));
+    const before = asked("/observations").length;
+    fireEvent.click(screen.getByRole("button", { name: "Choose dates" }));
+    fireEvent.change(screen.getByLabelText("First day"), { target: { value: "2026-10-01" } });
+    fireEvent.click(screen.getByRole("button", { name: "Show these days" }));
+    expect(screen.getByRole("alert").textContent).toMatch(/31 days or fewer/);
+    expect(asked("/observations")).toHaveLength(before);
+  });
+
+  it("covers one season only, and lets the reader pick which", async () => {
+    const at = (iso: string) => Date.parse(iso) / 1000;
+    seasons = [
+      { cropSessionId: "cs-0", farm: "farm-a", plot: "plot-1", crop: "cucumber", status: "ENDED", startedAt: at("2026-10-01T00:00:00Z"), endedAt: at("2026-12-16T00:00:00Z") },
+      { cropSessionId: "cs-1", farm: "farm-a", plot: "plot-1", crop: "tomato", status: "ACTIVE", startedAt: at("2026-12-17T00:00:00Z"), endedAt: null }];
+    open();
+    await waitFor(() => expect(text()).toMatch(/Crop season: tomato/i));
+    expect(text()).toMatch(/more than one crop season/);
+    expect(text()).toMatch(/111 ml/);
+    fireEvent.change(screen.getByLabelText("Crop season"), { target: { value: "cs-0" } });
+    await waitFor(() => expect(text()).toMatch(/Crop season: cucumber/i));
+    expect(text()).not.toMatch(/111 ml/); // watered on the 20th, in the next season
+    expect(text()).toMatch(/Season ended/);
+  });
+
+  it("names on the paper every part that is missing or cut short, and never calls that whole", async () => {
+    fail = { "/captures": 503, "/alerts": 403 };
+    open();
+    await waitFor(() => expect(text()).toMatch(/111 ml/));
+    const gaps = document.querySelector("article.report .report-gaps")!.textContent!;
+    expect(gaps).toMatch(/Leaf photos: could not be read/);
+    expect(gaps).toMatch(/Alerts: your account may not read it/);
+    expect(gaps).toMatch(/Practice watering: only the newest records are here/);
+    expect(text()).not.toMatch(/Every part of this report was read/);
+  });
+
+  it("names the file after the plot and its days only while it is printed", async () => {
+    open();
+    await waitFor(() => expect(text()).toMatch(/111 ml/));
+    const before = document.title;
+    act(() => { window.dispatchEvent(new Event("beforeprint")); window.dispatchEvent(new Event("beforeprint")); });
+    expect(document.title).toBe("AgriSense - House 1 · North - 2026-12-13 to 2026-12-20");
+    act(() => { window.dispatchEvent(new Event("afterprint")); });
+    expect(document.title).toBe(before);
   });
 });

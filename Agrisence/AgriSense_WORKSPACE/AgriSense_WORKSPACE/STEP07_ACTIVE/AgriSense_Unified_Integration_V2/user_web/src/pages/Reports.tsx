@@ -1,11 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
-import { api } from "../api/client";
 import type { Failure, Result } from "../api/client";
-import type {
-  AlertView, CaptureHistoryView, CropSessionView, FarmRecordView, IrrigationStatusView,
-  ObservationHistoryView, VentilationStatusView
-} from "../api/contract";
+import type { IrrigationStatusView, ObservationHistoryView } from "../api/contract";
 import { JOURNEY_PRESETS } from "../api/contract";
 import { useI18n } from "../i18n/I18nProvider";
 import { INTL_LOCALE, alertFactKey } from "../i18n/catalogue";
@@ -16,55 +12,40 @@ import { useSession } from "../state/Session";
 import { readJourneysFor } from "../state/lastJourney";
 import type { AskedJourney, KeptJourney } from "../state/lastJourney";
 import { windowPosition } from "../state/windowPosition";
-import { usableZone } from "../components/Chart";
+import { isPractice } from "../state/places";
+import { dayOf, keepPeriod, periodIn, within } from "../state/period";
+import { alertsIn, answersIn, asInstant, gapsOf, photosIn, plotOf, readingsIn, scopeOf, seasonsIn, seasonsOf, useRecords, wateringsCut, wateringsIn } from "../state/records";
+import type { Gap, Records, Season } from "../state/records";
+import { movementStage } from "../state/timeline";
+import { useDuration } from "../components/Chart";
+import { SeriesTable, seriesOf } from "../components/Series";
+import { PeriodForm } from "../components/PeriodForm";
 import { ClimateReading, JourneyReading, StatusWord } from "../components/JourneyReading";
 import { Button, Icons, PageHead, StatePanel } from "../components/ui";
 import { askedRows } from "../components/GuideFields";
 import { CropChecks, LeftOutCrops, SoilResults, OtherCrops, hasOthers, isTied } from "../components/AnswerParts";
 import { exactly } from "../i18n/number";
+import { share, useScore } from "./Camera";
 import { ChoosePlace } from "./Overview";
 
 /**
- * The plot report: one document about one account, one plot and one reading of the farm.
+ * The plot report: one document about one account, one plot, one period, one crop season at most
+ * and one reading of the farm.
  *
  * It composes only what the farm answered. Everything in it was asked for the same plot in the
  * same round; a reply to an older question is dropped, and nothing can be printed until the round
- * is complete. A part that was refused or could not be read says so: that is not "nothing there",
- * and neither of them is a zero. The farm's records and the reader's last crop answer carry their
- * own dates, because an answer from last month is not a reading of today.
+ * is complete. A part that was refused or could not be read says so in the document itself, and is
+ * named at its top: that is not "nothing there", and neither of them is a zero.
  *
  * The browser's own print engine makes the PDF, so Arabic is shaped and ordered by it.
  */
 
-const HOURS = 24;
-/** One more than is shown, so the document knows whether the list goes on. */
-const PHOTOS = 6;
-
-type Read = {
-  at: string;
-  farm: Result<FarmRecordView | null>;
-  seasons: Result<{ cropSessions: CropSessionView[] }>;
-  water: Result<IrrigationStatusView>;
-  windows: Record<"a" | "b", Result<VentilationStatusView>>;
-  photos: Result<CaptureHistoryView>;
-  readings: Result<ObservationHistoryView>;
-  alerts: Result<{ alerts: AlertView[] }>;
+export const GAP_NAME: Record<Gap["part"], MessageKey> = {
+  place: "reports.gap.place", seasons: "reports.gap.seasons", readings: "reports.doc.sensors", water: "reports.doc.water",
+  windowA: "today.vents.a", windowB: "today.vents.b", photos: "reports.doc.captures", alerts: "reports.doc.alerts"
 };
-
-/**
- * The farm's timestamps, in whatever unit it recorded them: G01 stores epoch seconds, G03 and G04
- * record ISO instants. Anything below 1e11 is seconds.
- */
-function asInstant(value: string | number | null | undefined): string | null {
-  if (value === null || value === undefined || value === "") return null;
-  if (typeof value === "string" && /[T:-]/.test(value)) {
-    const parsed = new Date(value);
-    return Number.isNaN(parsed.getTime()) ? null : parsed.toISOString();
-  }
-  const number = Number(value);
-  if (!Number.isFinite(number) || number <= 0) return null;
-  return new Date(number < 1e11 ? number * 1000 : number).toISOString();
-}
+/** How long the farm may take to answer everything and the answer still be about "now". */
+const NOW_MS = 120_000;
 
 export function ReportsPage() {
   const { scope, session } = useSession();
@@ -78,49 +59,47 @@ export function ReportsPage() {
 }
 
 function Report({ actor, farm, plot }: { actor: string | null; farm: string; plot: string }) {
-  const { t, locale, dir, formatNumber } = useI18n();
+  const { t } = useI18n();
   const { refresh } = useSession();
-  const [read, setRead] = useState<Read | null>(null);
-  const [round, setRound] = useState(0);
+  const [period, setPeriod] = useState(() => periodIn(window.location.search));
+  const [season, setSeason] = useState<string | null>(() => new URLSearchParams(window.location.search).get("season"));
+  const { records, reading, again } = useRecords(JSON.stringify([actor, farm, plot, period]), farm, plot, period, () => { void refresh(); });
+  useEffect(() => { keepPeriod(period, season); }, [period, season]);
+  const scope = records ? scopeOf(records, season) : null;
+  const [zone, setZone] = useState<string>();
+  useEffect(() => { if (records) setZone(records.zone); }, [records]);
 
-  useEffect(() => {
-    let gone = false;
-    setRead(null);
-    const place = { farm, plot };
-    void Promise.all([
-      api.farms(), api.cropSessions(place), api.irrigationStatus(place), api.ventilationStatus(place, "a"),
-      api.ventilationStatus(place, "b"), api.captureHistory(place, PHOTOS + 1), api.observations(place, HOURS), api.alerts(place)
-    ]).then(([farms, seasons, water, a, b, photos, readings, alerts]) => {
-      if (gone) return;
-      // The session ended while this was being read: there is no reader to write it for.
-      if ([farms, seasons, water, a, b, photos, readings, alerts].some((entry) => entry.state === "unauthenticated")) {
-        void refresh();
-        return;
-      }
-      setRead({ at: new Date().toISOString(),
-        farm: farms.state === "ok" ? { state: "ok", data: (farms.data.farms ?? []).find((entry) => entry.farm === farm) ?? null } : farms,
-        seasons, water, windows: { a, b }, photos, readings, alerts });
-    });
-    return () => { gone = true; };
-  }, [farm, plot, round, refresh]);
-
-  const kept = useMemo(() => readJourneysFor({ actorId: actor, farm, plot }), [actor, farm, plot, round]);
-
-  const head = (
-    <PageHead title={t("reports.title")} lede={t("reports.lede")} actions={
-      <div className="inline">
-        <Button variant="primary" onClick={() => window.print()} disabled={!read}>{t("reports.print")}</Button>
-        <Button onClick={() => setRound((value) => value + 1)} disabled={!read}>{t("common.refresh")}</Button>
-      </div>} />
+  return (
+    <>
+      <div className="no-print">
+        <PageHead title={t("reports.title")} lede={t("reports.lede")} actions={
+          <div className="inline">
+            <Button variant="primary" onClick={() => window.print()} disabled={!records || reading}>{t("reports.pdf")}</Button>
+            <Button onClick={() => window.print()} disabled={!records || reading}>{t("reports.print")}</Button>
+            <Button onClick={again} disabled={!records || reading}>{t("common.refresh")}</Button>
+          </div>} />
+        <p className="small">{t("reports.print.hint")}</p>
+        <PeriodForm period={period} zone={zone} onChange={setPeriod}
+          seasons={scope?.choices} season={scope && scope.choices.length > 1 ? scope.season?.id : season && scope?.choices.some((entry) => entry.id === season) ? season : null}
+          onSeason={setSeason} />
+      </div>
+      {records && scope ? <Document records={records} scope={scope} actor={actor} />
+        : <StatePanel kind="loading" title={t("reports.reading")} />}
+    </>
   );
-  if (!read) {
-    return <><div className="no-print">{head}</div><StatePanel kind="loading" title={t("reports.reading")} /></>;
-  }
+}
 
-  const record = read.farm.state === "ok" ? read.farm.data : null;
-  const plotRecord = record?.plots?.find((entry) => entry.plot === plot) ?? null;
+function Document({ records, scope, actor }: { records: Records; scope: ReturnType<typeof scopeOf>; actor: string | null }) {
+  const { t, locale, dir, formatNumber } = useI18n();
+  const score = useScore();
+  const { farm, plot, zone } = records;
+  const { span, season } = scope;
+  const kept = useMemo(() => readJourneysFor({ actorId: actor, farm, plot }), [actor, farm, plot, records]);
+  const answers = answersIn(kept, span);
+
+  const record = records.record.state === "ok" ? records.record.data : null;
+  const plotRecord = plotOf(records);
   const place = [...new Set([plotRecord?.label ?? plot, record?.label ?? farm])].join(" · ");
-  const zone = usableZone(record?.timezone);
   const when = (value: string | number | null | undefined, time = true): string => {
     const at = asInstant(value);
     return at ? new Intl.DateTimeFormat(INTL_LOCALE[locale],
@@ -129,17 +108,29 @@ function Report({ actor, farm, plot }: { actor: string | null; farm: string; plo
   // The farm counts practice water by the UTC day, which can differ from the day at the farm.
   const day = (value: string | null) => (value && !Number.isNaN(Date.parse(value))
     ? new Intl.DateTimeFormat(INTL_LOCALE[locale], { dateStyle: "medium", timeZone: "UTC" }).format(new Date(value)) : "—");
+  const amount = (value: number) => formatNumber(value, { maximumFractionDigits: 1 });
   const ml = (value: number | null | undefined) => (typeof value === "number"
-    ? <bdi>{t("sim.fact.ml", { value: formatNumber(value, { maximumFractionDigits: 1 }) })}</bdi> : t("dash.notReported"));
+    ? <bdi>{t("sim.fact.ml", { value: amount(value) })}</bdi> : t("dash.notReported"));
 
-  const seasons = read.seasons.state === "ok"
-    ? (read.seasons.data.cropSessions ?? []).filter((entry) => entry.farm === farm && entry.plot === plot) : [];
-  const active = seasons.filter((entry) => entry.status === "ACTIVE");
-  const season = active[active.length - 1] ?? null;
-  const last = seasons.filter((entry) => entry.status !== "ACTIVE" && entry.endedAt !== null)
-    .sort((one, two) => (one.endedAt ?? 0) - (two.endedAt ?? 0)).pop() ?? null;
-  const incomplete = [read.farm, read.seasons, read.water, read.photos, read.readings, read.alerts,
-    ...(plotRecord?.environment === "open_field" ? [] : [read.windows.a, read.windows.b])].some((entry) => entry.state !== "ok");
+  const seasons = seasonsOf(records);
+  // What stands now belongs in the document only when its period reaches the moment of reading.
+  const upToNow = Date.parse(span.to) >= Date.parse(records.at) - NOW_MS;
+  const last = seasons.filter((entry) => entry.to !== null).sort((one, two) => Date.parse(one.to!) - Date.parse(two.to!)).pop() ?? null;
+  const alsoOpen = season ? seasonsIn(seasons, span).filter((entry) => entry.id !== season.id
+    && Date.parse(entry.from) < Date.parse(span.to) && (entry.to === null || Date.parse(entry.to) > Date.parse(span.from))) : [];
+  const gaps = gapsOf(records, span);
+  const readTo = records.readings.state === "ok" ? records.readings.data.readTo : undefined;
+
+  // The browser names the file, and the PDF's title, after the page. Its days are written so that every system keeps them.
+  const file = t("reports.doc.file", { place, from: dayOf(Date.parse(span.from), zone), to: dayOf(Date.parse(span.to), zone) });
+  useEffect(() => {
+    let before: string | null = null;
+    const name = () => { before ??= document.title; document.title = file; };
+    const back = () => { if (before !== null) document.title = before; before = null; };
+    window.addEventListener("beforeprint", name);
+    window.addEventListener("afterprint", back);
+    return () => { back(); window.removeEventListener("beforeprint", name); window.removeEventListener("afterprint", back); };
+  }, [file]);
 
   /** A part shows its content only when the farm answered. A refusal and a fault are not "empty". */
   function part<T>(result: Result<T>, show: (data: T) => ReactNode): ReactNode {
@@ -148,104 +139,125 @@ function Report({ actor, farm, plot }: { actor: string | null; farm: string; plo
 
   return (
     <>
-      <div className="no-print">
-        {head}
-        <p className="small">{t("reports.print.hint")}</p>
-        {incomplete ? <p className="notice notice--warn" role="status"><Icons.alert size={18} />{t("reports.partial")}</p> : null}
-      </div>
-
+      <p className="small no-print report-preview">{t("reports.preview")}</p>
       <article className="report" dir={dir} lang={locale}>
         <header className="report-head">
           <div>
             <h1>{t("reports.doc.title")}</h1>
             <p className="report-place"><bdi>{place}</bdi></p>
-            <p className="report-meta">{t("reports.doc.generated", { at: when(read.at) })}</p>
-            {zone ? <p className="report-meta">{t("reports.doc.zone", { zone })}</p> : null}
+            <p><strong>{t("reports.doc.period", { from: when(span.from), to: when(span.to) })}</strong></p>
+            <p><strong>{records.seasons.state !== "ok" ? <Unread failure={records.seasons} />
+              : season ? t("reports.doc.season", { crop: cropName(locale, season.crop) }) : t("reports.doc.noSeason")}</strong></p>
+            <p className="report-meta">{t("reports.doc.generated", { at: when(records.at) })}</p>
+            <p className="report-meta">{t(records.zoneKnown ? "reports.doc.zone" : "reports.doc.deviceZone", { zone })}</p>
           </div>
           <p className="report-stamp">{t("reports.doc.prototype")}<br />{t("reports.doc.noActuation")}</p>
         </header>
+
+        {isPractice(farm) ? <p className="report-notice"><strong>{t("reports.doc.practice")}</strong></p> : null}
+        {scope.choices.length > 1 && scope.narrowed ? <p className="report-notice">{t("reports.doc.narrowed")}</p>
+          : scope.narrowed ? <p className="report-notice">{t("reports.doc.narrowedOwn")}</p> : null}
+        {season && !scope.narrowed && within(season.from, span) ? <p className="report-notice">{t("reports.doc.beganInside", { at: when(season.from) })}</p> : null}
+        {alsoOpen.length ? <p className="report-notice">{t("reports.doc.alsoOpen", { crop: alsoOpen.map((entry) => cropName(locale, entry.crop)).join(locale === "ar" ? "، " : ", ") })}</p> : null}
+        {gaps.length ? (
+          <div className="report-notice report-gaps" role="status">
+            <strong><Icons.alert size={16} /> {t("reports.partial")}</strong>
+            <ul>{gaps.map((gap) => (
+              <li key={`${gap.part}:${gap.why}`}>{gap.part === "readings" && gap.why === "cut" ? t("reports.gap.cutReadings", { part: t(GAP_NAME.readings), at: when(readTo) })
+                : t(`reports.gap.${gap.why}`, { part: t(GAP_NAME[gap.part]) })}</li>
+            ))}</ul>
+          </div>
+        ) : <p className="report-meta report-whole">{t("reports.whole")}</p>}
 
         <section className="report-section">
           <h2>{t("reports.doc.crop")}</h2>
           <dl className="report-facts">
             <div><dt>{t("reports.field.shelter")}</dt>
-              <dd>{part(read.farm, () => (plotRecord?.environment ? t(`today.env.${plotRecord.environment}` as MessageKey) : t("reports.field.undeclared")))}</dd></div>
-            <div><dt>{t("reports.field.crop")}</dt>
-              <dd>{part(read.seasons, () => (season ? active.map((entry) => cropName(locale, entry.crop)).join(locale === "ar" ? "، " : ", ")
-                : t("reports.field.noSeason")))}</dd></div>
-            {season ? <div><dt>{t("reports.field.started")}</dt><dd>{when(season.startedAt, false)}</dd></div> : null}
-            {!season && last ? <div><dt>{t("reports.field.last")}</dt>
-              <dd>{t("reports.field.lastValue", { crop: cropName(locale, last.crop), at: when(last.endedAt, false) })}</dd></div> : null}
+              <dd>{part(records.record, () => (plotRecord?.environment ? t(`today.env.${plotRecord.environment}` as MessageKey) : t("reports.field.undeclared")))}</dd></div>
+            <div><dt>{t("reports.table.crop")}</dt>
+              <dd>{part(records.seasons, () => (season ? cropName(locale, season.crop) : t(upToNow ? "reports.field.noSeason" : "reports.doc.noSeason")))}</dd></div>
+            {season ? <div><dt>{t("reports.field.started")}</dt><dd>{when(season.from, false)}</dd></div> : null}
+            {season?.to ? <div><dt>{t("reports.field.ended")}</dt><dd>{when(season.to, false)}</dd></div> : null}
+            {!season && upToNow && last ? <div><dt>{t("reports.field.last")}</dt>
+              <dd>{t("reports.field.lastValue", { crop: cropName(locale, last.crop), at: when(last.to, false) })}</dd></div> : null}
           </dl>
         </section>
 
         <section className="report-section">
           <h2>{t("reports.doc.sensors")}</h2>
-          {part(read.readings, (data) => (data.points?.length ? <Readings history={data} when={when} />
-            : <p>{t("reports.sensors.empty")}</p>))}
+          {part(records.readings, (data) => <Readings history={readingsIn(data, span)} span={span} when={when} />)}
         </section>
 
         <section className="report-section">
           <h2>{t("reports.doc.water")}</h2>
-          {part(read.water, (data) => (
-            <>
-              <p>{t("reports.water.about")}</p>
-              {data.accounting ? (
-                <>
-                  <h3>{t("reports.water.today", { day: day(data.accounting.today) })}</h3>
-                  <WaterBars accounting={data.accounting} ml={ml} />
-                  <dl className="report-facts">
-                    <div><dt>{t("reports.water.lifetime")}</dt><dd>{ml(data.accounting.deliveredLifetimeMl)}</dd></div>
-                  </dl>
-                </>
-              ) : <p>{t("reports.water.noTotals")}</p>}
-              {data.history?.length ? (
-                <>
-                  {data.operationCount !== null && data.operationCount > data.history.length ? (
-                    <p>{t("reports.water.shown", { shown: formatNumber(data.history.length), total: formatNumber(data.operationCount) })}</p>
-                  ) : null}
-                  <table className="report-table">
-                    <thead><tr><th>{t("reports.table.recorded")}</th><th>{t("reports.table.status")}</th><th>{t("sim.fact.asked")}</th>
-                      <th>{t("sim.fact.reserved")}</th><th>{t("reports.chart.delivered")}</th><th>{t("reports.chart.uncertain")}</th>
-                      <th>{t("reports.table.operation")}</th></tr></thead>
-                    <tbody>
-                      {data.history.map((row) => (
-                        <tr key={row.operationId ?? row.createdAtUtc}>
-                          <td>{when(row.createdAtUtc)}</td>
-                          <td>{statusLabel(t, row.status)}</td>
-                          <td>{ml(row.requestedMl)}</td>
-                          <td>{ml(row.doseMl)}</td>
-                          <td>{ml(row.deliveredMl)}</td>
-                          <td>{ml(row.uncertainMl)}</td>
-                          <td className="mono"><bdi>{row.operationId ? `…${row.operationId.slice(-8)}` : "—"}</bdi></td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                  <p className="small">{t("reports.water.note")}</p>
-                </>
-              ) : <p>{t(data.operationsRead === false ? "reports.water.unlisted" : "reports.table.empty")}</p>}
-            </>
-          ))}
+          {part(records.water, (data) => {
+            const rows = wateringsIn(data, span);
+            const cut = wateringsCut(data, span);
+            const all = rows.length > 0 && !cut && rows.every((row) => typeof row.deliveredMl === "number" && typeof row.uncertainMl === "number");
+            const sum = (key: "deliveredMl" | "uncertainMl") => amount(rows.reduce((total, row) => total + (row[key] ?? 0), 0));
+            return (
+              <>
+                <p>{t("reports.water.about")}</p>
+                {!upToNow ? null : data.accounting ? (
+                  <>
+                    <h3>{t("reports.water.today", { day: day(data.accounting.today) })}</h3>
+                    <WaterBars accounting={data.accounting} ml={ml} />
+                    <dl className="report-facts">
+                      <div><dt>{t("reports.water.lifetime")}</dt><dd>{ml(data.accounting.deliveredLifetimeMl)}</dd></div>
+                    </dl>
+                  </>
+                ) : <p>{t("reports.water.noTotals")}</p>}
+                {data.operationsRead === false ? <p>{t("reports.water.unlisted")}</p> : rows.length ? (
+                  <>
+                    {cut ? <p>{t("reports.water.shown", { shown: formatNumber(rows.length), total: formatNumber(data.operationCount ?? rows.length) })}</p> : null}
+                    {all ? <p>{t("reports.water.period", { recorded: sum("deliveredMl"), uncertain: sum("uncertainMl") })}</p> : null}
+                    <table className="report-table">
+                      <thead><tr><th>{t("reports.table.recorded")}</th><th>{t("reports.table.status")}</th><th>{t("sim.fact.asked")}</th>
+                        <th>{t("sim.fact.reserved")}</th><th>{t("reports.chart.reserved")}</th><th>{t("reports.chart.delivered")}</th><th>{t("reports.chart.uncertain")}</th>
+                        <th>{t("reports.table.operation")}</th></tr></thead>
+                      <tbody>
+                        {rows.map((row) => (
+                          <tr key={row.operationId ?? row.createdAtUtc}>
+                            <td>{when(row.createdAtUtc)}</td>
+                            <td>{statusLabel(t, row.status)}</td>
+                            <td>{ml(row.requestedMl)}</td>
+                            <td>{ml(row.doseMl)}</td>
+                            <td>{ml(row.reservedMl)}</td>
+                            <td>{ml(row.deliveredMl)}</td>
+                            <td>{ml(row.uncertainMl)}</td>
+                            <td className="mono"><bdi>{row.operationId ? `…${row.operationId.slice(-8)}` : "—"}</bdi></td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                    <p className="small">{t("reports.water.lab")} {t("reports.water.note")}</p>
+                  </>
+                ) : <p>{t("reports.table.empty")}</p>}
+              </>
+            );
+          })}
         </section>
 
         <section className="report-section">
           <h2>{t("reports.doc.air")}</h2>
-          {plotRecord?.environment === "open_field" ? <p>{t("reports.air.open")}</p> : (
+          {plotRecord?.environment === "open_field" ? <p>{t("reports.air.open")}</p> : !upToNow ? <p>{t("reports.absent.windows")}</p> : (
             <>
+              <p>{t("reports.air.now", { at: when(records.at) })}</p>
               <table className="report-table">
                 <thead><tr><th>{t("reports.table.window")}</th><th>{t("reports.table.state")}</th>
-                  <th>{t("reports.table.trusted")}</th><th>{t("reports.table.feedback")}</th></tr></thead>
+                  <th>{t("reports.table.trusted")}</th><th>{t("reports.table.since")}</th><th>{t("reports.table.movement")}</th><th>{t("reports.table.feedback")}</th></tr></thead>
                 <tbody>
                   {(["a", "b"] as const).map((id) => {
-                    const result = read.windows[id];
+                    const result = records.windows[id];
                     const name = <th scope="row">{t(id === "a" ? "today.vents.a" : "today.vents.b")}</th>;
-                    if (result.state !== "ok") return <tr key={id}>{name}<td colSpan={3}><Unread failure={result} /></td></tr>;
-                    const { state, fault } = result.data;
+                    if (result.state !== "ok") return <tr key={id}>{name}<td colSpan={5}><Unread failure={result} /></td></tr>;
+                    const { state, fault, activeOperation: open } = result.data;
                     return (
                       <tr key={id}>{name}
                         <td>{state ? statusLabel(t, windowPosition(state)) : t("dash.notReported")}</td>
                         <td>{state ? t(state.positionTrusted ? "common.yes" : "common.no") : t("dash.notReported")}</td>
+                        <td>{when(state?.lastConfirmedAtUtc ?? state?.initializationTimestamp)}</td>
+                        <td>{open ? t(`history.stage.${movementStage(open.status)}`) : t("reports.air.none")}</td>
                         <td>{fault ? statusLabel(t, fault.feedbackStatus) : t("dash.notReported")}</td>
                       </tr>
                     );
@@ -259,55 +271,80 @@ function Report({ actor, farm, plot }: { actor: string | null; farm: string; plo
 
         <section className="report-section">
           <h2>{t("reports.doc.journey")}</h2>
-          {kept.length ? (
+          {answers.length ? (
             <>
-              {kept.length > 1 ? <p>{t("journeys.kept.many")}</p> : null}
-              {kept.map((entry) => <Guide key={`${entry.answer.environment}:${entry.binding.scenario}`} kept={entry} place={place} when={when} season={season} />)}
+              {answers.length > 1 ? <p>{t("journeys.kept.many")}</p> : null}
+              {answers.map((entry) => <Guide key={`${entry.answer.environment}:${entry.binding.scenario}`} kept={entry} place={place} when={when} season={season} />)}
             </>
           ) : <p>{t("reports.journey.none")}</p>}
+          {kept.length > answers.length ? <p className="small">{t("reports.journey.older", { count: formatNumber(kept.length - answers.length) })}</p> : null}
         </section>
 
         <section className="report-section">
           <h2>{t("reports.doc.captures")}</h2>
-          {part(read.photos, ({ captures }) => (captures?.length ? (
-            <>
-              {captures.length > PHOTOS ? <p>{t("reports.captures.shown", { shown: formatNumber(PHOTOS) })}</p> : null}
-              <table className="report-table">
-                <thead><tr><th>{t("reports.table.recorded")}</th><th>{t("reports.table.crop")}</th>
-                  <th>{t("reports.table.label")}</th><th>{t("reports.table.operation")}</th></tr></thead>
-                <tbody>
-                  {captures.slice(0, PHOTOS).map((row) => (
-                    <tr key={row.captureId}>
-                      <td>{when(row.admittedAtUtc)}</td>
-                      <td>{row.crop ? cropName(locale, row.crop) : t("dash.notReported")}</td>
-                      <td>{row.label ? leafName(locale, row.label) : t("reports.captures.none")}</td>
-                      <td className="mono"><bdi>{row.captureId ? `…${row.captureId.slice(-8)}` : "—"}</bdi></td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </>
-          ) : <p>{t("reports.captures.empty")}</p>))}
+          {part(records.photos, (data) => {
+            const rows = photosIn(data, span);
+            return rows.length ? (
+              <>
+                <table className="report-table">
+                  <thead><tr><th>{t("reports.table.recorded")}</th><th>{t("reports.table.crop")}</th><th>{t("reports.captures.check")}</th>
+                    <th>{t("reports.table.label")}</th><th>{t("reports.table.operation")}</th></tr></thead>
+                  <tbody>
+                    {rows.map((row) => {
+                      const value = share(row.confidence, row.confidenceUnit);
+                      const job = `leaf.job.${row.jobState ?? "unknown"}` as MessageKey;
+                      return (
+                        <tr key={row.captureId}>
+                          <td>{when(row.admittedAtUtc)}</td>
+                          <td>{row.crop ? cropName(locale, row.crop) : t("dash.notReported")}</td>
+                          <td>{t(JOBS.has(row.jobState ?? "") ? job : "leaf.job.unknown")}</td>
+                          <td>{!row.label ? t("reports.captures.none") : value === null ? leafName(locale, row.label)
+                            : t("reports.captures.score", { label: leafName(locale, row.label), score: score(value) })}</td>
+                          <td className="mono"><bdi>{row.captureId ? `…${row.captureId.slice(-8)}` : "—"}</bdi></td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+                {rows.some((row) => row.label) ? <p className="small">{t("leaf.result.scoreMeans")}</p> : null}
+              </>
+            ) : <p>{t("reports.captures.empty")}</p>;
+          })}
         </section>
 
         <section className="report-section">
           <h2>{t("reports.doc.alerts")}</h2>
-          {part(read.alerts, ({ alerts }) => (alerts?.length ? (
-            <table className="report-table">
-              <thead><tr><th>{t("reports.table.kind")}</th><th>{t("reports.table.severity")}</th>
-                <th>{t("reports.table.alertState")}</th><th>{t("reports.table.raised")}</th></tr></thead>
-              <tbody>
-                {alerts.map((alert) => (
-                  <tr key={alert.alertId}>
-                    <td>{t(alertFactKey(alert.factKind))}</td>
-                    <td>{statusLabel(t, alert.severity)}</td>
-                    <td>{statusLabel(t, alert.state)}</td>
-                    <td>{when(alert.firstSeenUtc)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          ) : <p>{t("reports.alerts.empty")}</p>))}
+          {part(records.alerts, (data) => {
+            const rows = alertsIn(data.alerts, span);
+            return rows.length ? (
+              <table className="report-table">
+                <thead><tr><th>{t("reports.table.kind")}</th><th>{t("reports.table.severity")}</th>
+                  <th>{t("reports.table.alertState")}</th><th>{t("reports.table.raised")}</th><th>{t("reports.table.lastSeen")}</th>
+                  <th>{t("reports.table.acked")}</th><th>{t("reports.table.solved")}</th></tr></thead>
+                <tbody>
+                  {rows.map((alert) => (
+                    <tr key={alert.alertId}>
+                      <td>{t(alertFactKey(alert.factKind))}</td>
+                      <td>{statusLabel(t, alert.severity)}</td>
+                      <td>{statusLabel(t, alert.state)}</td>
+                      <td>{when(alert.firstSeenUtc)}</td>
+                      <td>{when(alert.lastSeenUtc)}</td>
+                      <td>{when(alert.ackedUtc)}</td>
+                      <td>{when(alert.resolvedUtc)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            ) : <p>{t("reports.alerts.empty")}</p>;
+          })}
+        </section>
+
+        <section className="report-section">
+          <h2>{t("reports.doc.absent")}</h2>
+          <ul className="report-limits">
+            {plotRecord?.environment === "open_field" ? null : <li>{t("reports.absent.windows")}</li>}
+            <li>{t("reports.absent.answers")}</li>
+          </ul>
         </section>
 
         <section className="report-section">
@@ -318,11 +355,13 @@ function Report({ actor, farm, plot }: { actor: string | null; farm: string; plo
           </ul>
         </section>
 
-        <footer className="report-foot">{t("reports.doc.footer", { at: when(read.at) })} <bdi>{place}</bdi></footer>
+        <footer className="report-foot">{t("reports.doc.footer", { at: when(records.at) })} <bdi>{place}</bdi></footer>
       </article>
     </>
   );
 }
+
+export const JOBS = new Set(["PENDING", "CLAIMED_OR_RUNNING", "RETRY_PENDING", "SUCCEEDED", "INCONCLUSIVE", "UNAVAILABLE_OR_DEGRADED", "TERMINAL_FAILURE"]);
 
 function Unread({ failure }: { failure: Failure }) {
   const { t } = useI18n();
@@ -332,13 +371,13 @@ function Unread({ failure }: { failure: Failure }) {
 /** The reader's last answer: the question first, then what the farm said, with its own date. */
 function Guide({ kept, place, when, season }: {
   kept: KeptJourney; place: string;
-  when: (value: string | number | null | undefined, time?: boolean) => string; season: CropSessionView | null;
+  when: (value: string | number | null | undefined, time?: boolean) => string; season: Season | null;
 }) {
   const { t, locale, formatNumber } = useI18n();
   const { answer, binding } = kept;
   const preset = JOURNEY_PRESETS.find((row) => row.environment === answer.environment && row.scenario === answer.scenario);
   const asked = binding.asked ?? null;
-  const started = asInstant(season?.startedAt);
+  const started = season && season.to === null ? season.from : null;
   return (
     <>
       <h3>{preset ? t(preset.labelKey as MessageKey) : null}</h3>
@@ -419,58 +458,22 @@ function WaterBars({ accounting, ml }: {
   );
 }
 
-const LINES = [
-  { feature: "Tair", label: "reports.sensors.temperature", unit: "°C", kind: "air" },
-  { feature: "Rhair", label: "reports.sensors.humidity", unit: "%RH", kind: "humidity" }
-] as const;
-
-/**
- * Air temperature and humidity against the clock. The line is broken where the farm sent nothing,
- * and never drawn across a silence.
- */
-function Readings({ history, when }: { history: ObservationHistoryView; when: (value: string) => string }) {
+/** Every measured value the farm accepted in the period, and how long it went without one. */
+function Readings({ history, span, when }: { history: ObservationHistoryView; span: { from: string; to: string }; when: (value: string) => string }) {
   const { t, formatNumber } = useI18n();
+  const duration = useDuration();
   const points = history.points;
+  if (!points.length) return <p>{t("reports.sensors.empty")}</p>;
+  const usual = (history.cadence ? history.cadence.intervalMinutes * 60 + history.cadence.toleranceSeconds : 600) * 1500;
   const times = points.map((point) => Date.parse(point.observedAtUtc));
-  const start = history.window ? Date.parse(history.window.startUtc) : times[0]!;
-  const end = history.window ? Date.parse(history.window.endUtc) : times[times.length - 1]!;
-  const gap = (history.cadence ? history.cadence.intervalMinutes * 60 + history.cadence.toleranceSeconds : 600) * 1500;
-  const width = 640, height = 120, pad = 8;
-  const x = (at: number) => pad + ((at - start) / Math.max(1, end - start)) * (width - pad * 2);
-  const drawn = LINES.map((line) => {
-    const values = points.map((point) => { const value = point.values?.[line.feature]; return typeof value === "number" ? value : null; });
-    const known = values.filter((value): value is number => value !== null);
-    const low = Math.min(...known), high = Math.max(...known);
-    const y = (value: number) => (high === low ? height / 2 : height - pad - ((value - low) / (high - low)) * (height - pad * 2));
-    let path = "";
-    let before: number | null = null;
-    values.forEach((value, index) => {
-      if (value === null) return;
-      const at = times[index]!;
-      const joined = before !== null && at - before <= gap;
-      // A lone reading is a dot: a zero-length line with round ends.
-      path += joined ? `L${x(at).toFixed(1)},${y(value).toFixed(1)} ` : `M${x(at).toFixed(1)},${y(value).toFixed(1)} h0.01 `;
-      before = at;
-    });
-    return { ...line, known: known.length > 0, low, high, path };
-  });
+  const longest = times.reduce((most, at, index) => (index ? Math.max(most, at - times[index - 1]!) : most), 0);
   return (
     <>
       {points.some((point) => point.origin === "synthetic_demo") ? <p><strong>{t("reports.sensors.synthetic")}</strong></p> : null}
-      <dl className="report-facts">
-        {drawn.map((line) => (
-          <div key={line.feature} data-line={line.kind}><dt>{t(line.label)}</dt>
-            <dd>{line.known ? t("reports.sensors.range", { low: formatNumber(line.low, { maximumFractionDigits: 1 }),
-              high: formatNumber(line.high, { maximumFractionDigits: 1 }), unit: `\u2066${line.unit}\u2069` }) : t("reports.sensors.none")}</dd></div>
-        ))}
-      </dl>
-      {drawn.some((line) => line.known) ? (
-        <svg className="report-chart" viewBox={`0 0 ${width} ${height}`} role="img" aria-label={t("reports.sensors.aria")}>
-          {drawn.map((line) => (line.known ? <path key={line.feature} data-line={line.kind} d={line.path} fill="none" /> : null))}
-        </svg>
-      ) : null}
+      <SeriesTable series={seriesOf(points)} span={span} usual={usual} when={when} />
       <p className="small">{t("reports.sensors.caption", { count: formatNumber(points.length),
-        from: when(points[0]!.observedAtUtc), to: when(points[points.length - 1]!.observedAtUtc) })}</p>
+        from: when(points[0]!.observedAtUtc), to: when(points[points.length - 1]!.observedAtUtc) })} {longest > usual
+        ? `${t("reports.sensors.gap", { duration: duration(longest / 1000) })} ` : ""}{t("reports.sensors.quality")}</p>
     </>
   );
 }

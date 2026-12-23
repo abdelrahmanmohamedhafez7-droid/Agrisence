@@ -25,6 +25,7 @@ let calls = [];
 let pumpStatus = 200;
 let pumpSteps = [];
 let listStatus = 200;
+let listMany = 0;
 
 async function listen(server) {
   await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
@@ -109,6 +110,11 @@ before(async () => {
           simulated: true, physical_pump_command: false });
       }
       if (listStatus !== 200) return json(res, listStatus, { detail: "not readable" });
+      if (listMany) {
+        return json(res, 200, { count: listMany, simulated: true, physical_pump_command: false,
+          operations: Array.from({ length: listMany }, (_, index) => ({ operation_id: `sim-${index + 1}`,
+            status: "confirmed", version: 1, created_at: "2026-12-17T09:00:00Z" })) });
+      }
       return json(res, 200, { operations: [{ operation_id: "sim-1", status: "command_created",
         version: 1, proposed_dose_ml: 150, reserved_dose_ml: 150, delivered_ml: 0,
         created_at: "2026-12-17T09:00:00Z" }], count: 1,
@@ -362,6 +368,19 @@ describe("the irrigation record and Rule 4 (UX-CP05-C)", () => {
       assert.equal(body.operationCount, null);
       assert.equal(body.accounting.deliveredLifetimeMl, 148);
     } finally { listStatus = 200; }
+  });
+
+  it("passes on six waterings, or as many as a report asks for, and always says how many there are (UX-R6)", async () => {
+    listMany = 9;
+    const read = (extra) => fetch(`${appOrigin}/api/bff/irrigation/status?farm=farm-a&plot=plot-1${extra}`, { headers: { cookie } });
+    try {
+      const usual = await (await read("")).json();
+      assert.deepEqual(usual.history.map((row) => row.operationId), ["sim-9", "sim-8", "sim-7", "sim-6", "sim-5", "sim-4"]);
+      const more = await (await read("&rows=200")).json();
+      assert.equal(more.history.length, 9);
+      assert.equal(more.operationCount, 9);
+      for (const wrong of ["0", "201", "1.5", "all", ""]) assert.equal((await read(`&rows=${wrong}`)).status, 400);
+    } finally { listMany = 0; }
   });
 
   it("labels an amount a person typed as unverified, and only the practice bench as a fixture (UX-R1.1)", async () => {

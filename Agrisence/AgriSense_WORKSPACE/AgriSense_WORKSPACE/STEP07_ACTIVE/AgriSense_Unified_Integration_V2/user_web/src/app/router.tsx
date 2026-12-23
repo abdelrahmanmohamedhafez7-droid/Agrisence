@@ -1,13 +1,13 @@
 import { useCallback, useEffect, useState } from "react";
 
 /**
- * A three-line router. The notebook is one document with nine screens; a routing library
+ * A three-line router. The notebook is one document with a few screens; a routing library
  * would add a dependency and a second history model for no gain. Paths are real paths so a
  * refresh and a bookmark work, and the BFF serves the same shell for all of them.
  */
 export const ROUTES = [
   "/overview", "/journeys", "/camera", "/irrigation", "/ventilation",
-  "/simulation", "/alerts", "/reports", "/settings", "/setup"
+  "/simulation", "/alerts", "/history", "/reports", "/settings", "/setup"
 ] as const;
 
 export type Route = (typeof ROUTES)[number];

@@ -98,8 +98,9 @@ function renderReport() {
   );
 }
 
-beforeEach(() => { window.localStorage.clear(); window.sessionStorage.clear(); });
-afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
+// The records below carry fixed dates, and a report covers a period: the clock stands still beside them.
+beforeEach(() => { vi.useFakeTimers({ toFake: ["Date"], now: Date.parse("2026-12-20T12:00:00Z") }); window.localStorage.clear(); window.sessionStorage.clear(); });
+afterEach(() => { cleanup(); vi.useRealTimers(); vi.unstubAllGlobals(); });
 
 describe("the plot report (UX-CP05-E)", () => {
   it("carries the plot, the season and the water figures the farm recorded", async () => {

@@ -17,7 +17,9 @@ const WORK: NavEntry[] = [
   { route: "/overview", labelKey: "nav.overview", icon: "overview" },
   { route: "/journeys", labelKey: "nav.journeys", icon: "compass" },
   { route: "/camera", labelKey: "nav.camera", icon: "camera" },
-  { route: "/alerts", labelKey: "nav.alerts", icon: "bell" }
+  { route: "/alerts", labelKey: "nav.alerts", icon: "bell" },
+  { route: "/history", labelKey: "nav.history", icon: "clock" },
+  { route: "/reports", labelKey: "nav.reports", icon: "file" }
 ];
 
 const FARM: NavEntry[] = [
@@ -28,7 +30,6 @@ const FARM: NavEntry[] = [
 ];
 
 const ACCOUNT: NavEntry[] = [
-  { route: "/reports", labelKey: "nav.reports", icon: "file" },
   { route: "/settings", labelKey: "nav.settings", icon: "gear" }
 ];
 

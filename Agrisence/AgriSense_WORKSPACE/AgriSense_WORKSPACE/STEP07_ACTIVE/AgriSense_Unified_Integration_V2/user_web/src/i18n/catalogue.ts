@@ -10,6 +10,7 @@ import { guideAr, guideEn } from "./guide";
 import { leafAr, leafEn } from "./leaf";
 import { reportAr, reportEn } from "./report";
 import { alertsAr, alertsEn } from "./alerts";
+import { historyAr, historyEn } from "./history";
 import { controlAr, controlEn } from "./control";
 import { setupAr, setupEn } from "./setup";
 import { simAr, simEn } from "./sim";
@@ -32,6 +33,7 @@ const en = {
   ...alertsEn,
   ...setupEn,
   ...reportEn,
+  ...historyEn,
   "brand.name": "AgriSense",
   "brand.product": "Field Notebook",
   "app.skip": "Skip to content",
@@ -606,6 +608,7 @@ const ar: Record<MessageKey, string> = {
   ...alertsAr,
   ...setupAr,
   ...reportAr,
+  ...historyAr,
   "brand.name": "أجري‌سنس",
   "brand.product": "دفتر الحقل",
   "app.skip": "تخطَّ إلى المحتوى",

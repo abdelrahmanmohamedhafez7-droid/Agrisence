@@ -186,14 +186,14 @@ function useAlive() {
   return alive;
 }
 
-function useScore() {
+export function useScore() {
   const { t, formatNumber } = useI18n();
   return useCallback((score: number | null): string => (score === null ? t("leaf.result.noScore")
     : formatNumber(score, { style: "percent", minimumFractionDigits: 1, maximumFractionDigits: 1 })), [t, formatNumber]);
 }
 
 /** A share between 0 and 1, whichever way the farm wrote it. Anything else is not a score. */
-function share(value: number | null | undefined, unit: string | null): number | null {
+export function share(value: number | null | undefined, unit: string | null): number | null {
   if (typeof value !== "number" || !Number.isFinite(value)) return null;
   const part = unit === "percent" ? value / 100 : value;
   return part >= 0 && part <= 1 ? part : null;

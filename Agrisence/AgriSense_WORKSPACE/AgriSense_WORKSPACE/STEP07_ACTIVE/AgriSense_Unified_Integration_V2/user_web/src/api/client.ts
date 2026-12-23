@@ -29,8 +29,8 @@ const BFF = "/api/bff";
 /** The most rows the farm returns for one history read. */
 const OBSERVATION_PAGE = 2000;
 
-/** Further pages of one range: a week of readings every minute and a half. */
-const MORE_PAGES = 3;
+/** Further pages of one range: the farm's longest range, 31 days, of readings every five minutes. */
+const MORE_PAGES = 4;
 
 function detailOf(body: unknown): string {
   if (typeof body === "string") return body;
@@ -335,13 +335,14 @@ export const api = {
    * reports every five minutes would end days ago and its last row would look like "now".
    * The remaining rows are asked for from the last instant received, through the same route.
    */
-  observations: async (scope: { farm: string; plot: string }, hours: number, signal?: AbortSignal):
+  observations: async (scope: { farm: string; plot: string }, range: number | { from: string; to: string }, signal?: AbortSignal):
     Promise<Result<import("./contract").ObservationHistoryView>> => {
     type View = import("./contract").ObservationHistoryView;
     const place = { farm: scope.farm, plot: scope.plot };
     const read = (extra: Record<string, string>) =>
       call<View>(`/observations?${new URLSearchParams({ ...place, ...extra })}`, { signal });
-    const first = await read({ hours: String(hours), limit: String(OBSERVATION_PAGE) });
+    const first = await read({ ...(typeof range === "number" ? { hours: String(range) } : { start: range.from, end: range.to }),
+                               limit: String(OBSERVATION_PAGE) });
     if (first.state !== "ok") return first;
     let view = first.data;
     let page = view;
@@ -369,8 +370,9 @@ export const api = {
     }
     return { state: "ok", data: view };
   },
-  irrigationStatus: (scope: { farm: string; plot: string }, signal?: AbortSignal) => {
-    const params = new URLSearchParams({ farm: scope.farm, plot: scope.plot });
+  /** `rows`: how many of the newest waterings to list, when a page needs more than a screenful. */
+  irrigationStatus: (scope: { farm: string; plot: string }, signal?: AbortSignal, rows?: number) => {
+    const params = new URLSearchParams({ farm: scope.farm, plot: scope.plot, ...(rows ? { rows: String(rows) } : {}) });
     return call<import("./contract").IrrigationStatusView>(`/irrigation/status?${params}`, { signal });
   },
   ventilationStatus: (scope: { farm: string; plot: string }, window?: string | null, signal?: AbortSignal) => {

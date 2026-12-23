@@ -12,6 +12,7 @@ import { AlertsPage } from "./pages/Alerts";
 import { SettingsPage } from "./pages/Static";
 import { SimulationPage } from "./pages/Simulation";
 import { ReportsPage } from "./pages/Reports";
+import { HistoryPage } from "./pages/History";
 import { SetupPage } from "./pages/Setup";
 import { IrrigationPage, VentilationPage } from "./pages/Controls";
 import type { Route } from "./app/router";
@@ -24,6 +25,7 @@ const PAGES: Record<Route, () => JSX.Element> = {
   "/ventilation": VentilationPage,
   "/simulation": SimulationPage,
   "/alerts": AlertsPage,
+  "/history": HistoryPage,
   "/reports": ReportsPage,
   "/settings": SettingsPage,
   "/setup": SetupPage

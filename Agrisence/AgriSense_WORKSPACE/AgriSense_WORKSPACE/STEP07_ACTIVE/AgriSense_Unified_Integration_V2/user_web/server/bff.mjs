@@ -740,7 +740,7 @@ const ROUTES = [
   { method: "POST", pattern: /^\/api\/bff\/ventilation\/simulation\/transition$/, query: [],
     auth: true, handler: "ventilationTransition", maxBody: 4 * 1024 },
   { method: "GET", pattern: /^\/api\/bff\/irrigation\/status$/,
-    query: ["farm", "plot"], auth: true, handler: "irrigationStatus" },
+    query: ["farm", "plot", "rows"], auth: true, handler: "irrigationStatus" },
   { method: "GET", pattern: /^\/api\/bff\/ventilation\/status$/,
     query: ["farm", "plot", "window"], auth: true, handler: "ventilationStatus" },
   { method: "GET", pattern: /^\/api\/bff\/observations$/,
@@ -1364,6 +1364,13 @@ export function createBff({
     if (!scope) {
       return send(res, 400, { detail: "a status read names one farm and one plot" });
     }
+    // UX-R6: a report for a range of dates needs more of the list than a screen shows. The farm sends
+    // the whole list either way; `rows` only says how much of it is passed on.
+    const wanted = new URLSearchParams(query.text ?? "").get("rows");
+    const rows = wanted === null ? 6 : Number(wanted);
+    if (!Number.isInteger(rows) || rows < 1 || rows > 200) {
+      return send(res, 400, { detail: "rows is a whole number from 1 to 200" });
+    }
     const params = new URLSearchParams(scope);
     // One after the other: both reads close an overdue operation, so the totals and the list
     // describe the same record only when they do not race each other.
@@ -1412,9 +1419,9 @@ export function createBff({
       operationsRead,
       operationCount: operationsRead ? list.length : null,
       lastOperation: last === null ? null : pumpOperationView(last, session),
-      // The cycle history is the farm's: newest first, and only as many rows as a screen
-      // can show without becoming a database client.
-      history: list.slice(-6).reverse().map((row) => pumpOperationView(row, session)).filter(Boolean)
+      // The cycle history is the farm's: newest first, and only as many rows as were asked for.
+      // `operationCount` says how many there are in all.
+      history: list.slice(-rows).reverse().map((row) => pumpOperationView(row, session)).filter(Boolean)
     });
   }
 

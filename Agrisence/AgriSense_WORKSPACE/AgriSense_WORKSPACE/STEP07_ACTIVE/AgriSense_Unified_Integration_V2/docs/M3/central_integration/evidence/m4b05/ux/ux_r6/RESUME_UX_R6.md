@@ -1,0 +1,50 @@
+# UX-R6 resume ledger
+
+NOT an acceptance record. Read this first when continuing.
+
+| Item | Value |
+|---|---|
+| Branch | `arena/fd54290f-agrisence` (the only branch this session may push) |
+| Entry commit / tree | `994f6472b06cf7fee66cf3927bca2047d9703edc` / `1d5059a244fa3b2554b192a3088e7f308b95efe5` |
+| Last R5 code commit / tree | `9a63707564b28202e04862990a6ff82c97214763` / `a7004ad373ef9dc9c4586753f54710b0412f37d8` |
+| Entry correction | The new sandbox had the right files but its local branch name stood at `06b703b7`. With the user's authorisation the local branch and index were moved to the entry commit. No file and no remote ref changed. The fetch also made the local tracking ref `origin/arena/fd54290f-agrisence`. |
+
+Rules in force: English only, no new media, evidence is text and JSON, normal pushes only.
+
+## Slices
+
+| # | Slice | State | Commit |
+|---|---|---|---|
+| A+B | Reports and History, on one shared set of reads | done and tested; the commit that adds this line | see below |
+| D | Live state and 3D | planned | |
+| C | Simulation lab | planned | |
+| E | Browser pass, PDF inspection, packet, open-item ledger | planned | |
+
+### Slice A+B: intended files, all under `user_web/`
+
+`server/bff.mjs` (one contract fix, below), `server/__tests__/bff_control.test.mjs`, `src/api/client.ts`, `src/state/period.ts` (new), `src/state/records.ts` (new), `src/state/timeline.ts` (new), `src/pages/Reports.tsx`, `src/pages/History.tsx` (new), `src/App.tsx`, `src/app/router.tsx`, `src/components/Shell.tsx`, `src/components/PeriodForm.tsx` (new), `src/i18n/report.ts`, `src/i18n/history.ts` (new), `src/i18n/catalogue.ts`, `src/styles/app.css`, `src/styles/ux.css`, and their tests.
+
+### The one bridge contract fix, stated before editing
+
+`GET /api/bff/irrigation/status` reads every watering of the plot from the farm and then keeps only the newest six. A report or a history for a date range would silently miss the others. The fix is an optional `rows` number (1 to 200, default 6). It makes no new farm call, adds no route, and changes nothing for callers that do not send it. No backend file changes.
+
+## Backend limits found, for the open-item ledger
+
+- No route lists past window movements. Only the present position, its last confirmation time and the open movement can be read.
+- No route lists stored crop answers or climate predictions. The browser tab keeps its own last answers and nothing else.
+- Photos can be listed up to 100 per plot, with no date filter.
+
+## Slice A+B: done
+
+- Reports: presets or two dates in the farm's own time zone (31 days at most), one crop season per document, every reading, watering, photo and alert of the period, missing or cut parts named on the paper itself, "Download PDF" and "Print" (both use the browser's print window, which is said on the page).
+- History (`/history`): one timeline from the same reading, with a period, a kind filter, how far each entry got, its source and its crop season.
+- Also new: `src/components/Series.tsx` (one chart per value, unit and source).
+- Checks: `npx tsc -b` clean; vitest all files; Node bridge tests 183 of 183; `acceptance.mjs seed,report,history,paper,look` on the real farm service with throwaway data; printed reports read with `inspect_pdf.py`.
+
+## Slice D: intended files, all under `user_web/`
+
+`src/pages/Controls.tsx`, `src/components/PlotScene.tsx`, `src/state/live.ts`, `src/state/plotFacts.ts`, `src/i18n/control.ts`, and their tests. Purpose: the control page and the picture use one reading, so they cannot disagree.
+
+## Next action
+
+Slice D, then C, then E.
