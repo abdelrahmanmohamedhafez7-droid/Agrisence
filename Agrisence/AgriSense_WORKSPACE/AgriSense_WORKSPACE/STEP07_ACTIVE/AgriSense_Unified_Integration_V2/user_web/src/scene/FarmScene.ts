@@ -6,8 +6,11 @@
  *
  * What each part is allowed to mean is decided by the caller, not here:
  *  - `moisture` colours the soil bed and sets its water band. It is a *preview of an input*.
- *  - `vents.a` / `vents.b` hinge independently, and only a recorded position should open them.
- *  - `water` runs drops along the lines, and only a cycle recorded as running should set it.
+ *  - `vents.a` / `vents.b` hinge independently, and only a confirmed position opens or closes them.
+ *    A position that is not known is drawn as neither: the window gives way to a pale panel with a
+ *    question mark, which cannot be mistaken for a closed one.
+ *  - `water` runs drops along the lines of the place on show, and only a cycle recorded as running
+ *    should set it.
  *  - `selected` outlines the soil bed when its editor has focus.
  *
  * This module is imported lazily, after the page's HTML is usable, so Three.js never delays a
@@ -17,7 +20,7 @@ import {
   ACESFilmicToneMapping, BoxGeometry, BufferGeometry, CapsuleGeometry, CatmullRomCurve3, Color,
   ConeGeometry, CylinderGeometry, DirectionalLight, DoubleSide, ExtrudeGeometry, Float32BufferAttribute,
   Group, HemisphereLight, IcosahedronGeometry, InstancedMesh, LineBasicMaterial, LineSegments,
-  EdgesGeometry, FrontSide, MathUtils, Mesh, MeshStandardMaterial, Object3D, PCFShadowMap,
+  CanvasTexture, EdgesGeometry, FrontSide, MathUtils, Mesh, MeshBasicMaterial, MeshStandardMaterial, Object3D, PCFShadowMap,
   PerspectiveCamera, PlaneGeometry, PointLight, Raycaster, Scene, Shape, SphereGeometry,
   SRGBColorSpace, TubeGeometry, Vector2, Vector3, WebGLRenderer
 } from "three";
@@ -25,12 +28,14 @@ import type { Material } from "three";
 
 export type SceneView = "hero" | "house" | "field" | "bench";
 
+export type SceneWindow = "open" | "closed" | "unknown";
+
 export type SceneState = {
   view: SceneView;
   dusk: boolean;
   /** Soil moisture to preview on the bed, 0–100, or null for "no value given". */
   moisture: number | null;
-  vents: { a: boolean; b: boolean };
+  vents: { a: SceneWindow; b: SceneWindow };
   water: boolean;
   selected: boolean;
 };
@@ -77,6 +82,31 @@ function roundedRect(width: number, depth: number, radius: number): Shape {
   return shape;
 }
 
+/** The panel of a window whose position is not known: pale stripes and a question mark. */
+function unknownPanel(): CanvasTexture {
+  const board = document.createElement("canvas");
+  board.width = 256;
+  board.height = 160;
+  const paint = board.getContext("2d");
+  if (paint) {
+    paint.fillStyle = "#e9e4d6";
+    paint.fillRect(0, 0, 256, 160);
+    paint.strokeStyle = "#c9c0aa";
+    paint.lineWidth = 12;
+    for (let x = -160; x < 256; x += 40) {
+      paint.beginPath(); paint.moveTo(x, 160); paint.lineTo(x + 160, 0); paint.stroke();
+    }
+    paint.fillStyle = "#4a4436";
+    paint.font = "700 120px sans-serif";
+    paint.textAlign = "center";
+    paint.textBaseline = "middle";
+    paint.fillText("?", 128, 86);
+  }
+  const texture = new CanvasTexture(board);
+  texture.colorSpace = SRGBColorSpace;
+  return texture;
+}
+
 /** A small deterministic generator: the same farm is drawn every time. */
 function seeded(seed: number): () => number {
   let value = seed;
@@ -118,6 +148,7 @@ export class FarmScene {
   private bedSoil!: Mesh;
   private bedWater!: Mesh;
   private bedOutline!: LineSegments;
+  private unknown: MeshBasicMaterial | null = null;
   private drops!: InstancedMesh;
   private readonly dropSeeds: { x: number; y: number; z: number; offset: number; field: boolean }[] = [];
 
@@ -362,6 +393,14 @@ export class FarmScene {
       this.add(new BoxGeometry(width + 0.06, 0.08, 0.08), rim, 0, 0, 0, leaf);
       this.add(new BoxGeometry(0.08, 0.08, ventLength), rim, -width / 2, 0, ventLength / 2, leaf);
       this.add(new BoxGeometry(0.08, 0.08, ventLength), rim, width / 2, 0, ventLength / 2, leaf);
+      this.unknown ??= new MeshBasicMaterial({ map: unknownPanel(), side: DoubleSide });
+      const panel = this.add(new PlaneGeometry(width, ventLength), this.unknown, 0, 0, 0, vent, false);
+      panel.name = "unknown";
+      panel.receiveShadow = false;
+      // In the slope of the roof, a little above it, and upright for whoever faces that slope.
+      panel.rotation.x = -Math.PI / 2 + tilt;
+      panel.position.set(0, 0.06 - Math.sin(tilt) * (ventLength / 2), Math.cos(tilt) * (ventLength / 2));
+      panel.visible = false;
       vent.userData.tilt = tilt;
       house.add(vent);
     }
@@ -555,6 +594,12 @@ export class FarmScene {
         this.dropSeeds.push({ x: -5.9 + index * 0.48, y: 0.62, z, offset: index * 0.37, field: false });
       }
     }
+    // The open field has its own lines; a watering there is drawn there.
+    for (const z of [-3.0, -2.0, -1.0, 0.0, 1.0, 2.0, 3.0]) {
+      for (let index = 0; index < 8; index += 1) {
+        this.dropSeeds.push({ x: 1.75 + index * 0.66, y: 0.26, z: z + 0.2, offset: index * 0.37 + z * 0.21, field: true });
+      }
+    }
     this.drops = new InstancedMesh(new SphereGeometry(0.05, 7, 6),
       this.material("drop", "#4aa9d6", { roughness: 0.15, flat: false, emissive: "#1b5f82" }),
       this.dropSeeds.length * 3);
@@ -605,8 +650,8 @@ export class FarmScene {
     this.eased.distance = goal.distance;
     this.eased.target.set(...goal.target);
     this.eased.moisture = this.state.moisture ?? 45;
-    this.eased.ventA = this.state.vents.a ? 1 : 0;
-    this.eased.ventB = this.state.vents.b ? 1 : 0;
+    this.eased.ventA = this.state.vents.a === "open" ? 1 : 0;
+    this.eased.ventB = this.state.vents.b === "open" ? 1 : 0;
     this.eased.water = this.state.water ? 1 : 0;
     this.eased.dusk = this.state.dusk ? 1 : 0;
     this.apply(0);
@@ -622,7 +667,8 @@ export class FarmScene {
   turn(azimuth: number, polar = 0): void {
     this.orbit.azimuth = MathUtils.clamp(this.orbit.azimuth + azimuth, -0.85, 0.85);
     this.orbit.polar = MathUtils.clamp(this.orbit.polar + polar, -0.3, 0.14);
-    if (!this.running) this.render();
+    // At rest nothing eases, so the turn itself is drawn at once.
+    if (!this.running) { this.apply(0); this.render(); }
   }
 
   /** What sits under a point of the canvas: the soil bed, or nothing this scene names. */
@@ -639,6 +685,7 @@ export class FarmScene {
     this.renderer.setSize(width, height, false);
     this.camera.aspect = width / height;
     this.camera.updateProjectionMatrix();
+    if (!this.running) this.apply(0);
     this.render();
   }
 
@@ -722,15 +769,19 @@ export class FarmScene {
       this.eased.target.z + Math.cos(azimuth) * flat);
     this.camera.lookAt(this.eased.target);
 
-    const ventA = lerp(this.eased.ventA, this.state.vents.a ? 1 : 0);
-    const ventB = lerp(this.eased.ventB, this.state.vents.b ? 1 : 0);
+    const ventA = lerp(this.eased.ventA, this.state.vents.a === "open" ? 1 : 0);
+    const ventB = lerp(this.eased.ventB, this.state.vents.b === "open" ? 1 : 0);
     if (Math.abs(ventA - this.eased.ventA) > 0.001 || Math.abs(ventB - this.eased.ventB) > 0.001) {
       this.renderer.shadowMap.needsUpdate = true;
     }
     this.eased.ventA = ventA;
     this.eased.ventB = ventB;
-    for (const [vent, open] of [[this.ventA, ventA], [this.ventB, ventB]] as const) {
-      vent.children[0]!.rotation.x = (vent.userData.tilt as number) - open * 0.62;
+    for (const [vent, open, seen] of [[this.ventA, ventA, this.state.vents.a], [this.ventB, ventB, this.state.vents.b]] as const) {
+      const [leaf, panel] = vent.children as [Object3D, Object3D];
+      leaf.rotation.x = (vent.userData.tilt as number) - open * 0.62;
+      if (panel.visible !== (seen === "unknown")) this.renderer.shadowMap.needsUpdate = true;
+      panel.visible = seen === "unknown";
+      leaf.visible = !panel.visible;
     }
 
     this.eased.moisture = lerp(this.eased.moisture, this.state.moisture ?? 45);
@@ -742,7 +793,8 @@ export class FarmScene {
     this.bedWater.position.y = 0.1 + 0.23 * level;
     this.bedOutline.visible = this.state.selected;
 
-    this.eased.water = lerp(this.eased.water, this.state.water ? 1 : 0);
+    // Water may arrive softly. It ends when the record stops saying it runs.
+    this.eased.water = this.state.water ? lerp(this.eased.water, 1) : 0;
     this.drops.visible = this.eased.water > 0.02;
     if (this.drops.visible) this.moveDrops();
 
@@ -754,7 +806,9 @@ export class FarmScene {
   private moveDrops(): void {
     const helper = new Object3D();
     let index = 0;
+    const field = this.state.view === "field";
     for (const seed of this.dropSeeds) {
+      if (seed.field !== field) continue;
       for (let drop = 0; drop < 3; drop += 1) {
         const phase = (this.time.value * 1.5 + seed.offset + drop / 3) % 1;
         const shrink = phase > 0.85 ? (1 - phase) / 0.15 : 1;
@@ -765,6 +819,7 @@ export class FarmScene {
         index += 1;
       }
     }
+    this.drops.count = index;
     this.drops.instanceMatrix.needsUpdate = true;
   }
 
@@ -804,6 +859,8 @@ export class FarmScene {
       if (object instanceof LineSegments) (object.material as Material).dispose();
     });
     for (const material of Object.values(this.materials)) material.dispose();
+    this.unknown?.map?.dispose();
+    this.unknown?.dispose();
     this.sun.shadow.map?.dispose();
     this.scene.clear();
     this.renderer.dispose();

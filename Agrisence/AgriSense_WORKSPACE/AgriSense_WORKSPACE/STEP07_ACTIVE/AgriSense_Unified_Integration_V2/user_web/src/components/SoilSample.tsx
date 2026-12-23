@@ -33,6 +33,7 @@ export const startExamples = (): Examples => ({
 });
 
 export type VentPicture = { state: string | null; trusted: boolean };
+const seenIn = ({ state, trusted }: VentPicture) => (trusted && (state === "open" || state === "closed") ? state : "unknown");
 /** A watering this page is moving now. How it ended is kept apart, because it outlives the page. */
 type Cycle = { phase: "opening" | "closing" } | { phase: "running"; seconds: number; passed: number };
 
@@ -225,7 +226,7 @@ export function SoilSample({ examples, setExamples, current, setCurrent, ready, 
         <figure className="sample-scene">
           <div className="sample-stage">
           <SceneStage view="bench" moisture={value} water={pumpState === "on"} selected={focused}
-                      vents={{ a: vents.a.trusted && vents.a.state === "open", b: vents.b.trusted && vents.b.state === "open" }}
+                      vents={{ a: seenIn(vents.a), b: seenIn(vents.b) }}
                       onPickBed={() => input.current?.focus()}
                       label={t("sim.scene", { value: shown ?? "—", pump, vents: windows })} />
           <button type="button" className="sample-bed" disabled={locked} onClick={() => input.current?.focus()}>

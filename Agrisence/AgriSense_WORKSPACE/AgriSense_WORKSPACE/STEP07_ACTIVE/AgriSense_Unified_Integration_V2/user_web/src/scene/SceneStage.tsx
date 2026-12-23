@@ -3,7 +3,7 @@ import { useI18n } from "../i18n/I18nProvider";
 import { usePreferences } from "../state/Preferences";
 import { useTheme } from "../state/theme";
 import { Icons } from "../components/ui";
-import type { FarmScene, SceneState, SceneView } from "./FarmScene";
+import type { FarmScene, SceneState, SceneView, SceneWindow } from "./FarmScene";
 import farmDay from "../assets/scene/farm-day.webp";
 import farmDusk from "../assets/scene/farm-dusk.webp";
 import benchDay from "../assets/scene/bench-day.webp";
@@ -50,18 +50,22 @@ export type SceneStageProps = {
   /** What the picture shows, for someone who cannot see it. */
   label: string;
   moisture?: number | null;
-  vents?: { a: boolean; b: boolean };
+  /** Where the farm says each window is. Left out where the picture stands for no real window. */
+  vents?: { a: SceneWindow; b: SceneWindow };
   water?: boolean;
+  /** The same facts in words. The still picture cannot show them, so they are always written. */
+  facts?: { id: string; icon: keyof typeof Icons; text: string; tone?: "on" | "unknown" }[];
   selected?: boolean;
   onPickBed?: () => void;
   className?: string;
 };
 
-const CLOSED = { a: false, b: false };
+const CLOSED = { a: "closed", b: "closed" } as const;
 
-export function SceneStage({ view, label, moisture = null, vents = CLOSED, water = false,
+export function SceneStage({ view, label, moisture = null, vents: told, water = false, facts,
                              selected = false, onPickBed, className = "" }: SceneStageProps) {
   const { t } = useI18n();
+  const vents = told ?? CLOSED;
   const { reducedMotion, systemPrefersReducedMotion } = usePreferences();
   const { resolved } = useTheme();
   const still = reducedMotion || systemPrefersReducedMotion;
@@ -184,6 +188,7 @@ export function SceneStage({ view, label, moisture = null, vents = CLOSED, water
 
   return (
     <div className={`scene ${className}`.trim()} data-scene={mode} data-still-reason={reason ?? undefined}
+         data-window-a={told?.a} data-window-b={told?.b} data-water={water ? "true" : undefined}
          data-paused={paused ? "true" : undefined} data-resting={resting && paused ? "true" : undefined}>
       <div ref={holder} className="scene-box" role="img" aria-label={label}>
         <img className="scene-still" src={poster} alt="" aria-hidden="true" draggable={false} />
@@ -226,6 +231,14 @@ export function SceneStage({ view, label, moisture = null, vents = CLOSED, water
       {live && paused && resting ? <p className="scene-note">{t("scene.resting")}</p> : null}
       {mode === "still" && (reason === "unsupported" || reason === "lost") ? (
         <p className="scene-note">{t(reason === "lost" ? "scene.lost" : "scene.unsupported")}</p>
+      ) : null}
+      {facts?.length ? (
+        <ul className="scene-facts">
+          {facts.map((fact) => {
+            const IconComponent = Icons[fact.icon];
+            return <li key={fact.id} data-tone={fact.tone}><IconComponent size={16} />{fact.text}</li>;
+          })}
+        </ul>
       ) : null}
     </div>
   );

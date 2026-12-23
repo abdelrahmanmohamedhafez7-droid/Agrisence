@@ -29,6 +29,9 @@ const BFF = "/api/bff";
 /** The most rows the farm returns for one history read. */
 const OBSERVATION_PAGE = 2000;
 
+/** Further pages of one range: a week of readings every minute and a half. */
+const MORE_PAGES = 3;
+
 function detailOf(body: unknown): string {
   if (typeof body === "string") return body;
   if (body && typeof body === "object") {
@@ -44,8 +47,20 @@ function detailOf(body: unknown): string {
   return "";
 }
 
+/**
+ * Whose page this is. The cookie belongs to the browser: another tab may have signed in as somebody
+ * else, or the session may have ended. Every answer names the account it was given to, so one that
+ * was given to another account is never handed to this page, and the page is told to look again.
+ */
+let page: { actor: string; changed: () => void } | null = null;
+export function bindActor(actor: string | null, changed: () => void = () => undefined): void {
+  page = actor === null ? null : { actor, changed };
+}
+
 async function call<T>(path: string, init: RequestInit = {}): Promise<Result<T>> {
   let response: Response;
+  let text: string;
+  const asked = path === "/session" ? null : page;
   try {
     response = await fetch(`${BFF}${path}`, {
       ...init,
@@ -63,13 +78,18 @@ async function call<T>(path: string, init: RequestInit = {}): Promise<Result<T>>
         ...(init.headers ?? {})
       }
     });
+    text = response.status === 204 ? "" : await response.text();
   } catch {
     return { state: "disconnected" };
   }
 
+  const given = response.headers?.get("x-notebook-actor");
+  if (asked && ((given && given !== asked.actor) || response.status === 401)) {
+    if (asked === page) asked.changed();
+    return { state: "unauthenticated" };
+  }
   if (response.status === 204) return { state: "ok", data: undefined as T };
 
-  const text = await response.text();
   let body: unknown = text;
   if (text) {
     try {
@@ -174,7 +194,7 @@ export const api = {
            simulated: boolean }>("/ventilation/simulation/transition", {
       method: "POST", body: JSON.stringify(body)
     }),
-  farms: () => call<{ count: number; farms: import("./contract").FarmRecordView[] }>("/farms"),
+  farms: (signal?: AbortSignal) => call<{ count: number; farms: import("./contract").FarmRecordView[] }>("/farms", { signal }),
   writeFarm: (farm: string, body: {
     label: string; timezoneName?: string; expectedRevision?: number | null
   }) => call<import("./contract").FarmRecordView>(`/farms/${encodeURIComponent(farm)}`, {
@@ -189,13 +209,13 @@ export const api = {
     `/farms/${encodeURIComponent(farm)}/plots/${encodeURIComponent(plot)}`,
     { method: "PUT", body: JSON.stringify(body) }),
   crops: () => call<{ crops: import("./contract").CropOption[] }>("/crops"),
-  cropSessions: (scope?: { farm?: string; plot?: string }) => {
+  cropSessions: (scope?: { farm?: string; plot?: string }, signal?: AbortSignal) => {
     const params = new URLSearchParams();
     if (scope?.farm) params.set("farm", scope.farm);
     if (scope?.plot) params.set("plot", scope.plot);
     const text = params.toString();
     return call<{ count: number; cropSessions: import("./contract").CropSessionView[] }>(
-      `/crop-sessions${text ? `?${text}` : ""}`);
+      `/crop-sessions${text ? `?${text}` : ""}`, { signal });
   },
   /** UX-CP05-B: give one existing account a membership in one concrete scope. */
   declareMembership: (body: {
@@ -214,9 +234,9 @@ export const api = {
         method: "POST", body: JSON.stringify({ reason })
       }),
 
-  captureRequests: (scope: ScopeQuery) =>
+  captureRequests: (scope: ScopeQuery, signal?: AbortSignal) =>
     call<{ requests: import("./contract").CaptureRequestView[] }>(
-      scopePath("/capture-requests", scope)),
+      scopePath("/capture-requests", scope), { signal }),
   capture: (captureId: string) =>
     call<import("./contract").CaptureView>(`/captures/${encodeURIComponent(captureId)}`),
   uploadCapture: (file: Blob, requestId: string | null, scope: ScopeQuery) => {
@@ -301,8 +321,8 @@ export const api = {
         ? { farm: scope.farm }
         : { farm: scope.farm, ...(scope.plot ? { plot: scope.plot } : {}) })
     }),
-  alertSummary: (scope: ScopeQuery) =>
-    call<import("./contract").AlertSummaryView>(scopePath("/alerts/summary", scope)),
+  alertSummary: (scope: ScopeQuery, signal?: AbortSignal) =>
+    call<import("./contract").AlertSummaryView>(scopePath("/alerts/summary", scope), { signal }),
   acknowledge: (alertId: string, version: number | null) =>
     call<import("./contract").AlertView>(
       `/alerts/${encodeURIComponent(alertId)}/acknowledge`,
@@ -319,17 +339,17 @@ export const api = {
    * reports every five minutes would end days ago and its last row would look like "now".
    * The remaining rows are asked for from the last instant received, through the same route.
    */
-  observations: async (scope: { farm: string; plot: string }, hours: number):
+  observations: async (scope: { farm: string; plot: string }, hours: number, signal?: AbortSignal):
     Promise<Result<import("./contract").ObservationHistoryView>> => {
     type View = import("./contract").ObservationHistoryView;
     const place = { farm: scope.farm, plot: scope.plot };
     const read = (extra: Record<string, string>) =>
-      call<View>(`/observations?${new URLSearchParams({ ...place, ...extra })}`);
+      call<View>(`/observations?${new URLSearchParams({ ...place, ...extra })}`, { signal });
     const first = await read({ hours: String(hours), limit: String(OBSERVATION_PAGE) });
     if (first.state !== "ok") return first;
     let view = first.data;
     let page = view;
-    for (let round = 0; round < 3; round += 1) {
+    for (let round = 0; round < MORE_PAGES; round += 1) {
       const last = page.points?.[page.points.length - 1];
       const end = view.window?.endUtc;
       if (!last || !end || page.points.length < OBSERVATION_PAGE) break;
@@ -341,21 +361,26 @@ export const api = {
       const points = [...view.points,
                       ...page.points.filter((point) => !known.has(point.observationId))];
       if (points.length === view.points.length) break;
-      view = { ...view, points, count: points.length,
+      // The age is about the newest row, and that one is on the last page.
+      view = { ...view, points, count: points.length, freshness: page.freshness ?? view.freshness,
                irregular: view.irregular || page.irregular,
                largestGapSeconds: Math.max(view.largestGapSeconds ?? 0, page.largestGapSeconds ?? 0)
                  || null };
     }
+    // Still full after the last page: newer rows exist that were not read, so this is not "now".
+    if (page.points?.length >= OBSERVATION_PAGE) {
+      view = { ...view, readTo: page.points[page.points.length - 1]!.observedAtUtc };
+    }
     return { state: "ok", data: view };
   },
-  irrigationStatus: (scope: { farm: string; plot: string }) => {
+  irrigationStatus: (scope: { farm: string; plot: string }, signal?: AbortSignal) => {
     const params = new URLSearchParams({ farm: scope.farm, plot: scope.plot });
-    return call<import("./contract").IrrigationStatusView>(`/irrigation/status?${params}`);
+    return call<import("./contract").IrrigationStatusView>(`/irrigation/status?${params}`, { signal });
   },
-  ventilationStatus: (scope: { farm: string; plot: string }, window?: string | null) => {
+  ventilationStatus: (scope: { farm: string; plot: string }, window?: string | null, signal?: AbortSignal) => {
     const params = new URLSearchParams({ farm: scope.farm, plot: scope.plot });
     if (window) params.set("window", window);
-    return call<import("./contract").VentilationStatusView>(`/ventilation/status?${params}`);
+    return call<import("./contract").VentilationStatusView>(`/ventilation/status?${params}`, { signal });
   },
 
   evaluateJourney: (body: unknown) =>

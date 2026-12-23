@@ -213,6 +213,6 @@ describe("the ventilation page (UX-CP05-C)", () => {
     fireEvent.click(document.querySelector('[data-window="b"]') as HTMLElement);
     await waitFor(() => expect(calls.some((call) => call.url.includes("window=b"))).toBe(true));
     expect(document.body.textContent ?? "").toMatch(/window b/i);
-    expect(document.body.textContent ?? "").toMatch(/no reporting path/i);
+    expect(document.body.textContent ?? "").toMatch(/no sensor report/i);
   });
 });

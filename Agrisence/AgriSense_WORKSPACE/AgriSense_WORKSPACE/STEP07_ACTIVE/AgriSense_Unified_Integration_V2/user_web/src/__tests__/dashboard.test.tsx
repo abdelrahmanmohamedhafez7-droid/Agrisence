@@ -223,7 +223,8 @@ describe("the dashboard reads accepted history and nothing else", () => {
     renderDashboard();
     // The token `uninitialized` is the farm's; the reader gets its meaning, and the page never
     // turns an unestablished position into "closed".
-    await waitFor(() => expect(screen.getAllByText("not established").length).toBeGreaterThan(0));
+    await waitFor(() => expect(screen.getAllByText("not known now").length).toBeGreaterThan(0));
+    expect(screen.getAllByText("No position has been recorded yet.").length).toBe(2);
     expect(screen.queryByText("uninitialized")).toBeNull();
     expect(screen.queryByText("closed")).toBeNull();
   });

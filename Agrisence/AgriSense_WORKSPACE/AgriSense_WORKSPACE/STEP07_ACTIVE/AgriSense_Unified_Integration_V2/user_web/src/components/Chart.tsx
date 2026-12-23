@@ -1,11 +1,14 @@
-import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
+import { Fragment, useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { useI18n } from "../i18n/I18nProvider";
 import { INTL_LOCALE } from "../i18n/catalogue";
+import type { MessageKey } from "../i18n/catalogue";
+import { zoneName } from "../state/places";
+import type { Reading, Source } from "../state/history";
 
 /**
  * A time-series chart drawn from accepted readings only.
  *
- * Three rules hold it together, and each is visible in the code:
+ * Four rules hold it together, and each is visible in the code:
  *
  * 1. **A gap is a gap.** Points whose spacing is more than twice the farm's own cadence are
  *    not joined: the line breaks, and the break is labelled. Joining them would draw a
@@ -14,13 +17,15 @@ import { INTL_LOCALE } from "../i18n/catalogue";
  *    domain echoes; there is no smoothing and no projected endpoint.
  * 3. **The chart is not the only way to read it.** Every point is reachable with a labelled
  *    slider (keyboard, touch or mouse) and in a table, and the range is written as a sentence.
+ * 4. **One line is one kind of reading.** Values in another unit are not drawn on this axis; they
+ *    stay in the table with their own unit. The line also stops where the source changes, so a
+ *    demonstration value is never joined to a sensor's.
  *
  * Time runs left to right in both languages, as an axis; the slider follows the same way.
  */
-export type ChartPoint = { t: number; v: number | null };
-
 export type ChartProps = {
-  points: ChartPoint[];
+  /** Oldest first, one for one instant. */
+  points: Reading[];
   /** The window the farm answered for, in epoch milliseconds. */
   start: number;
   end: number;
@@ -34,6 +39,26 @@ export type ChartProps = {
   height?: number;
   emptyText: string;
 };
+
+const SOURCE: Record<Source, MessageKey> = {
+  synthetic: "dash.source.synthetic", field: "dash.source.field",
+  external: "dash.source.external", unspecified: "dash.source.unspecified"
+};
+
+/** The instants a new day begins where the farm is, found by asking the calendar, so a clock change cannot move them. */
+function dayStarts(start: number, end: number, zone: string): number[] {
+  const day = new Intl.DateTimeFormat("en-CA", { timeZone: zone, year: "numeric", month: "2-digit", day: "2-digit" });
+  const step = 15 * 60_000;
+  const out: number[] = [];
+  let time = Math.ceil(start / step) * step;
+  let before = day.format(start);
+  for (; time <= end; time += step) {
+    const now = day.format(time);
+    if (now !== before) out.push(time);
+    before = now;
+  }
+  return out;
+}
 
 const PAD = { top: 18, right: 18, bottom: 30, left: 52 };
 
@@ -75,14 +100,15 @@ export function Chart({ points, start, end, unit, label, cadenceMs, timeZone, to
   const descId = useId();
   const sliderId = useId();
   const [width, setWidth] = useState(720);
+  /** The chosen reading by its own time, so new readings arriving do not move the choice. */
   const [picked, setPicked] = useState<number | null>(null);
   const [tableOpen, setTableOpen] = useState(false);
 
-  const present = useMemo(() => points.filter((point): point is { t: number; v: number } =>
-    point.t >= start && point.t <= end && point.v !== null && Number.isFinite(point.v)),
-  [points, start, end]);
+  const inside = useMemo(() => points.filter((point) => point.t >= start && point.t <= end), [points, start, end]);
+  const present = useMemo(() => inside.filter((point) => point.unit === unit), [inside, unit]);
 
-  useEffect(() => { setPicked(null); }, [label, start]);
+  const range = Math.round((end - start) / 60_000);
+  useEffect(() => { setPicked(null); }, [label, range]);
 
   // Drawn at the size it is shown, so its text is never stretched. The callback follows the
   // element itself: measured before the first paint, and again whenever a new one takes its place.
@@ -106,13 +132,14 @@ export function Chart({ points, start, end, unit, label, cadenceMs, timeZone, to
     { hour: "2-digit", minute: "2-digit", timeZone: zone }), [locale, zone]);
   const calendar = useMemo(() => new Intl.DateTimeFormat(INTL_LOCALE[locale],
     { day: "numeric", month: "short", timeZone: zone }), [locale, zone]);
+  const midnights = useMemo(() => dayStarts(start, end, zone), [start, end, zone]);
   const full = (time: number) =>
     `${calendar.format(time)}${locale === "ar" ? "،" : ","} ${clock.format(time)}`;
 
   if (present.length === 0) return <p className="chart-empty" role="note">{emptyText}</p>;
 
-  const say = (value: number) => `${formatNumber(value, {
-    maximumFractionDigits: Math.abs(value) >= 100 ? 0 : 1 })}${unit ? ` ${unit}` : ""}`;
+  const say = (value: number, of = unit) => `${formatNumber(value, {
+    maximumFractionDigits: Math.abs(value) >= 100 ? 0 : 1 })}${of ? ` ${of}` : ""}`;
 
   const values = present.map((point) => point.v);
   const low = Math.min(...values);
@@ -132,14 +159,15 @@ export function Chart({ points, start, end, unit, label, cadenceMs, timeZone, to
   // Break the path where the farm went quiet: the threshold is the cadence the domain
   // reported, doubled, and nothing else.
   const breakAt = cadenceMs === null ? null : cadenceMs * 2;
-  const segments: { t: number; v: number }[][] = [];
+  const segments: Reading[][] = [];
   const gaps: { from: number; to: number }[] = [];
-  let current: { t: number; v: number }[] = [];
+  let current: Reading[] = [];
   for (const point of present) {
     const previous = current[current.length - 1];
-    if (previous && breakAt !== null && point.t - previous.t > breakAt) {
+    const quiet = previous && breakAt !== null && point.t - previous.t > breakAt;
+    if (previous && (quiet || previous.source !== point.source)) {
       segments.push(current);
-      gaps.push({ from: previous.t, to: point.t });
+      if (quiet) gaps.push({ from: previous.t, to: point.t });
       current = [];
     }
     current.push(point);
@@ -147,21 +175,26 @@ export function Chart({ points, start, end, unit, label, cadenceMs, timeZone, to
   if (current.length) segments.push(current);
   const longest = gaps.reduce((worst, gap) => Math.max(worst, gap.to - gap.from), 0);
 
-  const line = (segment: { t: number; v: number }[]) => segment
+  // Before the first and after the last reading the range is as empty as in a break.
+  const edges = breakAt === null ? [] : [{ from: start, to: present[0]!.t }, { from: present[present.length - 1]!.t, to: end }]
+    .filter((gap) => gap.to - gap.from > breakAt);
+  const other = inside.length - present.length;
+
+  const line = (segment: Reading[]) => segment
     .map((point, index) => `${index ? "L" : "M"}${x(point.t).toFixed(1)},${y(point.v).toFixed(1)}`)
     .join("");
-  const area = (segment: { t: number; v: number }[]) => `${line(segment)}L${
+  const area = (segment: Reading[]) => `${line(segment)}L${
     x(segment[segment.length - 1]!.t).toFixed(1)},${PAD.top + innerH}L${
     x(segment[0]!.t).toFixed(1)},${PAD.top + innerH}Z`;
 
-  // Over several days a tick is a whole day, so no date is written twice.
-  const wholeDays = Math.round(spanMs / 86_400_000);
-  const columns = days
-    ? (innerW / wholeDays > 58 ? wholeDays : Math.max(1, Math.floor(wholeDays / 2)))
-    : Math.max(2, Math.min(6, Math.floor(innerW / 110)));
-  const times = Array.from({ length: columns + 1 }, (_, index) => start + (spanMs * index) / columns);
+  // Over several days a mark stands where a day begins on the farm, so a date names the day after it.
+  const every = Math.ceil(midnights.length / Math.max(1, Math.floor(innerW / 58)));
+  const columns = Math.max(2, Math.min(6, Math.floor(innerW / 110)));
+  const times = days ? midnights.filter((_, position) => position % every === 0)
+    : Array.from({ length: columns + 1 }, (_, index) => start + (spanMs * index) / columns);
 
-  const index = Math.min(picked ?? present.length - 1, present.length - 1);
+  const held = picked === null ? -1 : present.findIndex((point) => point.t === picked);
+  const index = held < 0 ? present.length - 1 : held;
   const shown = present[index]!;
   const nearest = (clientX: number) => {
     const area = shell.current?.getBoundingClientRect();
@@ -171,20 +204,21 @@ export function Chart({ points, start, end, unit, label, cadenceMs, timeZone, to
     for (let i = 1; i < present.length; i += 1) {
       if (Math.abs(present[i]!.t - at) < Math.abs(present[best]!.t - at)) best = i;
     }
-    setPicked(best);
+    setPicked(present[best]!.t);
   };
 
   const sentence = [
     t("chart.range", { min: say(low), max: say(high), count: formatNumber(present.length) }),
     gaps.length ? t("chart.gaps", { count: formatNumber(gaps.length),
                                     duration: duration(longest / 1000) }) : "",
-    t("chart.times", { zone: zone.replace(/_/g, " ") })
+    other ? t("chart.otherUnit", { count: formatNumber(other) }) : "",
+    t("chart.times", { zone: zoneName(zone, locale) })
   ].filter(Boolean).join(" ");
 
   return (
     <figure className="chart" data-tone={tone}>
       <p className="chart-read">
-        <strong><bdi>{say(shown.v)}</bdi></strong> <span>{full(shown.t)}</span>
+        <strong><bdi>{say(shown.v)}</bdi></strong> <span>{full(shown.t)} · {t(SOURCE[shown.source])}</span>
       </p>
       <div ref={box} className="chart-box" dir="ltr">
         <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} role="img"
@@ -203,7 +237,7 @@ export function Chart({ points, start, end, unit, label, cadenceMs, timeZone, to
             </g>
           ))}
 
-          {gaps.map((gap) => {
+          {[...gaps, ...edges].map((gap) => {
             const wide = x(gap.to) - x(gap.from);
             return (
               <g key={gap.from}>
@@ -216,6 +250,14 @@ export function Chart({ points, start, end, unit, label, cadenceMs, timeZone, to
               </g>
             );
           })}
+
+          {midnights.map((time) => (
+            <g key={time}>
+              <line className="chart-day" x1={x(time)} x2={x(time)} y1={PAD.top} y2={PAD.top + innerH} />
+              {days ? null : <text className="chart-tick" x={x(time) + (x(time) > width - 90 ? -6 : 6)} y={PAD.top - 5}
+                                   textAnchor={x(time) > width - 90 ? "end" : "start"}>{calendar.format(time)}</text>}
+            </g>
+          ))}
 
           {segments.map((segment) => (
             <g key={segment[0]!.t}>
@@ -230,7 +272,8 @@ export function Chart({ points, start, end, unit, label, cadenceMs, timeZone, to
 
           {times.map((time, position) => (
             <text key={time} className="chart-tick" x={x(time)} y={height - 8}
-                  textAnchor={position === 0 ? "start" : position === columns ? "end" : "middle"}>
+                  textAnchor={days ? (x(time) < PAD.left + 24 ? "start" : x(time) > width - 40 ? "end" : "middle")
+                    : position === 0 ? "start" : position === columns ? "end" : "middle"}>
               {days ? calendar.format(time) : clock.format(time)}
             </text>
           ))}
@@ -242,23 +285,30 @@ export function Chart({ points, start, end, unit, label, cadenceMs, timeZone, to
              max={present.length - 1} step={1} value={index}
              aria-valuetext={`${say(shown.v)}, ${full(shown.t)}`}
              style={{ marginInlineStart: PAD.left - 11, inlineSize: `calc(100% - ${PAD.left + PAD.right - 22}px)` }}
-             onChange={(event) => setPicked(Number(event.target.value))} />
+             onChange={(event) => setPicked(present[Number(event.target.value)]?.t ?? null)} />
 
       <figcaption className="chart-foot">{sentence}</figcaption>
       <details className="chart-table" onToggle={(event) => setTableOpen(event.currentTarget.open)}>
         <summary>{t("chart.showTable")}</summary>
         {tableOpen ? (
           <div className="chart-scroll" tabIndex={0} role="region"
-               aria-label={t("chart.table", { label, count: formatNumber(present.length) })}>
+               aria-label={t("chart.table", { label, count: formatNumber(inside.length) })}>
             <table>
-              <caption>{t("chart.table", { label, count: formatNumber(present.length) })}</caption>
+              <caption>{t("chart.table", { label, count: formatNumber(inside.length) })}</caption>
               <thead>
-                <tr><th scope="col">{t("dash.chart.time")}</th><th scope="col">{t("dash.chart.value")}</th></tr>
+                <tr><th scope="col">{t("dash.chart.time")}</th><th scope="col">{t("dash.chart.value")}</th><th scope="col">{t("chart.source")}</th></tr>
               </thead>
               <tbody>
-                {[...present].reverse().map((point) => (
-                  <tr key={point.t}><td>{full(point.t)}</td><td><bdi>{say(point.v)}</bdi></td></tr>
-                ))}
+                {[...inside].reverse().map((point) => {
+                  const quiet = gaps.find((gap) => gap.to === point.t);
+                  return (
+                    <Fragment key={point.t}>
+                      <tr><td><time dateTime={new Date(point.t).toISOString()}>{full(point.t)}</time></td>
+                        <td><bdi>{say(point.v, point.unit)}</bdi></td><td>{t(SOURCE[point.source])}</td></tr>
+                      {quiet ? <tr className="chart-quiet"><td colSpan={3}>{t("chart.quiet", { duration: duration((quiet.to - quiet.from) / 1000) })}</td></tr> : null}
+                    </Fragment>
+                  );
+                })}
               </tbody>
             </table>
           </div>

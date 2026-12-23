@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
-import { api } from "../api/client";
+import { api, bindActor } from "../api/client";
 import type { FarmScope, SessionView } from "../api/contract";
 import type { Failure } from "../api/client";
 import { clearLastJourney, readLastJourney } from "./lastJourney";
@@ -58,6 +58,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const [scope, setScope] = useState<FarmScope | null>(null);
   const [home, setHome] = useState<FarmScope | null>(null);
   const actor = useRef<string | null>(null);
+  const recheck = useRef<() => void>(() => undefined);
 
   const applyScope = useCallback((next: SessionView, current: FarmScope | null): FarmScope | null => {
     const memberships = next.memberships ?? [];
@@ -82,6 +83,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const adopt = useCallback((next: SessionView) => {
     const same = actor.current === next.actor.id;
     actor.current = next.actor.id;
+    bindActor(next.actor.id, () => recheck.current());
     const kept = readLastJourney();
     if (kept && kept.binding.actorId !== next.actor.id) clearLastJourney();
     setSession(next);
@@ -93,6 +95,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 
   const forget = useCallback(() => {
     actor.current = null;
+    bindActor(null);
     clearLastJourney();
     setSession(null);
     setScope(null);
@@ -112,6 +115,18 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     void refresh();
+  }, [refresh]);
+
+  // A read was refused as "not signed in", or was answered to somebody else. Several reads can say
+  // so together; who is signed in is asked once. Without a clear answer the page is not kept.
+  useEffect(() => {
+    let asking = false;
+    recheck.current = () => {
+      if (asking) return;
+      asking = true;
+      void refresh().finally(() => { asking = false; });
+    };
+    return () => { recheck.current = () => undefined; };
   }, [refresh]);
 
   // The session belongs to the browser, not to this tab: another tab may have signed out or

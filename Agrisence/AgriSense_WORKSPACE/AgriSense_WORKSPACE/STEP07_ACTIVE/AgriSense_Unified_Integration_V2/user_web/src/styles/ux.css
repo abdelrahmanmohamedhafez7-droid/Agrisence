@@ -354,7 +354,6 @@ h1, h2, h3, h4 { font-weight: 600; text-wrap: balance; }
   .welcome-top .inline { flex-wrap: nowrap; gap: var(--space-1); }
   .welcome-top .seg button { min-inline-size: 36px; padding-inline: 6px; }
   .welcome-top .brand { gap: var(--space-2); min-inline-size: 0; }
-  .scene-tools button:first-child, .scene-tools button:last-child { display: none; }
   .scene-tools { inset-block-end: 0; inset-inline-end: var(--space-2); }
 }
 
@@ -563,3 +562,30 @@ button.welcome-aside { align-self: flex-start; color: var(--accent-strong); }
 .scene-tools ~ .scene-note { inset-block-end: calc(var(--space-4) + 44px); inset-inline: auto var(--space-3); max-inline-size: calc(100% - 2 * var(--space-3)); margin: 0; padding: var(--space-1) var(--space-3); border-radius: var(--radius-md); background: var(--bg-elevated); color: var(--text); text-align: start; }
 @media (max-width: 700px) { .scene-tools ~ .scene-note { display: none; } }
 :root[dir="rtl"] .with-toggle .input[dir="auto"] { padding-inline: 3.25rem; }
+
+/* ------------------------------------------------- UX-R3: facts, checks, history */
+/* The facts of the picture stand under it, so the still picture says as much as the moving one. */
+.scene:has(.scene-facts) { display: flex; flex-direction: column; }
+.scene:has(.scene-facts) .scene-box { flex: 1 1 0; min-block-size: 0; block-size: auto; }
+.scene:has(.scene-facts) .scene-tools { inset-block: var(--space-3) auto; }
+.scene-facts {
+  list-style: none; margin: 0; padding: 0 var(--space-4) var(--space-3);
+  display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); font-size: var(--text-sm);
+}
+.scene-facts li { display: inline-flex; align-items: center; gap: var(--space-1); }
+.scene-facts svg { flex: none; }
+.scene-facts [data-tone="on"] { font-weight: 600; }
+.scene-facts [data-tone="unknown"] { text-decoration: underline dashed; text-underline-offset: 0.25em; }
+.scene:has(.scene-facts) .scene-note { position: static; padding: 0 var(--space-4) var(--space-1); text-align: start; background: none; color: inherit; max-inline-size: none; }
+
+.today-check { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-1) var(--space-3); font-size: var(--text-sm); }
+.today-check [data-missed] { font-weight: 600; flex: 1 1 12rem; }
+.number-change { font-size: var(--text-sm); font-weight: 500; }
+.chart-day { stroke: var(--text-muted); stroke-width: 1; stroke-dasharray: 2 4; opacity: 0.6; }
+.chart-quiet td { color: var(--text-muted); font-style: normal; background: var(--bg-inset); }
+.block > .seg { align-self: start; flex-wrap: wrap; }
+@media (max-width: 900px) {
+  .today-scene:has(.scene-facts) { block-size: auto; }
+  .today-scene:has(.scene-facts) .scene-box { flex: 0 0 auto; block-size: clamp(150px, 21vh, 280px); }
+  .scene-facts { padding-block-start: var(--space-1); }
+}

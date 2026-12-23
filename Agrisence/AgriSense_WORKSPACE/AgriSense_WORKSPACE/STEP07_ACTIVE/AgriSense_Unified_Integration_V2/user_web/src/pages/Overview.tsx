@@ -4,20 +4,26 @@ import { api } from "../api/client";
 import type { Result } from "../api/client";
 import type {
   AlertSummaryView, CaptureRequestView, CropOption, CropSessionView, FarmRecordView, FreshnessState,
-  IrrigationStatusView, ObservationHistoryView, ObservationOrigin, ObservationPoint, VentilationStatusView
+  IrrigationStatusView, ObservationHistoryView, ObservationPoint, VentilationStatusView
 } from "../api/contract";
 import { useI18n } from "../i18n/I18nProvider";
 import { cropName } from "../i18n/crops";
 import { INTL_LOCALE } from "../i18n/catalogue";
 import type { MessageKey } from "../i18n/catalogue";
 import { statusLabel } from "../i18n/status";
-import { windowPosition } from "../state/windowPosition";
+import { changeOf, orderReadings, readingsOf, sourceOf } from "../state/history";
+import type { Source } from "../state/history";
+import { useReads } from "../state/live";
+import type { Slot } from "../state/live";
+import { pumpFact, pumpOpen, windowFact, windowMoving } from "../state/plotFacts";
+import type { PumpFact, WindowFact } from "../state/plotFacts";
 import { useSession } from "../state/Session";
 import { isPractice } from "../state/places";
 import { Button, FailurePanel, Icons, Pill, StatePanel } from "../components/ui";
 import type { PillTone } from "../components/ui";
 import { Chart, usableZone, useDuration } from "../components/Chart";
 import { SceneStage } from "../scene/SceneStage";
+import type { SceneStageProps } from "../scene/SceneStage";
 import { navigate } from "../app/router";
 
 /**
@@ -29,8 +35,9 @@ import { navigate } from "../app/router";
  * place. Nothing is interpolated, a missing value is said to be missing, and a block that
  * could not be read says that instead of looking quiet.
  *
- * Everything shown belongs to one account, farm and plot. An answer that arrives after the
- * reader moved on is dropped, and answers are only drawn under the place they were asked for.
+ * Everything shown belongs to one account, farm and plot. The page keeps itself current by reading
+ * (see `state/live`), and it keeps three times apart: when the farm measured something, when this
+ * page last managed to read it, and what the pump and the windows are doing at this moment.
  */
 
 type WindowHours = 6 | 24 | 72 | 168;
@@ -68,25 +75,39 @@ const OUTDOOR: { feature: string; label: MessageKey; unit: string }[] = [
   { feature: "Rain", label: "dash.metric.rain", unit: "mm" }
 ];
 
-const ORIGIN_LABEL: Record<ObservationOrigin, MessageKey> = {
-  field_sensor: "dash.source.field", synthetic_demo: "dash.source.synthetic",
-  unspecified: "dash.source.unspecified"
+const SOURCE_LABEL: Record<Source, MessageKey> = {
+  field: "dash.source.field", synthetic: "dash.source.synthetic",
+  external: "dash.source.external", unspecified: "dash.source.unspecified"
 };
 
-type WindowId = "a" | "b";
+const PUMP_TEXT: Record<PumpFact, MessageKey> = {
+  none: "today.updating", unread: "today.unread", asked: "today.water.asked", running: "today.water.running",
+  overdue: "today.water.overdue", lost: "today.water.lost", stopped: "today.water.stopped",
+  unfinished: "today.water.unfinished", idle: "today.water.idle"
+};
+const WINDOW_WHY: Record<Exclude<WindowFact["why"], "unread" | null>, MessageKey> = {
+  loading: "today.updating", none: "today.vents.none", moving: "today.vents.moving", unconfirmed: "today.vents.unconfirmed"
+};
 
-/** Everything asked for one account and place, with the place it was asked for. */
 type Day = {
-  key: string;
-  irrigation: Result<IrrigationStatusView>;
-  vents: Record<WindowId, Result<VentilationStatusView>>;
-  requests: Result<{ requests: CaptureRequestView[] }>;
-  summary: Result<AlertSummaryView>;
-  farms: FarmRecordView[];
-  crops: Result<{ cropSessions: CropSessionView[] }>;
-  names: CropOption[];
+  observations: ObservationHistoryView;
+  irrigation: IrrigationStatusView;
+  ventA: VentilationStatusView;
+  ventB: VentilationStatusView;
+  requests: { requests: CaptureRequestView[] };
+  summary: AlertSummaryView;
+  farms: { farms: FarmRecordView[] };
+  crops: { cropSessions: CropSessionView[] };
+  names: { crops: CropOption[] };
 };
-type Readings = { key: string; hours: WindowHours; result: Result<ObservationHistoryView>; readAt: number };
+
+/** How often each part is read while somebody is looking. Something open on the plot is followed closely. */
+const PACE = { active: 5_000, idle: 15_000, readings: 60_000, longRange: 180_000, names: 3_600_000 };
+/** How long an answer is waited for before the page says it could not check. */
+const WAIT = { short: 8_000, long: 20_000 };
+
+/** A window report worth a word. "No sensor" is said once for both windows, not beside each. */
+const REPORT_TROUBLE = new Set(["mismatch", "missing_confirmation", "invalid", "stale_or_out_of_sequence"]);
 
 /** The newest row that carries this value — with its own time and source, not the last row's. */
 function latestOf(points: ObservationPoint[], feature: string):
@@ -99,26 +120,13 @@ function latestOf(points: ObservationPoint[], feature: string):
   return null;
 }
 
-function sourceKey(point: ObservationPoint, feature: string): MessageKey {
-  // A sample declared synthetic stays labelled synthetic however it reached the payload:
-  // saying "field sensor" beside a demonstration value would be the strongest kind of lie.
-  if (point.origin === "synthetic_demo") return "dash.source.synthetic";
-  const source = point.provenance[feature];
-  if (source === "field_sensor") return "dash.source.field";
-  if (source === "external_provider") return "dash.source.external";
-  return ORIGIN_LABEL.unspecified;
-}
-
 export function OverviewPage() {
   const { t, locale, formatNumber, formatDateTime } = useI18n();
   const duration = useDuration();
   const { scope, session, refresh } = useSession();
   const [hours, setHours] = useState<WindowHours>(24);
   const [metric, setMetric] = useState<string>("Tair");
-  const [day, setDay] = useState<Day | null>(null);
-  const [readings, setReadings] = useState<Readings | null>(null);
   const [now, setNow] = useState(() => Date.now());
-  const [round, setRound] = useState(0);
 
   const actor = session?.actor.id ?? null;
   const farmName = scope?.farm ?? null;
@@ -127,71 +135,75 @@ export function OverviewPage() {
     () => (farmName && farmName !== "*" && plotName ? { farm: farmName, plot: plotName } : null),
     [farmName, plotName]
   );
-  const key = place ? JSON.stringify([actor, place.farm, place.plot]) : "";
-  const current = useRef({ key, hours });
-  current.current = { key, hours };
+  const key = place && actor ? JSON.stringify([actor, place.farm, place.plot]) : "";
 
-  useEffect(() => {
-    if (!place || !actor) return;
-    const asked = key;
-    void (async () => {
-      const [irrigation, a, b, requests, summary, farms, crops, names] = await Promise.all([
-        api.irrigationStatus(place), api.ventilationStatus(place, "a"), api.ventilationStatus(place, "b"),
-        api.captureRequests(place), api.alertSummary(place), api.farms(), api.cropSessions(place), api.crops()
-      ]);
-      // The reader may have moved to another place, or another account, while this was away.
-      if (current.current.key !== asked) return;
-      setDay({ key: asked, irrigation, vents: { a, b }, requests, summary, crops,
-               farms: farms.state === "ok" ? farms.data.farms ?? [] : [],
-               names: names.state === "ok" ? names.data.crops ?? [] : [] });
-    })();
-  }, [place, actor, key, round]);
+  // What the answers so far say about how closely to follow this plot. Bound to it, like they are.
+  const [pace, setPace] = useState({ key: "", active: false, roof: true });
+  const active = pace.key === key && pace.active;
+  const roof = pace.key !== key || pace.roof;
+  const at = place ?? { farm: "", plot: "" };
+  const soon = active ? PACE.active : PACE.idle;
+  const { slots, check, checking, checked } = useReads<Day>(key, {
+    observations: { id: String(hours), every: hours <= 24 ? PACE.readings : PACE.longRange, within: WAIT.long,
+                    read: (signal) => api.observations(at, hours, signal) },
+    irrigation: { id: "", every: soon, within: WAIT.short, read: (signal) => api.irrigationStatus(at, signal) },
+    // An open field has no roof, so nothing is asked about its windows once that is known.
+    ventA: roof ? { id: "", every: soon, within: WAIT.short, read: (signal) => api.ventilationStatus(at, "a", signal) } : null,
+    ventB: roof ? { id: "", every: soon, within: WAIT.short, read: (signal) => api.ventilationStatus(at, "b", signal) } : null,
+    requests: { id: "", every: PACE.readings, within: WAIT.short, read: (signal) => api.captureRequests(at, signal) },
+    summary: { id: "", every: PACE.readings, within: WAIT.short, read: (signal) => api.alertSummary(at, signal) },
+    farms: { id: "", every: PACE.readings, within: WAIT.short, read: (signal) => api.farms(signal) },
+    crops: { id: "", every: PACE.readings, within: WAIT.short, read: (signal) => api.cropSessions(at, signal) },
+    names: { id: "", every: PACE.names, within: WAIT.short, read: () => api.crops() }
+  });
 
-  useEffect(() => {
-    if (!place || !actor) return;
-    const asked = key;
-    void (async () => {
-      const result = await api.observations(place, hours);
-      if (current.current.key !== asked || current.current.hours !== hours) return;
-      if (result.state === "unauthenticated") { void refresh(); return; }
-      setReadings({ key: asked, hours, result, readAt: Date.now() });
-      setNow(Date.now());
-    })();
-  }, [place, actor, key, hours, round, refresh]);
+  const farm = slots.farms?.data?.farms?.find((entry) => entry.farm === place?.farm) ?? null;
+  const plot = farm?.plots?.find((entry) => entry.plot === place?.plot) ?? null;
+  const field = plot?.environment === "open_field";
+  const busy = pumpOpen(slots.irrigation?.data) || windowMoving(slots.ventA?.data) || windowMoving(slots.ventB?.data);
+  useEffect(() => { setPace({ key, active: busy, roof: !field }); }, [key, busy, field]);
 
-  // The age on screen keeps counting, and a page that was left in the background reads again
-  // when it is looked at. Nothing is ever started by this: it only reads.
+  // Ages keep counting between two reads. While something runs, its time limit is watched closely.
   useEffect(() => {
-    const timer = window.setInterval(() => setNow(Date.now()), 30_000);
-    const onReturn = () => { if (!document.hidden) setRound((value) => value + 1); };
-    document.addEventListener("visibilitychange", onReturn);
-    return () => { window.clearInterval(timer); document.removeEventListener("visibilitychange", onReturn); };
-  }, []);
+    const timer = window.setInterval(() => { if (!document.hidden) setNow(Date.now()); }, busy ? 1_000 : 15_000);
+    return () => window.clearInterval(timer);
+  }, [busy]);
+
+  // A place that was readable and is now refused: what this account may see has changed. Its own
+  // record is asked once, and the page follows the answer.
+  const refused = Object.values(slots).some((slot) => (slot as Slot<unknown> | undefined)?.failure?.state === "denied");
+  const wasRead = useRef("");
+  const answered = Boolean(slots.observations?.data);
+  useEffect(() => {
+    if (answered && !refused) wasRead.current = key;
+    if (refused && wasRead.current === key && key) { wasRead.current = ""; void refresh(); }
+  }, [answered, refused, key, refresh]);
+
+  const history = slots.observations?.data ?? null;
+  const points = useMemo(() => orderReadings(history?.points ?? []), [history]);
 
   if (!place) return <ChoosePlace farm={farmName && farmName !== "*" ? farmName : null} />;
 
-  const view = day?.key === key ? day : null;
-  const answer = readings?.key === key ? readings : null;
-  const history = answer?.result.state === "ok" ? answer.result.data : null;
-  const failure = answer && answer.result.state !== "ok" ? answer.result : null;
-  const updating = !answer || answer.hours !== hours;
-  const points = history?.points ?? [];
+  const readings = slots.observations;
+  const failure = readings?.failure && !history ? readings.failure : null;
+  const updating = !readings || readings.id !== String(hours);
+  const newestAnswer = Math.max(0, ...Object.values(slots).map((slot) => (slot as Slot<unknown> | undefined)?.readAt ?? 0));
+  const time = Math.max(now, newestAnswer);
 
-  const farm = view?.farms.find((entry) => entry.farm === place.farm) ?? null;
-  const plot = farm?.plots?.find((entry) => entry.plot === place.plot) ?? null;
-  const running = view?.crops.state === "ok"
-    ? (view.crops.data.cropSessions ?? []).filter((entry) => entry.status === "ACTIVE"
-      && entry.farm === place.farm && entry.plot === place.plot) : [];
+  const sessions = slots.crops?.data?.cropSessions ?? null;
+  const running = (sessions ?? []).filter((entry) => entry.status === "ACTIVE"
+    && entry.farm === place.farm && entry.plot === place.plot);
   const cropId = running[running.length - 1]?.crop ?? null;
-  const crop = cropId ? cropName(locale, cropId, view?.names.find((entry) => entry.id === cropId)?.label) : null;
+  const crop = cropId ? cropName(locale, cropId, slots.names?.data?.crops?.find((entry) => entry.id === cropId)?.label) : null;
 
   // The farm's own age, plus the time this answer has been on screen. The farm's word for it is
   // re-derived from the farm's own interval, so an old page cannot keep calling itself fresh.
-  const elapsed = answer ? Math.max(0, (now - answer.readAt) / 1000) : 0;
-  const reported = history?.freshness.ageSeconds ?? null;
+  // When the range held more rows than are read, the newest one is not here and no age is given.
+  const elapsed = readings?.readAt ? Math.max(0, (time - readings.readAt) / 1000) : 0;
+  const reported = history && !history.readTo ? history.freshness.ageSeconds : null;
   const age = reported === null ? null : reported + elapsed;
   const interval = history?.freshness.expectedIntervalSeconds ?? null;
-  const freshness: FreshnessState = !history ? "UNKNOWN"
+  const freshness: FreshnessState = !history || history.readTo ? "UNKNOWN"
     : age !== null && interval && elapsed > 1 && history.freshness.state !== "STALE"
       ? (age <= interval ? "FRESH" : age <= interval * 2 ? "LATE" : "STALE")
       : history.freshness.state;
@@ -204,23 +216,31 @@ export function OverviewPage() {
 
   const zone = usableZone(farm?.timezone);
   const clock = new Intl.DateTimeFormat(INTL_LOCALE[locale], { hour: "2-digit", minute: "2-digit", timeZone: zone });
+  const dated = new Intl.DateTimeFormat(INTL_LOCALE[locale], { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: zone });
+  const dayOf = new Intl.DateTimeFormat("en-CA", { timeZone: zone });
+  /** An hour alone would read as today's, so another day is always named. */
+  const when = (moment: number) => (dayOf.format(moment) === dayOf.format(time) ? clock : dated).format(moment);
   const synthetic = points.some((point) => point.origin === "synthetic_demo");
 
-  const counts = view?.summary.state === "ok" ? view.summary.data.counts ?? {} : null;
+  const summary = slots.summary;
+  const counts = summary?.data ? summary.data.counts ?? {} : null;
   const openAlerts = counts?.ACTIVE ?? 0;
   const seenAlerts = counts?.ACKNOWLEDGED ?? 0;
-  const requests = view?.requests.state === "ok" ? view.requests.data.requests ?? [] : null;
-  const pump = view?.irrigation.state === "ok" ? view.irrigation.data : null;
-  const ventOf = (id: WindowId) => {
-    const result = view?.vents[id];
-    return result?.state === "ok" ? result.data : null;
-  };
-  // The drawing may only open a window whose position the farm itself trusts.
-  const isOpen = (id: WindowId) => {
-    const state = ventOf(id)?.state;
-    return state?.positionTrusted === true && windowPosition(state) === "open";
-  };
-  const flowing = pump?.lastOperation?.running === true;
+  const requests = slots.requests?.data ? slots.requests.data.requests ?? [] : null;
+  const pump = slots.irrigation?.data ?? null;
+  const pumping = pumpFact(slots.irrigation, time);
+  const flowing = pumping === "running";
+  const vents = { a: windowFact(slots.ventA, time), b: windowFact(slots.ventB, time) };
+  const unread = (slot: Slot<unknown> | undefined) => (!slot ? t("today.updating")
+    : t(slot.failure?.state === "denied" ? "today.denied" : "today.unread"));
+  const windowWord = (fact: WindowFact) => (fact.seen === "unknown" ? t("today.vents.unknown") : statusLabel(t, fact.seen));
+  const facts: SceneStageProps["facts"] = [
+    ...(plot?.environment === "greenhouse" ? (["a", "b"] as const).map((id) => ({
+      id, icon: "wind" as const, tone: vents[id].seen === "unknown" ? "unknown" as const : vents[id].seen === "open" ? "on" as const : undefined,
+      text: `${t(id === "a" ? "today.vents.a" : "today.vents.b")}: ${windowWord(vents[id])}` })) : []),
+    ...(flowing ? [{ id: "water", icon: "droplet" as const, tone: "on" as const, text: t("today.scene.water") }]
+      : pumping === "lost" || pumping === "overdue" ? [{ id: "water", icon: "droplet" as const, tone: "unknown" as const, text: t("today.scene.waterLost") }] : [])
+  ];
 
   const next = nextStep();
 
@@ -230,7 +250,8 @@ export function OverviewPage() {
         {label}{primary ? <span className="flip" aria-hidden="true"><Icons.arrow size={20} /></span> : null}
       </Button>
     );
-    if (!history || !view) return null;
+    // Alerts and the crop come first, so they are waited for. A part that failed is said elsewhere.
+    if (!history || !slots.summary || !slots.crops) return null;
     if (openAlerts > 0) {
       return { icon: "bell", title: t("today.next.alerts.title", { count: formatNumber(openAlerts) }),
                body: t("today.next.alerts.body"), action: go(t("today.next.alerts.action"), "/alerts") };
@@ -247,7 +268,7 @@ export function OverviewPage() {
       return { icon: "alert", title: t("today.next.old.title"),
                body: t("today.next.old.body", { age: ageWords ?? "—" }),
                action: <>
-                 <Button variant="primary" size="lg" onClick={() => setRound((value) => value + 1)}>
+                 <Button variant="primary" size="lg" onClick={check}>
                    {t("today.next.old.action")}
                  </Button>
                  {hours !== 168 ? <Button size="lg" onClick={() => setHours(168)}>{t("today.next.old.second")}</Button> : null}
@@ -259,7 +280,7 @@ export function OverviewPage() {
                action: go(t("today.next.photo.action"), "/camera") };
     }
     if (!crop) {
-      return view.crops.state === "ok"
+      return sessions
         ? { icon: "sprout", title: t("today.next.crop.title"), body: t("today.next.crop.body"),
             action: go(t("today.next.crop.action"), "/journeys") } : null;
     }
@@ -269,8 +290,22 @@ export function OverviewPage() {
 
   const NextIcon = next ? Icons[next.icon] : null;
   const chosen = INDOOR.find((entry) => entry.feature === metric) ?? INDOOR[0]!;
-  const unitOf = (feature: string, fallback: string) =>
-    latestOf(points, feature)?.point.units[feature] ?? fallback;
+  const readingsNow = readingsOf(points, chosen.feature, chosen.unit);
+  const unitNow = readingsNow[readingsNow.length - 1]?.unit ?? chosen.unit;
+  const change = (entry: Metric) => {
+    const found = changeOf(readingsOf(points, entry.feature, entry.unit));
+    if (!found) return null;
+    const digits = entry.feature === "Tair" ? 1 : 0;
+    const size = Number(Math.abs(found.by).toFixed(digits));
+    if (size === 0) return t("today.change.same", { time: when(found.since) });
+    const unit = latestOf(points, entry.feature)?.point.units[entry.feature] ?? entry.unit;
+    const value = `${formatNumber(size, { maximumFractionDigits: digits })} ${unit}`;
+    return t(found.by > 0 ? "today.change.up" : "today.change.down",
+             { value: locale === "ar" ? `\u2066${value}\u2069` : value, time: when(found.since) });
+  };
+  /** The farm counts practice water by the UTC date it names; the hour that day began here is said too. */
+  const accountingDay = (day: string) => new Intl.DateTimeFormat(INTL_LOCALE[locale], { day: "numeric", month: "long", timeZone: "UTC" })
+    .format(Date.parse(`${day}T00:00:00Z`));
   const millilitres = (value: number | null | undefined) => (typeof value === "number"
     ? <><strong>{formatNumber(value / 1000, { maximumFractionDigits: 2 })}</strong> L</>
     : <strong className="absent">{t("dash.notReported")}</strong>);
@@ -285,27 +320,49 @@ export function OverviewPage() {
     );
   };
 
+  const ranges = (
+    <div className="seg" role="group" aria-label={t("dash.window")}>
+      {WINDOWS.map((option) => (
+        <button key={option.hours} type="button" aria-pressed={hours === option.hours}
+                onClick={() => setHours(option.hours)}>{t(option.key)}</button>
+      ))}
+    </div>
+  );
+  const checkedAt = readings?.readAt ? when(readings.readAt) : null;
+  const missed = Boolean(readings?.failure && history);
+
   return (
     <>
       <section className="today" aria-labelledby="today-title">
         <div className="today-copy">
-          <h1 id="today-title">{isPractice(place.farm) ? t("practice.name") : plot?.label ?? (view ? place.plot : t("nav.overview"))}</h1>
+          <h1 id="today-title">{isPractice(place.farm) ? t("practice.name") : plot?.label ?? (slots.farms ? place.plot : t("nav.overview"))}</h1>
           <p className="today-where">
-            {[isPractice(place.farm) ? null : farm?.label ?? (view ? place.farm : null),
+            {[isPractice(place.farm) ? null : farm?.label ?? (slots.farms ? place.farm : null),
               plot?.environment ? t(`today.env.${plot.environment}` as const) : null].filter(Boolean).join(" · ")}
-            {view?.crops.state === "ok"
+            {sessions
               ? <><br />{crop ? t("today.growing", { crop }) : t("today.noCrop")}</> : null}
           </p>
           <div className="today-state">
             {history || failure ? <Pill tone={FRESHNESS_TONE[freshness]}>{t(FRESHNESS_LABEL[freshness])}</Pill> : null}
-            <span>{ageWords ? t("today.lastReading", { age: ageWords }) : history ? t("today.noReading") : null}</span>
+            <span>{ageWords ? t("today.lastReading", { age: ageWords }) : history && !points.length ? t("today.noReading") : null}</span>
+          </div>
+          <div className="today-check">
+            <Button size="sm" onClick={check} aria-busy={checking}>{t("today.check")}</Button>
+            <span data-missed={missed ? "true" : undefined}>
+              {checking ? t("today.checking")
+                : missed ? t("today.check.failed", { time: checkedAt ?? "—" })
+                  : checkedAt ? t("today.checked", { time: checkedAt }) : null}
+            </span>
+            {/* The page checks quietly by itself. Only a check somebody asked for is announced. */}
+            <span className="sr-only" role="status">{checked && !checking
+              ? `${missed || failure ? t("today.check.failed", { time: checkedAt ?? "—" }) : t("today.checked", { time: checkedAt ?? "—" })} ${ageWords ? t("today.lastReading", { age: ageWords }) : ""}` : ""}</span>
           </div>
           {pump?.simulated ? <p className="today-sim"><Icons.flask size={18} />{t("today.simWater")}</p> : null}
         </div>
 
         <SceneStage view={plot?.environment === "greenhouse" ? "house" : plot?.environment === "open_field" ? "field" : "hero"}
                     label={t(plot?.environment === "greenhouse" ? "scene.label.house" : plot?.environment === "open_field" ? "scene.label.field" : "scene.label.farm")} className="today-scene"
-                    vents={{ a: isOpen("a"), b: isOpen("b") }} water={flowing} />
+                    vents={field ? undefined : { a: vents.a.seen, b: vents.b.seen }} water={flowing} facts={facts} />
 
         {/* The failure panel below already carries the one thing to do. */}
         <div className="next" aria-live="polite" hidden={Boolean(failure) && !next}>
@@ -322,10 +379,10 @@ export function OverviewPage() {
         </div>
       </section>
 
-      {view && view.summary.state !== "ok" ? (
+      {summary?.failure && !failure ? (
         <p className="notice notice--warn" role="status"><Icons.alert size={18} />{t("today.alertsUnread")}</p>
       ) : null}
-      {failure ? <FailurePanel failure={failure} onRetry={() => setRound((value) => value + 1)} /> : null}
+      {failure ? <><FailurePanel failure={failure} onRetry={check} />{failure.state === "denied" ? null : ranges}</> : null}
 
       {history ? (
         <>
@@ -340,23 +397,22 @@ export function OverviewPage() {
           {history.state === "EMPTY" ? (
             <section className="block" aria-busy={updating}>
               <StatePanel kind="custom" title={t("dash.empty.title")} body={t("dash.empty.body")} />
-              <div className="seg" role="group" aria-label={t("dash.window")}>
-                {WINDOWS.map((option) => (
-                  <button key={option.hours} type="button" aria-pressed={hours === option.hours}
-                          onClick={() => setHours(option.hours)}>{t(option.key)}</button>
-                ))}
-              </div>
+              {ranges}
             </section>
           ) : (
           <section className="block" aria-labelledby="now-title" aria-busy={updating}>
             <div className="block-head">
               <h2 id="now-title">{t(old ? "today.now.old" : "today.now")}</h2>
-              <Button size="sm" onClick={() => setRound((value) => value + 1)}>{t("dash.refresh")}</Button>
             </div>
+            {history.readTo ? (
+              <p className="notice notice--warn" role="status"><Icons.alert size={18} />
+                {t("today.readTo", { time: when(Date.parse(history.readTo)) })}</p>
+            ) : null}
             <ul className="numbers">
               {INDOOR.map((entry) => {
                 const latest = latestOf(points, entry.feature);
                 const IconComponent = Icons[entry.icon];
+                const moved = change(entry);
                 return (
                   <li key={entry.feature} data-tone={entry.tone}>
                     <button type="button" aria-pressed={metric === entry.feature} onClick={() => setMetric(entry.feature)}>
@@ -365,9 +421,10 @@ export function OverviewPage() {
                         <span className="number"><bdi>{formatNumber(latest.value, { maximumFractionDigits: 1 })}
                           <small>{latest.point.units[entry.feature] ?? entry.unit}</small></bdi></span>
                       ) : <span className="number absent">{t("dash.notReported")}</span>}
+                      {moved ? <span className="number-change">{moved}</span> : null}
                       <span className="number-from">
-                        {latest ? <>{t("today.at", { time: clock.format(new Date(latest.point.observedAtUtc)) })}
-                          <br />{t(sourceKey(latest.point, entry.feature))}</> : null}
+                        {latest ? <>{t("today.at", { time: when(Date.parse(latest.point.observedAtUtc)) })}
+                          <br />{t(SOURCE_LABEL[sourceOf(latest.point, entry.feature)])}</> : null}
                       </span>
                     </button>
                   </li>
@@ -377,12 +434,7 @@ export function OverviewPage() {
 
             <div className="chart-head">
               <h3>{t("today.chart.title")}: {t(chosen.short)}</h3>
-              <div className="seg" role="group" aria-label={t("dash.window")}>
-                {WINDOWS.map((option) => (
-                  <button key={option.hours} type="button" aria-pressed={hours === option.hours}
-                          onClick={() => setHours(option.hours)}>{t(option.key)}</button>
-                ))}
-              </div>
+              {ranges}
             </div>
             {history.irregular && history.largestGapSeconds ? (
               <p className="notice notice--warn" role="status">
@@ -391,11 +443,10 @@ export function OverviewPage() {
                   <span>{t("dash.irregular", { duration: duration(history.largestGapSeconds) })}</span></span>
               </p>
             ) : null}
-            <Chart points={points.map((point) => ({ t: Date.parse(point.observedAtUtc),
-                                                    v: point.values[chosen.feature] ?? null }))}
-                   start={history.window ? Date.parse(history.window.startUtc) : now - hours * 3_600_000}
-                   end={history.window ? Date.parse(history.window.endUtc) : now}
-                   unit={unitOf(chosen.feature, chosen.unit)} label={t(chosen.label)} timeZone={farm?.timezone}
+            <Chart points={readingsNow}
+                   start={history.window ? Date.parse(history.window.startUtc) : time - hours * 3_600_000}
+                   end={history.window ? Date.parse(history.window.endUtc) : time}
+                   unit={unitNow} label={t(chosen.label)} timeZone={farm?.timezone}
                    cadenceMs={history.cadence ? history.cadence.intervalMinutes * 60_000 : null}
                    tone={chosen.tone} emptyText={t("dash.chart.empty")} />
           </section>
@@ -403,7 +454,7 @@ export function OverviewPage() {
         </>
       ) : null}
 
-      {view ? (
+      {failure?.state === "denied" || !Object.keys(slots).length ? null : (
         <div className="pairs">
           <section className="block" aria-labelledby="water-title">
             <div className="block-head">
@@ -417,16 +468,20 @@ export function OverviewPage() {
                   <div><dt>{t("today.water.reserved")}</dt><dd>{millilitres(pump.accounting?.reservedTodayMl)}</dd></div>
                   <div><dt>{t("today.water.uncertain")}</dt><dd>{millilitres(pump.accounting?.uncertainTodayMl)}</dd></div>
                 </dl>
-                <p>{t(flowing ? "today.water.running" : "today.water.idle")}</p>
+                <p data-fact={pumping}>{t(PUMP_TEXT[pumping], { time: slots.irrigation?.readAt ? when(slots.irrigation.readAt) : "—" })}</p>
+                {slots.irrigation?.failure && pumping !== "lost" ? (
+                  <p className="small">{t("today.check.failed", { time: slots.irrigation.readAt ? when(slots.irrigation.readAt) : "—" })}</p>
+                ) : null}
                 <p className="small">{t("today.water.body")}{" "}
-                  {pump.accounting?.today ? t("today.water.day", { day: pump.accounting.today }) : null}</p>
+                  {pump.accounting?.today ? t("today.water.day", { day: accountingDay(pump.accounting.today),
+                                                                    time: clock.format(Date.parse(`${pump.accounting.today}T00:00:00Z`)) }) : null}</p>
               </>
-            ) : <p>{t("today.unread")}</p>}
+            ) : <p>{unread(slots.irrigation)}</p>}
             <Button size="sm" onClick={() => navigate("/irrigation")}>{t("dash.irrigation.open")}</Button>
           </section>
 
           {/* An open field has no roof, so it has no roof windows to report. */}
-          {plot?.environment === "open_field" ? null : (
+          {field ? null : (
           <section className="block" aria-labelledby="vents-title">
             <div className="block-head">
               <h2 id="vents-title"><Icons.wind size={22} />{t("today.vents.title")}</h2>
@@ -434,31 +489,34 @@ export function OverviewPage() {
             </div>
             <dl className="amounts">
               {(["a", "b"] as const).map((id) => {
-                const vent = ventOf(id);
+                const fact = vents[id];
+                const slot = id === "a" ? slots.ventA : slots.ventB;
+                const report = slot?.data?.fault?.feedbackStatus ?? "";
                 return (
-                  <div key={id}>
+                  <div key={id} data-window={id} data-seen={fact.seen}>
                     <dt>{t(id === "a" ? "today.vents.a" : "today.vents.b")}</dt>
                     <dd>
-                      {vent ? (
-                        <>
-                          <strong>{vent.state ? statusLabel(t, windowPosition(vent.state)) : t("dash.notReported")}</strong>
-                          <span>{t(vent.state?.positionTrusted ? "today.vents.trusted" : "today.vents.untrusted")}</span>
-                          <span>{t("today.vents.feedback", { status: statusLabel(t, vent.fault?.feedbackStatus) })}</span>
-                        </>
-                      ) : t("today.unread")}
+                      <strong className={fact.seen === "unknown" ? "absent" : undefined}>{windowWord(fact)}</strong>
+                      {fact.why ? <span>{fact.why === "unread" ? unread(slot) : t(WINDOW_WHY[fact.why])}</span> : null}
+                      {fact.last ? <span>{t("today.vents.last", { state: statusLabel(t, fact.last) })}</span> : null}
+                      {fact.asked && fact.why !== "moving" ? <span>{t(fact.asked === "open" ? "today.vents.asked.open" : "today.vents.asked.closed")}</span> : null}
+                      {fact.since ? <span>{t("today.vents.since", { time: when(Date.parse(fact.since)) })}</span> : null}
+                      {fact.byHand ? <span>{t("today.vents.byHand")}</span> : null}
+                      {REPORT_TROUBLE.has(report) ? <span>{statusLabel(t, report)}</span> : null}
                     </dd>
                   </div>
                 );
               })}
             </dl>
-            <p className="small">{t("today.vents.body")}</p>
+            {slots.ventA?.data?.fault?.feedbackStatus === "ok" || slots.ventB?.data?.fault?.feedbackStatus === "ok" ? null
+              : <p className="small">{t("today.vents.body")}</p>}
             <Button size="sm" onClick={() => navigate("/ventilation")}>{t("dash.ventilation.open")}</Button>
           </section>
           )}
 
           <section className="block" aria-labelledby="alerts-title">
             <div className="block-head"><h2 id="alerts-title"><Icons.bell size={22} />{t("today.alerts.title")}</h2></div>
-            <p>{counts === null ? t("today.alertsUnread")
+            <p>{counts === null ? (summary?.failure ? t("today.alertsUnread") : t("today.updating"))
               : openAlerts + seenAlerts === 0 ? t("today.alerts.none")
                 : t("today.alerts.count", { open: formatNumber(openAlerts), seen: formatNumber(seenAlerts) })}</p>
             <Button size="sm" onClick={() => navigate("/alerts")}>{t("today.next.alerts.action")}</Button>
@@ -466,14 +524,14 @@ export function OverviewPage() {
 
           <section className="block" aria-labelledby="photos-title">
             <div className="block-head"><h2 id="photos-title"><Icons.camera size={22} />{t("today.photos.title")}</h2></div>
-            <p>{requests === null ? t("today.photos.unread")
+            <p>{requests === null ? t(slots.requests?.failure ? "today.photos.unread" : "today.updating")
               : requests.length === 0 ? t("today.photos.none")
                 : t("today.photos.some", { count: formatNumber(requests.length),
                                            when: formatDateTime(requests[0]?.requestedAtUtc) })}</p>
             <Button size="sm" onClick={() => navigate("/camera")}>{t("dash.camera.open")}</Button>
           </section>
         </div>
-      ) : null}
+      )}
 
       {history ? (
         <details className="explain">
@@ -486,7 +544,6 @@ export function OverviewPage() {
           <h3>{t("dash.source.title")}</h3>
           <p>{t("dash.source.body")}</p>
           <p>{t("today.scene")}</p>
-          {answer ? <p>{t("dash.updated", { when: formatDateTime(new Date(answer.readAt).toISOString()) })}</p> : null}
         </details>
       ) : null}
     </>

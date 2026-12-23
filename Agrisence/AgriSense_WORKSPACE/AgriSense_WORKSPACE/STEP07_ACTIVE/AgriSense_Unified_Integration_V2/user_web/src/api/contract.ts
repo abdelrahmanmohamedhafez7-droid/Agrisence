@@ -475,6 +475,8 @@ export type ObservationHistoryView = {
   irregular: boolean;
   largestGapSeconds: number | null;
   points: ObservationPoint[];
+  /** Set by this client when the range held more rows than it reads: nothing after this was read. */
+  readTo?: string;
   ledger: { count: number | null; firstObservedAtUtc: string | null; lastObservedAtUtc: string | null } | null;
 };
 
