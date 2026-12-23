@@ -15,7 +15,7 @@ export const WINDOW_TRUST_MS = 45_000;
 /** The farm records a stop a moment after the time it allowed. */
 const STOP_GRACE_MS = 2_000;
 
-const OPEN_PUMP = new Set(["created", "command_acknowledged", "simulated_running", "awaiting_confirmation"]);
+const OPEN_PUMP = new Set(["command_created", "command_acknowledged", "simulated_running", "awaiting_confirmation"]);
 
 export type PumpFact =
   | "none" | "unread" | "asked" | "running" | "overdue" | "lost" | "stopped" | "unfinished" | "idle";

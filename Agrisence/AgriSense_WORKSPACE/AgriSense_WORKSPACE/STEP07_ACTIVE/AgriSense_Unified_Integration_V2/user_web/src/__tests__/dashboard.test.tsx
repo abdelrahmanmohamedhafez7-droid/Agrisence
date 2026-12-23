@@ -207,7 +207,7 @@ describe("the dashboard reads accepted history and nothing else", () => {
       }
     }) });
     renderDashboard();
-    expect(await screen.findByText("Cadence break")).toBeTruthy();
+    expect(await screen.findByText("A break in the readings")).toBeTruthy();
     expect(screen.getByText(/breaks there instead of joining/)).toBeTruthy();
   });
 

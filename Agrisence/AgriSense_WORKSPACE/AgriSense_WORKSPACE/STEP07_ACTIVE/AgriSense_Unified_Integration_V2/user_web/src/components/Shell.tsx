@@ -184,13 +184,20 @@ export function ScopeSelector() {
   const practice = options.filter(([value]) => isPractice(value.split("::")[0]));
   const own = options.filter((entry) => !practice.includes(entry));
   const current = scope ? `${scope.farm}::${scope.plot ?? ""}` : "";
-  // A place name keeps its own direction, so a narrow header cuts its end and never its start.
+  // The plot leads and its farm stands under it. Each name keeps its own direction and may take a
+  // second line, so a narrow header never hides which plot this is.
   const shown = options.find(([value]) => value === current)?.[1] ?? "";
+  const cut = scope?.plot && !isPractice(scope.farm) ? shown.lastIndexOf(" · ") : -1;
 
   return (
     <div className="scope-selector">
       <label htmlFor="scope-select"><Icons.field size={18} /><span>{t("common.scope")}</span></label>
-      <select id="scope-select" className="input" dir={/^[^\u0600-\u06ff]*[A-Za-z]/.test(shown) ? "ltr" : undefined} value={current}
+      <div className="scope-box">
+      <span className="scope-shown" aria-hidden="true">
+        <strong dir="auto">{cut > 0 ? shown.slice(0, cut) : shown}</strong>
+        {cut > 0 ? <span dir="auto">{shown.slice(cut + 3)}</span> : null}
+      </span>
+      <select id="scope-select" title={shown} value={current}
               onChange={(event) => {
                 const [farm, plot] = event.target.value.split("::");
                 if (farm) selectScope({ farm, plot: plot ? plot : null });
@@ -202,6 +209,7 @@ export function ScopeSelector() {
           </optgroup>
         ) : null}
       </select>
+      </div>
     </div>
   );
 }

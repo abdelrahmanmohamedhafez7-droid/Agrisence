@@ -205,7 +205,7 @@ export function OverviewPage() {
   const interval = history?.freshness.expectedIntervalSeconds ?? null;
   const freshness: FreshnessState = !history || history.readTo ? "UNKNOWN"
     : age !== null && interval && elapsed > 1 && history.freshness.state !== "STALE"
-      ? (age <= interval ? "FRESH" : age <= interval * 2 ? "LATE" : "STALE")
+      ? (age <= interval + (history.cadence?.toleranceSeconds ?? 0) ? "FRESH" : age <= interval * 2 ? "LATE" : "STALE")
       : history.freshness.state;
   const ageWords = age === null ? null
     : age < 120 ? t("dash.age.seconds", { count: formatNumber(Math.round(age)) })
@@ -264,7 +264,8 @@ export function OverviewPage() {
       return { icon: "sprout", title: t("today.next.connect.title"), body: t("today.next.connect.body"),
                action: <>{go(crop ? t("today.next.monitor.action") : t("today.next.connect.find"), "/journeys")}{later}</> };
     }
-    if (old) {
+    // One late reading is said beside its age. Only a farm that has really gone quiet comes first.
+    if (freshness === "STALE") {
       return { icon: "alert", title: t("today.next.old.title"),
                body: t("today.next.old.body", { age: ageWords ?? "—" }),
                action: <>
@@ -357,7 +358,7 @@ export function OverviewPage() {
             <span className="sr-only" role="status">{checked && !checking
               ? `${missed || failure ? t("today.check.failed", { time: checkedAt ?? "—" }) : t("today.checked", { time: checkedAt ?? "—" })} ${ageWords ? t("today.lastReading", { age: ageWords }) : ""}` : ""}</span>
           </div>
-          {pump?.simulated ? <p className="today-sim"><Icons.flask size={18} />{t("today.simWater")}</p> : null}
+          {pump?.simulated ? <p className="today-sim"><Icons.flask size={18} />{t(field ? "today.simField" : "today.simWater")}</p> : null}
         </div>
 
         <SceneStage view={plot?.environment === "greenhouse" ? "house" : plot?.environment === "open_field" ? "field" : "hero"}

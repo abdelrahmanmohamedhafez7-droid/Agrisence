@@ -262,6 +262,13 @@ describe("the picture says no more than the farm did", () => {
   });
   const running = () => ({ operationId: "p", status: "simulated_running", running: true, simulated: true, physicalPumpCommand: false, mine: true, authorizedRunS: 60,
     startedAtUtc: iso(Date.now()), stoppedAtUtc: undefined, flowMlPerMin: 105, reservedMl: 35 });
+  it.each([["command_created", /pump has not started/], ["command_acknowledged", /pump has not started/], ["awaiting_confirmation", /result is not recorded yet/],
+    ["failed", /did not finish/], ["confirmed", /No watering cycle is running/]])("draws no water for a watering that is %s, and says what it is", async (status, words) => {
+    pump = { ...running(), status, running: false };
+    await open();
+    expect(scene().dataset.water).toBeUndefined();
+    expect(body()).toMatch(words);
+  });
   it("runs water only while the farm's own record says it is running", async () => {
     pump = running();
     await open();

@@ -64,11 +64,23 @@ h1, h2, h3, h4 { font-weight: 600; text-wrap: balance; }
 
 .scope-selector { display: flex; gap: var(--space-2); align-items: center; min-inline-size: 0; margin-inline-start: var(--space-5); }
 .scope-selector label { display: inline-flex; align-items: center; gap: var(--space-2); font-size: var(--text-sm); color: inherit; }
-.scope-selector select.input {
-  min-block-size: 44px; background: var(--rail-active); color: #fffdf4; font-weight: 600;
-  border-color: transparent; border-radius: var(--radius-pill); padding-inline: var(--space-4);
-  max-inline-size: 22rem; text-overflow: ellipsis;
+/* The list is the browser's own; what stands in the header is drawn so that a name can wrap. */
+.scope-box { position: relative; display: flex; min-inline-size: 0; flex: 0 1 auto; max-inline-size: 24rem; border-radius: var(--radius-lg); background: var(--rail-active); }
+.scope-box:focus-within { outline: 3px solid #f2c879; outline-offset: 2px; }
+.scope-box::after {
+  content: ""; position: absolute; inset-inline-end: 16px; inset-block-start: calc(50% - 6px); inline-size: 8px; block-size: 8px;
+  border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); pointer-events: none;
 }
+.scope-shown {
+  min-block-size: 44px; padding: 4px var(--space-4); padding-inline-end: 38px; min-inline-size: 0;
+  display: flex; flex-direction: column; justify-content: center; line-height: 1.3; text-align: start;
+}
+.scope-shown > * { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; text-align: start; }
+.scope-shown strong { font-weight: 600; }
+.scope-shown span { font-size: var(--text-xs); -webkit-line-clamp: 1; }
+:root[dir="rtl"] .scope-shown > * { text-align: right; }
+:root[dir="ltr"] .scope-shown > * { text-align: left; }
+.scope-selector select { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; opacity: 0; cursor: pointer; font-size: 16px; }
 .scope-selector option { background: var(--bg-elevated); color: var(--text); }
 
 .body-grid { display: grid; grid-template-columns: 238px minmax(0, 1fr); min-block-size: 0; }
@@ -101,6 +113,7 @@ h1, h2, h3, h4 { font-weight: 600; text-wrap: balance; }
   .topbar { padding: var(--space-2) var(--space-4); gap: var(--space-3); min-block-size: 60px; }
   .topbar .brand-name, .topbar-wide, .scope-selector label span { display: none; }
   .scope-selector { flex: 1 1 auto; margin-inline-start: 0; }
+  .scope-box { flex: 1 1 auto; }
   .scope-selector label { display: none; }
   .topbar-spacer { display: none; }
   .body-grid { grid-template-columns: minmax(0, 1fr); }
