@@ -34,10 +34,12 @@ export const answerOf = (view: { rule4: Pick<IrrigationAdviceView["rule4"], "dec
 };
 
 /** One watering as the farm recorded it, with the steps a person may still take on it. */
-export function Watering({ end, record, busy, readOnly = false, onMove, onCheck, steps }: {
+export function Watering({ end, record, busy, readOnly = false, late = null, onMove, onCheck, steps }: {
   end: Shown; record: BenchRecord | null; busy: boolean;
   /** This account may read the watering and not move it. The page says so itself. */
   readOnly?: boolean;
+  /** Said instead of "it is running" when the farm's record can no longer stand for that. */
+  late?: string | null;
   onMove: (step: "stop" | "confirm" | "cancel") => void; onCheck: () => void;
   /** A page that walks the watering by hand gives its own controls for the state it is in. */
   steps?: (operation: PumpOperationView) => ReactNode;
@@ -92,7 +94,7 @@ export function Watering({ end, record, busy, readOnly = false, onMove, onCheck,
       <span className="verdict-icon" aria-hidden="true">{sure ? <Icons.check size={32} /> : <Icons.droplet size={32} />}</span>
       <div className="guide-head">
         <h2 ref={heading}>{t(title)}</h2>
-        <p>{open ? t(status === "simulated_running" ? "sim.open.running" : status === "awaiting_confirmation" ? "sim.open.awaiting" : "sim.open.created")
+        <p>{open ? status === "simulated_running" && late ? late : t(status === "simulated_running" ? "sim.open.running" : status === "awaiting_confirmation" ? "sim.open.awaiting" : "sim.open.created")
           : sure ? t(steps ? "irrigation.done.body" : "sim.cycle.done.body", { ml: formatNumber(operation.deliveredMl ?? 0) })
             : t("sim.cycle.unsure", { ml: formatNumber(operation.uncertainMl ?? 0) })}</p>
         {at >= 0 ? <Steps label={t("irrigation.course")} names={COURSE.map((entry) => t(`irrigation.course.${entry}`))} at={at} /> : null}

@@ -30,9 +30,11 @@ import { fieldName } from "../i18n/farmWords";
 import { readNumber } from "../i18n/number";
 import { statusLabel } from "../i18n/status";
 import { usableZone } from "../components/Chart";
-import { isOpen, movePump, openPump } from "../state/bench";
+import { isOpen, movePump, openPump, unsure } from "../state/bench";
 import type { CycleEnd, Plot, PumpStep } from "../state/bench";
 import { mayDo } from "../state/places";
+import { usePlotRecord } from "../state/plotRecord";
+import type { PlotRecord, WindowId } from "../state/plotRecord";
 import { useSession } from "../state/Session";
 import { ChoosePlace } from "./Overview";
 
@@ -74,8 +76,8 @@ function usePlace() {
   return { concrete, read, here, reload: useCallback(() => setRound((value) => value + 1), []) };
 }
 
-/** `readOnly`: this account may read the plot and not act on it. `touch` has the picture read again. */
-type Shared = { here: Here & { environment: "open_field" | "greenhouse"; crop: string }; readOnly: boolean; touch: () => void };
+/** `readOnly`: this account may read the plot and not act on it. `record`: the one reading the whole page shows. */
+type Shared = { here: Here & { environment: "open_field" | "greenhouse"; crop: string }; readOnly: boolean; record: PlotRecord };
 
 /** The frame both pages share: the place, what its record says, and what stops the page here. */
 function ControlPage({ title, lede, needs, denied, children }: {
@@ -84,8 +86,6 @@ function ControlPage({ title, lede, needs, denied, children }: {
   const { t, locale } = useI18n();
   const { session } = useSession();
   const { concrete, read, here, reload } = usePlace();
-  const [pulse, setPulse] = useState(0);
-  const touch = useCallback(() => setPulse((value) => value + 1), []);
   const head = <PageHead title={t(title)} lede={t(lede)} eyebrow={t("nav.group.farm")} />;
   if (!concrete) return <ChoosePlace farm={null} />;
   if (!read) return <>{head}<StatePanel kind="loading" /></>;
@@ -113,13 +113,33 @@ function ControlPage({ title, lede, needs, denied, children }: {
                           actions={<Button onClick={reload}>{t("common.retry")}</Button>} />
             : here.crop === null ? setup("control.noCrop")
               // Another account, plot or crop is another page: nothing typed or answered carries over.
-              : <div className="control-body" key={`${session?.actor.id}::${here.farm}::${here.plot}::${here.crop}`}>
-                  <PlotScene id={`${session?.actor.id}::${here.farm}::${here.plot}`} farm={here.farm} plot={here.plot}
-                             environment={here.environment} pulse={pulse} />
-                  {readOnly ? <p className="notice notice--info"><Icons.lock size={18} /><span>{t(denied)}</span></p> : null}
-                  {children({ here: { ...here, environment: here.environment, crop: here.crop }, readOnly, touch })}
-                </div>}
+              : <LivePlot key={`${session?.actor.id}::${here.farm}::${here.plot}::${here.crop}`} id={`${session?.actor.id}::${here.farm}::${here.plot}`}
+                          here={{ ...here, environment: here.environment, crop: here.crop }} readOnly={readOnly} denied={denied}>{children}</LivePlot>}
     </>
+  );
+}
+
+/** The picture, when it was read, and the page's own part, all from one reading of the plot. */
+function LivePlot({ id, here, readOnly, denied, children }: {
+  id: string; here: Shared["here"]; readOnly: boolean; denied: MessageKey; children: (shared: Shared) => ReactNode;
+}) {
+  const { t, locale } = useI18n();
+  const record = usePlotRecord(id, here.farm, here.plot, here.environment === "greenhouse");
+  const { readAt, missed, checking, checked, check } = record;
+  const at = readAt === null ? "—" : new Intl.DateTimeFormat(INTL_LOCALE[locale], { timeStyle: "medium", timeZone: here.zone }).format(readAt);
+  const said = missed ? readAt === null ? t("today.unread") : t("today.check.failed", { time: at }) : readAt === null ? t("today.updating") : t("today.checked", { time: at });
+  return (
+    <div className="control-body">
+      <PlotScene record={record} environment={here.environment} />
+      <div className="today-check control-check">
+        <Button size="sm" onClick={check} aria-busy={checking} data-action="check-plot">{t("today.check")}</Button>
+        <span data-missed={missed ? "true" : undefined} data-read-at={readAt ?? undefined}>{checking ? t("today.checking") : said}</span>
+        {/* The page checks quietly by itself. Only a check somebody asked for is announced. */}
+        <span className="sr-only" role="status">{checked && !checking ? said : ""}</span>
+      </div>
+      {readOnly ? <p className="notice notice--info"><Icons.lock size={18} /><span>{t(denied)}</span></p> : null}
+      {children({ here, readOnly, record })}
+    </div>
   );
 }
 
@@ -210,7 +230,7 @@ export function IrrigationPage() {
     {(shared) => <Irrigation {...shared} />}</ControlPage>;
 }
 
-function Irrigation({ here, readOnly, touch }: Shared) {
+function Irrigation({ here, readOnly, record }: Shared) {
   const { t, locale, formatNumber } = useI18n();
   const water = useWater();
   const alive = useAlive();
@@ -220,12 +240,11 @@ function Irrigation({ here, readOnly, touch }: Shared) {
   const [form, setForm] = useState({ stage: "", medium: "", moisture: "", tank: "", doseMl: "150",
                                      maxDaily: "400", maxCycle: "300", maxRun: "300", flow: "105" });
   const [advice, setAdvice] = useState<{ asked: string; view: IrrigationAdviceView } | null>(null);
-  const [status, setStatus] = useState<IrrigationStatusView | null>(null);
+  const status = record.water?.data ?? null;
   const [end, setEnd] = useState<Shown | null>(null);
   const [delivered, setDelivered] = useState("");
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState<Failure | null>(null);
-  const reads = useRef(0);
   const answer = useRef<HTMLHeadingElement | null>(null);
 
   useEffect(() => {
@@ -236,24 +255,26 @@ function Irrigation({ here, readOnly, touch }: Shared) {
     });
   }, [alive, readOnly]);
 
-  /** Read the plot's waterings. One the farm still holds open comes back on screen. */
-  const load = useCallback(async (adopt: boolean) => {
-    const mine = ++reads.current;
-    const result = await api.irrigationStatus(place);
-    if (!alive.current || mine !== reads.current) return;
-    if (result.state !== "ok") {
-      setStatus(null);
-      setFailure(result);
-      if (adopt) setEnd((now) => (now?.kind === "unknown" || now?.kind === "open" ? { kind: "unknown", failure: result } : now));
+  // Every reading of the plot: a watering the farm holds open is on screen, whoever opened it and
+  // whenever, and one it could not tell about is unknown. A step on its way is not overtaken.
+  const seen = useRef<string | undefined>(undefined);
+  const slot = record.water;
+  useEffect(() => {
+    if (busy || !slot) return;
+    if (slot.failure || slot.data?.operationsRead === false) {
+      const why = slot.failure ?? null;
+      setEnd((now) => (now?.kind === "unknown" || now?.kind === "open" ? { kind: "unknown", failure: why } : now));
       return;
     }
-    setStatus(result.data);
-    const last = result.data.lastOperation;
-    if (!adopt || result.data.operationsRead === false) return;
+    const last = slot.data?.lastOperation ?? null;
+    const key = `${last?.operationId}:${last?.status}`;
+    // Advice given before a watering changed no longer describes the plot.
+    if (seen.current !== undefined && seen.current !== key) setAdvice(null);
+    seen.current = key;
     setEnd((now) => (last && isOpen(last) ? { kind: "open", operation: last, failure: null }
-      : now === null ? null : last ? { kind: "ended", operation: last, failure: null } : null));
-  }, [alive, place]);
-  useEffect(() => { void load(true); }, [load]);
+      : now === null || now.kind === "refused" ? now : last ? { kind: "ended", operation: last, failure: null } : null));
+  }, [slot, busy]);
+  const again = () => { setFailure(null); record.check(); };
 
   // Only a medium this crop may grow in, with thresholds in the unit this page asks for.
   const media = useMemo(() => {
@@ -294,12 +315,11 @@ function Irrigation({ here, readOnly, touch }: Shared) {
     setBusy(false);
     if (now.kind === "left") return;
     setEnd(now);
-    touch();
-    // Advice given before this watering no longer describes the plot.
+    // A refusal changed nothing on the plot; an answer that never came may have.
+    if (now.kind === "refused") record.check(); else record.tellPump(now.kind === "unknown" ? null : now.operation);
     setAdvice(null);
     if (now.kind !== "unknown" && now.failure) setFailure(now.failure);
     if (now.kind === "ended") setDelivered("");
-    void load(false);
   };
   const step = (eventType: PumpStep) => {
     if (!operation) return;
@@ -344,6 +364,7 @@ function Irrigation({ here, readOnly, touch }: Shared) {
   const time = (value: string | number | null) => (value !== null && !Number.isNaN(new Date(value).getTime())
     ? new Intl.DateTimeFormat(INTL_LOCALE[locale], { dateStyle: "medium", timeStyle: "short", timeZone: here.zone }).format(new Date(value)) : "—");
   const verdict = shown ? answerOf(shown) : null;
+  const late = record.pumping === "overdue" ? t("today.water.overdue") : record.pumping === "lost" ? t("today.water.lost", { time: slot?.readAt ? time(slot.readAt) : "—" }) : null;
   // A watering that is already open still needs the tank level, so its form stays.
   const noStages = !readOnly && stages?.length === 0 && !operation;
   const policy = shown?.rule4.policy ?? {};
@@ -352,8 +373,8 @@ function Irrigation({ here, readOnly, touch }: Shared) {
   return (
     <>
       {profileFailure && !readOnly ? <FailurePanel failure={profileFailure} /> : null}
-      {failure ? <FailurePanel failure={failure} onRetry={() => { setFailure(null); void load(true); }} /> : null}
-      {end ? <Watering end={end} record={null} busy={busy} readOnly={readOnly} steps={steps} onMove={step} onCheck={() => { setFailure(null); void load(true); }} /> : null}
+      {failure ?? (status === null ? slot?.failure : null) ? <FailurePanel failure={(failure ?? slot?.failure)!} onRetry={again} /> : null}
+      {end ? <Watering end={end} record={null} busy={busy} readOnly={readOnly} steps={steps} onMove={step} onCheck={again} late={late} /> : null}
 
       {shown && verdict ? (
         <section className="verdict" data-tone={verdict.tone}>
@@ -424,9 +445,8 @@ function Irrigation({ here, readOnly, touch }: Shared) {
         <Card>
           <div className="card-head">
             <h2>{t("irrigation.record")}</h2>
-            <Button size="sm" disabled={busy} onClick={() => { setFailure(null); void load(true); }}>{t("common.reload")}</Button>
           </div>
-          {status === null ? <p className="muted">{failure ? t("irrigation.record.unread") : t("common.loading")}</p>
+          {status === null ? <p className="muted">{slot?.failure ? t("irrigation.record.unread") : t("common.loading")}</p>
             : totals === null ? <p className="muted">{t("irrigation.record.empty")}</p> : (
               <dl className="facts">
                 <div><dt>{t("irrigation.day")}</dt><dd>{day(totals.today)}</dd></div>
@@ -463,7 +483,6 @@ function Irrigation({ here, readOnly, touch }: Shared) {
 
 /* -------------------------------------------------------------------- ventilation */
 
-type WindowId = "a" | "b";
 const AIR = { airT: { min: -40, max: 80 }, airRh: PERCENT, outsideT: { min: -40, max: 80 }, outsideRh: PERCENT } as const;
 const VENT_WORDS = ["awaiting_ack", "acknowledged", "moving", "result_pending", "confirmed", "failed", "cancelled", "expired"] as const;
 /** The states a movement goes through. One that failed, expired or was cancelled is on none of them. */
@@ -475,19 +494,18 @@ export function VentilationPage() {
     {(shared) => <Ventilation {...shared} />}</ControlPage>;
 }
 
-function Ventilation({ here, readOnly, touch }: Shared) {
+function Ventilation({ here, readOnly, record }: Shared) {
   const { t } = useI18n();
   const { failure, stages } = useCropProfile(here);
   const [windowId, setWindowId] = useState<WindowId>("a");
   // A movement left open on the second window is what the reader came back for.
   const picked = useRef(false);
+  const second = record.windows.b;
   useEffect(() => {
-    let gone = false;
-    void api.ventilationStatus({ farm: here.farm, plot: here.plot }, "b").then((result) => {
-      if (!gone && !picked.current && result.state === "ok" && result.data.activeOperation) setWindowId("b");
-    });
-    return () => { gone = true; };
-  }, [here.farm, here.plot]);
+    if (!second?.data || picked.current) return;
+    picked.current = true;
+    if (second.data.activeOperation) setWindowId("b");
+  }, [second]);
   const [form, setForm] = useState({ stage: "", airT: "", airRh: "", outsideT: "", outsideRh: "", hazard: "" });
   return (
     <>
@@ -500,7 +518,7 @@ function Ventilation({ here, readOnly, touch }: Shared) {
         ))}
       </div>
       {/* Each window has its own record, advice and movement. The typed air is the same air. */}
-      <RoofWindow key={windowId} here={here} readOnly={readOnly} touch={touch} windowId={windowId} stages={stages}
+      <RoofWindow key={windowId} here={here} readOnly={readOnly} record={record} windowId={windowId} stages={stages}
                   form={form} change={(part) => setForm((now) => ({ ...now, ...part }))} />
     </>
   );
@@ -508,38 +526,38 @@ function Ventilation({ here, readOnly, touch }: Shared) {
 
 type AirForm = { stage: string; airT: string; airRh: string; outsideT: string; outsideRh: string; hazard: string };
 
-function RoofWindow({ here, readOnly, touch, windowId, stages, form, change }: {
-  here: Here; readOnly: boolean; touch: () => void; windowId: WindowId; stages: string[] | null; form: AirForm; change: (part: Partial<AirForm>) => void;
+function RoofWindow({ here, readOnly, record, windowId, stages, form, change }: {
+  here: Here; readOnly: boolean; record: PlotRecord; windowId: WindowId; stages: string[] | null; form: AirForm; change: (part: Partial<AirForm>) => void;
 }) {
   const { t, locale, formatNumber } = useI18n();
   const alive = useAlive();
-  const [status, setStatus] = useState<VentilationStatusView | null>(null);
+  const slot = record.windows[windowId];
+  const status = slot?.data ?? null;
+  const fact = record.vents?.[windowId] ?? null;
   const [advice, setAdvice] = useState<{ asked: string; view: VentEvaluateView } | null>(null);
   const [movement, setMovement] = useState<VentOperationView | "unknown" | null>(null);
   const [reported, setReported] = useState<"" | "open" | "closed">("");
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState<Failure | null>(null);
-  const reads = useRef(0);
   const answer = useRef<HTMLHeadingElement | null>(null);
   const name = t(windowId === "a" ? "ventilation.name.a" : "ventilation.name.b");
   const place = useMemo(() => ({ farm: here.farm, plot: here.plot }), [here.farm, here.plot]);
 
-  /** Read the window. A movement the farm still holds open comes back on screen. */
-  const load = useCallback(async () => {
-    const mine = ++reads.current;
-    const result = await api.ventilationStatus(place, windowId);
-    if (!alive.current || mine !== reads.current) return;
-    if (result.state !== "ok") {
-      setStatus(null);
-      setFailure(result);
-      setMovement((now) => (now !== null && (now === "unknown" || VENT_OPEN.includes(now.status ?? "")) ? "unknown" : now));
-      return;
-    }
-    setStatus(result.data);
-    const active = result.data.activeOperation ?? null;
-    setMovement((now) => active ?? (now === "unknown" || (now && VENT_OPEN.includes(now.status ?? "")) ? null : now));
-  }, [alive, place, windowId]);
-  useEffect(() => { void load(); }, [load]);
+  // Every reading of the window: a movement the farm holds open is on screen, and one it could not
+  // tell about is unknown. A step on its way is not overtaken.
+  const seen = useRef<string | undefined>(undefined);
+  useEffect(() => {
+    if (busy || !slot) return;
+    const open = (now: VentOperationView | "unknown" | null) => now === "unknown" || (now !== null && VENT_OPEN.includes(now.status ?? ""));
+    if (slot.failure) { setMovement((now) => (open(now) ? "unknown" : now)); return; }
+    const active = slot.data?.activeOperation ?? null;
+    // Advice given before the window moved no longer describes it.
+    const key = `${active?.operationId}:${slot.data?.state?.reportedState}`;
+    if (seen.current !== undefined && seen.current !== key) setAdvice(null);
+    seen.current = key;
+    setMovement((now) => active ?? (open(now) ? null : now));
+  }, [slot, busy]);
+  const again = () => { setFailure(null); record.check(); };
 
   const values = { airT: inside(form.airT, AIR.airT), airRh: inside(form.airRh, AIR.airRh),
                    outsideT: inside(form.outsideT, AIR.outsideT), outsideRh: inside(form.outsideRh, AIR.outsideRh) };
@@ -557,16 +575,14 @@ function RoofWindow({ here, readOnly, touch, windowId, stages, form, change }: {
     const result = await send();
     if (!alive.current) return;
     setBusy(false);
-    if (result.state === "ok") done(result.data);
-    else {
-      setFailure(result);
-      // The request may have been carried out. The record decides; nothing is sent again.
-      if (opened) setMovement((now) => now ?? "unknown");
-    }
-    touch();
-    if (result.state !== "unauthenticated") void load();
+    if (result.state === "ok") { done(result.data); return; }
+    setFailure(result);
+    // The request may have been carried out. The record decides; nothing is sent again.
+    if (opened) setMovement((now) => now ?? "unknown");
+    if (unsure(result)) record.tellWindow(windowId, null);
+    else if (result.state !== "unauthenticated") record.check();
   };
-  const establish = (state: "open" | "closed") => run(() => api.ventilationInitialize({ ...place, window: windowId, state }), () => setAdvice(null));
+  const establish = (state: "open" | "closed") => run(() => api.ventilationInitialize({ ...place, window: windowId, state }), () => { setAdvice(null); record.tellWindow(windowId, null); });
   const ask = async () => {
     setBusy(true); setFailure(null);
     const result = await api.ventilationEvaluate(body);
@@ -575,12 +591,12 @@ function RoofWindow({ here, readOnly, touch, windowId, stages, form, change }: {
     if (result.state === "ok") setAdvice({ asked, view: result.data }); else { setAdvice(null); setFailure(result); }
   };
   const open = () => run(() => api.ventilationSimulate({ ...body, desiredState: decision?.desiredState ?? undefined }),
-    (data) => { setAdvice(null); setMovement(data.operation ?? "unknown"); }, true);
+    (data) => { setAdvice(null); setMovement(data.operation ?? "unknown"); record.tellWindow(windowId, data.operation ?? null); }, true);
   const step = (eventType: string) => run(() => api.ventilationStep({
     ...place, window: windowId, operationId: operation?.operationId, eventType,
     ...(eventType === "movement_start" ? { ...values, hazard: form.hazard } : {}),
     ...(eventType === "confirm" ? { reportedState: reported } : {})
-  }), (data) => { setAdvice(null); if (data.operation) setMovement(data.operation); if (eventType === "confirm") setReported(""); });
+  }), (data) => { setAdvice(null); if (data.operation) setMovement(data.operation); if (eventType === "confirm") setReported(""); record.tellWindow(windowId, data.operation ?? null); });
 
   const state = status?.state ?? null;
   const settled = state?.reportedState === "open" || state?.reportedState === "closed";
@@ -602,13 +618,13 @@ function RoofWindow({ here, readOnly, touch, windowId, stages, form, change }: {
 
   return (
     <>
-      {failure ? <FailurePanel failure={failure} onRetry={() => { setFailure(null); void load(); }} /> : null}
+      {failure ?? (status === null ? slot?.failure : null) ? <FailurePanel failure={(failure ?? slot?.failure)!} onRetry={again} /> : null}
 
       {movement === "unknown" ? (
         <section className="verdict" data-tone="stop" role="status">
           <span className="verdict-icon" aria-hidden="true"><Icons.alert size={32} /></span>
           <div className="guide-head"><h2>{t("ventilation.windowValue", { window: name })}</h2><p>{t("ventilation.op.unknown")}</p>
-            <div className="next-actions"><Button disabled={busy} onClick={() => { setFailure(null); void load(); }}>{t("sim.open.check")}</Button></div></div>
+            <div className="next-actions"><Button disabled={busy} onClick={again}>{t("sim.open.check")}</Button></div></div>
         </section>
       ) : operation ? (
         <section className="verdict" data-tone={operation.status === "confirmed" ? "good" : "act"} role="status">
@@ -638,7 +654,7 @@ function RoofWindow({ here, readOnly, touch, windowId, stages, form, change }: {
                 {operation.status === "result_pending" ? <Button variant="primary" disabled={busy || !reported} data-action="vent-confirm" onClick={() => void step("confirm")}>{t("ventilation.step.confirm")}</Button> : null}
                 {operation.status === "awaiting_ack" || operation.status === "acknowledged"
                   ? <Button disabled={busy} data-action="vent-cancel" onClick={() => void step("cancel")}>{t("ventilation.step.cancel")}</Button> : null}
-                <Button disabled={busy} onClick={() => { setFailure(null); void load(); }}>{t("sim.open.check")}</Button>
+                <Button disabled={busy} onClick={again}>{t("sim.open.check")}</Button>
               </div>
             ) : null}
             <p className="small">{t("control.simulation")}</p>
@@ -694,11 +710,12 @@ function RoofWindow({ here, readOnly, touch, windowId, stages, form, change }: {
 
         <Card>
           <div className="card-head"><h2>{t("ventilation.state", { window: name })}</h2></div>
-          {status === null ? <p className="muted">{failure ? t("state.unavailable.body") : t("common.loading")}</p> : (
+          {status === null ? <p className="muted">{slot?.failure ? t("state.unavailable.body") : t("common.loading")}</p> : (
             <>
               <dl className="facts">
-                <div><dt>{t("ventilation.position")}</dt><dd>{settled ? statusLabel(t, state?.reportedState) : t("status.window.uninitialized")}</dd></div>
-                <div><dt>{t("ventilation.trusted")}</dt><dd>{state?.positionTrusted === true && !moving && movement !== "unknown" ? t("ventilation.trusted.yes") : t("ventilation.trusted.no")}</dd></div>
+                <div><dt>{t("ventilation.position")}</dt><dd>{!settled ? t("status.window.uninitialized") : fact && fact.seen !== "unknown" ? statusLabel(t, fact.seen)
+                  : <>{t("today.vents.unknown")}<span className="small">{t("today.vents.last", { state: statusLabel(t, fact?.last ?? state?.reportedState) })}</span></>}</dd></div>
+                <div><dt>{t("ventilation.trusted")}</dt><dd>{fact && fact.seen !== "unknown" && !moving && movement !== "unknown" ? t("ventilation.trusted.yes") : t("ventilation.trusted.no")}</dd></div>
                 <div><dt>{t("ventilation.feedback")}</dt><dd>{statusLabel(t, status.fault?.feedbackStatus)}</dd></div>
                 <div><dt>{t("ventilation.since")}</dt><dd>{since}</dd></div>
               </dl>

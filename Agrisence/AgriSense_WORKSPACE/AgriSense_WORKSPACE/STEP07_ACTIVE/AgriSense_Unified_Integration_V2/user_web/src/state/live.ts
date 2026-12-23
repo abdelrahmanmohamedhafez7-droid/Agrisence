@@ -71,6 +71,27 @@ class Reads {
     return Promise.all([...this.jobs].map(([name, job]) => { job.misses = 0; return this.ask(name, job); }));
   }
 
+  /** The farm's own answer to an act, put into what it had said before. Older answers on their way are dropped. */
+  amend(name: string, change: (data: unknown) => unknown): void {
+    const job = this.jobs.get(name);
+    if (this.over || !job) return;
+    this.halt(job);
+    if (job.slot?.data && !job.slot.failure) {
+      job.slot = { ...job.slot, data: change(job.slot.data), readAt: Date.now() };
+      this.tell(name, job.slot);
+    }
+    this.plan(name, job);
+  }
+
+  /** An act got no clear answer, so what is on screen is the last known state and not the present one. */
+  doubt(name: string): void {
+    const job = this.jobs.get(name);
+    if (this.over || !job) return;
+    this.halt(job);
+    if (job.slot) { job.slot = { ...job.slot, failure: { state: "disconnected" } }; this.tell(name, job.slot); }
+    this.plan(name, job);
+  }
+
   /** Nobody is looking: what was asked may still arrive, and nothing new is asked. */
   rest(): void { for (const job of this.jobs.values()) window.clearTimeout(job.timer); }
 
@@ -128,7 +149,8 @@ class Reads {
  * that was read under the old one is returned again, not even for one frame.
  */
 export function useReads<T extends object>(scope: string, specs: Specs<T>):
-  { slots: Slots<T>; check: () => void; checking: boolean; checked: number } {
+  { slots: Slots<T>; check: () => void; checking: boolean; checked: number;
+    amend: <K extends keyof T & string>(name: K, change: (data: T[K]) => T[K]) => void; doubt: (name: keyof T & string) => void } {
   const [state, setState] = useState<{ run: object | null; slots: Slots<T> }>({ run: null, slots: {} });
   const [asking, setAsking] = useState<object | null>(null);
   /** Counts the checks a person asked for and that ended, so the page can say so once. */
@@ -181,6 +203,11 @@ export function useReads<T extends object>(scope: string, specs: Specs<T>):
     });
   }, []);
 
+  const amend = useCallback(<K extends keyof T & string>(name: K, change: (data: T[K]) => T[K]) => {
+    reads.current?.of.amend(name, change as (data: unknown) => unknown);
+  }, []);
+  const doubt = useCallback((name: keyof T & string) => { reads.current?.of.doubt(name); }, []);
+
   const own = reads.current !== null && reads.current.scope === scope && state.run === reads.current.run;
-  return { slots: own ? state.slots : {}, check, checking: asking !== null, checked };
+  return { slots: own ? state.slots : {}, check, checking: asking !== null, checked, amend, doubt };
 }

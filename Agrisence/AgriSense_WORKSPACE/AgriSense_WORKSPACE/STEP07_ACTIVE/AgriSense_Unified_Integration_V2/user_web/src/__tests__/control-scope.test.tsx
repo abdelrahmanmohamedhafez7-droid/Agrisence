@@ -168,8 +168,10 @@ describe("the irrigation page moves only what the farm holds", () => {
   });
 
   it("says a failed confirmation as failed, with the uncertain amount", async () => {
+    // The farm's record is read again after every step, and it holds the step's result by then.
+    const failed = op({ status: "failed", uncertainMl: 35 });
     answers["/irrigation/status"] = status(op({ status: "awaiting_confirmation" }));
-    answers["/irrigation/simulation/transition"] = { status: "failed", operation: op({ status: "failed", uncertainMl: 35 }) };
+    answers["/irrigation/simulation/transition"] = () => { answers["/irrigation/status"] = status(failed); return { status: "failed", operation: failed }; };
     page(<IrrigationPage />);
     await waitFor(() => expect(button("pump-confirm")).not.toBeNull());
     fireEvent.change(document.getElementById("pump-delivered")!, { target: { value: "35" } });

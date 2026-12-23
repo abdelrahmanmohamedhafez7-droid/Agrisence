@@ -15,8 +15,8 @@ Rules in force: English only, no new media, evidence is text and JSON, normal pu
 
 | # | Slice | State | Commit |
 |---|---|---|---|
-| A+B | Reports and History, on one shared set of reads | done and tested; the commit that adds this line | see below |
-| D | Live state and 3D | planned | |
+| A+B | Reports and History, on one shared set of reads | done, tested, pushed, read back | `326f6b80f0b9aa430495abcefae4d1a01111a5da`, tree `62a56b62652935d9931a512738bbef7eca4689fc` |
+| D | Live state and 3D | done and tested; the commit that adds this line | see the next slice's entry |
 | C | Simulation lab | planned | |
 | E | Browser pass, PDF inspection, packet, open-item ledger | planned | |
 
@@ -45,6 +45,20 @@ Rules in force: English only, no new media, evidence is text and JSON, normal pu
 
 `src/pages/Controls.tsx`, `src/components/PlotScene.tsx`, `src/state/live.ts`, `src/state/plotFacts.ts`, `src/i18n/control.ts`, and their tests. Purpose: the control page and the picture use one reading, so they cannot disagree.
 
+## Slice D: done
+
+- New `src/state/plotRecord.ts`: one reading of the pump and both windows for a control page. The picture, the cards and the buttons are given that one reading. `PlotScene` no longer reads anything itself.
+- `src/state/live.ts` gained two calls: the farm's own answer to a step is put in at once and the plot is read again; a step without a clear answer makes the state unknown until that reading.
+- The control pages say when they were read, with "Check now". A failed check keeps the last known values with their time, stops the drawn water and calls an open watering unknown.
+- A changed test fixture, on purpose: in `control-scope.test.tsx` the record behind a failed confirmation now holds the failed result, as the farm's does. Before, the page did not adopt a reading taken after its own step, so the mismatch did not show.
+- Also touched: `src/components/Watering.tsx` (says overdue or lost instead of "running"), `src/state/bench.ts` (one export). `plotFacts.ts` and `i18n/control.ts` needed no change.
+- Checks: `tsc -b` clean, vitest 329 of 329, build ok; no `server/` change, so the Node tests were not rerun. Browser groups `live`, `windows`, `look` (reports, history, irrigation, ventilation) and `paper` on the real farm service.
+- `live` needs a farm where `seed` did not run on the same UTC day. The farm fixes the day's practice limit (400 ml) and ignores a larger one sent to it, and it waits between two waterings. A second throwaway farm was used for `live` and `windows`.
+
+## Slice C: intended files, all under `user_web/`
+
+`src/pages/Simulation.tsx`, `src/components/SoilSample.tsx`, `src/state/bench.ts`, `src/i18n/sim.ts`, a new `src/state/practices.ts` for the prepared examples, `src/styles/ux.css`, and their tests. Purpose: a guided practice (choose, read what it will do, agree, run, see the answers and the records, start again or leave), an open watering named before setup is complete, and a step that is not available not stopping the others.
+
 ## Next action
 
-Slice D, then C, then E.
+Slice C, then E.

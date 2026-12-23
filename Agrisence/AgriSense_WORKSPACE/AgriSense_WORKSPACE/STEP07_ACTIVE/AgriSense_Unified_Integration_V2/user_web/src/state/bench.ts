@@ -83,7 +83,7 @@ export type CycleEnd =
   | { kind: "left" };
 
 /** A reply that may hide a request the farm did carry out. */
-const unsure = (failure: Failure) => ["disconnected", "degraded", "unavailable", "error"].includes(failure.state);
+export const unsure = (failure: Failure) => ["disconnected", "degraded", "unavailable", "error"].includes(failure.state);
 
 /** Read the same operation back after a step went wrong. Nothing is sent again. */
 async function settle(place: Plot, operationId: string | null, failure: Failure | null): Promise<CycleEnd> {

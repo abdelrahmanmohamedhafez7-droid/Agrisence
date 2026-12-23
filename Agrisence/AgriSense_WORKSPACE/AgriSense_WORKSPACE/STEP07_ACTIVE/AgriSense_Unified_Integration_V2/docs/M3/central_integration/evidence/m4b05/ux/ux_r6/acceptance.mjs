@@ -190,6 +190,107 @@ const GROUPS = {
     ok("failure", "a report with sixty waterings was printed", await long.page.locator("article.report tbody tr").count() > 60);
     await long.context.close();
   },
+  /**
+   * The control pages against a record that changes without them: every change below is made outside
+   * the page. It needs a farm where `seed` did not run: cancelled waterings stay counted for the day.
+   */
+  async live() {
+    const browser = await launch(true);
+    try {
+      const s = await open(browser), { page } = s, at = { farm: "farm-a", plot: "plot-1" };
+      const verdict = () => page.locator(".verdict").first().innerText().catch(() => ""), line = () => page.locator(".control-check").innerText();
+      const read = (path) => s.get(`${path}?${HOME}`), roof = (w) => s.get(`/ventilation/status?${HOME}&window=${w}`);
+      await s.go("/irrigation");
+      ok("real", "the page says when it was read", await s.until(async () => /Checked at \d/.test(await line())), await line());
+      ok("real", "with nothing open, no water is drawn and no watering is shown", await s.scene("water") === null && await verdict() === "", await verdict());
+      const first = await page.locator("[data-read-at]").getAttribute("data-read-at"); await s.press("check-plot");
+      ok("real", "Check now reads again", await s.until(async () => Number(await page.locator("[data-read-at]").getAttribute("data-read-at")) > Number(first)));
+      let opened = null, step = null;
+      const pump = (eventType, more = {}) => post(s, "/irrigation/simulation/transition", { ...at, operationId: opened.body.operation.operationId, eventType, ...more });
+      for (const moisturePct of [25, 26, 27, 28, 29]) {
+        opened = await post(s, "/irrigation/simulation", { ...at, stage: "vegetative", medium: "mineral_soil", moistureMethod: "capacitive_calibrated", moisturePct, doseMl: 150, tankLevelPct: 80, maxDailyMl: 400, maxCycleMl: 300, maxRunS: 20, flowMlPerMin: 105 });
+        if (opened.body?.operation) break;
+      }
+      ok("real", "a practice watering was opened outside the page", Boolean(opened.body?.operation), opened);
+      if (opened.body?.operation) {
+        ok("real", "it appears on the page by itself, and no water is drawn for it", await s.until(async () => /open/i.test(await verdict()), 20000) && await s.scene("water") === null, await verdict());
+        await pump("acknowledge"); step = await pump("start", { tankLevelPct: 80 }); const began = Date.now();
+        ok("real", "water is drawn only when the farm reports the run", await s.until(async () => await s.scene("water") === "true", 9000), { step, verdict: await verdict() });
+        const agree = await page.evaluate(() => [document.querySelector(".scene").getAttribute("data-water"), document.querySelector(".scene-facts")?.textContent, document.querySelector(".verdict")?.innerText]);
+        ok("real", "the picture and the card say the same at the same moment", agree[0] === "true" && /running/i.test(agree[1]) && /running/i.test(agree[2]), agree);
+        // Farm unreachable during the run.
+        await page.route("**/api/bff/irrigation/status**", (route) => route.abort());
+        ok("failure", "an unreachable farm: no water drawn, the watering is unknown, the page says from when it is", await s.until(async () => await s.scene("water") === null && /could not be checked just now/.test(await line()) && /not known|unknown|cannot tell/i.test(await verdict()), 9000), { line: await line(), verdict: await verdict() });
+        await page.unroute("**/api/bff/irrigation/status**"); await s.press("check-plot");
+        ok("real", "the next good answer puts it back", await s.until(async () => /Checked at/.test(await line()), 5000));
+        await wait(Math.max(0, 17300 - (Date.now() - began)));
+        const stop = await pump("stop", { tankLevelPct: 80 });
+        ok("real", "after the recorded stop no water is drawn and no amount is claimed", await s.until(async () => await s.scene("water") === null && /stopped/i.test(await verdict()), 9000), { stop, verdict: await verdict() });
+        const end = await pump("confirm", { deliveredMl: 31 }); await wait(6000);
+        const last = (await read("/irrigation/status")).lastOperation;
+        ok("real", "the farm confirms, and the page shows that end without a reload", last.status === "confirmed" && await s.until(async () => /31/.test(await verdict()), 12000), { end, last: last.status, verdict: await verdict() });
+      }
+      ok("real", "the page itself sent nothing", s.seen.writes.length === 0, s.seen.writes);
+      ok("real", "no page error", !s.seen.errors.length, s.seen.errors);
+      await s.context.close();
+    } finally { await browser.close(); }
+  },
+  /** Window A, moved outside the page. The farm lets it move five minutes after its position was recorded. */
+  async windows() {
+    const browser = await launch(true);
+    try {
+      const s = await open(browser), { page } = s, at = { farm: "farm-a", plot: "plot-1" };
+      const verdict = () => page.locator(".verdict").first().innerText().catch(() => ""), roof = (w) => s.get(`/ventilation/status?${HOME}&window=${w}`);
+      const was = { a: (await roof("a")).state.reportedState, b: (await roof("b")).state.reportedState }, goal = was.a === "open" ? "closed" : "open";
+      await s.go("/ventilation");
+      ok("real", "both windows are drawn where the farm has them", await s.until(async () => await s.scene("window-a") === was.a && await s.scene("window-b") === was.b), was);
+      const air = goal === "open" ? { airT: 33, airRh: 60, outsideT: 22, outsideRh: 45 } : { airT: 15, airRh: 70, outsideT: 10, outsideRh: 60 };
+      const asked = await post(s, "/ventilation/simulation", { ...at, window: "a", stage: "vegetative", ...air, hazard: "clear", desiredState: goal });
+      ok("real", "a window movement was opened outside the page", Boolean(asked.body?.operation), asked);
+      if (asked.body?.operation) {
+        const vent = (eventType, more = {}) => post(s, "/ventilation/simulation/transition", { ...at, window: "a", operationId: asked.body.operation.operationId, eventType, ...more });
+        ok("real", "asked for is not moved, in the picture and on the card", await s.until(async () => /window a/i.test(await verdict()), 20000) && await s.scene("window-a") === was.a, await verdict());
+        await vent("acknowledge"); const start = await vent("movement_start", { ...air, hazard: "clear" });
+        ok("real", "while it moves its position is not known, and window B is untouched", await s.until(async () => await s.scene("window-a") === "unknown" && /not known now/.test(await s.text()), 9000) && await s.scene("window-b") === was.b, { start, text: (await s.text()).slice(0, 900) });
+        await vent("result_pending"); const end = await vent("confirm", { reportedState: goal });
+        ok("real", "the confirmed position is drawn when the farm holds it", await s.until(async () => await s.scene("window-a") === goal, 9000) && (await roof("a")).state.reportedState === goal, { end });
+        await page.reload(); await page.waitForSelector("main h1");
+        ok("real", "a reload shows the same", await s.until(async () => await s.scene("window-a") === goal && await s.scene("window-b") === was.b));
+      }
+      // One window only, unreadable.
+      await page.route(/ventilation\/status.*window=b/, (route) => route.abort()); await s.press("check-plot");
+      ok("failure", "one window that cannot be read is unknown alone", await s.until(async () => await s.scene("window-b") === "unknown", 9000) && ["open", "closed"].includes(await s.scene("window-a")));
+      await page.unroute(/ventilation\/status.*window=b/);
+      // Leaving the plot while its answer is on the way.
+      let free; const gate = new Promise((go) => { free = go; }); let held = 0;
+      await page.route(/ventilation\/status.*plot=plot-1/, async (route) => { held += 1; await gate; await route.continue().catch(() => {}); });
+      await s.press("check-plot"); await s.until(async () => held > 0);
+      await page.evaluate(() => { window.__roof = []; new MutationObserver(() => { const e = document.querySelector(".scene"); if (e) window.__roof.push(`${e.getAttribute("data-window-a")}`); }).observe(document.body, { subtree: true, childList: true, attributes: true }); });
+      const last = page.locator(".scope-selector select, .topbar select").last(), values = await last.locator("option").evaluateAll((all) => all.map((e) => e.value));
+      await last.selectOption(values.find((v) => v.includes("plot-2"))); await s.until(async () => /open field/i.test(await s.text())); await page.evaluate(() => { window.__roof = []; }); free(); await wait(1500);
+      ok("failure", "a late answer about the house is not shown on the open field", !(await page.evaluate(() => window.__roof)).some((v) => v === "open" || v === "closed"), await page.evaluate(() => [...new Set(window.__roof)]));
+      ok("real", "no page error", !s.seen.errors.length, s.seen.errors);
+      await s.context.close();
+
+      const still = await open(browser, { reduced: true }); await still.go("/ventilation"); await wait(1500);
+      const [scene, why] = [await still.scene("scene"), await still.scene("still-reason")];
+      ok("real", "with reduced motion the picture stands still and says the same", scene !== null && ["open", "closed"].includes(await still.scene("window-a")), { scene, why });
+      await still.context.close();
+    } finally { await browser.close(); }
+    const flat = await launch();
+    try {
+      const s = await open(flat); await s.go("/irrigation"); await wait(1500);
+      ok("real", "without WebGL the page still gives its record and time", await s.until(async () => /Checked at/.test(await s.text())) && await s.scene("still-reason") === "unsupported", (await s.text()).slice(0, 700));
+      await s.context.close();
+      if (process.env.UX_VIEWER) {
+        const v = await open(flat, { user: process.env.UX_VIEWER }); await v.go("/irrigation"); await wait(1200);
+        ok("real", "a viewer sees the same reading and no action on the plot", /Checked at/.test(await v.text()) && !(await v.has("irrigation-advice")) && await v.has("check-plot"));
+        const no = await post(v, "/irrigation/simulation", { farm: "farm-a", plot: "plot-1", stage: "vegetative", medium: "mineral_soil", moistureMethod: "capacitive_calibrated", moisturePct: 25, doseMl: 150, tankLevelPct: 80, maxDailyMl: 400, maxCycleMl: 300, maxRunS: 20, flowMlPerMin: 105 });
+        ok("real", "a request a viewer sends by hand is refused by the service", no.status === 403, no.status);
+        await v.context.close();
+      }
+    } finally { await flat.close(); }
+  },
   async look(browser) {
     const only = process.env.LOOK?.split(",") ?? PAGES;
     for (const [lang, theme, size, name] of [["en", "light", [1366, 900], "English, light, desktop"], ["ar", "dark", [1366, 900], "Arabic, dark, desktop"], ["ar", "light", [390, 844], "Arabic, light, phone"], ["en", "dark", [390, 844], "English, dark, phone"]]) {
