@@ -111,6 +111,21 @@ describe("a planting answer in full (UX-R4)", () => {
     assert.deepEqual(got.excluded, [{ crop: "garlic", name: "Garlic", reason: "unsupported_environment" }, { crop: "pepper", name: "Pepper", reason: "growing_medium_not_applicable" }]);
     assert.equal(got.ranked, 1);
   });
+  it("carries the other crops the farm compared, so one name is not taken for the only match", async () => {
+    // With a partial check the farm names one crop only, and puts equal crops in name order.
+    const row = (crop_id, final_index, status = "partial_assessment") => ({ crop_id, display_name: crop_id, final_index, status });
+    const body = structuredClone(PLANT);
+    body.pre_planting.results.rule2.ranked_crops = [row("cucumber", 85.3), row("eggplant", 85.3), row("lettuce", 0, "insufficient_data")];
+    body.actual_crop_recommendations = [{ ...row("cucumber", 85.3), rank: 1, key_reasons: [] }];
+    const got = await ask(body);
+    assert.equal(got.ranked, 3);
+    assert.deepEqual(got.others, [{ crop: "eggplant", name: "eggplant", score: 85.3, status: "partial_assessment" },
+      { crop: "lettuce", name: "lettuce", score: null, status: "insufficient_data" }]);
+  });
+  it("does not say an open field was asked for a climate prediction", async () => {
+    const got = await ask(MONITOR);
+    assert.equal(got.climate.requested, false); assert.equal(got.climate.status, "weather_context_only_not_scored");
+  });
   it("keeps a class worked out from sand, silt and clay apart from the grower's own word", async () => {
     const got = await ask({ ...PLANT, soil_texture: { ...PLANT.soil_texture, classification: { value: "clay", basis: "particle_size" } } });
     assert.equal(got.texture.label, "clay_loam"); assert.equal(got.texture.measured, "clay");

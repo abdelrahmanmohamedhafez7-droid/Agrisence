@@ -16,7 +16,7 @@ import type { AskedJourney, AskedSource } from "../state/lastJourney";
 import { navigate } from "../app/router";
 import { Button, FailurePanel, Icons, StatePanel } from "../components/ui";
 import { ClimateReading, JourneyReading, STATUS_LABEL, StatusWord } from "../components/JourneyReading";
-import { CropChecks, LeftOutCrops, SoilResults, plainReasons } from "../components/AnswerParts";
+import { CropChecks, LeftOutCrops, SoilResults, plainReasons, OtherCrops, isTied } from "../components/AnswerParts";
 import { answerOf } from "../components/Watering";
 import { AIR, GH_FLAGS, GH_NUMBERS, MORE, OUTDOOR, SOIL, SOIL_TYPES, WATER, WATER_LIMITS, askedRows, mediumName, monthName, sourceText } from "../components/GuideFields";
 import type { NumberSpec } from "../components/GuideFields";
@@ -906,8 +906,7 @@ function Answer({ answer, asked, goal, crop, leafCheck, undeclared, nameOf, head
         ? farmSaysAll(t, locale, [...(answer.rules ?? []).filter((rule) => rule.evaluated !== false && !(watering && /rule4/.test(rule.rule))).flatMap((rule) => rule.reasons),
           climate?.awaiting || climate?.predictionPerformed ? null : climate?.reason, ...(answer.models ?? []).map((model) => model.note)])
         : [];
-  const scores = list.map((entry) => entry.score).filter((score): score is number => score !== null);
-  const tied = scores.length > 1 && scores.every((score) => score === scores[0]);
+  const tied = isTied(answer);
   const TitleIcon = tone === "good" ? Icons.check : tone === "stop" ? Icons.alert : Icons.info;
   const parts = (ids: string[]) => [...new Set(ids.map((id) => partName(t, id)))].join(locale === "ar" ? "، " : ", ");
   const used = (answer.rules ?? []).filter((rule) => ["evaluated", "partial_assessment", "ok", "complete"].includes(rule.status)
@@ -950,6 +949,8 @@ function Answer({ answer, asked, goal, crop, leafCheck, undeclared, nameOf, head
             ? `${t("answer.ranked", { shown: formatNumber(list.length), all: formatNumber(answer.ranked) })} ` : ""}{tied ? `${t("answer.tie")} ` : ""}{t("answer.scoreNote")}</p>
         </section>
       ) : null}
+      {goal === "recommend_crop" && answer.others?.length
+        ? <details className="explain"><summary>{t("answer.others")}</summary><OtherCrops answer={answer} /></details> : null}
       {goal === "recommend_crop" && answer.excluded?.length
         ? <details className="explain"><summary>{t("answer.excluded")}</summary><LeftOutCrops answer={answer} /></details> : null}
 

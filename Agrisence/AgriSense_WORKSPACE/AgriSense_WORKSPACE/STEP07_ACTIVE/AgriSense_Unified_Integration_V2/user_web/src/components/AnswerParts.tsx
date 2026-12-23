@@ -2,6 +2,7 @@ import type { CropCheck, CropRecommendation, JourneyAnswer } from "../api/contra
 import type { MessageKey } from "../i18n/catalogue";
 import { cropName } from "../i18n/crops";
 import { farmSays, fieldName, withUnit } from "../i18n/farmWords";
+import { exactly } from "../i18n/number";
 import { useI18n } from "../i18n/I18nProvider";
 import { StatusWord } from "./JourneyReading";
 
@@ -96,6 +97,25 @@ export function LeftOutCrops({ answer }: { answer: JourneyAnswer }) {
       ))}
     </ul>
   ) : null;
+}
+
+/** The crops the farm compared but did not put in its short list, with the scores it gave them. */
+export function OtherCrops({ answer }: { answer: JourneyAnswer }) {
+  const { t, locale, formatNumber } = useI18n();
+  return answer.others?.length ? (
+    <ul className="why">
+      {answer.others.map((entry) => (
+        <li key={entry.crop}>{cropName(locale, entry.crop, entry.name)}: {entry.score === null ? t("answer.noScore")
+          : t("answer.score", { score: formatNumber(entry.score, exactly(entry.score)) })} · <StatusWord status={entry.status} /></li>
+      ))}
+    </ul>
+  ) : null;
+}
+
+/** Whether another crop scored exactly what the first one did. The farm puts equal crops in name order. */
+export function isTied(answer: JourneyAnswer): boolean {
+  const first = answer.recommendations?.[0]?.score ?? null;
+  return first !== null && [...answer.recommendations.slice(1), ...(answer.others ?? [])].some((entry) => entry.score === first);
 }
 
 /** The moisture Rule 4 compared. Its own sentence has the exact number; its summary rounds it. */

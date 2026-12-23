@@ -379,6 +379,8 @@ export type JourneyAnswer = {
   recommendations: CropRecommendation[];
   /** How many crops were compared; more than are listed when the list was cut. */
   ranked?: number | null;
+  /** Crops the farm compared but did not put in its own short list. */
+  others?: { crop: string; name: string | null; score: number | null; status: string | null }[];
   excluded?: { crop: string; name: string | null; reason: string }[];
   nutrition?: NutritionView | null;
   texture?: TextureView | null;

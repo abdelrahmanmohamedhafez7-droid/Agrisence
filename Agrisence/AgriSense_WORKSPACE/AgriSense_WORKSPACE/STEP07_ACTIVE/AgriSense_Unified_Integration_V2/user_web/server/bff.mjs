@@ -191,7 +191,8 @@ function climateAnswer(body) {
   const awaiting = cycleStatus === "awaiting_six_cadenced_readings";
 
   return {
-    requested: cycleStatus !== null && cycleStatus !== "climate_cycle_not_requested",
+    // An open field answers with outside weather in this block. Nobody asked for a prediction there.
+    requested: cycleStatus !== null && cycleStatus !== "climate_cycle_not_requested" && cycleStatus !== "weather_context_only_not_scored",
     status: cycleStatus,
     receivedReadings: number(monitoring?.received),
     requiredReadings: number(monitoring?.required),
@@ -569,16 +570,17 @@ function journeyAnswer(body) {
       ? body.pre_planting.results.rule2.ranked_crops : [];
   const rule2 = body?.pre_planting?.results?.rule2;
   const judged = Array.isArray(rule2?.ranked_crops) ? rule2.ranked_crops : [];
+  // The farm fills the number with 0 when it compared nothing at all. That is no score.
+  const scoreOf = (entry) => (entry?.status === "insufficient_data" ? null
+    : typeof entry?.final_index === "number" ? entry.final_index
+      : typeof entry?.score === "number" ? entry.score : null);
   const recommendations = ranked.slice(0, 5).map((entry) => {
     const full = judged.find((row) => row?.crop_id && row.crop_id === entry?.crop_id) ?? null;
     return {
     crop: String(entry?.crop_id ?? entry?.crop ?? entry?.display_name ?? ""),
     name: typeof entry?.display_name === "string" ? entry.display_name : null,
     rank: typeof entry?.rank === "number" ? entry.rank : null,
-    // The farm fills the number with 0 when it compared nothing at all. That is no score.
-    score: entry?.status === "insufficient_data" ? null
-      : typeof entry?.final_index === "number" ? entry.final_index
-      : typeof entry?.score === "number" ? entry.score : null,
+    score: scoreOf(entry),
     status: typeof entry?.status === "string" ? entry.status : null,
     reasons: Array.isArray(entry?.key_reasons)
       ? entry.key_reasons.filter((row) => typeof row === "string").slice(0, 16) : [],
@@ -598,6 +600,11 @@ function journeyAnswer(body) {
     skipped,
     recommendations,
     ranked: judged.length || null,
+    // The rest of what it compared, in the farm's order. After a partial check it names one crop
+    // only, and equal crops stand in name order, so the first name alone would read as the best.
+    others: judged.filter((row) => row?.crop_id && !recommendations.some((entry) => entry.crop === row.crop_id)).slice(0, 40)
+      .map((row) => ({ crop: String(row.crop_id), name: typeof row.display_name === "string" ? row.display_name : null,
+                       score: scoreOf(row), status: typeof row.status === "string" ? row.status : null })),
     excluded: (Array.isArray(rule2?.excluded) ? rule2.excluded : []).slice(0, 40).map((entry) => ({
       crop: String(entry?.crop_id ?? ""), name: typeof entry?.display_name === "string" ? entry.display_name : null,
       reason: String(entry?.excluded_reason ?? entry?.status ?? "")

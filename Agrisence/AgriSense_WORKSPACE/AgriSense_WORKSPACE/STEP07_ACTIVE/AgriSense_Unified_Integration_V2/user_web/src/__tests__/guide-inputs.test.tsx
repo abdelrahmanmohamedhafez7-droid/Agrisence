@@ -200,6 +200,19 @@ describe("the steps of the crop guide (UX-R4)", () => {
   });
 });
 
+describe("one name is not the only match (UX-R4)", () => {
+  it("lists the other crops compared and says that equal scores have no order", async () => {
+    answer = planted({ scenario: "recommend_crop", ranked: 3, recommendations: [{ crop: "cucumber", name: "Cucumber", rank: 1, score: 85.3, status: "partial_assessment", reasons: [] }],
+      others: [{ crop: "eggplant", name: "Eggplant", score: 85.3, status: "partial_assessment" }, { crop: "lettuce", name: "Lettuce", score: 70, status: "partial_assessment" }] });
+    open("plot-1");
+    await start(FIND); type("Soil pH", "6.5"); go(); go(); fireEvent.click(button(/^Find crops$/));
+    expect(await screen.findByText(/lists 1 of the 3 crops it compared/)).toBeTruthy();
+    const others = screen.getByText("Other crops it compared").closest("details")!;
+    expect(others.textContent).toMatch(/Eggplant.*85\.3 out of 100/); expect(others.textContent).toMatch(/Lettuce.*70 out of 100/);
+    expect(screen.getByText(/scored the same/)).toBeTruthy();
+  });
+});
+
 describe("example and sensor values (UX-R4)", () => {
   it("fills only what is empty, and stops calling a value an example once it is replaced", async () => {
     open("plot-2");
