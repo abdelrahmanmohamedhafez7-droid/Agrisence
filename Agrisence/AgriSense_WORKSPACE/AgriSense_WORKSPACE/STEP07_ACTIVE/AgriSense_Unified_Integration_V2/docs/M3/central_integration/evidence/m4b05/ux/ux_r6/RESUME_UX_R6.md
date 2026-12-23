@@ -17,7 +17,7 @@ Rules in force: English only, no new media, evidence is text and JSON, normal pu
 |---|---|---|---|
 | A+B | Reports and History, on one shared set of reads | done, tested, pushed, read back | `326f6b80f0b9aa430495abcefae4d1a01111a5da`, tree `62a56b62652935d9931a512738bbef7eca4689fc` |
 | D | Live state and 3D | done, tested, pushed, read back | `13e45d94590f74ada1be158afcad416039c7b961`, tree `ba118c6324762f65bdc4a111337eeee36df9e020` |
-| C | Simulation lab | done and tested; the commit that adds this line | see the packet |
+| C | Simulation lab | done, tested, pushed, read back | `df2b74f856769455897090e367a565c690ab7a06`, tree `76af201c74f4d1cb3a3c922cde33469682841bd2` |
 | E | Browser pass, PDF inspection, packet, open-item ledger | planned | |
 
 ### Slice A+B: intended files, all under `user_web/`
@@ -69,6 +69,14 @@ Rules in force: English only, no new media, evidence is text and JSON, normal pu
 - Also touched: `src/pages/Controls.tsx` (four exports), `src/state/bench.ts` (tank level as an input), `src/i18n/catalogue.ts`.
 - Checks: `tsc -b` clean, vitest 342 of 342, Node 183 of 183, build ok, browser groups `practice`, `live`, `look` on the real farm service. `look` found one real fault (a long label ran off a phone screen), which is fixed.
 
+## Slice D fix: done
+
+While two planned page tests were added, one showed a real fault: after a pump step without an answer, the picture kept the pump running until the record was read back. Fixed on the control page and in practice (`bench.ts`, `plotRecord.ts`, `Controls.tsx`, `SoilSample.tsx`, `Simulation.tsx`). Commit `2198716999c0f6c7e30ae3edc488ecfda8e83e37`, tree `91358111fbad883c82fb07bcddd886642445d190`, read back. vitest 345 of 345, browser 157 of 157.
+
+## Slice E: done
+
+`UX_R6_PACKET.md` and the three files in `results/`. The commit that adds this line is the evidence commit.
+
 ## Next action
 
-Slice E: packet, results files, final readback. No more product changes are planned.
+None. UX-R6 is finished and waits for review. UX-R7 needs its own directive.

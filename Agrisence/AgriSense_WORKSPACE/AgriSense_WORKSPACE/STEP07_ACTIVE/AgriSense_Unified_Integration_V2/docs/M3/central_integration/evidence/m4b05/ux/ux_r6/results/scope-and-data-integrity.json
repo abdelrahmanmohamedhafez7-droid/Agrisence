@@ -1,5 +1,5 @@
 {
- "code_commit": "df2b74f856769455897090e367a565c690ab7a06",
+ "code_commit": "2198716999c0f6c7e30ae3edc488ecfda8e83e37",
  "one_place_per_document": [
   "the document says its plot, period, season and when it was read",
   "a complete reading is called complete, and nothing is listed as missing",
@@ -44,10 +44,17 @@
   "the real farm, its plots, waterings, window and seasons are as they were",
   "the page used no device or reading-ingestion path"
  ],
- "late_answers": [
-  "a late answer about the house is not shown on the open field"
- ],
- "bridge_change": "GET /api/bff/irrigation/status takes an optional rows (1 to 200, default 6). 0, 201 and abc are refused with 400. No new farm call, no new route.",
+ "late_answers": {
+  "browser": [
+   "a late answer about the house is not shown on the open field",
+   "a late answer for the plot that was left changes nothing"
+  ],
+  "page_tests": [
+   "going from one plot to another and back never paints one plot's water on the other, not even for one frame",
+   "drops the late record of a plot that was left"
+  ]
+ },
+ "bridge_change": "GET /api/bff/irrigation/status takes an optional rows (1 to 200, default 6); 0, 201 and abc are refused with 400. The farm call behind it is the same. No new route.",
  "never_sent_by_the_pages": [
   "sensor readings",
   "device commands",
