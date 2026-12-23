@@ -9,6 +9,7 @@
 import { guideAr, guideEn } from "./guide";
 import { leafAr, leafEn } from "./leaf";
 import { reportAr, reportEn } from "./report";
+import { alertsAr, alertsEn } from "./alerts";
 import { controlAr, controlEn } from "./control";
 import { setupAr, setupEn } from "./setup";
 import { simAr, simEn } from "./sim";
@@ -28,6 +29,7 @@ const en = {
   ...simEn,
   ...controlEn,
   ...leafEn,
+  ...alertsEn,
   ...setupEn,
   ...reportEn,
   "brand.name": "AgriSense",
@@ -418,7 +420,6 @@ const en = {
   "journeys.answer.skipped": "Components the farm skipped",
   "journeys.noActuation": "An evaluation is advice from the farm's models. It turns nothing on, and the notebook cannot make it.",
 
-  "camera.needScope.title": "Choose a farm and plot",
   "camera.file.choose": "Choose a picture",
 
 
@@ -428,49 +429,15 @@ const en = {
   "simulation.disabled.title": "Simulation is disabled on this host",
   "simulation.disabled.body": "Ingestion stays off until scope enforcement and synthetic isolation are proved on the service side. A rehearsal that could leak into the real record is worse than no rehearsal.",
 
-  "alerts.needScope": "Alerts belong to a piece of ground. Pick a concrete farm and plot in the header; the notebook will not sweep a wildcard.",
-  "alerts.sync": "Check the farm's records",
-  "alerts.sync.body": "This asks G04 to re-read what its producers actually recorded for this scope. It cannot create an alert from nothing: an admission follows a producer record, or it does not happen.",
-  "alerts.delivery.disabled": "Notifications are not delivered from this host. An alert is a durable record; a notification would only be an intent, and none is sent.",
-  "alerts.delivery.unknown": "The farm did not say whether notifications are delivered, so this page does not claim they were.",
-  "alerts.source.capture": "From a camera capture",
-  "alerts.source.scheduler": "From the farm's scheduler",
-  "alerts.source.other": "From a farm service",
-  "alerts.resolvedOn": "Resolved",
-  "alerts.ackedOn": "Acknowledged",
-  "alerts.empty.body": "Nothing has been raised in this scope. Checking the farm's records will admit an alert only if a producer recorded something that needs attention.",
-  "alerts.resolve.needsEvidence": "Resolution needs the producer's own recovery evidence. Until the service that raised this alert records one, it stays open — and this page says so instead of closing it.",
-  "alerts.operations.title": "What you did on this page",
-  "alerts.operations.thisSession": "This session",
-  "alerts.operations.body": "These entries are this browser session's own actions. The durable record of every admission, acknowledgement and resolution is the farm's audit chain, not this list.",
-  "alerts.operation.sync": "Checked the farm's records: {admitted} admitted from {considered} captures considered",
-  "alerts.operation.ack": "Acknowledged: {kind}",
-  "alerts.operation.resolve": "Resolved: {kind}",
-  "alerts.title": "Alerts",
-  "alerts.lede": "What the farm's services raised, and what you did about it.",
-  "alerts.empty": "No alert in this scope.",
-  "alerts.acknowledge": "Acknowledge",
-  "alerts.resolve": "Resolve",
-  "alerts.resolve.hint": "Resolving records your judgement; it does not prove the cause was fixed.",
   "alerts.state.ACTIVE": "Active",
   "alerts.state.ACKNOWLEDGED": "Acknowledged",
   "alerts.state.RESOLVED": "Resolved",
   "alerts.state.MUTED": "Muted",
-  "alerts.summary": "Counts in this scope",
-  "alerts.acked": "Acknowledged by you",
-  "alerts.resolved": "Resolved",
-  "alerts.conflict": "Someone else changed this alert first. Reloaded, nothing was overwritten.",
-  "alerts.actionUnavailable": "This host disabled alert actions for this account.",
+  "alerts.conflict": "Someone else changed this first. Nothing was overwritten.",
   "alerts.fact.g02_terminal_failure": "A scheduled job stopped and did not finish",
   "alerts.fact.g02_outcome_uncertain": "A scheduled job finished without a clear outcome",
-  "alerts.fact.inference_degraded": "Image analysis could not run on this host",
-  "alerts.fact.other": "A service reported a condition that needs attention",
-  "alerts.factLabel": "What happened",
-  "alerts.occurrences": "Seen {count} times",
-  "alerts.firstSeen": "First seen",
-  "alerts.version": "Version {version}",
-  "alerts.inferenceUnavailable": "No diagnosis was produced: the analysis runtime is not available on this host.",
-  "alerts.evidenceMissing": "This alert cannot be resolved yet: the service that raised it has recorded no recovery.",
+  "alerts.fact.inference_degraded": "A saved photo could not be checked",
+  "alerts.fact.other": "The farm recorded something that needs attention",
 
 
   "settings.title": "Settings",
@@ -625,7 +592,7 @@ const en = {
   "dash.alerts.open": "Open alerts",
   "dash.requests.title": "Capture requests",
   "dash.requests.empty": "No capture request is waiting.",
-  "dash.camera.open": "Open camera",
+  "dash.camera.open": "Check a leaf",
 } as const;
 
 export type MessageKey = keyof typeof en;
@@ -636,6 +603,7 @@ const ar: Record<MessageKey, string> = {
   ...simAr,
   ...controlAr,
   ...leafAr,
+  ...alertsAr,
   ...setupAr,
   ...reportAr,
   "brand.name": "أجري‌سنس",
@@ -837,8 +805,8 @@ const ar: Record<MessageKey, string> = {
   "status.pump.failed": "فشلت",
   "status.pump.cancelled": "أُلغيت",
   "status.alert.active": "نشط",
-  "status.alert.acknowledged": "مُقرّ به",
-  "status.alert.resolved": "مُعالج",
+  "status.alert.acknowledged": "تم الاطلاع عليه",
+  "status.alert.resolved": "انتهى",
   "status.alert.muted": "مكتوم",
   "status.fact.tankLow": "الخزان منخفض",
   "status.fact.inferenceDegraded": "التحليل متراجع",
@@ -1026,7 +994,6 @@ const ar: Record<MessageKey, string> = {
   "journeys.answer.skipped": "المكوّنات التي تجاوزتها المزرعة",
   "journeys.noActuation": "التقييم مشورة من نماذج المزرعة. لا يشغّل شيئًا، والدفتر لا يستطيع تشغيله.",
 
-  "camera.needScope.title": "اختر مزرعة وقطعة",
   "camera.file.choose": "اختر صورة",
 
 
@@ -1036,49 +1003,15 @@ const ar: Record<MessageKey, string> = {
   "simulation.disabled.title": "المحاكاة معطّلة على هذا المضيف",
   "simulation.disabled.body": "يبقى الإدخال معطّلًا حتى يُثبت فرض النطاق وعزل البيانات الاصطناعية على الخدمة. تدريب قد يتسرّب إلى السجل الحقيقي أسوأ من عدم التدريب.",
 
-  "alerts.needScope": "التنبيهات تخص قطعة أرض محددة. اختر مزرعة وقطعة من الشريط العلوي؛ الدفتر لن يفحص نطاقًا مفتوحًا.",
-  "alerts.sync": "افحص سجلات المزرعة",
-  "alerts.sync.body": "هذا يطلب من G04 إعادة قراءة ما سجّله منتجوها فعليًا لهذا النطاق. لا يمكنه إنشاء تنبيه من العدم: الإدراج يتبع سجلًا لدى المنتج أو لا يحدث.",
-  "alerts.delivery.disabled": "لا تُسلَّم الإشعارات من هذا المضيف. التنبيه سجل دائم؛ والإشعار سيكون نيّة فقط، ولا يُرسل شيء.",
-  "alerts.delivery.unknown": "لم تذكر المزرعة ما إذا كانت الإشعارات تُسلَّم، لذا لا تدّعي هذه الصفحة أنها سُلّمت.",
-  "alerts.source.capture": "من صورة كاميرا",
-  "alerts.source.scheduler": "من مجدول المزرعة",
-  "alerts.source.other": "من خدمة في المزرعة",
-  "alerts.resolvedOn": "حُلّ",
-  "alerts.ackedOn": "أُقرّ به",
-  "alerts.empty.body": "لم يُطلق شيء في هذا النطاق. فحص سجلات المزرعة يُدرج تنبيهًا فقط إذا سجّل منتج أمرًا يحتاج انتباهًا.",
-  "alerts.resolve.needsEvidence": "الحلّ يحتاج دليل التعافي من المنتج نفسه. إلى أن يسجّله المنتج، يبقى التنبيه مفتوحًا — وهذه الصفحة تقول ذلك بدلًا من إغلاقه.",
-  "alerts.operations.title": "ما فعلته في هذه الصفحة",
-  "alerts.operations.thisSession": "هذه الجلسة",
-  "alerts.operations.body": "هذه الإدخالات أفعال جلسة المتصفح الحالية. السجل الدائم لكل إدراج وإقرار وحلّ هو سلسلة تدقيق المزرعة، لا هذه القائمة.",
-  "alerts.operation.sync": "فُحصت سجلات المزرعة: {admitted} أُدرج من {considered} صورة مفحوصة",
-  "alerts.operation.ack": "أُقرّ به: {kind}",
-  "alerts.operation.resolve": "حُلّ: {kind}",
-  "alerts.title": "التنبيهات",
-  "alerts.lede": "ما أطلقته خدمات المزرعة، وما فعلته بشأنه.",
-  "alerts.empty": "لا تنبيه في هذا النطاق.",
-  "alerts.acknowledge": "إقرار",
-  "alerts.resolve": "حلّ",
-  "alerts.resolve.hint": "الحلّ يسجّل حكمك، ولا يثبت أن السبب قد أُصلح.",
   "alerts.state.ACTIVE": "نشط",
-  "alerts.state.ACKNOWLEDGED": "مُقرّ به",
-  "alerts.state.RESOLVED": "محلول",
+  "alerts.state.ACKNOWLEDGED": "تم الاطلاع عليه",
+  "alerts.state.RESOLVED": "انتهى",
   "alerts.state.MUTED": "مكتوم",
-  "alerts.summary": "الأعداد في هذا النطاق",
-  "alerts.acked": "أقررت به",
-  "alerts.resolved": "حُلّ",
-  "alerts.conflict": "غيّر شخص آخر هذا التنبيه قبلك. أُعيد التحميل، ولم يُستبدل شيء.",
-  "alerts.actionUnavailable": "عطّل هذا المضيف إجراءات التنبيه لهذا الحساب.",
+  "alerts.conflict": "غيّر شخص آخر هذا قبلك. لم يُستبدل شيء.",
   "alerts.fact.g02_terminal_failure": "توقفت مهمة مجدولة ولم تكتمل",
   "alerts.fact.g02_outcome_uncertain": "انتهت مهمة مجدولة دون نتيجة واضحة",
-  "alerts.fact.inference_degraded": "تعذّر تحليل الصورة على هذه المضيفة",
-  "alerts.fact.other": "أبلغت خدمة عن حالة تحتاج إلى انتباه",
-  "alerts.factLabel": "ما حدث",
-  "alerts.occurrences": "ظهرت {count} مرة",
-  "alerts.firstSeen": "أول ظهور",
-  "alerts.version": "الإصدار {version}",
-  "alerts.inferenceUnavailable": "لم يصدر أي تشخيص: وقت التشغيل التحليلي غير متاح على هذه المضيفة.",
-  "alerts.evidenceMissing": "لا يمكن حلّ هذا التنبيه بعد: الخدمة التي أطلقته لم تسجّل أي تعافٍ.",
+  "alerts.fact.inference_degraded": "تعذّر فحص صورة محفوظة",
+  "alerts.fact.other": "سجّلت المزرعة أمرًا يحتاج إلى انتباه",
 
 
   "settings.title": "الإعدادات",
@@ -1233,7 +1166,7 @@ const ar: Record<MessageKey, string> = {
   "dash.alerts.open": "التنبيهات المفتوحة",
   "dash.requests.title": "طلبات التصوير",
   "dash.requests.empty": "لا طلب تصوير منتظر.",
-  "dash.camera.open": "افتح الكاميرا",
+  "dash.camera.open": "افحص ورقة",
 };
 
 export const CATALOGUES: Record<Locale, Record<MessageKey, string>> = { en, ar };

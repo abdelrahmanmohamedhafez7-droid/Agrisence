@@ -285,6 +285,11 @@ before(async () => {
           last_seen_utc: "2026-12-17T10:00:00Z"
         }],
         skipped: [{ reason: "NOT_DEGRADED" }],
+        ...(parsed.farm === "farm-tasks" ? { g02: { available: true,
+          admitted: [{ alert_id: "alr-new", state: "ACTIVE" }, { alert_id: "alr-old", state: "ACTIVE", duplicate: true, occurrences: 2 }],
+          skipped: [{ event_id: "ev-1", reason: "recovery_evidence" }, { event_id: "ev-2", reason: "FACT_STALE_REFUSED" },
+                    { event_id: "ev-3", reason: "P7_REUSE_UNAVAILABLE" }] } } : {}),
+        ...(parsed.farm === "farm-empty" ? { g02: { available: false, reason: "G02_ROOT_MISSING", admitted: [], skipped: [] } } : {}),
         note: "an admitted alert is G04's own durable row"
       });
     }
@@ -1362,6 +1367,23 @@ describe("the alert sweep (UX-CP04-C)", () => {
     assert.equal(body.admitted[0].sourceFamily, "g03.capture");
     const forwarded = calls.find((call) => call.url === "/api/v1/alerts/sync");
     assert.deepEqual(JSON.parse(forwarded.body), { farm: "farm-a", plot: "plot-1" });
+  });
+
+  it("counts the scheduler's records too, and a record that already had its alert is not new", async () => {
+    const body = await (await sync({ farm: "farm-tasks" })).json();
+    assert.equal(body.admittedCount, 2);
+    assert.equal(body.knownCount, 1);
+    assert.equal(body.skippedCount, 4);
+    // one ended problem, one too old to raise now, and two that could not be used
+    assert.equal(body.oldCount, 1);
+    assert.equal(body.unreadCount, 2);
+  });
+
+  it("says that a check was incomplete when the scheduler's records could not be opened", async () => {
+    const body = await (await sync({ farm: "farm-empty" })).json();
+    assert.equal(body.admittedCount, 0);
+    assert.equal(body.unreadCount, 2);
+    assert.ok(!JSON.stringify(body).includes("G02_ROOT_MISSING"), "the farm's own reason stays on the farm's side");
   });
 
   it("refuses a wildcard or absent scope before the farm is asked", async () => {

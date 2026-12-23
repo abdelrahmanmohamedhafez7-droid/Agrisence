@@ -664,3 +664,28 @@ button.welcome-aside { align-self: flex-start; color: var(--accent-strong); }
   .leaf-acts .btn { flex: 1 1 auto; }
   .leaf-notes { grid-column: 1; }
 }
+
+/* ---------------------------------------------------------------- alerts */
+.alert-counts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-3); margin: 0; }
+.alert-counts > div { display: flex; flex-direction: column; gap: var(--space-1); padding: var(--space-4); border-radius: var(--radius-lg); background: var(--bg-elevated); border: 1px solid var(--border); }
+.alert-counts > div[data-any="true"][data-state="ACTIVE"] { background: var(--danger-soft); border-color: transparent; }
+.alert-counts > div[data-any="true"][data-state="ACKNOWLEDGED"] { background: var(--warn-soft); border-color: transparent; }
+.alert-counts dt { font-weight: 600; }
+.alert-counts dd { margin: 0; display: flex; flex-direction: column; font-size: var(--text-sm); }
+.alert-counts strong { font-size: var(--text-2xl); line-height: 1.2; font-variant-numeric: tabular-nums; }
+.alert-list { display: flex; flex-direction: column; gap: var(--space-4); margin: 0; padding: 0; list-style: none; }
+.alert { --mark: var(--border-strong); display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-5); border-radius: var(--radius-lg); background: var(--bg-elevated); border: 1px solid var(--border); animation: rise var(--dur-base) var(--ease); }
+.alert p { margin: 0; max-inline-size: 68ch; }
+.alert-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-2) var(--space-4); }
+.alert-head h3 { font-size: var(--text-lg); margin: 0; }
+.alert .track { max-inline-size: 38rem; inline-size: 100%; }
+.alert .track small { font-weight: 400; color: var(--text-muted); font-size: var(--text-xs); }
+.alert .leaf-acts:empty, .alert-said:empty { display: none; }
+.alert-said { font-weight: 600; color: var(--ok); }
+.alert-said--care { color: var(--warn); }
+.track li[data-state="wait"] .track-dot { border-style: dashed; border-color: var(--accent); }
+@media (max-width: 600px) {
+  .alert { padding: var(--space-4); }
+  .alert-counts { gap: var(--space-2); }
+  .alert-counts > div { padding: var(--space-3); }
+}

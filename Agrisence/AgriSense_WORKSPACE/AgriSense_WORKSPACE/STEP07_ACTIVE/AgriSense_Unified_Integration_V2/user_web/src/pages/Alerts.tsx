@@ -1,232 +1,221 @@
-import { useCallback, useEffect, useState } from "react";
+/**
+ * Alerts: problems the farm has recorded for one place.
+ *
+ *  - An alert is the farm's own record. This page can ask the farm to read its records again, say
+ *    that somebody has seen an alert, and ask the farm to close one. It can add none itself.
+ *  - Having seen an alert does not end the problem. The farm closes one only on its own record that
+ *    the problem ended, so a refusal to close is an answer and not a fault.
+ *  - A record, a planned message and a delivered message are three things. Nothing here says that
+ *    anybody was told.
+ */
+import { useEffect, useRef, useState } from "react";
 import { api } from "../api/client";
 import type { Failure } from "../api/client";
-import type { AlertView } from "../api/contract";
+import type { AccountView, AlertSummaryView, AlertView, FarmRecordView } from "../api/contract";
+import { navigate } from "../app/router";
+import { Button, Card, FailurePanel, Icons, PageHead, Pill, StatePanel } from "../components/ui";
+import type { PillTone } from "../components/ui";
+import { alertFactKey, alertStateKey } from "../i18n/catalogue";
+import type { MessageKey } from "../i18n/catalogue";
 import { useI18n } from "../i18n/I18nProvider";
 import { statusLabel } from "../i18n/status";
-import { alertFactKey, alertStateKey } from "../i18n/catalogue";
+import { useReads } from "../state/live";
+import { mayDo } from "../state/places";
 import { useSession } from "../state/Session";
-import { Button, Card, FailurePanel, PageHead, Pill, StatePanel } from "../components/ui";
+import { ChoosePlace } from "./Overview";
 
-const TONE: Record<string, "ok" | "warn" | "danger" | "info" | "muted"> = {
-  ACTIVE: "danger", ACKNOWLEDGED: "warn", RESOLVED: "ok", MUTED: "muted"
-};
+const TONE: Record<string, PillTone> = { ACTIVE: "danger", ACKNOWLEDGED: "warn", RESOLVED: "ok" };
+const SEVERITY: Record<string, PillTone> = { S1: "danger", S2: "warn", INFO: "info" };
+const RANK: Record<string, number> = { S1: 0, S2: 1, INFO: 2 };
+const STATES = ["ACTIVE", "ACKNOWLEDGED", "RESOLVED"] as const;
+const PHOTO = new Set(["capture_failed", "upload_failed", "inference_degraded"]);
+const HINTED = new Set(["tank_low", "no_flow", "reading_invalid", "reading_stale", "device_offline", "window_unknown", "capture_failed",
+  "upload_failed", "inference_degraded", "g02_terminal_failure", "g02_blocked_dependency", "g02_outcome_uncertain"]);
+/** The farm looked for its own record that the problem ended, and has none it can use. */
+const NOT_OVER = /^(NO_RECOVERY_EVENT|RECOVERY_|RESOLUTION_EVIDENCE_REQUIRED|EVIDENCE_NOT_DURABLE)/;
 
-const SEVERITY_TONE: Record<string, "danger" | "warn" | "info" | "muted"> = {
-  S1: "danger", S2: "danger", S3: "warn", S4: "info"
-};
-
-/** The producer family, in the interface's words — never the raw `g03.capture` string. */
-function sourceKey(sourceFamily: string | null): "alerts.source.capture"
-  | "alerts.source.scheduler" | "alerts.source.other" {
-  if (sourceFamily === "g03.capture") return "alerts.source.capture";
-  if (sourceFamily === "g02.ventilation" || sourceFamily === "g02.irrigation"
-      || sourceFamily === "g02.scheduler") return "alerts.source.scheduler";
-  return "alerts.source.other";
+/** What an act that did not succeed means for the person who asked. */
+function why(failure: Failure): MessageKey {
+  const code = "code" in failure ? failure.code ?? "" : "";
+  if (NOT_OVER.test(code)) return "alerts.said.notOver";
+  if (failure.state === "conflict") return "alerts.said.changed";
+  if (failure.state === "denied" || failure.state === "unauthenticated") return "alerts.said.denied";
+  if (failure.state === "invalid" || failure.state === "notFound") return "alerts.said.refused";
+  return "alerts.said.lost";
 }
 
-type Operation = { atUtc: string; text: string; tone: "ok" | "warn" | "info" };
+type Reads = { farms: { farms: FarmRecordView[] }; account: AccountView; list: { alerts: AlertView[] }; summary: AlertSummaryView };
 
-/**
- * Alerts.
- *
- * An alert is G04's own durable row, admitted from a producer's own durable record. The page
- * can ask for a sweep of exactly one scope, acknowledge one alert, and ask to resolve one —
- * and resolution is only possible when the producer recorded the recovery, so a refusal here
- * is the honest answer rather than a gap to work around. A notification is an *intent*: this
- * page never says one was delivered.
- */
 export function AlertsPage() {
-  const { t, formatDateTime, formatNumber } = useI18n();
-  const { scope } = useSession();
-  const [alerts, setAlerts] = useState<AlertView[] | null>(null);
-  const [counts, setCounts] = useState<Record<string, number> | null>(null);
-  const [delivery, setDelivery] = useState<string | null>(null);
-  const [failure, setFailure] = useState<Failure | null>(null);
-  const [actionFailure, setActionFailure] = useState<Failure | null>(null);
-  const [busyId, setBusyId] = useState<string | null>(null);
-  const [syncing, setSyncing] = useState(false);
-  const [operations, setOperations] = useState<Operation[]>([]);
+  const { session, scope } = useSession();
+  if (!scope || scope.farm === "*") return <ChoosePlace farm={null} />;
+  const plot = scope.plot === "*" ? null : scope.plot;
+  const key = `${session?.actor.id}::${scope.farm}::${plot}`;
+  // Another account or place is another page: no row, act or answer carries over.
+  return <PlaceAlerts key={key} id={key} farm={scope.farm} plot={plot} />;
+}
 
-  const concrete = scope !== null && scope.farm !== "*";
+function PlaceAlerts({ id, farm, plot }: { id: string; farm: string; plot: string | null }) {
+  const { t, formatNumber, formatDateTime } = useI18n();
+  const alive = useRef(true);
+  useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
+  const place = { farm, plot };
+  const reads = useReads<Reads>(id, {
+    farms: { id: "farms", every: 300_000, within: 15_000, read: () => api.farms() },
+    account: { id: "account", every: 300_000, within: 15_000, read: () => api.account() },
+    list: { id: "list", every: 60_000, within: 15_000, read: () => api.alerts(place) },
+    summary: { id: "summary", every: 60_000, within: 15_000, read: (signal) => api.alertSummary(place, signal) }
+  });
+  const { farms, account, list, summary } = reads.slots;
+  const [busy, setBusy] = useState<string | null>(null);
+  const [said, setSaid] = useState<Record<string, { key: MessageKey; good: boolean }>>({});
+  /** What the farm answered to an act, until the list has caught up with it. */
+  const [newer, setNewer] = useState<Record<string, AlertView>>({});
+  const [looked, setLooked] = useState<{ lines: string[]; care: boolean } | null>(null);
 
-  const load = useCallback(async () => {
-    if (!scope || !concrete) return;
-    const [list, summary] = await Promise.all([api.alerts(scope), api.alertSummary(scope)]);
-    if (list.state === "ok") setAlerts(list.data.alerts); else setFailure(list);
-    if (summary.state === "ok") {
-      setCounts(summary.data.counts);
-      setDelivery(summary.data.delivery);
+  const record = farms?.data?.farms?.find((entry) => entry.farm === farm);
+  const nameOf = (code: string | null) => (code ? record?.plots?.find((entry) => entry.plot === code)?.label ?? code : t("alerts.whole"));
+  const readOnly = account?.data?.scopes ? !mayDo(account.data, "alerts:act", farm, plot) : false;
+
+  const alerts = list?.data ? list.data.alerts.map((row) => {
+    const own = newer[row.alertId];
+    return own && (own.version ?? 0) > (row.version ?? 0) ? own : row;
+  }) : null;
+  const counted = (state: string) => (alerts ?? []).filter((row) => row.state === state).length;
+  const latest = (a: AlertView, b: AlertView) => String(b.lastSeenUtc ?? b.firstSeenUtc ?? "").localeCompare(String(a.lastSeenUtc ?? a.firstSeenUtc ?? ""));
+  const open = (alerts ?? []).filter((row) => row.state !== "RESOLVED").sort((a, b) =>
+    Number(a.state === "ACKNOWLEDGED") - Number(b.state === "ACKNOWLEDGED") || (RANK[a.severity ?? ""] ?? 3) - (RANK[b.severity ?? ""] ?? 3) || latest(a, b));
+  const ended = (alerts ?? []).filter((row) => row.state === "RESOLVED").sort(latest);
+  const delivery = summary?.data?.delivery;
+
+  const look = async () => {
+    setBusy("look"); setLooked(null);
+    const result = await api.syncAlerts(place);
+    if (!alive.current) return;
+    setBusy(null);
+    if (result.state !== "ok") {
+      setLooked({ lines: [t(result.state === "denied" ? "alerts.said.denied" : "alerts.look.failed")], care: true });
+    } else {
+      const unread = result.data.unreadCount ?? 0;
+      setLooked({ care: unread > 0, lines: [
+        result.data.admittedCount ? t("alerts.found.new", { count: formatNumber(result.data.admittedCount) }) : t("alerts.found.none"),
+        ...(result.data.oldCount ? [t("alerts.found.old", { count: formatNumber(result.data.oldCount) })] : []),
+        ...(unread ? [t("alerts.found.unread", { count: formatNumber(unread) })] : [])] });
     }
-  }, [scope, concrete]);
-
-  useEffect(() => { void load(); }, [load]);
-
-  const note = useCallback((text: string, tone: Operation["tone"] = "info") => {
-    setOperations((current) => [
-      { atUtc: new Date().toISOString(), text, tone }, ...current
-    ].slice(0, 8));
-  }, []);
-
-  const sync = async () => {
-    if (!scope || !concrete) return;
-    setSyncing(true);
-    setActionFailure(null);
-    const result = await api.syncAlerts(scope);
-    setSyncing(false);
-    if (result.state !== "ok") { setActionFailure(result); return; }
-    note(t("alerts.operation.sync", {
-      admitted: formatNumber(result.data.admittedCount),
-      considered: result.data.capturesConsidered === null
-        ? t("common.unknown") : formatNumber(result.data.capturesConsidered)
-    }), result.data.admittedCount ? "warn" : "ok");
-    if (result.data.delivery) setDelivery(result.data.delivery);
-    void load();
+    reads.check();
+  };
+  const act = async (alert: AlertView, what: "ack" | "resolve") => {
+    setBusy(alert.alertId);
+    setSaid(({ [alert.alertId]: _, ...rest }) => rest);
+    // The act names the version this page saw, so it cannot overwrite somebody else's.
+    const result = await (what === "ack" ? api.acknowledge(alert.alertId, alert.version) : api.resolve(alert.alertId, alert.version));
+    if (!alive.current) return;
+    setBusy(null);
+    if (result.state === "ok" && result.data?.alertId === alert.alertId) setNewer((now) => ({ ...now, [alert.alertId]: result.data }));
+    setSaid((now) => ({ ...now, [alert.alertId]: result.state === "ok"
+      ? { key: what === "ack" ? "alerts.said.ack" : "alerts.said.resolve", good: true } : { key: why(result), good: false } }));
+    reads.check();
   };
 
-  const act = async (alert: AlertView, action: "ack" | "resolve") => {
-    setBusyId(alert.alertId);
-    setActionFailure(null);
-    // The fence is the version this page actually saw. If the farm reported none, the act
-    // names none: inventing a 0 would be a fence against a version nobody observed.
-    const result = action === "ack"
-      ? await api.acknowledge(alert.alertId, alert.version)
-      : await api.resolve(alert.alertId, alert.version);
-    setBusyId(null);
-    if (result.state === "ok") {
-      setAlerts((current) => (current ?? []).map(
-        (entry) => (entry.alertId === alert.alertId ? result.data : entry)));
-      note(t(action === "ack" ? "alerts.operation.ack" : "alerts.operation.resolve", {
-        kind: t(alertFactKey(alert.factKind))
-      }), action === "ack" ? "info" : "ok");
-      void load();
-    } else setActionFailure(result);
-  };
-
-  if (!concrete) {
+  const card = (alert: AlertView) => {
+    const kind = alert.factKind ?? "";
+    const known = STATES.find((state) => state === alert.state);
+    const reached = known ? STATES.indexOf(known) : 0;
+    const steps: [MessageKey, string | null][] = [["alerts.step.recorded", alert.firstSeenUtc], ["alerts.step.seen", alert.ackedUtc], ["alerts.step.ended", alert.resolvedUtc]];
     return (
-      <>
-        <PageHead title={t("alerts.title")} lede={t("alerts.lede")} eyebrow={t("nav.group.work")} />
-        <StatePanel kind="custom" title={t("camera.needScope.title")}
-                    body={t("alerts.needScope")} />
-      </>
+      <li key={alert.alertId} className="alert" data-state={alert.state ?? undefined} data-severity={alert.severity ?? undefined}>
+        <div className="alert-head">
+          <h3>{t(alertFactKey(alert.factKind))}</h3>
+          <span className="inline">
+            {alert.severity ? <Pill tone={SEVERITY[alert.severity] ?? "muted"}>{statusLabel(t, alert.severity)}</Pill> : null}
+            <Pill tone={TONE[alert.state ?? ""] ?? "muted"}>{t(alertStateKey(alert.state ?? ""))}</Pill>
+          </span>
+        </div>
+        <p className="small">
+          {[plot ? null : nameOf(alert.scope.plot), t("alerts.last", { when: formatDateTime(alert.lastSeenUtc ?? alert.firstSeenUtc) }),
+            alert.occurrences && alert.occurrences > 1 ? t("alerts.times", { count: formatNumber(alert.occurrences) }) : null].filter(Boolean).join(" · ")}
+        </p>
+        {HINTED.has(kind) && known !== "RESOLVED" ? <p>{t(`alerts.do.${kind}` as MessageKey)}</p> : null}
+        <ol className="track" aria-label={t("alerts.step")}>
+          {steps.map(([key, at], index) => (
+            // An alert can end without anybody having said that they saw it.
+            <li key={key} data-state={index === 0 || at ? "done" : index === reached + 1 ? "wait" : "next"}
+                aria-current={index === reached ? "step" : undefined}>
+              <span className="track-dot" aria-hidden="true">{index === 0 || at ? <Icons.check size={16} /> : null}</span>
+              {t(key)}{at ? <small>{formatDateTime(at)}</small> : null}
+            </li>
+          ))}
+        </ol>
+        {known ? <p className="small">{t(`alerts.meaning.${known}` as MessageKey)}</p> : null}
+        <div className="leaf-acts">
+          {!readOnly && known === "ACTIVE" ? (
+            <Button variant="primary" disabled={busy !== null} onClick={() => { void act(alert, "ack"); }}>
+              {t(busy === alert.alertId ? "alerts.acting" : "alerts.act.ack")}</Button>
+          ) : null}
+          {!readOnly && known === "ACKNOWLEDGED" ? (
+            <Button disabled={busy !== null} onClick={() => { void act(alert, "resolve"); }}>
+              {t(busy === alert.alertId ? "alerts.acting" : "alerts.act.resolve")}</Button>
+          ) : null}
+          {PHOTO.has(kind) && known !== "RESOLVED" ? <Button onClick={() => navigate("/camera")}>{t("alerts.do.photo")}</Button> : null}
+        </div>
+        {!readOnly && known === "ACKNOWLEDGED" && !said[alert.alertId] ? <p className="small">{t("alerts.act.resolve.hint")}</p> : null}
+        <p className={said[alert.alertId]?.good === false ? "alert-said alert-said--care" : "alert-said"} role="status">
+          {said[alert.alertId] ? t(said[alert.alertId]!.key) : ""}</p>
+      </li>
     );
-  }
+  };
 
   return (
     <>
       <PageHead title={t("alerts.title")} lede={t("alerts.lede")} eyebrow={t("nav.group.work")} />
+      <dl className="facts place-facts">
+        <div><dt>{t("control.plot")}</dt><dd>{[nameOf(plot), record?.label ?? farm].join(" · ")}</dd></div>
+      </dl>
 
-      <Card>
-        <div className="card-head">
-          <h2>{t("alerts.summary")}</h2>
-          <div className="inline">
-            <Button size="sm" disabled={syncing} data-action="sync-alerts"
-              onClick={() => { void sync(); }}>
-              {syncing ? t("common.sending") : t("alerts.sync")}
-            </Button>
-            <Button size="sm" onClick={() => { void load(); }}>{t("common.reload")}</Button>
-          </div>
-        </div>
-        <div className="grid three">
-          {["ACTIVE", "ACKNOWLEDGED", "RESOLVED", "MUTED"].map((state) => (
-            <div className="stat" key={state}>
-              <span className="stat-value">{counts ? formatNumber(counts[state] ?? 0) : "—"}</span>
-              <span className="stat-label">{t(alertStateKey(state))}</span>
+      {alerts ? (
+        <dl className="alert-counts">
+          {STATES.map((state) => (
+            <div key={state} data-state={state} data-any={counted(state) > 0}>
+              <dt>{t(alertStateKey(state))}</dt>
+              <dd><strong>{formatNumber(counted(state))}</strong><span>{t(`alerts.meaning.${state}` as MessageKey)}</span></dd>
             </div>
           ))}
-        </div>
-        <p className="row-meta">{t("alerts.sync.body")}</p>
-        <p className="row-meta">
-          {delivery === "disabled" ? t("alerts.delivery.disabled") : t("alerts.delivery.unknown")}
-        </p>
-      </Card>
-
-      {failure ? <FailurePanel failure={failure} onRetry={() => { void load(); }} scopeHint /> : null}
-      {actionFailure ? <FailurePanel failure={actionFailure} onRetry={() => { void load(); }} /> : null}
-      {actionFailure?.state === "conflict" ? (
-        <p className="row-meta">{t("alerts.resolve.needsEvidence")}</p>
+        </dl>
       ) : null}
 
-      <Card>
-        {alerts === null ? <p className="muted">{t("common.loading")}</p> : null}
-        {alerts && alerts.length === 0 ? (
-          <StatePanel kind="custom" title={t("alerts.empty")} body={t("alerts.empty.body")} />
-        ) : null}
-        {alerts && alerts.length > 0 ? (
-          <ul className="list">
-            {alerts.map((alert) => (
-              <li key={alert.alertId} className="row-item">
-                <span className="row-main">
-                  <span className="row-title">{t(alertFactKey(alert.factKind))}</span>
-                  <span className="row-meta">
-                    {t(sourceKey(alert.sourceFamily))}
-                    {` · ${t("alerts.firstSeen")} ${formatDateTime(alert.firstSeenUtc)}`}
-                    {alert.occurrences && alert.occurrences > 1
-                      ? ` · ${t("alerts.occurrences", { count: formatNumber(alert.occurrences) })}`
-                      : ""}
-                  </span>
-                  {alert.factKind === "inference_degraded" ? (
-                    <span className="row-meta">{t("alerts.inferenceUnavailable")}</span>
-                  ) : null}
-                  {alert.state === "RESOLVED" && alert.resolvedUtc ? (
-                    <span className="row-meta">
-                      {t("alerts.resolvedOn")} {formatDateTime(alert.resolvedUtc)}
-                    </span>
-                  ) : null}
-                  {alert.state === "ACKNOWLEDGED" && alert.ackedUtc ? (
-                    <span className="row-meta">
-                      {t("alerts.ackedOn")} {formatDateTime(alert.ackedUtc)}
-                    </span>
-                  ) : null}
-                </span>
-                <span className="inline">
-                  {alert.severity ? (
-                    <Pill tone={SEVERITY_TONE[alert.severity] ?? "muted"}>
-                      {statusLabel(t, alert.severity)}
-                    </Pill>
-                  ) : null}
-                  <Pill tone={TONE[alert.state ?? ""] ?? "muted"}>
-                    {t(alertStateKey(alert.state ?? ""))}
-                  </Pill>
-                  {alert.state === "ACTIVE" ? (
-                    <Button size="sm" disabled={busyId === alert.alertId}
-                            onClick={() => { void act(alert, "ack"); }}>
-                      {t("alerts.acknowledge")}
-                    </Button>
-                  ) : null}
-                  {alert.state === "ACKNOWLEDGED" ? (
-                    <Button size="sm" variant="primary" disabled={busyId === alert.alertId}
-                            onClick={() => { void act(alert, "resolve"); }}
-                            title={t("alerts.resolve.hint")}>
-                      {t("alerts.resolve")}
-                    </Button>
-                  ) : null}
-                </span>
-              </li>
-            ))}
-          </ul>
-        ) : null}
-      </Card>
+      {!list ? <StatePanel kind="loading" /> : null}
+      {list?.failure && !alerts ? <FailurePanel failure={list.failure} onRetry={reads.check} /> : null}
+      {list?.failure && alerts && list.readAt ? (
+        <p className="notice notice--warn" role="status"><Icons.info size={18} />
+          <span>{t("alerts.stale", { when: formatDateTime(new Date(list.readAt).toISOString()) })}</span></p>
+      ) : null}
+      {readOnly ? <p className="notice notice--info"><Icons.lock size={18} /><span>{t("alerts.readOnly")}</span></p> : null}
 
-      {operations.length ? (
-        <Card>
-          <div className="card-head">
-            <h2>{t("alerts.operations.title")}</h2>
+      {alerts?.length === 0 ? <StatePanel kind="custom" title={t("alerts.empty")} body={t("alerts.empty.body")} /> : null}
+      {alerts?.length ? (
+        <section className="block" aria-labelledby="alerts-open">
+          <h2 id="alerts-open">{t("alerts.open.title")}</h2>
+          {open.length ? <ul className="alert-list">{open.map(card)}</ul> : <p className="absent">{t("alerts.open.none")}</p>}
+          {ended.length ? (
+            <details className="explain"><summary>{t("alerts.ended.title", { count: formatNumber(ended.length) })}</summary>
+              <ul className="alert-list">{ended.map(card)}</ul></details>
+          ) : null}
+        </section>
+      ) : null}
+
+      {readOnly ? null : (
+        <Card className="block">
+          <Button data-action="sync-alerts" disabled={busy !== null} onClick={() => { void look(); }}>
+            {busy === "look" ? <span className="spinner" aria-hidden="true" /> : null}{t(busy === "look" ? "alerts.looking" : "alerts.look")}</Button>
+          <p className="small">{t("alerts.look.body")}</p>
+          <div role="status">
+            {looked ? <p className={`notice notice--${looked.care ? "warn" : "info"}`}><Icons.info size={18} /><span>{looked.lines.join(" ")}</span></p> : null}
           </div>
-          <ul className="list">
-            {operations.map((operation, index) => (
-              <li key={`${operation.atUtc}-${index}`} className="row-item">
-                <span className="row-main">
-                  <span className="row-title">{operation.text}</span>
-                  <span className="row-meta">{formatDateTime(operation.atUtc)}</span>
-                </span>
-                <Pill tone={operation.tone}>{t("alerts.operations.thisSession")}</Pill>
-              </li>
-            ))}
-          </ul>
-          <p className="row-meta">{t("alerts.operations.body")}</p>
         </Card>
+      )}
+      {summary ? (
+        <p className="notice notice--info"><Icons.bell size={18} /><span><strong>{t(delivery === "disabled" ? "alerts.messages.off" : "alerts.messages.unknown")}</strong>{" — "}
+          {t(delivery === "disabled" ? "alerts.messages.off.body" : "alerts.messages.unknown.body")}</span></p>
       ) : null}
     </>
   );

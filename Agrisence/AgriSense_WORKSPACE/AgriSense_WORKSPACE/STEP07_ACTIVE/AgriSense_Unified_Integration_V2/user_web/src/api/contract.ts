@@ -189,8 +189,15 @@ export type AlertSyncView = {
   contract: string | null;
   scope: { farm: string | null; plot: string | null } | null;
   capturesConsidered: number | null;
+  /** Alerts that did not exist before this check. */
   admittedCount: number;
+  /** Records that already had their alert. */
+  knownCount?: number;
   skippedCount: number;
+  /** Problems recorded too long ago for the farm to raise an alert now. */
+  oldCount?: number;
+  /** Records the farm could not use. Above zero, "nothing new" is not the whole story. */
+  unreadCount?: number;
   /** `disabled` on this host: an alert is a durable record, a notification is only an intent. */
   delivery: string | null;
   admitted: AlertView[];

@@ -24,7 +24,9 @@ const LEAF_AR: Record<string, string> = {
   healthy: "سليمة", bacterial_spot: "التبقع البكتيري", early_blight: "اللفحة المبكرة", late_blight: "اللفحة المتأخرة",
   leaf_mold: "عفن الأوراق", septoria_leaf_spot: "تبقع الأوراق السبتوري", target_spot: "التبقع الهدفي",
   spider_mites_two_spotted_spider_mite: "العنكبوت الأحمر ذو البقعتين",
-  tomato_yellow_leaf_curl_virus: "فيروس تجعد واصفرار أوراق الطماطم", tomato_mosaic_virus: "فيروس تبرقش الطماطم"
+  tomato_yellow_leaf_curl_virus: "فيروس تجعد واصفرار أوراق الطماطم", tomato_mosaic_virus: "فيروس تبرقش الطماطم",
+  anthracnose: "الأنثراكنوز", bacterial_wilt: "الذبول البكتيري", downy_mildew: "البياض الزغبي",
+  powdery_mildew: "البياض الدقيقي", gummy_stem_blight: "لفحة الساق الصمغية"
 };
 
 /** A model label such as `Tomato___Late_blight` as words. An unknown one keeps the model's words. */

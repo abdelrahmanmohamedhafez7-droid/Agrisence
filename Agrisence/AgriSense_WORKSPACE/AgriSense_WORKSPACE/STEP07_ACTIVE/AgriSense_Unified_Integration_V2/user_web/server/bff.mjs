@@ -3197,15 +3197,28 @@ export function createBff({
           return send(res, answer.status === 200 ? 503 : answer.status,
             { detail: answer.json?.detail ?? "the farm could not sweep its producer evidence" });
         }
-        const admitted = Array.isArray(answer.json.admitted) ? answer.json.admitted : [];
-        const skipped = Array.isArray(answer.json.skipped) ? answer.json.skipped : [];
+        // UX-R5: the scheduler's records are answered in their own block, and a record that was
+        // already an alert comes back marked as a duplicate. Both were counted wrongly before:
+        // the first not at all, the second as new.
+        const tasks = answer.json.g02 && typeof answer.json.g02 === "object" ? answer.json.g02 : {};
+        const list = (value) => (Array.isArray(value) ? value : []);
+        const found = [...list(answer.json.admitted), ...list(tasks.admitted)];
+        const admitted = found.filter((row) => row?.duplicate !== true);
+        const skipped = [...list(answer.json.skipped), ...list(tasks.skipped)];
         return send(res, 200, {
           contract: answer.json.contract ?? null,
           scope: answer.json.scope_filter ?? { farm, plot: plot || null },
           capturesConsidered: typeof answer.json.captures_considered === "number"
             ? answer.json.captures_considered : null,
           admittedCount: admitted.length,
+          knownCount: found.length - admitted.length,
           skippedCount: skipped.length,
+          // The farm raises no alert for a problem it recorded too long ago. That is not "none".
+          oldCount: skipped.filter((row) => row?.reason === "FACT_STALE_REFUSED").length,
+          // A record of an ended problem was read and is not an alert. Every other skip is a
+          // record the farm could not use, so the check was not complete.
+          unreadCount: skipped.filter((row) => !["recovery_evidence", "FACT_STALE_REFUSED"].includes(row?.reason)).length
+            + (tasks.available === false ? 1 : 0),
           // The sweep's own statement about delivery: an admitted alert is a durable row, a
           // notification is an intent, and nothing is sent from here.
           delivery: answer.json.delivery ?? null,

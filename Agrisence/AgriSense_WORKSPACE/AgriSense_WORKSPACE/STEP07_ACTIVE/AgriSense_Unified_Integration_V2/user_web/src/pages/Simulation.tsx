@@ -25,6 +25,7 @@ import { api } from "../api/client";
 import type { Failure } from "../api/client";
 import { mayDo } from "../state/places";
 import type { AccountView, AlertView, FarmRecordView, ObservationHistoryView } from "../api/contract";
+import { alertFactKey } from "../i18n/catalogue";
 import { useI18n } from "../i18n/I18nProvider";
 import { useSession } from "../state/Session";
 import { statusLabel } from "../i18n/status";
@@ -755,7 +756,7 @@ export function SimulationPage() {
             <tbody>
               {alerts.map((alert) => (
                 <tr key={alert.alertId}>
-                  <td>{statusLabel(t, alert.factKind)}</td>
+                  <td>{t(alertFactKey(alert.factKind))}</td>
                   <td>{statusLabel(t, alert.severity)}</td>
                   <td>{statusLabel(t, alert.state)}</td>
                   <td>{alert.firstSeenUtc ? formatDateTime(alert.firstSeenUtc) : "—"}</td>
