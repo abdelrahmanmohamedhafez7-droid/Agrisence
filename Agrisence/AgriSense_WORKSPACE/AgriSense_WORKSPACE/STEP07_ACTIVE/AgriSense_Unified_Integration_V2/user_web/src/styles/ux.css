@@ -490,7 +490,7 @@ h1, h2, h3, h4 { font-weight: 600; text-wrap: balance; }
   .sample-scene { display: contents; }
   .sample-stage { grid-row: 1; border-radius: 22px; }
   .sample-scene figcaption { justify-content: start; margin: 0; }
-  .sample-scene .scene { block-size: clamp(130px, 18vh, 320px); }
+  .sample-scene .scene { block-size: clamp(112px, 14vh, 320px); }
   .sample-form { gap: var(--space-3); }
   .sample h1 { font-size: 1.5rem; }
   .sample .types button { min-block-size: 62px; }
@@ -559,7 +559,7 @@ button.welcome-aside { align-self: flex-start; color: var(--accent-strong); }
 .team-add { grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); align-items: start; }
 .team-add h3, .team-add > .btn, .team-add > .panel { grid-column: 1 / -1; }
 .simbar { flex-wrap: wrap; row-gap: 0; }
-.simbar .link { min-block-size: 32px; }
+.simbar .link { min-block-size: 44px; margin-block: -10px; }
 .scene-tools ~ .scene-note { inset-block-end: calc(var(--space-3) + 44px); text-align: end; }
 @media (max-width: 700px) { .scene-tools ~ .scene-note { display: none; } }
 :root[dir="rtl"] .with-toggle .input[dir="auto"] { padding-inline: 3.25rem; }

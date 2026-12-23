@@ -93,7 +93,13 @@ export function SoilSample({ examples, setExamples, current, setCurrent, ready, 
   const check = useCallback(async () => {
     const result = await readBench();
     if (!alive.current) return;
-    if (result.state !== "ok") { setRecord(null); setEnd({ kind: "unknown", failure: result }); return; }
+    if (result.state !== "ok") {
+      setRecord(null);
+      // An ended session says nothing about a watering, unless one was already on this page.
+      setEnd((now) => (now === null && result.state === "unauthenticated" ? null : { kind: "unknown", failure: result }));
+      if (result.state === "unauthenticated") setFailure(result);
+      return;
+    }
     setRecord(result.data);
     const last = result.data.last;
     setEnd((now) => last && isOpen(last) ? { kind: "open", operation: last, failure: null }
@@ -160,7 +166,7 @@ export function SoilSample({ examples, setExamples, current, setCurrent, ready, 
   const other: ExampleId = current === "dry" ? "moist" : "dry";
   const advice = example.advice;
   // The practice-only limits are said once, under the comparison.
-  const may = advice?.view.rule4.decision === "irrigate_recommended" && cycle === null && !open && end?.kind !== "unknown";
+  const may = advice?.view.rule4.decision === "irrigate_recommended" && record !== null && cycle === null && !open && end?.kind !== "unknown";
   const reasons = advice?.view.rule4.reasons.filter((reason) => !reason.startsWith("Software-only simulation")) ?? [];
 
   return (

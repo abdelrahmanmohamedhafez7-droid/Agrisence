@@ -74,7 +74,6 @@ export function SettingsPage() {
         <Card>
           <div className="card-head">
             <h2>{t("settings.account")}</h2>
-            {session?.actor.role ? <Pill tone="info">{t(teamRoleKey(session.actor.role))}</Pill> : null}
           </div>
           <ul className="list">
             <li className="row-item">
@@ -134,7 +133,9 @@ function TeamCard() {
   const [refused, setRefused] = useState<Failure | null>(null);
   const [created, setCreated] = useState<string | null>(null);
   const working = scope && scope.farm !== "*" && !isPractice(scope.farm) ? scope.farm : "";
-  const farm = chosen || working;
+  // One farm needs no choosing.
+  const real = farms.filter((entry) => !isPractice(entry.farm));
+  const farm = chosen || working || (real.length === 1 ? real[0]!.farm : "");
   const reads = useRef(0);
 
   useEffect(() => {
@@ -156,7 +157,6 @@ function TeamCard() {
   useEffect(() => { void load(); }, [load]);
   useEffect(() => { setPart(""); setCreated(null); setRefused(null); setErrors({}); }, [farm]);
 
-  const real = farms.filter((entry) => !isPractice(entry.farm));
   const record = farms.find((entry) => entry.farm === farm);
   const plots = record?.plots ?? [];
   const nameOf = (plot: string | null) => (plot ? plots.find((entry) => entry.plot === plot)?.label ?? plot : t("team.wholeFarm"));
@@ -208,7 +208,7 @@ function TeamCard() {
           ))}
         </ul>
       ) : null}
-      {failure?.state === "denied" ? <p className="notice notice--warn" role="status">{t("team.denied")}</p>
+      {failure?.state === "denied" ? <p className="card-sub" role="status">{t("team.denied")}</p>
         : failure ? <FailurePanel failure={failure} onRetry={() => { void load(); }} /> : null}
       {created ? (
         <div className="notice notice--info" role="status">

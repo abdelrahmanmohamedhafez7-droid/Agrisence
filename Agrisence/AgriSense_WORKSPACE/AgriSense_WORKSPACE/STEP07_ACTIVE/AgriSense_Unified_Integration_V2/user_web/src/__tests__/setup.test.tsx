@@ -4,6 +4,7 @@ import { PreferencesProvider } from "../state/Preferences";
 import { I18nProvider } from "../i18n/I18nProvider";
 import { SessionProvider, useSession } from "../state/Session";
 import { SetupPage } from "../pages/Setup";
+import { SimulationPage } from "../pages/Simulation";
 import { PracticeReturn, ScopeSelector } from "../components/Shell";
 import { SETUP_KEY } from "../state/setupDraft";
 
@@ -226,5 +227,20 @@ describe("setting up the first farm", () => {
     expect(window.sessionStorage.getItem(SETUP_KEY)).toContain("House");
     fireEvent.click(screen.getByRole("button", { name: "out" }));
     await waitFor(() => expect(window.sessionStorage.getItem(SETUP_KEY)).toBeNull());
+  });
+});
+
+describe("practice for an account that may not set it up", () => {
+  afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
+  it.each([[true, 0], [false, 1]])("global owner %s: the refusal is said before any click", async (owner, barred) => {
+    window.localStorage.clear();
+    world = { farms: [farm("palm-farm", "Palm Farm", [plot("p1", "One")])], global: owner, role: owner ? "OWNER" : "VIEWER", permissions: owner ? ALL : ["farms:read"],
+              memberships: [{ farm: owner ? "*" : "palm-farm", plot: null, role: owner ? "OWNER" : "VIEWER" }], team: [], sessions: [], loseReply: false, conflict: false, writes: [] };
+    serve();
+    render(<PreferencesProvider><I18nProvider><SessionProvider><SimulationPage /></SessionProvider></I18nProvider></PreferencesProvider>);
+    await waitFor(() => expect(document.querySelectorAll(".setup")).toHaveLength(1));
+    await waitFor(() => expect(document.querySelectorAll(".setup[data-barred]")).toHaveLength(barred));
+    expect(document.querySelectorAll(".setup button")).toHaveLength(barred ? 0 : 1);
+    expect(world.writes).toEqual([]);
   });
 });

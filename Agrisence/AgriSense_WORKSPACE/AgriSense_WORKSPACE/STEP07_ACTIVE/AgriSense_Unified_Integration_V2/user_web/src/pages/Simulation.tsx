@@ -23,7 +23,8 @@ import { PracticeReturn } from "../components/Shell";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api } from "../api/client";
 import type { Failure } from "../api/client";
-import type { AlertView, FarmRecordView, ObservationHistoryView } from "../api/contract";
+import { mayDo } from "../state/places";
+import type { AccountView, AlertView, FarmRecordView, ObservationHistoryView } from "../api/contract";
 import { useI18n } from "../i18n/I18nProvider";
 import { useSession } from "../state/Session";
 import { statusLabel } from "../i18n/status";
@@ -104,6 +105,12 @@ export function SimulationPage() {
   /** False when the farm could not be read: then the page asks to try again, not to set up. */
   const [readable, setReadable] = useState(true);
   const [setupAgain, setSetupAgain] = useState(false);
+  const [account, setAccount] = useState<AccountView | null>(null);
+  useEffect(() => {
+    let gone = false;
+    void api.account().then((result) => { if (!gone && result.state === "ok" && Array.isArray(result.data.scopes)) setAccount(result.data); });
+    return () => { gone = true; };
+  }, []);
   const [vents, setVents] = useState<{ a: VentPicture; b: VentPicture }>({ a: NO_VENT, b: NO_VENT });
   /** The farm's own sentence in the reader's language when the notebook knows it. */
   const say = useCallback((text: string | null | undefined) =>
@@ -594,7 +601,14 @@ export function SimulationPage() {
     ["lab.check.isolation", check.operationalUntouched]
   ] as const;
   const running = busy && steps.length > 0;
-  const setup = (
+  // Said before the click, from the farm's own list of what this account may do.
+  const barred = account !== null && !mayDo(account, "membership:manage", check.farmPresent ? BENCH_FARM : "*");
+  const setup = barred ? (
+    <div className="setup" data-barred="true" ref={setupRef} tabIndex={-1}>
+      <h2>{t("sim.setup.barred")}</h2>
+      <p>{t("sim.setup.barred.body")}</p>
+    </div>
+  ) : (
     <div className="setup" ref={setupRef} tabIndex={-1}>
       <h2>{t("sim.setup.title")}</h2>
       <p>{t(check.farmPresent ? "sim.setup.again" : "sim.setup.body")}</p>
