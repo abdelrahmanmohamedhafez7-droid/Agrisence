@@ -1,0 +1,361 @@
+{
+ "code_before_fix": {
+  "product_files_from": "02bd338eab7e0dcc4c5d4de8ace26f83d14e7be3",
+  "cases": {
+   "stop-unread": {
+    "passed": 9,
+    "total": 10,
+    "checks": [
+     {
+      "name": "the farm accepted the stop, and the browser threw its reply away",
+      "pass": true
+     },
+     {
+      "name": "while the read-back is on its way the pump is unknown, no water is drawn, and no step is offered",
+      "pass": true
+     },
+     {
+      "name": "the other checks of the practice still ran to the end",
+      "pass": true
+     },
+     {
+      "name": "the checks after the watering have their own answers",
+      "pass": true
+     },
+     {
+      "name": "picture, spoken label and words agree in every change of the page",
+      "pass": true
+     },
+     {
+      "name": "the stop was sent once, and one watering was opened",
+      "pass": true
+     },
+     {
+      "name": "the farm holds a stopped watering that waits for its result, and the page was not able to know",
+      "pass": true
+     },
+     {
+      "name": "the page says unknown from the loss to the end, and never on or off",
+      "pass": false,
+      "detail": {
+       "pumps": [
+        "Practice pump: not known right now.",
+        "Practice pump is off."
+       ],
+       "end": {
+        "pump": "Practice pump: not known right now.",
+        "water": null,
+        "spoken": "Illustration of a practice greenhouse bed. The soil colour follows the number you chose, 22%. Practice pump: not known right now. Window A: closed. Window B: closed.",
+        "card": "The farm did not answer, so this watering's state is not known",
+        "stop": false,
+        "confirm": false,
+        "steps": {
+         "soil": "ok",
+         "climate": "ok",
+         "rule3": "ok",
+         "water": "unknown",
+         "window-a": "ok",
+         "window-b": "ok",
+         "camera": "ok",
+         "alerts": "ok"
+        },
+        "done": true
+       }
+      }
+     },
+     {
+      "name": "when the farm can be read again its record is taken, with the step it allows",
+      "pass": true
+     },
+     {
+      "name": "no page error",
+      "pass": true
+     }
+    ],
+    "pump_words_after_the_loss": [
+     "Practice pump: not known right now.",
+     "Practice pump is off.",
+     "Practice pump: not known right now."
+    ]
+   },
+   "start-read": {
+    "passed": 8,
+    "total": 10,
+    "checks": [
+     {
+      "name": "the farm accepted the start, and the browser threw its reply away",
+      "pass": true
+     },
+     {
+      "name": "the other checks of the practice still ran to the end",
+      "pass": true
+     },
+     {
+      "name": "the checks after the watering have their own answers",
+      "pass": true
+     },
+     {
+      "name": "picture, spoken label and words agree in every change of the page",
+      "pass": true
+     },
+     {
+      "name": "the start was sent once, and one watering was opened",
+      "pass": true
+     },
+     {
+      "name": "the farm's running watering is shown as running, with Stop, and never as off",
+      "pass": false,
+      "detail": {
+       "held": "simulated_running",
+       "allowed": 85700,
+       "pumps": [
+        "Practice pump: not known right now.",
+        "Practice pump is off.",
+        "Practice pump is running."
+       ],
+       "end": {
+        "pump": "Practice pump is running.",
+        "water": "true",
+        "spoken": "Illustration of a practice greenhouse bed. The soil colour follows the number you chose, 22%. Practice pump is running. Window A: closed. Window B: closed.",
+        "card": "A practice watering is still open",
+        "stop": true,
+        "confirm": false,
+        "steps": {
+         "soil": "ok",
+         "climate": "ok",
+         "rule3": "ok",
+         "water": "refused",
+         "window-a": "ok",
+         "window-b": "ok",
+         "camera": "ok",
+         "alerts": "ok"
+        },
+        "done": true
+       }
+      }
+     },
+     {
+      "name": "past the farm's allowed time the page stops saying that it runs",
+      "pass": false,
+      "detail": {
+       "pump": "Practice pump is running.",
+       "water": "true",
+       "spoken": "Illustration of a practice greenhouse bed. The soil colour follows the number you chose, 22%. Practice pump is running. Window A: closed. Window B: closed.",
+       "card": "A practice watering is still open",
+       "stop": true,
+       "confirm": false,
+       "steps": {
+        "soil": "ok",
+        "climate": "ok",
+        "rule3": "ok",
+        "water": "refused",
+        "window-a": "ok",
+        "window-b": "ok",
+        "camera": "ok",
+        "alerts": "ok"
+       },
+       "done": true
+      }
+     },
+     {
+      "name": "nothing was sent by waiting",
+      "pass": true
+     },
+     {
+      "name": "after a new reading the page follows the farm's record and still does not say on without grounds",
+      "pass": true
+     },
+     {
+      "name": "no page error",
+      "pass": true
+     }
+    ],
+    "pump_words_after_the_loss": [
+     "Practice pump: not known right now.",
+     "Practice pump is off.",
+     "Practice pump is running."
+    ]
+   }
+  }
+ },
+ "code_after_fix": {
+  "commit": "ffcbaa0af7f8582d49f66fd6bfd195d00d98c344",
+  "cases": {
+   "stop-unread": {
+    "passed": 10,
+    "total": 10,
+    "checks": [
+     {
+      "name": "the farm accepted the stop, and the browser threw its reply away",
+      "pass": true
+     },
+     {
+      "name": "while the read-back is on its way the pump is unknown, no water is drawn, and no step is offered",
+      "pass": true
+     },
+     {
+      "name": "the other checks of the practice still ran to the end",
+      "pass": true
+     },
+     {
+      "name": "the checks after the watering have their own answers",
+      "pass": true
+     },
+     {
+      "name": "picture, spoken label and words agree in every change of the page",
+      "pass": true
+     },
+     {
+      "name": "the stop was sent once, and one watering was opened",
+      "pass": true
+     },
+     {
+      "name": "the farm holds a stopped watering that waits for its result, and the page was not able to know",
+      "pass": true
+     },
+     {
+      "name": "the page says unknown from the loss to the end, and never on or off",
+      "pass": true
+     },
+     {
+      "name": "when the farm can be read again its record is taken, with the step it allows",
+      "pass": true
+     },
+     {
+      "name": "no page error",
+      "pass": true
+     }
+    ],
+    "pump_words_after_the_loss": [
+     "Practice pump: not known right now."
+    ]
+   },
+   "stop-read": {
+    "passed": 7,
+    "total": 7,
+    "checks": [
+     {
+      "name": "the farm accepted the stop, and the browser threw its reply away",
+      "pass": true
+     },
+     {
+      "name": "the other checks of the practice still ran to the end",
+      "pass": true
+     },
+     {
+      "name": "the checks after the watering have their own answers",
+      "pass": true
+     },
+     {
+      "name": "picture, spoken label and words agree in every change of the page",
+      "pass": true
+     },
+     {
+      "name": "the stop was sent once, and one watering was opened",
+      "pass": true
+     },
+     {
+      "name": "the farm's record is taken at once: stopped, still open, with the step to record the result",
+      "pass": true
+     },
+     {
+      "name": "no page error",
+      "pass": true
+     }
+    ],
+    "pump_words_after_the_loss": [
+     "Practice pump: not known right now.",
+     "Practice pump is off."
+    ]
+   },
+   "confirm-read": {
+    "passed": 7,
+    "total": 7,
+    "checks": [
+     {
+      "name": "the farm accepted the confirm, and the browser threw its reply away",
+      "pass": true
+     },
+     {
+      "name": "the other checks of the practice still ran to the end",
+      "pass": true
+     },
+     {
+      "name": "the checks after the watering have their own answers",
+      "pass": true
+     },
+     {
+      "name": "picture, spoken label and words agree in every change of the page",
+      "pass": true
+     },
+     {
+      "name": "the confirm was sent once, and one watering was opened",
+      "pass": true
+     },
+     {
+      "name": "the farm's confirmed result is taken: off, finished, and no step is left",
+      "pass": true
+     },
+     {
+      "name": "no page error",
+      "pass": true
+     }
+    ],
+    "pump_words_after_the_loss": [
+     "Practice pump: not known right now.",
+     "Practice pump is off."
+    ]
+   },
+   "start-read": {
+    "passed": 10,
+    "total": 10,
+    "checks": [
+     {
+      "name": "the farm accepted the start, and the browser threw its reply away",
+      "pass": true
+     },
+     {
+      "name": "the other checks of the practice still ran to the end",
+      "pass": true
+     },
+     {
+      "name": "the checks after the watering have their own answers",
+      "pass": true
+     },
+     {
+      "name": "picture, spoken label and words agree in every change of the page",
+      "pass": true
+     },
+     {
+      "name": "the start was sent once, and one watering was opened",
+      "pass": true
+     },
+     {
+      "name": "the farm's running watering is shown as running, with Stop, and never as off",
+      "pass": true
+     },
+     {
+      "name": "past the farm's allowed time the page stops saying that it runs",
+      "pass": true
+     },
+     {
+      "name": "nothing was sent by waiting",
+      "pass": true
+     },
+     {
+      "name": "after a new reading the page follows the farm's record and still does not say on without grounds",
+      "pass": true
+     },
+     {
+      "name": "no page error",
+      "pass": true
+     }
+    ],
+    "pump_words_after_the_loss": [
+     "Practice pump: not known right now.",
+     "Practice pump is running."
+    ]
+   }
+  }
+ }
+}

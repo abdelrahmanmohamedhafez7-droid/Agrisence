@@ -87,6 +87,10 @@ Narrow follow-up. Entry `02bd338eab7e0dcc4c5d4de8ace26f83d14e7be3`, tree `1051c1
 - Test files: `src/__tests__/practice-pump.test.tsx` (new), `src/__tests__/bench-watering.test.tsx` (one wait shortened), `ux_r6/pump_reply.mjs` (new browser check).
 - Checks: `tsc -b` clean, build ok, focused vitest 110 of 110 in 7 files, browser 34 of 34 on four fresh throwaway farms.
 
+- Code commit `ffcbaa0af7f8582d49f66fd6bfd195d00d98c344`, tree `6142acb3073b097ce3cc1a5d12488d2846926c28`, read back from the remote.
+- The old product files were built once more for the browser: the fault shows there too (17 of 20 checks). The new files were then restored and checked again.
+- Evidence: `UX_R6_1_PACKET.md` and `results/pump-reply.json`. The commit that adds this line is the evidence commit.
+
 ## Next action
 
-Publish `UX_R6_1_PACKET.md` and its results, then stop. UX-R7 needs its own directive.
+None. UX-R6.1 is finished and waits for review. UX-R7 needs its own directive.
