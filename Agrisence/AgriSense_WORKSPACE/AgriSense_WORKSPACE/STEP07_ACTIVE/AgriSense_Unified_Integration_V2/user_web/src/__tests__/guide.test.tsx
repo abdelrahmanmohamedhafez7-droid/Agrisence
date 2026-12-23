@@ -35,13 +35,16 @@ const RECOMMENDED = {
 let bodies: Record<string, unknown>[] = [];
 let hold: (() => void)[] = [];
 let holding = false;
+let scoped = "plot-1";
 let refusing: string | null = null;
 function stub() {
   bodies = []; hold = []; holding = false; refusing = null;
   vi.stubGlobal("fetch", vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
     const url = String(input);
     let body: unknown = {};
-    if (url.includes("/session")) body = SESSION;
+    // UX-R4: a check of a growing crop asks about the crop the farm has in season.
+    if (url.includes("/crop-sessions")) body = { cropSessions: [{ cropSessionId: "s1", farm: "farm-a", plot: scoped, crop: "tomato", status: "ACTIVE", startedAt: 1 }] };
+    else if (url.includes("/session")) body = SESSION;
     else if (url.includes("/farms")) body = FARMS;
     else if (url.includes("/crops")) body = CROPS;
     else if (url.includes("/journeys")) {
@@ -58,6 +61,7 @@ function Move() {
   return <button type="button" onClick={() => selectScope({ farm: "farm-a", plot: "plot-1" })}>move</button>;
 }
 function open(plot: string) {
+  scoped = plot;
   window.localStorage.setItem("agrisense.notebook.scope", JSON.stringify({ farm: "farm-a", plot }));
   render(<PreferencesProvider><I18nProvider><SessionProvider><JourneysPage /><Move /></SessionProvider></I18nProvider></PreferencesProvider>);
 }
@@ -68,13 +72,18 @@ const GOALS = { recommend_crop: /Find crops for my soil/, plant_selected_crop: /
                 monitor_existing_crop: /Check a crop already growing/ } as const;
 const ASK = { recommend_crop: /^Find crops$/, plant_selected_crop: /^Check this crop$/, monitor_existing_crop: /^Check my crop$/ } as const;
 
+/** UX-R4: the readings, then the air and season, then a review. The last button is the only one that asks. */
+const next = () => fireEvent.click(screen.getByRole("button", { name: /^Continue$/ }));
+const askNow = (goal: keyof typeof ASK) => { next(); next(); fireEvent.click(screen.getByRole("button", { name: ASK[goal] })); };
+
 describe("the crop guide (UX-R1)", () => {
   for (const [plot, environment] of [["plot-2", "open_field"], ["plot-1", "greenhouse"]] as const) {
     for (const goal of Object.keys(GOALS) as (keyof typeof GOALS)[]) {
       it(`asks ${environment}:${goal} and nothing else`, async () => {
         open(plot);
         fireEvent.click(await screen.findByRole("button", { name: GOALS[goal] }));
-        if (goal !== "recommend_crop") {
+        if (goal === "monitor_existing_crop") expect(await screen.findByText(/Tomato is growing here/)).toBeTruthy();
+        if (goal === "plant_selected_crop") {
           fireEvent.change(screen.getByLabelText("Choose a crop"), { target: { value: "tomato" } });
           // A crop the farm has archived is not offered as if it could be grown.
           expect(screen.queryByRole("option", { name: /Wheat/ })).toBeNull();
@@ -82,11 +91,10 @@ describe("the crop guide (UX-R1)", () => {
         if (goal === "monitor_existing_crop") {
           fireEvent.change(screen.getByLabelText("Growth stage"), { target: { value: "fruiting" } });
           expect(screen.queryByLabelText("Soil pH")).toBeNull();
-          if (environment === "greenhouse") fireEvent.change(screen.getByLabelText("Air temperature inside"), { target: { value: "25" } });
         } else {
           fireEvent.change(screen.getByLabelText("Soil pH"), { target: { value: "٦٫٥" } });
         }
-        fireEvent.click(screen.getByRole("button", { name: ASK[goal] }));
+        askNow(goal);
         await waitFor(() => expect(bodies).toHaveLength(1));
         const body = bodies[0]!;
         expect(body).toMatchObject({ environment, scenario: goal, farm: "farm-a", plot });
@@ -105,10 +113,10 @@ describe("the crop guide (UX-R1)", () => {
   it("explains a bad number beside the field and asks the farm nothing", async () => {
     open("plot-2");
     fireEvent.click(await screen.findByRole("button", { name: GOALS.recommend_crop }));
-    fireEvent.click(screen.getByRole("button", { name: ASK.recommend_crop }));
+    next();
     expect(await screen.findByText("Enter at least one soil reading.")).toBeTruthy();
     fireEvent.change(screen.getByLabelText("Soil pH"), { target: { value: "14" } });
-    fireEvent.click(screen.getByRole("button", { name: ASK.recommend_crop }));
+    next();
     expect(await screen.findByText("Enter a number from 3 to 9.")).toBeTruthy();
     // The typed value is left as typed: nothing is clamped behind the reader's back.
     expect((screen.getByLabelText("Soil pH") as HTMLInputElement).value).toBe("14");
@@ -121,7 +129,7 @@ describe("the crop guide (UX-R1)", () => {
     fireEvent.click(await screen.findByRole("button", { name: GOALS.plant_selected_crop }));
     fireEvent.change(screen.getByLabelText("Choose a crop"), { target: { value: "tomato" } });
     fireEvent.click(screen.getByRole("button", { name: /Fill in example readings/ }));
-    fireEvent.click(screen.getByRole("button", { name: ASK.plant_selected_crop }));
+    askNow("plant_selected_crop");
     expect(await screen.findByText("The farm cannot check Tomato in a greenhouse yet. Choose another crop.")).toBeTruthy();
     expect(document.body.textContent).not.toMatch(/not enabled|declaration|'tomato'/);
     fireEvent.change(screen.getByLabelText("Choose a crop"), { target: { value: "" } });
@@ -133,7 +141,7 @@ describe("the crop guide (UX-R1)", () => {
     fireEvent.click(await screen.findByRole("button", { name: GOALS.recommend_crop }));
     fireEvent.click(screen.getByRole("button", { name: "Fill in example readings" }));
     expect(bodies).toHaveLength(0);
-    fireEvent.click(screen.getByRole("button", { name: ASK.recommend_crop }));
+    askNow("recommend_crop");
     expect(await screen.findByRole("heading", { name: "These crops suit the readings you gave" })).toBeTruthy();
     expect(screen.getByText(/started from example readings/)).toBeTruthy();
     expect(readLastJourney()?.binding).toMatchObject({ farm: "farm-a", plot: "plot-2", actorId: "usr-1", example: true });
@@ -142,7 +150,7 @@ describe("the crop guide (UX-R1)", () => {
     fireEvent.click(screen.getAllByRole("button", { name: "Check Cucumber" })[0]!);
     expect(screen.queryByText("These crops suit the readings you gave")).toBeNull();
     expect((screen.getByLabelText("Soil pH") as HTMLInputElement).value).toBe("6.5");
-    fireEvent.click(screen.getByRole("button", { name: ASK.plant_selected_crop }));
+    askNow("plant_selected_crop");
     await waitFor(() => expect(bodies).toHaveLength(2));
     expect(bodies[1]).toMatchObject({ scenario: "plant_selected_crop", crop: "cucumber",
       measurement_methods: { ph: "soil_water_1:2", ec: "saturated_paste", soil_moisture: "capacitance_calibrated", soil_temperature: "thermistor" } });
@@ -153,7 +161,7 @@ describe("the crop guide (UX-R1)", () => {
     fireEvent.click(await screen.findByRole("button", { name: GOALS.recommend_crop }));
     fireEvent.change(screen.getByLabelText("Soil pH"), { target: { value: "6.5" } });
     holding = true;
-    fireEvent.click(screen.getByRole("button", { name: ASK.recommend_crop }));
+    askNow("recommend_crop");
     await waitFor(() => expect(hold).toHaveLength(1));
     fireEvent.click(screen.getByRole("button", { name: "move" }));
     await screen.findByText(/House 1 is recorded as: Greenhouse/);

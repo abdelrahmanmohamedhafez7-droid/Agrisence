@@ -99,7 +99,8 @@ function stubBff(answer: unknown) {
   vi.stubGlobal("fetch", vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
     const url = String(input);
     let body: unknown = {};
-    if (url.includes("/api/bff/session")) body = SESSION;
+    if (url.includes("/crop-sessions")) body = { cropSessions: [{ cropSessionId: "s1", farm: "farm-a", plot: "plot-1", crop: "tomato", status: "ACTIVE", startedAt: 1 }] };
+    else if (url.includes("/api/bff/session")) body = SESSION;
     else if (url.includes("/api/bff/farms")) body = FARMS;
     else if (url.includes("/api/bff/crops")) body = CROPS;
     else if (url.includes("/api/bff/journeys")) {
@@ -130,11 +131,12 @@ function renderPage() {
 /** Choose "check a crop already growing" in the plot's own greenhouse, and fill what it asks. */
 async function declareJourney(tickClimate: boolean) {
   fireEvent.click(await screen.findByRole("button", { name: /Check a crop already growing/ }));
-  fireEvent.change(await screen.findByLabelText("Choose a crop"), { target: { value: "tomato" } });
+  // UX-R4: the crop is the one in season, and the farm predicts from its own stored readings, not typed ones.
+  await screen.findByText(/Tomato is growing here/);
   fireEvent.change(screen.getByLabelText("Growth stage"), { target: { value: "vegetative" } });
-  fireEvent.change(screen.getByLabelText(/air temperature inside/i), { target: { value: "24.5" } });
-  fireEvent.change(screen.getByLabelText(/air humidity inside/i), { target: { value: "61" } });
+  fireEvent.click(screen.getByRole("button", { name: /^Continue$/ }));
   if (tickClimate) fireEvent.click(screen.getByLabelText(/Also predict the greenhouse air/i));
+  fireEvent.click(screen.getByRole("button", { name: /^Continue$/ }));
 }
 
 beforeEach(() => { window.localStorage.clear(); });

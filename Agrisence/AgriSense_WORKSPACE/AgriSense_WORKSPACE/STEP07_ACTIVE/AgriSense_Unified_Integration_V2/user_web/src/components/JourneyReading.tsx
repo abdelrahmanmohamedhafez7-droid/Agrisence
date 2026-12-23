@@ -2,6 +2,9 @@ import type { ClimateAnswer, JourneyAnswer } from "../api/contract";
 import type { MessageKey } from "../i18n/catalogue";
 import { farmSays, fieldName } from "../i18n/farmWords";
 import { useI18n } from "../i18n/I18nProvider";
+import { statusLabel } from "../i18n/status";
+import { exactly } from "../i18n/number";
+import { exactMoisture } from "./AnswerParts";
 
 /**
  * The full working of a farm answer: the part a reader opens when they want to know how, shared
@@ -63,6 +66,7 @@ export const STATUS_LABEL: Record<string, MessageKey> = {
   awaiting_leaf_image: "journeys.status.awaitingImage",
   awaiting_7in1_soil_sensor_data: "journeys.status.awaitingSoilSensor",
   awaiting_six_cadenced_readings: "journeys.status.awaitingReadings",
+  climate_cycle_unavailable: "word.climateFailed",
   awaiting_climate_history: "journeys.status.awaitingClimateHistory",
   climate_cycle_not_requested: "journeys.status.climateNotRequested",
   not_requested: "journeys.status.notRequested",
@@ -123,6 +127,9 @@ export function JourneyReading({ answer }: { answer: JourneyAnswer }) {
   const { t, locale, formatNumber } = useI18n();
   const names = (ids: string[]) => ids.map((id) => fieldName(t, id)).join(" · ");
   const irrigation = answer.irrigation;
+  const moisture = exactMoisture(answer);
+  const positions = Object.entries(answer.ventilation?.positions ?? {}).filter(([, position]) => position);
+  const versions = [answer.versions?.workflow, answer.versions?.planting].filter((entry): entry is string => Boolean(entry));
   const ventilation = answer.ventilation;
   // Defensive only: the BFF always sends these blocks. An answer from an older bridge, or a
   // refusal answered before the journey ran, has none of them — and then the screen says
@@ -158,6 +165,9 @@ export function JourneyReading({ answer }: { answer: JourneyAnswer }) {
                       {t("journeys.rules.missing")}: {names(rule.missing)}
                     </span>
                   ) : null}
+                  {rule.invalid?.length ? (
+                    <span className="row-meta">{t("working.invalid")}: {names(rule.invalid)}</span>
+                  ) : null}
                   {rule.evaluated === false ? (
                     <span className="row-meta">{t("journeys.rules.notEvaluated")}</span>
                   ) : null}
@@ -191,10 +201,10 @@ export function JourneyReading({ answer }: { answer: JourneyAnswer }) {
                 </dd>
               </div>
             ) : null}
-            {irrigation.moisturePct !== null ? (
+            {moisture !== null ? (
               <div>
                 <dt>{t("journeys.irrigation.moisture")}</dt>
-                <dd>{formatNumber(irrigation.moisturePct, { maximumFractionDigits: 1 })} %VWC</dd>
+                <dd>{formatNumber(moisture, exactly(moisture))} %VWC</dd>
               </div>
             ) : null}
             {irrigation.thresholds ? (
@@ -202,13 +212,13 @@ export function JourneyReading({ answer }: { answer: JourneyAnswer }) {
                 <dt>{t("journeys.irrigation.thresholds")}</dt>
                 <dd>
                   {irrigation.thresholds.start === null ? "—"
-                    : formatNumber(irrigation.thresholds.start, { maximumFractionDigits: 1 })}
+                    : formatNumber(irrigation.thresholds.start, exactly(irrigation.thresholds.start))}
                   {" / "}
                   {irrigation.thresholds.target === null ? "—"
-                    : formatNumber(irrigation.thresholds.target, { maximumFractionDigits: 1 })}
+                    : formatNumber(irrigation.thresholds.target, exactly(irrigation.thresholds.target))}
                   {" / "}
                   {irrigation.thresholds.stop === null ? "—"
-                    : formatNumber(irrigation.thresholds.stop, { maximumFractionDigits: 1 })}
+                    : formatNumber(irrigation.thresholds.stop, exactly(irrigation.thresholds.stop))}
                 </dd>
               </div>
             ) : null}
@@ -264,7 +274,9 @@ export function JourneyReading({ answer }: { answer: JourneyAnswer }) {
                 <dd><StatusWord status={ventilation.advisory.state} /></dd>
               </div>
             ) : null}
-            {ventilation.windows.length ? (
+            {positions.length ? positions.map(([id, position]) => (
+              <div key={id}><dt>{t("working.window", { id: id.replace(/^.*[_-]/, "").toUpperCase() })}</dt><dd>{statusLabel(t, position)}</dd></div>
+            )) : ventilation.windows.length ? (
               <div>
                 <dt>{t("journeys.ventilation.windows")}</dt>
                 <dd>{ventilation.windows.join(" · ")}</dd>
@@ -365,6 +377,8 @@ export function JourneyReading({ answer }: { answer: JourneyAnswer }) {
         </div>
       ) : null}
 
+      {versions.length ? <p className="hint">{t("working.versions", { list: versions.join(" · ") })}</p> : null}
+
       <div>
         <p className="eyebrow">{t("journeys.safety.title")}</p>
         <p className="hint">{t("journeys.safety.none")}</p>
@@ -408,7 +422,7 @@ export function ClimateReading({ climate }: { climate: ClimateAnswer }) {
               <span className="metric-label">{t("dash.metric.air")}</span>
               <span className="metric-value">
                 {climate.indoor.airTairC === null ? "—"
-                  : formatNumber(climate.indoor.airTairC, { maximumFractionDigits: 1 })}
+                  : formatNumber(climate.indoor.airTairC, exactly(climate.indoor.airTairC))}
                 <span className="metric-unit">°C</span>
               </span>
               <span className="metric-source">{t("journeys.climate.fromBuffer")}</span>
@@ -417,7 +431,7 @@ export function ClimateReading({ climate }: { climate: ClimateAnswer }) {
               <span className="metric-label">{t("dash.metric.humidity")}</span>
               <span className="metric-value">
                 {climate.indoor.airRhairPct === null ? "—"
-                  : formatNumber(climate.indoor.airRhairPct, { maximumFractionDigits: 1 })}
+                  : formatNumber(climate.indoor.airRhairPct, exactly(climate.indoor.airRhairPct))}
                 <span className="metric-unit">%RH</span>
               </span>
               <span className="metric-source">{t("journeys.climate.fromBuffer")}</span>
@@ -447,7 +461,17 @@ export function ClimateReading({ climate }: { climate: ClimateAnswer }) {
               <dt>{t("journeys.climate.method")}</dt>
               <dd><StatusWord status={climate.prediction.method} /></dd>
             </div>
+            {climate.prediction.catboostTairC !== null && climate.prediction.catboostTairC !== undefined ? (
+              <div>
+                <dt>{t(climate.prediction.method === "persistence_fallback" ? "working.rawModel" : "working.rawModelUsed")}</dt>
+                <dd>{formatNumber(climate.prediction.catboostTairC, { maximumFractionDigits: 1 })} °C</dd>
+              </div>
+            ) : null}
           </dl>
+          {climate.prediction.method === "persistence_fallback" ? <p>{t("working.fallback")}</p> : null}
+          {climate.prediction.outOfTrainingRange?.length ? (
+            <p>{t("working.untrained", { list: climate.prediction.outOfTrainingRange.map((id) => fieldName(t, String(id))).join(" · ") })}</p>
+          ) : null}
           {climate.prediction.distributionShift ? (
             <p className="hint">{t("journeys.climate.shift")}</p>
           ) : null}

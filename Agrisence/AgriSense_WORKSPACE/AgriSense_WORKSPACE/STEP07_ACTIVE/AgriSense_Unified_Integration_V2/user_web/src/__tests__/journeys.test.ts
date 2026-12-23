@@ -30,9 +30,13 @@ describe("the journey request builder", () => {
 
   it("sends the plot's declared greenhouse capability, in its declared types", () => {
     const body = declaration("greenhouse:plant_selected_crop");
-    expect(body.greenhouse_capability).toEqual(DECLARED_GREENHOUSE);
-    // A declared zero is a declaration and travels; an undeclared field does not.
-    expect((body.greenhouse_capability as Record<string, unknown>).heat_load_kw).toBe(0);
+    expect(body.greenhouse_capability).toEqual((({ heat_load_kw: _none, ...usable }) => usable)(DECLARED_GREENHOUSE));
+    // UX-R4: the farm's contract takes a heat load above zero only, and refuses the whole question
+    // for a nought (422, seen on the real service). The page names it as left out.
+    expect(body.greenhouse_capability).not.toHaveProperty("heat_load_kw");
+    // Nought is a real roof coverage in that same contract, so that one travels.
+    expect(declaration("greenhouse:plant_selected_crop", { greenhouse: { roof_coverage_percent: 0 } }).greenhouse_capability)
+      .toEqual({ roof_coverage_percent: 0 });
     expect(body.greenhouse_capability).not.toHaveProperty("ventilation_controls_present");
   });
 
@@ -46,17 +50,17 @@ describe("the journey request builder", () => {
     });
   });
 
-  it("refuses a greenhouse journey when nothing about the structure is declared", () => {
-    expect(() => declaration("greenhouse:plant_selected_crop", { greenhouse: {} }))
-      .toThrowError("GREENHOUSE_NOT_DECLARED");
-    expect(() => declaration("greenhouse:recommend_crop", { greenhouse: null }))
-      .toThrowError("GREENHOUSE_NOT_DECLARED");
+  // UX-R4: these two were refusals of this page's own. The farm answers both questions (200, seen
+  // on the real service) and lists what it lacked, so nothing is invented and nothing is blocked.
+  it("describes no greenhouse when nothing about the structure is declared", () => {
+    for (const greenhouse of [{}, null]) {
+      expect(declaration("greenhouse:plant_selected_crop", { greenhouse })).not.toHaveProperty("greenhouse_capability");
+    }
   });
 
-  it("refuses a monitoring journey with no indoor reading", () => {
-    expect(() => declaration("greenhouse:monitor_existing_crop",
-      { observations: { air_temperature: null, air_humidity: null } }))
-      .toThrowError("OBSERVATIONS_REQUIRED");
+  it("sends no indoor reading when none was given", () => {
+    expect(declaration("greenhouse:monitor_existing_crop",
+      { observations: { air_temperature: null, air_humidity: null } })).not.toHaveProperty("greenhouse_observations");
   });
 
   it("never sends a crop with a recommendation journey", () => {
@@ -77,7 +81,8 @@ describe("the journey request builder", () => {
     // which answers `insufficient_data` with empty readings while the page shows the numbers.
     const body = declaration("open_field:plant_selected_crop");
     const soil = body.soil as { timestamp: string; measurements: Record<string, number> };
-    expect(Object.keys(soil).sort()).toEqual(["measurements", "timestamp"]);
+    expect(Object.keys(soil).sort()).toEqual(["measurements", "source", "timestamp"]);
+    expect(body.soil).toMatchObject({ source: "grower_entry" });
     expect(Number.isNaN(Date.parse(soil.timestamp))).toBe(false);
     expect(soil.measurements.ph).toBe(6.5);
     expect(soil.measurements.nitrogen).toBe(40);

@@ -208,7 +208,9 @@ export const api = {
   }) => call<import("./contract").PlotRecordView & { farm: string }>(
     `/farms/${encodeURIComponent(farm)}/plots/${encodeURIComponent(plot)}`,
     { method: "PUT", body: JSON.stringify(body) }),
-  crops: () => call<{ crops: import("./contract").CropOption[] }>("/crops"),
+  /** With a kind of place, each crop also says whether the farm can check it there. */
+  crops: (environment?: "open_field" | "greenhouse") =>
+    call<{ crops: import("./contract").CropOption[] }>(environment ? `/crops?environment=${environment}` : "/crops"),
   cropSessions: (scope?: { farm?: string; plot?: string }, signal?: AbortSignal) => {
     const params = new URLSearchParams();
     if (scope?.farm) params.set("farm", scope.farm);

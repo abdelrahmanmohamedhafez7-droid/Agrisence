@@ -21,7 +21,7 @@ const ANSWER: Record<string, { key: MessageKey; tone: "good" | "act" | "stop" }>
   limit_reached: { key: "sim.answer.hold", tone: "stop" },
   withhold: { key: "sim.answer.hold", tone: "stop" }
 };
-export const answerOf = (view: IrrigationAdviceView) => {
+export const answerOf = (view: { rule4: Pick<IrrigationAdviceView["rule4"], "decision" | "reasons"> }) => {
   const decision = view.rule4.decision ?? "";
   const newer = view.rule4.reasons.some((reason) => /must be newer than the previous/.test(reason));
   if (decision === "waiting" || newer) return { key: "sim.answer.pause" as const, tone: "act" as const };

@@ -555,7 +555,7 @@ export function OverviewPage() {
  * No concrete place yet. The farms the farm itself lists are offered; one is never guessed,
  * and the wildcard an owner holds is never presented as if it were a farm.
  */
-export function ChoosePlace({ farm }: { farm: string | null }) {
+export function ChoosePlace({ farm, onPick }: { farm: string | null; onPick?: () => void }) {
   const { t } = useI18n();
   const { memberships, selectScope, session } = useSession();
   const [farms, setFarms] = useState<Result<{ farms: FarmRecordView[] }> | null>(null);
@@ -616,7 +616,7 @@ export function ChoosePlace({ farm }: { farm: string | null }) {
               : entry.environment === "open_field" ? Icons.sprout : Icons.field;
             return (
               <li key={`${entry.farm}::${entry.plot}`}>
-                <button type="button" onClick={() => selectScope({ farm: entry.farm, plot: entry.plot })}>
+                <button type="button" onClick={() => { selectScope({ farm: entry.farm, plot: entry.plot }); onPick?.(); }}>
                   <IconComponent size={28} />
                   <span><strong>{entry.title}</strong>
                     <span>{[entry.sub, entry.environment ? t(`today.env.${entry.environment}` as const) : null]

@@ -13,13 +13,15 @@ import type { MessageKey } from "../i18n/catalogue";
 import { cropName, leafName } from "../i18n/crops";
 import { statusLabel } from "../i18n/status";
 import { useSession } from "../state/Session";
-import { readJourneyFor } from "../state/lastJourney";
-import type { AskedJourney } from "../state/lastJourney";
+import { readJourneysFor } from "../state/lastJourney";
+import type { AskedJourney, KeptJourney } from "../state/lastJourney";
 import { windowPosition } from "../state/windowPosition";
 import { usableZone } from "../components/Chart";
-import { JourneyReading, StatusWord } from "../components/JourneyReading";
+import { ClimateReading, JourneyReading, StatusWord } from "../components/JourneyReading";
 import { Button, Icons, PageHead, StatePanel } from "../components/ui";
-import { AIR, GH_FLAGS, GH_NUMBERS, MORE, OUTDOOR, SOIL } from "./Journeys";
+import { askedRows } from "../components/GuideFields";
+import { CropChecks, LeftOutCrops, SoilResults } from "../components/AnswerParts";
+import { exactly } from "../i18n/number";
 import { ChoosePlace } from "./Overview";
 
 /**
@@ -102,7 +104,7 @@ function Report({ actor, farm, plot }: { actor: string | null; farm: string; plo
     return () => { gone = true; };
   }, [farm, plot, round, refresh]);
 
-  const kept = useMemo(() => readJourneyFor({ actorId: actor, farm, plot }), [actor, farm, plot, round]);
+  const kept = useMemo(() => readJourneysFor({ actorId: actor, farm, plot }), [actor, farm, plot, round]);
 
   const head = (
     <PageHead title={t("reports.title")} lede={t("reports.lede")} actions={
@@ -257,7 +259,12 @@ function Report({ actor, farm, plot }: { actor: string | null; farm: string; plo
 
         <section className="report-section">
           <h2>{t("reports.doc.journey")}</h2>
-          {kept ? <Guide kept={kept} place={place} when={when} season={season} /> : <p>{t("reports.journey.none")}</p>}
+          {kept.length ? (
+            <>
+              {kept.length > 1 ? <p>{t("journeys.kept.many")}</p> : null}
+              {kept.map((entry) => <Guide key={`${entry.answer.environment}:${entry.binding.scenario}`} kept={entry} place={place} when={when} season={season} />)}
+            </>
+          ) : <p>{t("reports.journey.none")}</p>}
         </section>
 
         <section className="report-section">
@@ -324,7 +331,7 @@ function Unread({ failure }: { failure: Failure }) {
 
 /** The reader's last answer: the question first, then what the farm said, with its own date. */
 function Guide({ kept, place, when, season }: {
-  kept: NonNullable<ReturnType<typeof readJourneyFor>>; place: string;
+  kept: KeptJourney; place: string;
   when: (value: string | number | null | undefined, time?: boolean) => string; season: CropSessionView | null;
 }) {
   const { t, locale, formatNumber } = useI18n();
@@ -334,14 +341,14 @@ function Guide({ kept, place, when, season }: {
   const started = asInstant(season?.startedAt);
   return (
     <>
-      <p><strong>{preset ? t(preset.labelKey as MessageKey) : null}</strong></p>
-      <p>{t("reports.journey.asked", { at: when(binding.savedAt), place })}</p>
+      <h3>{preset ? t(preset.labelKey as MessageKey) : null}</h3>
+      <p>{t("reports.journey.asked", { at: when(binding.savedAt), place })} {t("journeys.kept.now")}</p>
       {binding.example ? <p><strong>{t("guide.example.answer")}</strong></p> : null}
       {asked?.crop && season?.crop && asked.crop !== season.crop ? (
         <p><strong>{t("reports.journey.notSeason", { crop: cropName(locale, asked.crop), season: cropName(locale, season.crop) })}</strong></p>
       ) : null}
       {started && Date.parse(binding.savedAt) < Date.parse(started) ? <p><strong>{t("reports.journey.before")}</strong></p> : null}
-      {asked ? <Question asked={asked} /> : <p>{t("reports.journey.noInputs")}</p>}
+      {asked ? <Question asked={asked} when={when} /> : <p>{t("reports.journey.noInputs")}</p>}
       {answer.recommendations?.length ? (
         <>
           <table className="report-table report-answer">
@@ -353,58 +360,36 @@ function Guide({ kept, place, when, season }: {
                   <td>{cropName(locale, entry.crop, entry.name)}</td>
                   <td><StatusWord status={entry.status} /></td>
                   <td>{entry.score === null ? t("answer.noScore")
-                    : t("answer.score", { score: formatNumber(entry.score, { maximumFractionDigits: 1 }) })}</td>
+                    : t("answer.score", { score: formatNumber(entry.score, exactly(entry.score)) })}</td>
                 </tr>
               ))}
             </tbody>
           </table>
           <p className="small">{t("answer.scoreNote")}</p>
+          {answer.recommendations.map((entry) => <CropChecks key={entry.crop} entry={entry} />)}
         </>
       ) : null}
+      <SoilResults answer={answer} />
+      {answer.excluded?.length ? <><h3>{t("answer.excluded")}</h3><LeftOutCrops answer={answer} /></> : null}
+      {asked?.watering && answer.irrigation ? <p>{t("answer.water.none")}</p> : null}
+      {answer.climate?.requested ? <ClimateReading climate={answer.climate} /> : null}
       <JourneyReading answer={answer} />
     </>
   );
 }
 
-function Question({ asked }: { asked: AskedJourney }) {
-  const { t, locale, formatNumber } = useI18n();
-  const rows: [string, string, string | null][] = [];
-  const add = (label: string, value: string, note: string | null = null) => rows.push([label, value, note]);
-  if (asked.crop) add(t("guide.crop"), cropName(locale, asked.crop));
-  if (asked.stage) add(t("guide.stage"), t(`journeys.stage.${asked.stage}` as MessageKey));
-  if (asked.period) add(t("guide.period"), t(asked.period === "night" ? "guide.period.night" : "guide.period.day"));
-  if (asked.month) {
-    add(t("guide.month"), new Intl.DateTimeFormat(INTL_LOCALE[locale], { month: "long", timeZone: "UTC" })
-      .format(Date.UTC(2024, asked.month - 1, 15)));
-  }
-  for (const spec of [...SOIL, ...MORE, OUTDOOR, ...AIR]) {
-    const value = asked.numbers[spec.id];
-    if (typeof value !== "number") continue;
-    const ways = "how" in spec ? (spec as (typeof SOIL)[number]).how : [];
-    const how = ways.find(([id]) => id === asked.how[spec.id]);
-    add(t(spec.label), spec.unit === "pH" ? formatNumber(value) : `\u2066${formatNumber(value)} ${spec.unit}\u2069`, how ? t(how[1]) : null);
-  }
-  for (const [key, value] of Object.entries(asked.house)) {
-    const spec = [...GH_NUMBERS, ...GH_FLAGS].find((entry) => entry.key === key);
-    if (typeof value === "boolean") { if (value && spec) add(t(spec.label), t("common.yes")); continue; }
-    if (key === "ventilation_type") add(t("journeys.gh.ventilationType"), ventilationType(t, String(value)));
-    else if (spec) add(t(spec.label), Number.isFinite(Number(value)) ? formatNumber(Number(value)) : String(value));
-  }
+function Question({ asked, when }: { asked: AskedJourney; when: (value: string) => string }) {
+  const i18n = useI18n();
   return (
     <>
-      <h3>{t("reports.journey.question")}</h3>
+      <h4>{i18n.t("reports.journey.question")}</h4>
       <dl className="report-facts">
-        {rows.map(([label, value, note]) => (
-          <div key={label}><dt>{label}</dt><dd>{value}{note ? <span className="report-note">{note}</span> : null}</dd></div>
+        {askedRows(i18n, asked, when).map((row) => (
+          <div key={row.id}><dt>{row.label}</dt><dd>{row.value}{row.notes.map((note) => <span key={note} className="report-note">{note}</span>)}</dd></div>
         ))}
       </dl>
     </>
   );
-}
-
-const VENTILATION = ["ridge", "side", "roof", "fan", "none"];
-function ventilationType(t: ReturnType<typeof useI18n>["t"], value: string): string {
-  return VENTILATION.includes(value) ? t(`setup.ventilation.${value}` as MessageKey) : value;
 }
 
 /** The day's practice water. Three separate quantities, on one scale; an absent one has no bar. */

@@ -8,6 +8,7 @@
  */
 import type { Locale, MessageKey } from "./catalogue";
 import { INTL_LOCALE } from "./catalogue";
+import { exactly } from "./number";
 
 type Translate = (key: MessageKey, vars?: Record<string, string | number>) => string;
 export type Said = { text: string; own: boolean };
@@ -19,6 +20,7 @@ const FIELDS: Record<string, MessageKey> = {
   tds: "field.tds", air_temperature: "field.air_temperature", air_humidity: "field.air_humidity",
   co2: "field.co2_ppm", co2_ppm: "field.co2_ppm", dli_mol: "field.dli_mol", light: "field.light",
   organic_matter: "field.organic_matter", weather_temperature: "field.weather",
+  Tair: "field.air_temperature", Rhair: "field.air_humidity", outdoor: "field.weather", month: "field.month",
   weather: "field.weather", weather_temperature_c: "field.weather"
 };
 
@@ -26,6 +28,19 @@ const FIELDS: Record<string, MessageKey> = {
 export function fieldName(t: Translate, id: string): string {
   const key = FIELDS[id];
   return key ? t(key) : `“${id.replace(/_/g, " ")}”`;
+}
+
+/** A value and its unit as one piece. The grower types EC in µS/cm; the farm answers in mS/cm. */
+export function withUnit(locale: Locale, field: string, value: number | [number, number], unit: string | null): string {
+  const scale = field === "ec" && unit === "mS/cm" ? 1000 : 1;
+  const say = (one: number) => {
+    const scaled = Number((one * scale).toPrecision(12));
+    return new Intl.NumberFormat(INTL_LOCALE[locale], exactly(scaled)).format(scaled);
+  };
+  const number = Array.isArray(value) ? value.map(say).join("–") : say(value);
+  const text = `${number}${field === "ph" || !unit ? "" : ` ${scale === 1000 ? "µS/cm" : unit}`}`;
+  // In an Arabic sentence a number and its unit are one left-to-right piece.
+  return locale === "ar" ? `\u2066${text}\u2069` : text;
 }
 
 /** The part of the farm behind a component id: its name, never the id. */
@@ -90,12 +105,13 @@ const STARTS: [string, MessageKey][] = [
   ["Submit six 5-minute readings through", "say.obsNotUsed"],
   ["Submit 6 valid five-minute readings using", "say.sixFirst"],
   ["Monitoring does not re-score crop suitability", "say.monitorWeather"],
-  ["No independent irrigation block was supplied", "say.noIrrigation"]
+  ["No independent irrigation block was supplied", "say.noIrrigation"],
+  ["Climate cycle did not complete", "say.climateFailed"]
 ];
 
 export function farmSays(t: Translate, locale: Locale, sentence: string): Said {
   const format = (value: number) =>
-    new Intl.NumberFormat(INTL_LOCALE[locale], { maximumFractionDigits: 2 }).format(value);
+    new Intl.NumberFormat(INTL_LOCALE[locale], exactly(value)).format(value);
   // In an Arabic sentence a number and its unit are one left-to-right piece.
   const piece = (text: string) => (locale === "ar" ? `\u2066${text}\u2069` : text);
   const known = (text: string): Said => ({ text, own: false });
@@ -106,13 +122,13 @@ export function farmSays(t: Translate, locale: Locale, sentence: string): Said {
     // The grower typed EC in µS/cm; the rule answers in mS/cm. Same number, one unit on screen.
     const scale = field === "ec" && unit === "mS/cm" ? 1000 : 1;
     const shown = field === "ph" ? "" : ` ${scale === 1000 ? "µS/cm" : unit}`;
-    const bounds = (target!.match(/-?[\d.]+/g) ?? []).map((entry) => format(Number(entry) * scale));
+    const bounds = (target!.match(/-?[\d.]+/g) ?? []).map((entry) => format(Number((Number(entry) * scale).toPrecision(12))));
     if (bounds.length) {
       const name = fieldName(t, field!);
       return known(t(bounds.length > 1 ? (direction === "below" ? "say.below" : "say.above")
         : direction === "below" ? "say.below" : "say.aboveMax", {
         field: locale === "en" ? name.charAt(0).toUpperCase() + name.slice(1) : name,
-        value: piece(`${format(Number(value) * scale)}${shown}`),
+        value: piece(`${format(Number((Number(value) * scale).toPrecision(12)))}${shown}`),
         target: piece(`${bounds.join("–")}${shown}`)
       }));
     }

@@ -73,7 +73,15 @@ export type PlotRecordView = {
   characteristics: Record<string, string | number | boolean>;
 };
 
-export type CropOption = { id: string; label: string; enabled: boolean };
+export type CropOption = {
+  id: string; label: string; enabled: boolean;
+  /** Can the farm check it in the asked kind of place? `null` when its profile was not read. */
+  supported?: boolean | null;
+  /** The growth stages the farm holds greenhouse air ranges for. */
+  stages?: string[];
+  /** Does the farm have a leaf photo check for it? `null` when that was not read. */
+  leafCheck?: boolean | null;
+};
 
 export type CropSessionView = {
   cropSessionId: string;
@@ -269,6 +277,8 @@ export type JourneyRule = {
   reasons: string[];
   reason: string | null;
   evaluated?: boolean | null;
+  /** Readings the rule was given and could not use. */
+  invalid?: string[];
 };
 
 /** One model or sensor lane the farm consulted, with its status and its own explanation. */
@@ -330,6 +340,8 @@ export type JourneyVentilationView = {
   actuationEnabled: boolean | null;
   advisory: { state: string | null; reasons: string[] } | null;
   windows: string[];
+  /** Where each window was last reported; null when the farm does not trust the report. */
+  positions?: Record<string, string | null>;
 };
 
 export type JourneySafetyView = {
@@ -339,13 +351,38 @@ export type JourneySafetyView = {
   hardwareConnected: boolean | null;
 };
 
+/** One comparison behind a crop's score, in the farm's units. */
+export type CropCheck = {
+  field: string; status: string | null; value: number | null; unit: string | null;
+  low: number | null; high: number | null; direction: string | null; critical: boolean; reason: string | null;
+};
+
+export type CropRecommendation = {
+  crop: string; name: string | null; rank: number | null; score: number | null; status: string | null; reasons: string[];
+  checks?: CropCheck[]; coverage?: { evaluated: number; applicable: number } | null; profileStatus?: string | null;
+};
+
+export type NutritionView = {
+  status: string; supplied: string[]; eligible: string[]; missing: string[];
+  ineligible: { nutrient: string; reason: string }[]; note: string | null;
+};
+export type TextureView = {
+  status: string; label: string | null; measured: string | null; applies: string | null;
+  drainage: string | null; waterRetention: string | null;
+};
+
 export type JourneyAnswer = {
   decision: string;
   scenario: string;
   environment: string;
   provenance: string | null;
-  recommendations: { crop: string; name: string | null; rank: number | null;
-    score: number | null; status: string | null; reasons: string[] }[];
+  recommendations: CropRecommendation[];
+  /** How many crops were compared; more than are listed when the list was cut. */
+  ranked?: number | null;
+  excluded?: { crop: string; name: string | null; reason: string }[];
+  nutrition?: NutritionView | null;
+  texture?: TextureView | null;
+  versions?: { workflow: string | null; planting: string | null };
   skipped: string[];
   refusals: { code: string; message: string }[];
   climate: ClimateAnswer | null;
@@ -375,8 +412,6 @@ export type JourneyPreset = {
   scenario: "recommend_crop" | "plant_selected_crop" | "monitor_existing_crop";
   requiresCrop: boolean;
   requiresSoil: boolean;
-  requiresGreenhouse: boolean;
-  requiresObservations: boolean;
   labelKey: "journeys.j1.name" | "journeys.j2.name" | "journeys.j3.name"
     | "journeys.j4.name" | "journeys.j5.name" | "journeys.j6.name";
   descKey: "journeys.j1.desc" | "journeys.j2.desc" | "journeys.j3.desc"
@@ -386,27 +421,21 @@ export type JourneyPreset = {
 export const JOURNEY_PRESETS: readonly JourneyPreset[] = [
   { id: "open_field:plant_selected_crop", environment: "open_field",
     scenario: "plant_selected_crop", requiresCrop: true, requiresSoil: true,
-    requiresGreenhouse: false, requiresObservations: false,
     labelKey: "journeys.j1.name", descKey: "journeys.j1.desc" },
   { id: "open_field:recommend_crop", environment: "open_field",
     scenario: "recommend_crop", requiresCrop: false, requiresSoil: true,
-    requiresGreenhouse: false, requiresObservations: false,
     labelKey: "journeys.j2.name", descKey: "journeys.j2.desc" },
   { id: "open_field:monitor_existing_crop", environment: "open_field",
     scenario: "monitor_existing_crop", requiresCrop: true, requiresSoil: false,
-    requiresGreenhouse: false, requiresObservations: false,
     labelKey: "journeys.j3.name", descKey: "journeys.j3.desc" },
   { id: "greenhouse:plant_selected_crop", environment: "greenhouse",
     scenario: "plant_selected_crop", requiresCrop: true, requiresSoil: true,
-    requiresGreenhouse: true, requiresObservations: false,
     labelKey: "journeys.j4.name", descKey: "journeys.j4.desc" },
   { id: "greenhouse:recommend_crop", environment: "greenhouse",
     scenario: "recommend_crop", requiresCrop: false, requiresSoil: true,
-    requiresGreenhouse: true, requiresObservations: false,
     labelKey: "journeys.j5.name", descKey: "journeys.j5.desc" },
   { id: "greenhouse:monitor_existing_crop", environment: "greenhouse",
     scenario: "monitor_existing_crop", requiresCrop: true, requiresSoil: false,
-    requiresGreenhouse: true, requiresObservations: true,
     labelKey: "journeys.j6.name", descKey: "journeys.j6.desc" },
 ] as const;
 

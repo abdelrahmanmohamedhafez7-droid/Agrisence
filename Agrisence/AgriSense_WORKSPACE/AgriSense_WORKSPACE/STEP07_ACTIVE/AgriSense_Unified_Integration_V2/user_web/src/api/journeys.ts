@@ -20,7 +20,15 @@ export function presetFor(id: JourneyId) {
   return preset;
 }
 
-/** The declared capability, in its declared types, with blanks dropped. */
+/**
+ * What the farm accepts for a number about the greenhouse: above zero, except how much of the
+ * roof is covered, which can be nothing at all. Sending any other makes it refuse the question.
+ */
+export function usableHouseNumber(key: string, value: number): boolean {
+  return key === "roof_coverage_percent" ? value >= 0 && value <= 100 : value > 0;
+}
+
+/** The declared capability, in its declared types, with blanks and unusable numbers dropped. */
 export function declaredCapability(declared: Record<string, unknown> | null | undefined):
   Record<string, string | number | boolean> {
   const capability: Record<string, string | number | boolean> = {};
@@ -29,7 +37,7 @@ export function declaredCapability(declared: Record<string, unknown> | null | un
     if (typeof raw === "boolean") { capability[key] = raw; continue; }
     if (typeof raw === "string") { capability[key] = raw; continue; }
     const parsed = numberOrNull(raw);
-    if (parsed !== null) capability[key] = parsed;
+    if (parsed !== null && usableHouseNumber(key, parsed)) capability[key] = parsed;
   }
   return capability;
 }
@@ -64,7 +72,22 @@ export type JourneyInputs = Omit<JourneyDeclaration, "greenhouse" | "observation
   runClimateCycle?: boolean;
   /** An outdoor air temperature the grower declares, in °C. Absent, never defaulted. */
   airTemperatureC?: string | number | null;
+  /** The soil or weather numbers are the guide's own example, not the grower's. */
+  example?: boolean;
+  /** What the soil feels like or a lab called it: one of the twelve texture classes. */
+  soilType?: string | null;
+  /** The instant of each inside reading that came from the farm's own sensor record. */
+  observedAt?: Record<string, string> | null;
+  /** An optional watering question, asked with a check of a growing crop. The bridge builds the rest. */
+  watering?: WateringQuestion | null;
 };
+
+export type WateringQuestion = {
+  medium: string; moistureMethod: string; moisturePct: number; tankLevelPct: number; doseMl: number;
+  maxDailyMl: number; maxCycleMl: number; maxRunS: number; flowMlPerMin: number;
+};
+
+const OBSERVED_UNIT: Record<string, string> = { air_temperature: "°C", air_humidity: "%RH", co2_ppm: "ppm", dli_mol: "mol/m²/day" };
 
 export function buildJourneyRequest(declaration: JourneyInputs,
                                     scope: { farm: string; plot?: string | null }): BuiltJourney {
@@ -92,7 +115,11 @@ export function buildJourneyRequest(declaration: JourneyInputs,
       if (parsed !== null) measurements[key] = parsed;
     }
     if (Object.keys(measurements).length === 0) throw new Error("SOIL_REQUIRED");
-    body.soil = { timestamp: new Date().toISOString(), measurements };
+    // Without a source the farm records each value as read by its ZTS-3002 probe. These were typed in.
+    // (Its separate `metadata.sensor_model` keeps that default name; the bridge does not project it.)
+    body.soil = { timestamp: new Date().toISOString(), measurements,
+                  source: declaration.example ? "example_not_measured" : "grower_entry" };
+    if (declaration.soilType) body.soil_type = declaration.soilType;
 
     const methods: Record<string, string> = {};
     for (const [key, method] of Object.entries(declaration.measurementMethods ?? {})) {
@@ -111,14 +138,13 @@ export function buildJourneyRequest(declaration: JourneyInputs,
     body.weather = { air_temperature_c: airTemperature, timestamp: new Date().toISOString() };
   }
 
-  if (preset.requiresGreenhouse) {
+  if (preset.environment === "greenhouse") {
     // Only what the grower declared. This used to fall back to a hard-coded 12 000 m³/h,
     // 40 m², 90 % roof and 18 kW block — numbers nobody measured, sent as assumptions the
-    // farm would treat as the grower's own. An undeclared greenhouse is now an error that
-    // points at the plot's record instead of a plausible-looking guess.
+    // farm would treat as the grower's own. An undeclared greenhouse is simply not described:
+    // the farm answers without it and lists it as extra advice it did not have.
     const capability = declaredCapability(declaration.greenhouse);
-    if (Object.keys(capability).length === 0) throw new Error("GREENHOUSE_NOT_DECLARED");
-    body.greenhouse_capability = capability;
+    if (Object.keys(capability).length) body.greenhouse_capability = capability;
   }
 
   // A climate cycle is a monitoring act on a greenhouse: the contract refuses it anywhere
@@ -132,12 +158,15 @@ export function buildJourneyRequest(declaration: JourneyInputs,
   }
 
   if (preset.environment === "greenhouse") {
-    // Monitoring needs one indoor reading; before planting they are optional and the farm says
-    // which checks it could not make without them.
-    const observations: Record<string, number> = {};
+    // Readings from inside are optional: the farm says which checks it could not make without
+    // them. One taken from the sensor record keeps its own time.
+    const observations: Record<string, unknown> = {};
     for (const [key, value] of Object.entries(declaration.observations ?? {})) {
       const parsed = numberOrNull(value);
-      if (parsed !== null) observations[key] = parsed;
+      const at = declaration.observedAt?.[key];
+      if (parsed !== null) {
+        observations[key] = at ? { value: parsed, unit: OBSERVED_UNIT[key], timestamp: at, source: "sensor_record" } : parsed;
+      }
     }
     if (Object.keys(observations).length) {
       body.greenhouse_observations = {
@@ -145,7 +174,12 @@ export function buildJourneyRequest(declaration: JourneyInputs,
         ...(declaration.stage ? { stage: declaration.stage } : {}),
         ...(declaration.period ? { period: declaration.period } : {})
       };
-    } else if (preset.requiresObservations) throw new Error("OBSERVATIONS_REQUIRED");
+    }
+  }
+
+  if (declaration.watering) {
+    if (preset.scenario !== "monitor_existing_crop") throw new Error("WATERING_NOT_APPLICABLE");
+    body.watering = { ...declaration.watering };
   }
 
   return body;

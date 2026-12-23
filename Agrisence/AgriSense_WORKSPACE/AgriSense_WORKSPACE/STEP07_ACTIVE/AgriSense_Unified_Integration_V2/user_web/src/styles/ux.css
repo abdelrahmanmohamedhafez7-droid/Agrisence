@@ -433,6 +433,12 @@ h1, h2, h3, h4 { font-weight: 600; text-wrap: balance; }
 .crop-why, .why { display: flex; flex-direction: column; gap: var(--space-1); }
 .why li { padding-inline-start: var(--space-5); position: relative; }
 .why li::before { content: ""; position: absolute; inset-inline-start: 4px; inset-block-start: 0.65em; inline-size: 8px; block-size: 8px; border-radius: 50%; background: var(--accent); }
+.source-note { display: block; color: var(--text-muted); font-size: var(--text-sm); border-inline-start: 3px solid var(--accent); padding-inline-start: var(--space-2); }
+.review-part { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--space-2) var(--space-3); border-block-start: 1px solid var(--border); padding-block: var(--space-4); }
+.review-part h3 { font-size: var(--text-lg); margin: 0; }
+.review-part > .report-facts, .review-part > p { grid-column: 1 / -1; margin: 0; overflow-wrap: anywhere; }
+.checks-table caption { text-align: start; font-weight: 600; padding-block-end: var(--space-2); }
+.checks-table td { font-variant-numeric: tabular-nums; }
 .next--flat { border-radius: var(--radius-lg); border: 1px solid var(--border); }
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); }
 
@@ -517,7 +523,8 @@ h1, h2, h3, h4 { font-weight: 600; text-wrap: balance; }
   .verdict .guide-head { display: block; }
   .verdict .guide-head > * + * { margin-block-start: var(--space-2); }
 }
-@media screen and (max-width: 900px) { .report-table { display: block; overflow-x: auto; } .report { overflow-wrap: anywhere; } }
+@media screen and (max-width: 600px) { .checks-table th, .checks-table td { padding: 6px 4px; overflow-wrap: anywhere; } }
+@media screen and (max-width: 900px) { .report-table:not(.checks-table) { display: block; overflow-x: auto; } .report { overflow-wrap: anywhere; } }
 .next[hidden] { display: none; }
 
 /* ------------------------------------------------ irrigation and ventilation */
