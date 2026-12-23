@@ -244,7 +244,7 @@ function climateAnswer(body) {
       usableForScoring: weather?.usable_for_scoring ?? null,
       role: text(weather?.role),
       reason: text(weather?.reason),
-      temperatureC: number(weather?.read?.temperature_c ?? weather?.read?.temperature)
+      temperatureC: number(weather?.read)
     },
     safety: monitoring?.safety ?? null,
     awaiting: awaiting
@@ -283,6 +283,13 @@ function journeyRules(body) {
         reason: text(entry.reason) ?? text(entry.note) ?? null
       });
     }
+  }
+
+  // Monitoring runs Rule 1 on its own when soil readings were given.
+  const soil = body?.soil_monitoring;
+  if (soil && typeof soil === "object" && text(soil.rule)) {
+    rules.push({ rule: soil.rule, status: text(soil.status) ?? "", missing: strings(soil.missing), reasons: [], reason: null,
+                 invalid: Object.keys(soil.invalid ?? {}).slice(0, 12) });
   }
 
   // Rule 4 travels independently of the climate model, and says so.
@@ -494,8 +501,46 @@ function journeyVentilation(body) {
       reasons: strings(advisory?.reasons)
     },
     windows: ventilation.windows && typeof ventilation.windows === "object"
-      ? Object.keys(ventilation.windows).slice(0, 4) : []
+      ? Object.keys(ventilation.windows).slice(0, 4) : [],
+    // UX-R4: where each window was last reported, only when the farm trusts that report.
+    positions: Object.fromEntries(Object.entries(ventilation.windows ?? {}).slice(0, 4).map(([id, entry]) =>
+      [id, entry?.state?.reported_quality === "ok" ? text(entry.state.reported_state) : null]))
   };
+}
+
+/*
+ * UX-R4: the checks behind one crop's score. A reading the farm could not compare keeps the farm's
+ * own reason, so the screen can say which answer is missing instead of only that one is.
+ */
+function cropChecks(entry) {
+  const text = (value) => (typeof value === "string" && value.trim() ? value : null);
+  const number = (value) => (typeof value === "number" && Number.isFinite(value) ? value : null);
+  return Object.entries(entry?.criteria ?? {}).slice(0, 16).map(([field, check]) => {
+    const range = Array.isArray(check?.target) ? check.target : [null, check?.target];
+    return { field, status: text(check?.status), value: number(check?.value), unit: text(check?.unit),
+             low: number(range[0]), high: number(range[1]), direction: text(check?.direction),
+             critical: check?.critical === true, reason: text(check?.reason) };
+  });
+}
+
+function nutritionAnswer(block) {
+  if (!block || typeof block !== "object") return null;
+  const strings = (value) => (Array.isArray(value) ? value.filter((entry) => typeof entry === "string").slice(0, 12) : []);
+  return { status: String(block.status ?? ""), supplied: strings(block.supplied), eligible: strings(block.eligible),
+           missing: strings(block.missing),
+           ineligible: (Array.isArray(block.ineligible) ? block.ineligible : []).slice(0, 12)
+             .map((entry) => ({ nutrient: String(entry?.nutrient ?? ""), reason: String(entry?.eligibility ?? "") })),
+           note: typeof block.research_gap?.reason === "string" ? block.research_gap.reason : null };
+}
+
+function textureAnswer(block) {
+  if (!block || typeof block !== "object") return null;
+  const text = (value) => (typeof value === "string" && value.trim() ? value : null);
+  // `label` is the word the grower gave; `measured` is a class worked out from sand, silt and clay.
+  return { status: String(block.status ?? ""),
+           label: text(block.declared_label?.normalized) ?? text(block.declared_label?.original),
+           measured: text(block.classification?.value), applies: text(block.separation),
+           drainage: text(block.advisory?.drainage), waterRetention: text(block.advisory?.water_retention) };
 }
 
 function journeyAnswer(body) {
@@ -520,16 +565,27 @@ function journeyAnswer(body) {
     ? body.actual_crop_recommendations
     : Array.isArray(body?.pre_planting?.results?.rule2?.ranked_crops)
       ? body.pre_planting.results.rule2.ranked_crops : [];
-  const recommendations = ranked.slice(0, 5).map((entry) => ({
+  const rule2 = body?.pre_planting?.results?.rule2;
+  const judged = Array.isArray(rule2?.ranked_crops) ? rule2.ranked_crops : [];
+  const recommendations = ranked.slice(0, 5).map((entry) => {
+    const full = judged.find((row) => row?.crop_id && row.crop_id === entry?.crop_id) ?? null;
+    return {
     crop: String(entry?.crop_id ?? entry?.crop ?? entry?.display_name ?? ""),
     name: typeof entry?.display_name === "string" ? entry.display_name : null,
     rank: typeof entry?.rank === "number" ? entry.rank : null,
-    score: typeof entry?.final_index === "number" ? entry.final_index
+    // The farm fills the number with 0 when it compared nothing at all. That is no score.
+    score: entry?.status === "insufficient_data" ? null
+      : typeof entry?.final_index === "number" ? entry.final_index
       : typeof entry?.score === "number" ? entry.score : null,
     status: typeof entry?.status === "string" ? entry.status : null,
     reasons: Array.isArray(entry?.key_reasons)
-      ? entry.key_reasons.filter((row) => typeof row === "string").slice(0, 3) : []
-  })).filter((entry) => entry.crop);
+      ? entry.key_reasons.filter((row) => typeof row === "string").slice(0, 16) : [],
+    checks: cropChecks(full),
+    coverage: Number.isFinite(full?.coverage?.applicable) && Number.isFinite(full?.coverage?.evaluated)
+      ? { evaluated: full.coverage.evaluated, applicable: full.coverage.applicable } : null,
+    profileStatus: typeof full?.profile_data_status === "string" ? full.profile_data_status : null
+    };
+  }).filter((entry) => entry.crop);
   return {
     environment: String(body?.environment ?? ""),
     scenario: String(body?.scenario ?? ""),
@@ -539,6 +595,15 @@ function journeyAnswer(body) {
       ? body.executed_components.join(", ") : null,
     skipped,
     recommendations,
+    ranked: judged.length || null,
+    excluded: (Array.isArray(rule2?.excluded) ? rule2.excluded : []).slice(0, 40).map((entry) => ({
+      crop: String(entry?.crop_id ?? ""), name: typeof entry?.display_name === "string" ? entry.display_name : null,
+      reason: String(entry?.excluded_reason ?? entry?.status ?? "")
+    })).filter((entry) => entry.crop),
+    nutrition: nutritionAnswer(body?.nutrition_assessment),
+    texture: textureAnswer(body?.soil_texture),
+    versions: { workflow: typeof body?.workflow_version === "string" ? body.workflow_version : null,
+                planting: typeof body?.pre_planting?.api_version === "string" ? body.pre_planting.api_version : null },
     refusals,
     // UX-CP03-C: the climate branch travels too, in its own block, with what the service says
     // about its inputs and its limits.
@@ -639,7 +704,7 @@ const ROUTES = [
     handler: "farm", maxBody: 4 * 1024 },
   { method: "PUT", pattern: /^\/api\/bff\/farms\/([^/]+)\/plots\/([^/]+)$/, query: [],
     auth: true, handler: "plot", maxBody: 8 * 1024 },
-  { method: "GET", pattern: /^\/api\/bff\/crops$/, query: [], auth: true, handler: "crops" },
+  { method: "GET", pattern: /^\/api\/bff\/crops$/, query: ["environment"], auth: true, handler: "crops" },
   // UX-CP03-A: accepted sensor history. Read-only, and the only observation route a browser
   // can reach: the ingestion boundary stays device authority and is never proxied here.
   // UX-CP03-B: the two control loops the dashboard summarises. Both are reads of the
@@ -2216,7 +2281,11 @@ export function createBff({
     });
   }
 
-  async function handleCrops(req, res, session, id) {
+  async function handleCrops(req, res, session, id, query) {
+    const environment = new URLSearchParams(query?.text ?? "").get("environment");
+    if (environment !== null && !["open_field", "greenhouse"].includes(environment)) {
+      return send(res, 400, { detail: "the crop list is read for an open field or a greenhouse" });
+    }
     const result = await upstream(upstreamOrigin, "/api/v1/profiles/crops",
       { token: session.token });
     if (result.status === 401) return revokedAnswer(res, id);
@@ -2227,13 +2296,26 @@ export function createBff({
     // The catalogue's own ids and its own display names. A disabled crop is offered as
     // disabled rather than hidden: a grower whose crop vanished from the list has been told
     // something false about their own farm.
-    return send(res, 200, {
-      crops: (result.json.crops ?? []).map((row) => ({
-        id: String(row.id ?? ""),
-        label: row.display_name ?? String(row.id ?? ""),
-        enabled: row.enabled !== false
-      }))
-    });
+    const crops = (result.json.crops ?? []).map((row) => ({
+      id: String(row.id ?? ""),
+      label: row.display_name ?? String(row.id ?? ""),
+      enabled: row.enabled !== false
+    }));
+    if (environment === null) return send(res, 200, { crops });
+    // UX-R4: whether each crop can be checked in this kind of place is in its own profile. A
+    // profile that could not be read leaves `null`: the farm's answer to the question decides.
+    const quiet = (path) => upstream(upstreamOrigin, path, { token: session.token }).catch(() => null);
+    const [models, ...profiles] = await Promise.all([quiet("/api/v1/models"),
+      ...crops.map((row) => (row.enabled ? quiet(`/api/v1/profiles/crops/${encodeURIComponent(row.id)}`) : null))]);
+    const leaf = models?.status === 200 && models.json?.active && typeof models.json.active === "object"
+      ? Object.keys(models.json.active) : null;
+    return send(res, 200, { crops: crops.map((row, index) => {
+      const profile = profiles[index]?.status === 200 ? profiles[index].json : null;
+      const places = Array.isArray(profile?.supported_environments) ? profile.supported_environments : null;
+      return { ...row, supported: places ? places.includes(environment) : null,
+               stages: Object.keys(profile?.environments?.[environment]?.environmental_requirements?.air ?? {}),
+               leafCheck: leaf ? leaf.includes(row.id) : null };
+    }) });
   }
 
   async function handleCropSessions(req, res, session, id, query) {
@@ -2678,7 +2760,7 @@ export function createBff({
           return await handlePlotWrite(req, res, session, id, routeParams);
         case "crops":
           if (!session) return send(res, 401, { detail: "no session" });
-          return await handleCrops(req, res, session, id);
+          return await handleCrops(req, res, session, id, query);
         case "irrigationProfiles":
           if (!session) return send(res, 401, { detail: "no session" });
           return await handleIrrigationProfiles(req, res, session, id);
@@ -3206,13 +3288,24 @@ export function createBff({
           "measurement_methods", "greenhouse_capability", "greenhouse_observations",
           "run_climate_cycle", "climate_context", "weather", "weather_source", "weather_region",
           "weather_latitude", "weather_longitude", "irrigation", "month", "farm_region",
-          "planting_date", "planting_intent", "disease_model_version"]);
+          "planting_date", "planting_intent", "disease_model_version", "watering"]);
         if (read.tooLarge) return send(res, 413, { detail: "the request is larger than this route accepts" });
         if (read.invalid) return send(res, 400, { detail: read.invalid });
         if (typeof read.body.journey !== "string" && typeof read.body.environment !== "string") {
           // Nothing the farm would recognise: refuse here, with no upstream call and no
           // invented journey.
           return send(res, 400, { detail: "a journey needs an environment and a scenario" });
+        }
+        // UX-R4: an optional watering question asked with a monitoring one. The browser sends the
+        // grower's numbers; the irrigation block is built here by the same code the irrigation
+        // page uses, so one reading gets one answer on both. It is evaluated and never started.
+        if (read.body.watering !== undefined) {
+          const { watering, ...rest } = read.body;
+          const inputs = rest.irrigation === undefined && watering && typeof watering === "object" && !Array.isArray(watering)
+            ? irrigationInputs({ ...watering, farm: rest.farm, plot: rest.plot, stage: rest.stage })
+            : { invalid: "a watering question is one object, and is not sent beside an irrigation block" };
+          if (inputs.invalid) return send(res, 422, { detail: inputs.invalid });
+          read.body = { ...rest, irrigation: inputs.irrigation };
         }
         const body = Buffer.from(JSON.stringify(read.body), "utf8");
         const result = await upstream(upstreamOrigin, "/api/v1/workflow/evaluate",

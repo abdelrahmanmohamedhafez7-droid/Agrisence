@@ -790,7 +790,7 @@ describe("the proxy carries the session and forwards the scope", () => {
     // report and the journey page print; a farm answer without them yields nulls, not
     // invented values.
     assert.deepEqual(body.recommendations, [{ crop: "tomato", score: 0.81, name: null,
-      rank: null, status: null, reasons: [] }]);
+      rank: null, status: null, reasons: [], checks: [], coverage: null, profileStatus: null }]);
     assert.deepEqual(body.refusals, []);
   });
 });
