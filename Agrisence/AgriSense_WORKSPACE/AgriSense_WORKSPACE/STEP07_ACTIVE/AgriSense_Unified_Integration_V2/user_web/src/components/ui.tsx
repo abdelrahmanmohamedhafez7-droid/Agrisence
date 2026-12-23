@@ -112,6 +112,19 @@ const PANEL_ICON: Partial<Record<PanelKind, keyof typeof Icons>> = {
   disconnected: "offline", error: "alert", notFound: "info", empty: "leaf"
 };
 
+/** How far something the farm holds has come. `at` is the step it is on; the one after it is awaited. */
+export function Steps({ label, names, at }: { label: string; names: string[]; at: number }) {
+  return (
+    <ol className="track" aria-label={label}>
+      {names.map((name, index) => (
+        <li key={name} data-state={index <= at ? "done" : index === at + 1 ? "wait" : "next"} aria-current={index === at ? "step" : undefined}>
+          <span className="track-dot" aria-hidden="true">{index <= at ? <Icons.check size={16} /> : null}</span>{name}
+        </li>
+      ))}
+    </ol>
+  );
+}
+
 export function StatePanel({ kind, title, body, actions, tone }: {
   kind: PanelKind;
   title?: string;

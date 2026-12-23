@@ -732,6 +732,8 @@ export type PumpOperationView = {
   requestedMl?: number | null; flowMlPerMin?: number | null; startedAtUtc?: string | null;
   /** The farm's own stop event. Null when none is recorded; absent when it was not read. */
   stoppedAtUtc?: string | null;
+  /** What the recorded amount rests on. Null when nothing is confirmed; absent when it was not read. */
+  deliveryBasis?: string | null;
   /** True when this signed-in account opened it, false when another did, null when unrecorded. */
   mine?: boolean | null;
   createdAtUtc: string | number | null; updatedAtUtc: string | number | null;

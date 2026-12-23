@@ -1522,6 +1522,23 @@ export function createBff({
     return op.status === "awaiting_confirmation" ? op.updated_at ?? null : undefined;
   }
 
+  /**
+   * What the recorded amount rests on, from the farm's own confirm event. No flow meter reaches the
+   * practice lane: an amount is typed here, worked out on the bench, or reported unverified.
+   */
+  function deliveryBasis(op) {
+    if (!Array.isArray(op.events)) return undefined;
+    const event = op.events.filter((row) => row?.event_type === "confirm").at(-1);
+    let evidence = null;
+    try {
+      const payload = typeof event?.payload === "string" ? JSON.parse(event.payload) : event?.payload;
+      evidence = payload?.evidence ?? null;
+    } catch { /* an unreadable event says nothing about its source */ }
+    if (evidence?.calibration_provenance === "synthetic_fixture") return "practice_estimate";
+    if (evidence?.calibration_provenance !== "unverified") return null;
+    return String(event.event_id ?? "").startsWith("notebook-sim-") ? "typed" : "unverified";
+  }
+
   function pumpOperationView(op, session) {
     if (!op || typeof op !== "object") return null;
     return {
@@ -1540,6 +1557,7 @@ export function createBff({
       flowMlPerMin: finite(op.nominal_flow_ml_per_min) ? op.nominal_flow_ml_per_min : null,
       startedAtUtc: op.simulated_started_at ?? null,
       stoppedAtUtc: pumpStoppedAt(op),
+      deliveryBasis: deliveryBasis(op),
       // Whether this signed-in account opened it. Null when the record does not say; the
       // other account is never named.
       mine: typeof op.payload?.requested_by === "string"

@@ -129,6 +129,12 @@ before(async () => {
     }
     if (req.url.includes("/transitions") && req.method === "POST") {
       pumpSteps.push(JSON.parse(body || "{}"));
+      const step = pumpSteps.at(-1);
+      if (step.event_type === "confirm" && req.url.includes("/pump-simulation/")) {
+        return json(res, 200, { status: "confirmed", simulated: true, physical_pump_command: false,
+          operation: { operation_id: "sim-1", status: "confirmed", version: 5, delivered_ml: step.evidence.delivered_ml,
+            events: [{ event_type: "confirm", event_id: step.event_id, payload: JSON.stringify({ evidence: step.evidence }) }] } });
+      }
       return json(res, 200, { status: "transition_recorded", simulated: true,
         physical_pump_command: false, operation: { operation_id: "sim-1",
           status: "acknowledged", version: 2, delivered_ml: 0 } });
@@ -361,7 +367,9 @@ describe("the irrigation record and Rule 4 (UX-CP05-C)", () => {
   it("labels an amount a person typed as unverified, and only the practice bench as a fixture (UX-R1.1)", async () => {
     const confirm = (farm, plot) => post("/api/bff/irrigation/simulation/transition",
       { farm, plot, operationId: "sim-1", eventType: "confirm", deliveredMl: 140 });
-    await confirm("farm-a", "plot-1");
+    const basis = async (farm, plot) => (await (await confirm(farm, plot)).json()).operation.deliveryBasis;
+    assert.equal(await basis("synthetic-lab", "bench-1"), "practice_estimate");
+    assert.equal(await basis("farm-a", "plot-1"), "typed");
     assert.equal(pumpSteps.at(-1).evidence.calibration_provenance, "unverified");
     assert.equal("synthetic" in pumpSteps.at(-1).evidence, false);
     await confirm("synthetic-lab", "bench-1");

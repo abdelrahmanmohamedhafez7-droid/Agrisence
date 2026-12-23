@@ -23,8 +23,8 @@ import { isPractice } from "../state/places";
 import { Button, FailurePanel, Icons, Pill, StatePanel } from "../components/ui";
 import type { PillTone } from "../components/ui";
 import { Chart, usableZone, useDuration } from "../components/Chart";
+import { sceneFacts } from "../components/PlotScene";
 import { SceneStage } from "../scene/SceneStage";
-import type { SceneStageProps } from "../scene/SceneStage";
 import { navigate } from "../app/router";
 
 /**
@@ -237,13 +237,7 @@ export function OverviewPage() {
   const unread = (slot: Slot<unknown> | undefined) => (!slot ? t("today.updating")
     : t(slot.failure?.state === "denied" ? "today.denied" : "today.unread"));
   const windowWord = (fact: WindowFact) => (fact.seen === "unknown" ? t("today.vents.unknown") : statusLabel(t, fact.seen));
-  const facts: SceneStageProps["facts"] = [
-    ...(plot?.environment === "greenhouse" ? (["a", "b"] as const).map((id) => ({
-      id, icon: "wind" as const, tone: vents[id].seen === "unknown" ? "unknown" as const : vents[id].seen === "open" ? "on" as const : undefined,
-      text: `${t(id === "a" ? "today.vents.a" : "today.vents.b")}: ${windowWord(vents[id])}` })) : []),
-    ...(flowing ? [{ id: "water", icon: "droplet" as const, tone: "on" as const, text: t("today.scene.water") }]
-      : pumping === "lost" || pumping === "overdue" ? [{ id: "water", icon: "droplet" as const, tone: "unknown" as const, text: t("today.scene.waterLost") }] : [])
-  ];
+  const facts = sceneFacts(t, plot?.environment === "greenhouse" ? vents : null, pumping);
 
   const next = nextStep();
 

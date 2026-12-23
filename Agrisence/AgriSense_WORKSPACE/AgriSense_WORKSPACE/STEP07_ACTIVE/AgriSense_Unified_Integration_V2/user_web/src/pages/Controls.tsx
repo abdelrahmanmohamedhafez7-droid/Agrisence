@@ -13,12 +13,13 @@ import type { ReactNode } from "react";
 import { api } from "../api/client";
 import type { Failure } from "../api/client";
 import type {
-  CropProfileView, IrrigationAdviceView, IrrigationStatusView, PlotRecordView, PumpOperationView,
+  AccountView, CropProfileView, IrrigationAdviceView, IrrigationStatusView, PlotRecordView, PumpOperationView,
   SimulationProfileView, VentEvaluateView, VentOperationView, VentilationStatusView
 } from "../api/contract";
 import { navigate } from "../app/router";
 import { Says } from "../components/JourneyReading";
-import { Button, Card, FailurePanel, Field, Icons, PageHead, Pill, StatePanel } from "../components/ui";
+import { PlotScene } from "../components/PlotScene";
+import { Button, Card, FailurePanel, Field, Icons, PageHead, Pill, StatePanel, Steps } from "../components/ui";
 import { answerOf, Watering } from "../components/Watering";
 import type { Shown } from "../components/Watering";
 import { useI18n } from "../i18n/I18nProvider";
@@ -31,6 +32,7 @@ import { statusLabel } from "../i18n/status";
 import { usableZone } from "../components/Chart";
 import { isOpen, movePump, openPump } from "../state/bench";
 import type { CycleEnd, Plot, PumpStep } from "../state/bench";
+import { mayDo } from "../state/places";
 import { useSession } from "../state/Session";
 import { ChoosePlace } from "./Overview";
 
@@ -48,19 +50,19 @@ function usePlace() {
   const plot = scope?.plot ?? null;
   const concrete = farm !== "*" && plot !== null && plot !== "*";
   const [round, setRound] = useState(0);
-  const [read, setRead] = useState<{ places: Here[]; failure: Failure | null } | null>(null);
+  const [read, setRead] = useState<{ places: Here[]; account: AccountView | null; failure: Failure | null } | null>(null);
   useEffect(() => {
     let gone = false;
-    void Promise.all([api.farms(), api.cropSessions()]).then(([farms, seasons]) => {
+    void Promise.all([api.farms(), api.cropSessions(), api.account()]).then(([farms, seasons, own]) => {
       if (gone) return;
-      if (farms.state !== "ok") { setRead({ places: [], failure: farms }); return; }
+      if (farms.state !== "ok") { setRead({ places: [], account: null, failure: farms }); return; }
       const cropOf = (row: PlotRecordView, id: string) => {
         if (seasons.state !== "ok") return undefined;
         const live = new Set(seasons.data.cropSessions.filter((entry) => entry.farm === id && entry.plot === row.plot
           && entry.status === "ACTIVE").map((entry) => entry.crop).filter(Boolean));
         return live.size === 1 ? [...live][0]! : null;
       };
-      setRead({ failure: null, places: farms.data.farms.flatMap((record) => (record.plots ?? []).map((row) => ({
+      setRead({ failure: null, account: own.state === "ok" && own.data.scopes ? own.data : null, places: farms.data.farms.flatMap((record) => (record.plots ?? []).map((row) => ({
         farm: record.farm, plot: row.plot, title: row.label ?? row.plot, farmTitle: record.label ?? record.farm,
         zone: usableZone(record.timezone),
         environment: row.environment === "greenhouse" || row.environment === "open_field" ? row.environment : null,
@@ -72,18 +74,25 @@ function usePlace() {
   return { concrete, read, here, reload: useCallback(() => setRound((value) => value + 1), []) };
 }
 
+/** `readOnly`: this account may read the plot and not act on it. `touch` has the picture read again. */
+type Shared = { here: Here & { environment: "open_field" | "greenhouse"; crop: string }; readOnly: boolean; touch: () => void };
+
 /** The frame both pages share: the place, what its record says, and what stops the page here. */
-function ControlPage({ title, lede, children }: {
-  title: MessageKey; lede: MessageKey; children: (here: Here & { environment: "open_field" | "greenhouse"; crop: string }) => ReactNode;
+function ControlPage({ title, lede, needs, denied, children }: {
+  title: MessageKey; lede: MessageKey; needs: string; denied: MessageKey; children: (shared: Shared) => ReactNode;
 }) {
   const { t, locale } = useI18n();
   const { session } = useSession();
   const { concrete, read, here, reload } = usePlace();
+  const [pulse, setPulse] = useState(0);
+  const touch = useCallback(() => setPulse((value) => value + 1), []);
   const head = <PageHead title={t(title)} lede={t(lede)} eyebrow={t("nav.group.farm")} />;
   if (!concrete) return <ChoosePlace farm={null} />;
   if (!read) return <>{head}<StatePanel kind="loading" /></>;
   if (read.failure) return <>{head}<FailurePanel failure={read.failure} onRetry={reload} /></>;
   if (!here) return <ChoosePlace farm={null} />;
+  // Rights that could not be read hide nothing: the farm answers for itself on every request.
+  const readOnly = read.account !== null && !mayDo(read.account, needs, here.farm, here.plot);
   const setup = (body: MessageKey) => (
     <StatePanel kind="custom" title={here.title} body={t(body)}
                 actions={<Button variant="primary" onClick={() => navigate("/setup")}>{t("control.setup")}</Button>} />
@@ -105,7 +114,10 @@ function ControlPage({ title, lede, children }: {
             : here.crop === null ? setup("control.noCrop")
               // Another account, plot or crop is another page: nothing typed or answered carries over.
               : <div className="control-body" key={`${session?.actor.id}::${here.farm}::${here.plot}::${here.crop}`}>
-                  {children({ ...here, environment: here.environment, crop: here.crop })}
+                  <PlotScene id={`${session?.actor.id}::${here.farm}::${here.plot}`} farm={here.farm} plot={here.plot}
+                             environment={here.environment} pulse={pulse} />
+                  {readOnly ? <p className="notice notice--info"><Icons.lock size={18} /><span>{t(denied)}</span></p> : null}
+                  {children({ here: { ...here, environment: here.environment, crop: here.crop }, readOnly, touch })}
                 </div>}
     </>
   );
@@ -187,10 +199,11 @@ const WATER_FIELDS = {
 } as const;
 
 export function IrrigationPage() {
-  return <ControlPage title="irrigation.title" lede="irrigation.lede">{(here) => <Irrigation here={here} />}</ControlPage>;
+  return <ControlPage title="irrigation.title" lede="irrigation.lede" needs="pump:simulate" denied="irrigation.readOnly">
+    {(shared) => <Irrigation {...shared} />}</ControlPage>;
 }
 
-function Irrigation({ here }: { here: Here & { environment: "open_field" | "greenhouse"; crop: string } }) {
+function Irrigation({ here, readOnly, touch }: Shared) {
   const { t, locale, formatNumber } = useI18n();
   const water = useWater();
   const alive = useAlive();
@@ -209,11 +222,12 @@ function Irrigation({ here }: { here: Here & { environment: "open_field" | "gree
   const answer = useRef<HTMLHeadingElement | null>(null);
 
   useEffect(() => {
+    if (readOnly) return;
     void api.irrigationProfiles().then((result) => {
       if (!alive.current) return;
       if (result.state === "ok") setPairs(result.data.profiles); else setFailure(result);
     });
-  }, [alive]);
+  }, [alive, readOnly]);
 
   /** Read the plot's waterings. One the farm still holds open comes back on screen. */
   const load = useCallback(async (adopt: boolean) => {
@@ -273,6 +287,7 @@ function Irrigation({ here }: { here: Here & { environment: "open_field" | "gree
     setBusy(false);
     if (now.kind === "left") return;
     setEnd(now);
+    touch();
     // Advice given before this watering no longer describes the plot.
     setAdvice(null);
     if (now.kind !== "unknown" && now.failure) setFailure(now.failure);
@@ -327,9 +342,9 @@ function Irrigation({ here }: { here: Here & { environment: "open_field" | "gree
 
   return (
     <>
-      {profileFailure ? <FailurePanel failure={profileFailure} /> : null}
+      {profileFailure && !readOnly ? <FailurePanel failure={profileFailure} /> : null}
       {failure ? <FailurePanel failure={failure} onRetry={() => { setFailure(null); void load(true); }} /> : null}
-      {end ? <Watering end={end} record={null} busy={busy} steps={steps} onMove={step} onCheck={() => { setFailure(null); void load(true); }} /> : null}
+      {end ? <Watering end={end} record={null} busy={busy} readOnly={readOnly} steps={steps} onMove={step} onCheck={() => { setFailure(null); void load(true); }} /> : null}
 
       {shown && verdict ? (
         <section className="verdict" data-tone={verdict.tone}>
@@ -338,7 +353,9 @@ function Irrigation({ here }: { here: Here & { environment: "open_field" | "gree
             <h2 ref={answer} tabIndex={-1}>{t(verdict.key)}</h2>
             {reasons.map((reason) => <p key={reason}><Says text={reason} /></p>)}
             {shown.rule4.missing.length ? <p>{t("control.missing", { list: shown.rule4.missing.map((id) => fieldName(t, id)).join(" · ") })}</p> : null}
-            {shown.rule4.recommendation.doseMl !== null ? <p><b>{t("sim.dose", { ml: formatNumber(shown.rule4.recommendation.doseMl) })}</b></p> : null}
+            {shown.rule4.recommendation.doseMl !== null && values.doseMl !== null && shown.rule4.recommendation.doseMl < values.doseMl ? (
+              <p><b>{t("irrigation.smaller", { asked: formatNumber(values.doseMl), allowed: formatNumber(shown.rule4.recommendation.doseMl) })}</b></p>
+            ) : shown.rule4.recommendation.doseMl !== null ? <p><b>{t("sim.dose", { ml: formatNumber(shown.rule4.recommendation.doseMl) })}</b></p> : null}
             {may ? (
               <>
                 <div className="next-actions">
@@ -358,8 +375,8 @@ function Irrigation({ here }: { here: Here & { environment: "open_field" | "gree
         </section>
       ) : null}
 
-      <div className="grid two">
-        <Card>
+      <div className={readOnly ? undefined : "grid two"}>
+        {readOnly ? null : <Card>
           <div className="card-head"><h2>{t("irrigation.inputs")}</h2></div>
           <StageSelect id="irr-stage" stages={profile ? profile.stages : null} value={form.stage} onChange={(stage) => change({ stage })} />
           <Field id="irr-medium" label={t("irrigation.medium")}>
@@ -392,7 +409,7 @@ function Irrigation({ here }: { here: Here & { environment: "open_field" | "gree
           </div>
           {complete ? null : <p className="hint">{t("control.complete")}</p>}
           <p className="hint">{t("control.simulation")}</p>
-        </Card>
+        </Card>}
 
         <Card>
           <div className="card-head">
@@ -417,7 +434,8 @@ function Irrigation({ here }: { here: Here & { environment: "open_field" | "gree
                   <li key={row.operationId ?? String(row.createdAtUtc)} className="row-item">
                     <span className="row-main">
                       <span className="row-title">{time(row.createdAtUtc)}</span>
-                      <span className="row-meta">{t("irrigation.allowed", { value: row.reservedMl === null ? "—" : formatNumber(row.reservedMl) })}</span>
+                      <span className="row-meta">{t("irrigation.allowed", { value: row.reservedMl === null ? "—" : formatNumber(row.reservedMl) })}
+                        {row.status === "confirmed" && row.deliveredMl !== null ? ` · ${t("irrigation.got", { value: formatNumber(row.deliveredMl) })}` : null}</span>
                     </span>
                     <Pill tone={row.status === "confirmed" ? "ok" : "muted"}>{statusLabel(t, row.status)}</Pill>
                   </li>
@@ -438,13 +456,16 @@ function Irrigation({ here }: { here: Here & { environment: "open_field" | "gree
 type WindowId = "a" | "b";
 const AIR = { airT: { min: -40, max: 80 }, airRh: PERCENT, outsideT: { min: -40, max: 80 }, outsideRh: PERCENT } as const;
 const VENT_WORDS = ["awaiting_ack", "acknowledged", "moving", "result_pending", "confirmed", "failed", "cancelled", "expired"] as const;
+/** The states a movement goes through. One that failed, expired or was cancelled is on none of them. */
+const VENT_COURSE = ["awaiting_ack", "acknowledged", "moving", "result_pending", "confirmed"] as const;
 const VENT_OPEN: readonly string[] = ["awaiting_ack", "acknowledged", "moving", "result_pending"];
 
 export function VentilationPage() {
-  return <ControlPage title="ventilation.title" lede="ventilation.lede">{(here) => <Ventilation here={here} />}</ControlPage>;
+  return <ControlPage title="ventilation.title" lede="ventilation.lede" needs="vent:simulate" denied="ventilation.readOnly">
+    {(shared) => <Ventilation {...shared} />}</ControlPage>;
 }
 
-function Ventilation({ here }: { here: Here & { environment: "open_field" | "greenhouse"; crop: string } }) {
+function Ventilation({ here, readOnly, touch }: Shared) {
   const { t } = useI18n();
   const { profile, failure } = useCropProfile(here);
   const [windowId, setWindowId] = useState<WindowId>("a");
@@ -460,7 +481,7 @@ function Ventilation({ here }: { here: Here & { environment: "open_field" | "gre
   const [form, setForm] = useState({ stage: "", airT: "", airRh: "", outsideT: "", outsideRh: "", hazard: "" });
   return (
     <>
-      {failure ? <FailurePanel failure={failure} /> : null}
+      {failure && !readOnly ? <FailurePanel failure={failure} /> : null}
       <div className="seg" role="group" aria-label={t("ventilation.window")}>
         {(["a", "b"] as WindowId[]).map((id) => (
           <button key={id} type="button" aria-pressed={windowId === id} data-window={id} onClick={() => { picked.current = true; setWindowId(id); }}>
@@ -469,7 +490,7 @@ function Ventilation({ here }: { here: Here & { environment: "open_field" | "gre
         ))}
       </div>
       {/* Each window has its own record, advice and movement. The typed air is the same air. */}
-      <RoofWindow key={windowId} here={here} windowId={windowId} stages={profile ? profile.stages : null}
+      <RoofWindow key={windowId} here={here} readOnly={readOnly} touch={touch} windowId={windowId} stages={profile ? profile.stages : null}
                   form={form} change={(part) => setForm((now) => ({ ...now, ...part }))} />
     </>
   );
@@ -477,8 +498,8 @@ function Ventilation({ here }: { here: Here & { environment: "open_field" | "gre
 
 type AirForm = { stage: string; airT: string; airRh: string; outsideT: string; outsideRh: string; hazard: string };
 
-function RoofWindow({ here, windowId, stages, form, change }: {
-  here: Here; windowId: WindowId; stages: string[] | null; form: AirForm; change: (part: Partial<AirForm>) => void;
+function RoofWindow({ here, readOnly, touch, windowId, stages, form, change }: {
+  here: Here; readOnly: boolean; touch: () => void; windowId: WindowId; stages: string[] | null; form: AirForm; change: (part: Partial<AirForm>) => void;
 }) {
   const { t, locale, formatNumber } = useI18n();
   const alive = useAlive();
@@ -532,7 +553,8 @@ function RoofWindow({ here, windowId, stages, form, change }: {
       // The request may have been carried out. The record decides; nothing is sent again.
       if (opened) setMovement((now) => now ?? "unknown");
     }
-    if (result.state === "ok" || result.state !== "unauthenticated") void load();
+    touch();
+    if (result.state !== "unauthenticated") void load();
   };
   const establish = (state: "open" | "closed") => run(() => api.ventilationInitialize({ ...place, window: windowId, state }), () => setAdvice(null));
   const ask = async () => {
@@ -581,7 +603,11 @@ function RoofWindow({ here, windowId, stages, form, change }: {
           <div className="guide-head">
             <h2>{t(operation.desiredState === "closed" ? "ventilation.op.title.closed" : "ventilation.op.title.open", { window: name })}</h2>
             <p>{word ? t(`ventilation.op.${word}`) : statusLabel(t, operation.status)}</p>
-            {operation.status === "result_pending" ? (
+            {VENT_COURSE.some((entry) => entry === operation.status) ? (
+              <Steps label={t("ventilation.course")} names={VENT_COURSE.map((entry) => t(`ventilation.course.${entry}`))}
+                     at={VENT_COURSE.findIndex((entry) => entry === operation.status)} />
+            ) : null}
+            {!readOnly && operation.status === "result_pending" ? (
               <Field id="vent-reported" label={t("ventilation.step.reported")}>
                 <select id="vent-reported" className="input" value={reported} onChange={(event) => setReported(event.target.value as "" | "open" | "closed")}>
                   <option value="">{t("control.choose")}</option>
@@ -590,8 +616,8 @@ function RoofWindow({ here, windowId, stages, form, change }: {
                 </select>
               </Field>
             ) : null}
-            {operation.status === "acknowledged" && !complete ? <p>{t("ventilation.step.evidence")}</p> : null}
-            {moving ? (
+            {!readOnly && operation.status === "acknowledged" && !complete ? <p>{t("ventilation.step.evidence")}</p> : null}
+            {moving && !readOnly ? (
               <div className="next-actions">
                 {operation.status === "awaiting_ack" ? <Button variant="primary" disabled={busy} data-action="vent-acknowledge" onClick={() => void step("acknowledge")}>{t("ventilation.step.acknowledge")}</Button> : null}
                 {operation.status === "acknowledged" ? <Button variant="primary" disabled={busy || !complete} data-action="vent-start" onClick={() => void step("movement_start")}>{t("ventilation.step.start")}</Button> : null}
@@ -627,8 +653,8 @@ function RoofWindow({ here, windowId, stages, form, change }: {
         </section>
       ) : null}
 
-      <div className="grid two">
-        <Card>
+      <div className={readOnly ? undefined : "grid two"}>
+        {readOnly ? null : <Card>
           <div className="card-head"><h2>{t("ventilation.evidence")}</h2></div>
           <p className="card-sub">{t("ventilation.evidence.hint")}</p>
           <StageSelect id="vent-stage" stages={stages} value={form.stage} onChange={(stage) => change({ stage })} />
@@ -650,7 +676,7 @@ function RoofWindow({ here, windowId, stages, form, change }: {
             <Button variant="primary" disabled={busy || !complete} data-action="vent-evaluate" onClick={() => void ask()}>{t("ventilation.evaluate", { window: name })}</Button>
           </div>
           {complete ? null : <p className="hint">{t("control.complete")}</p>}
-        </Card>
+        </Card>}
 
         <Card>
           <div className="card-head"><h2>{t("ventilation.state", { window: name })}</h2></div>
@@ -663,7 +689,7 @@ function RoofWindow({ here, windowId, stages, form, change }: {
                 <div><dt>{t("ventilation.since")}</dt><dd>{since}</dd></div>
               </dl>
               {settled ? null : <p className="hint">{t("ventilation.none")}</p>}
-              {moving ? null : (
+              {moving || readOnly ? null : (
                 <>
                   <h3 className="subhead">{t("ventilation.set")}</h3>
                   <div className="inline">

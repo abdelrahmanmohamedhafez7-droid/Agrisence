@@ -11,7 +11,7 @@ import type { MessageKey } from "./catalogue";
 import type { useI18n } from "./I18nProvider";
 
 /** The translator the provider hands out. */
-type Translator = ReturnType<typeof useI18n>["t"];
+export type Translator = ReturnType<typeof useI18n>["t"];
 
 export const STATUS_WORDS: Record<string, MessageKey> = {
   // window lifecycle

@@ -8,7 +8,7 @@ import type { IrrigationAdviceView, PumpOperationView } from "../api/contract";
 import { useI18n } from "../i18n/I18nProvider";
 import type { MessageKey } from "../i18n/catalogue";
 import type { BenchRecord, CycleEnd } from "../state/bench";
-import { Button, FailurePanel, Icons } from "./ui";
+import { Button, FailurePanel, Icons, Steps } from "./ui";
 
 export type Shown = Exclude<CycleEnd, { kind: "left" }>;
 
@@ -21,6 +21,10 @@ const ANSWER: Record<string, { key: MessageKey; tone: "good" | "act" | "stop" }>
   limit_reached: { key: "sim.answer.hold", tone: "stop" },
   withhold: { key: "sim.answer.hold", tone: "stop" }
 };
+/** The farm's own states, in order. A failed or cancelled watering is on none of them. */
+const COURSE = ["command_created", "command_acknowledged", "simulated_running", "awaiting_confirmation", "confirmed"] as const;
+/** Where the recorded amount came from, as the farm's confirmation says it. */
+const BASIS = ["typed", "practice_estimate", "unverified"] as const;
 export const answerOf = (view: { rule4: Pick<IrrigationAdviceView["rule4"], "decision" | "reasons"> }) => {
   const decision = view.rule4.decision ?? "";
   const newer = view.rule4.reasons.some((reason) => /must be newer than the previous/.test(reason));
@@ -30,8 +34,10 @@ export const answerOf = (view: { rule4: Pick<IrrigationAdviceView["rule4"], "dec
 };
 
 /** One watering as the farm recorded it, with the steps a person may still take on it. */
-export function Watering({ end, record, busy, onMove, onCheck, steps }: {
+export function Watering({ end, record, busy, readOnly = false, onMove, onCheck, steps }: {
   end: Shown; record: BenchRecord | null; busy: boolean;
+  /** This account may read the watering and not move it. The page says so itself. */
+  readOnly?: boolean;
   onMove: (step: "stop" | "confirm" | "cancel") => void; onCheck: () => void;
   /** A page that walks the watering by hand gives its own controls for the state it is in. */
   steps?: (operation: PumpOperationView) => ReactNode;
@@ -67,7 +73,9 @@ export function Watering({ end, record, busy, onMove, onCheck, steps }: {
   const ml = (value: number | null) => (value === null ? "—" : t("sim.fact.ml", { value: formatNumber(value) }));
   const open = end.kind === "open";
   const sure = status === "confirmed" || status === "delivery_confirmed";
-  const mine = operation.mine === true;
+  const mine = operation.mine === true && !readOnly;
+  const at = status === "delivery_confirmed" ? COURSE.length - 1 : COURSE.findIndex((entry) => entry === status);
+  const basis = sure ? BASIS.find((entry) => entry === operation.deliveryBasis) : undefined;
   const facts: [MessageKey, string][] = [
     ["sim.fact.asked", ml(operation.requestedMl ?? null)], ["sim.fact.reserved", ml(operation.reservedMl)],
     ["sim.fact.run", operation.authorizedRunS === null ? "—" : t("sim.fact.seconds", { value: formatNumber(operation.authorizedRunS) })],
@@ -87,8 +95,10 @@ export function Watering({ end, record, busy, onMove, onCheck, steps }: {
         <p>{open ? t(status === "simulated_running" ? "sim.open.running" : status === "awaiting_confirmation" ? "sim.open.awaiting" : "sim.open.created")
           : sure ? t(steps ? "irrigation.done.body" : "sim.cycle.done.body", { ml: formatNumber(operation.deliveredMl ?? 0) })
             : t("sim.cycle.unsure", { ml: formatNumber(operation.uncertainMl ?? 0) })}</p>
+        {at >= 0 ? <Steps label={t("irrigation.course")} names={COURSE.map((entry) => t(`irrigation.course.${entry}`))} at={at} /> : null}
         <dl className="facts">{facts.map(([key, value]) => <div key={key}><dt>{t(key)}</dt><dd>{value}</dd></div>)}</dl>
-        {open && !mine ? <p>{t("sim.open.other")}</p> : null}
+        {basis ? <p className="small">{t(`irrigation.basis.${basis}`)}</p> : null}
+        {open && !mine && !readOnly ? <p>{t("sim.open.other")}</p> : null}
         {open && mine && steps ? steps(operation) : null}
         <div className="next-actions">
           {open && mine && !steps && status === "simulated_running" ? <Button variant="primary" disabled={busy} onClick={() => onMove("stop")}>{t("sim.open.stop")}</Button> : null}

@@ -226,3 +226,96 @@ describe("the ventilation page", () => {
     expect(words().match(/\b[a-z0-9]+_[a-z0-9_]+\b/g)).toBeNull();
   });
 });
+
+/* UX-R5: what an account may do is said before it acts, and the picture follows the farm's record. */
+const ROLE = (permissions: string[]) => ({ userId: "usr-1", roles: ["VIEWER"], scopes: [{ farm: "farm-a", plot: "plot-1", role: "VIEWER", permissions }] });
+const scene = () => document.querySelector(".scene");
+
+describe("an account that may only read", () => {
+  it("sees the plot's water record and is offered nothing that would be refused", async () => {
+    answers["/account"] = ROLE(["irrigation:read"]);
+    answers["/irrigation/status"] = status(op());
+    page(<IrrigationPage />);
+    await waitFor(() => expect(words()).toMatch(/can read this plot's water record, but not/i));
+    expect(words()).toContain("Recorded today");
+    for (const action of ["irrigation-advice", "irrigation-run", "pump-acknowledge", "pump-cancel"]) expect(button(action)).toBeNull();
+    expect(document.getElementById("irr-moisture")).toBeNull();
+  });
+
+  it("sees both windows and is offered no movement", async () => {
+    answers["/account"] = ROLE(["irrigation:read"]);
+    page(<VentilationPage />);
+    await waitFor(() => expect(words()).toMatch(/can read where the windows are, but not/i));
+    for (const action of ["vent-evaluate", "vent-open", "vent-init-open", "vent-init-closed"]) expect(button(action)).toBeNull();
+  });
+
+  it("keeps every control when the account's rights could not be read", async () => {
+    page(<IrrigationPage />);
+    await waitFor(() => expect(button("irrigation-advice")).not.toBeNull());
+  });
+});
+
+describe("the picture on the control pages", () => {
+  it("shows water only while the farm says the practice pump runs", async () => {
+    const at = new Date().toISOString();
+    answers["/irrigation/status"] = { ...status(op({ status: "simulated_running", running: true, startedAtUtc: at })), readAtUtc: at };
+    page(<IrrigationPage />);
+    await waitFor(() => expect(scene()?.getAttribute("data-water")).toBe("true"));
+    cleanup();
+    answers["/irrigation/status"] = status(op({ status: "command_acknowledged" }));
+    page(<IrrigationPage />);
+    await waitFor(() => expect(button("pump-start")).not.toBeNull());
+    await settled();
+    expect(scene()?.getAttribute("data-water")).toBeNull();
+  });
+
+  it("does not start the water because a button was pressed", async () => {
+    answers["/irrigation/status"] = status(op({ status: "command_acknowledged" }));
+    answers["/irrigation/simulation/transition"] = () => json({ detail: "gone" }, 503);
+    page(<IrrigationPage />);
+    await waitFor(() => expect(button("pump-start")).not.toBeNull());
+    fireEvent.change(document.getElementById("irr-tank")!, { target: { value: "80" } });
+    fireEvent.click(button("pump-start")!);
+    await settled();
+    expect(scene()?.getAttribute("data-water")).toBeNull();
+  });
+
+  it("shows each window where the farm last confirmed it, and a moving one nowhere", async () => {
+    const moving = { operationId: "vent-1", status: "moving", window: "b", desiredState: "open", previousState: "closed", version: 3, createdAtUtc: null, updatedAtUtc: null, events: [] };
+    answers["/ventilation/status"] = (url: string) => (url.includes("window=b") ? vent("b", moving) : vent("a"));
+    page(<VentilationPage />);
+    await waitFor(() => expect(scene()?.getAttribute("data-window-a")).toBe("closed"));
+    await waitFor(() => expect(scene()?.getAttribute("data-window-b")).toBe("unknown"));
+    // both windows are in words too, whichever one is being worked on
+    expect(document.querySelector(".scene-facts")?.textContent).toMatch(/Window A: closed.*Window B: not known now/i);
+  });
+});
+
+describe("the amounts of a watering", () => {
+  it("puts the smaller amount the farm allows beside the one that was asked for", async () => {
+    answers["/irrigation/advice"] = { ...ADVICE, rule4: { ...ADVICE.rule4, recommendation: { doseMl: 35, endpoint: null, note: null } } };
+    page(<IrrigationPage />);
+    await fill();
+    fireEvent.click(button("irrigation-advice")!);
+    await waitFor(() => expect(words()).toMatch(/you asked for 150 ml\. the farm allows 35 ml/i));
+  });
+
+  it("says that a recorded amount was typed in, and that no meter measured it", async () => {
+    answers["/irrigation/status"] = status(op({ status: "awaiting_confirmation" }));
+    answers["/irrigation/simulation/transition"] = { status: "confirmed", operation: op({ status: "confirmed", deliveredMl: 31, deliveryBasis: "typed" }) };
+    page(<IrrigationPage />);
+    await waitFor(() => expect(button("pump-confirm")).not.toBeNull());
+    fireEvent.change(document.getElementById("pump-delivered")!, { target: { value: "31" } });
+    fireEvent.click(button("pump-confirm")!);
+    await waitFor(() => expect(words()).toMatch(/typed in by a person\. no flow meter measured it/i));
+  });
+
+  it("shows how far a watering has come", async () => {
+    answers["/irrigation/status"] = status(op({ status: "awaiting_confirmation" }));
+    page(<IrrigationPage />);
+    await waitFor(() => expect(button("pump-confirm")).not.toBeNull());
+    const steps = [...document.querySelectorAll(".track li")];
+    expect(steps.map((step) => step.getAttribute("data-state"))).toEqual(["done", "done", "done", "done", "wait"]);
+    expect(steps[3]!.getAttribute("aria-current")).toBe("step");
+  });
+});
