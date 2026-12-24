@@ -36,7 +36,8 @@ import { statusLabel } from "../i18n/status";
 import { farmSays, fieldName } from "../i18n/farmWords";
 import { cropName, leafName } from "../i18n/crops";
 import { windowPosition } from "../state/windowPosition";
-import { BENCH, BENCH_FARM, BENCH_PLOT, irrigationBody, readBench, runCycle, unsure } from "../state/bench";
+import { BENCH, BENCH_FARM, BENCH_PLOT, irrigationBody, lostOpening, readBench, runCycle, unsure } from "../state/bench";
+import type { BenchRecord } from "../state/bench";
 import { windowFact } from "../state/plotFacts";
 import { practiceSoil } from "../state/practices";
 import type { Practice, PracticeId, StepId } from "../state/practices";
@@ -119,7 +120,7 @@ function Lab() {
   /** A practice watering is being moved now, from its opening to its last step. */
   const [walking, setWalking] = useState(false);
   /** How the last practice watering stands. A guided practice and the example above write the same one. */
-  const [watering, setWatering] = useState<Shown | null>(null);
+  const [watering, setWatering] = useState<Shown | null>(() => lostOpening());
   /** Rises after a practice, so the watering example reads the plot again too. */
   const [round, setRound] = useState(0);
   const [checked, setChecked] = useState(false);
@@ -222,11 +223,11 @@ function Lab() {
     return result;
   }, [session?.memberships, t]);
 
-  /** What the farm has on record for the bench. A read only: it moves nothing. */
+  /** What the farm has on record for the bench. A read only. One press is one reading of the watering, so one just taken is `known`. */
   const recordsSeq = useRef(0);
-  const readRecords = useCallback(async () => {
+  const readRecords = useCallback(async (known?: BenchRecord) => {
     const mine = ++recordsSeq.current;
-    const [water, a, b] = await Promise.all([readBench(), api.ventilationStatus(BENCH, "a"), api.ventilationStatus(BENCH, "b")]);
+    const [water, a, b] = await Promise.all([known ? { state: "ok" as const, data: known } : readBench(), api.ventilationStatus(BENCH, "a"), api.ventilationStatus(BENCH, "b")]);
     if (!alive.current || mine !== recordsSeq.current) return;
     const at = Date.now();
     const slot = (result: typeof a) => result?.state === "ok" ? { id: "", data: result.data, readAt: at, failure: null } : { id: "", data: null, readAt: null, failure: result };
@@ -688,7 +689,7 @@ function Lab() {
 
       <SoilSample examples={examples} setExamples={setExamples} current={current} setCurrent={setCurrent}
                   ready={check.verified && !setupAgain && !settingUp} checking={!checked} setup={readable ? setup : <p className="notice notice--warn"><Icons.alert size={18} />{t("sim.unread")}</p>} vents={vents}
-                  look={checked && readable && !check.verified && !barred && !settingUp} round={round} pumping={pumping} walking={walking} onChecked={() => { if (!busy) void readRecords(); }} end={watering} setEnd={setWatering}
+                  look={checked && readable && !check.verified && !barred && !settingUp} round={round} pumping={pumping} walking={walking} onChecked={(record) => { if (!busy) void readRecords(record); }} end={watering} setEnd={setWatering}
                   vent={({ state }) => state === null || state === "uninitialized" ? t("sim.vent.none") : statusLabel(t, state)}
                   busy={busy} setBusy={setBusy} />
       {failure ? <FailurePanel failure={failure} onRetry={busy ? undefined : () => void load()} /> : null}

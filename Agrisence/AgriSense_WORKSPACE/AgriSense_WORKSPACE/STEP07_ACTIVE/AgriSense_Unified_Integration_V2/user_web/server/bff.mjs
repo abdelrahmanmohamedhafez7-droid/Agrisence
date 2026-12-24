@@ -1574,6 +1574,7 @@ export function createBff({
       startedAtUtc: op.simulated_started_at ?? null,
       stoppedAtUtc: pumpStoppedAt(op),
       deliveryBasis: deliveryBasis(op),
+      attempt: typeof op.payload?.attempt === "string" ? op.payload.attempt : null,
       // Whether this signed-in account opened it. Null when the record does not say; the
       // other account is never named.
       mine: typeof op.payload?.requested_by === "string"
@@ -1829,9 +1830,15 @@ export function createBff({
   async function handleIrrigationSimulation(req, res, session, id) {
     const read = await readObject(req, 4 * 1024, ["farm", "plot", "stage", "medium",
       "moistureMethod", "moisturePct", "doseMl", "tankLevelPct", "maxDailyMl", "maxCycleMl",
-      "maxRunS", "flowMlPerMin"]);
+      "maxRunS", "flowMlPerMin", "attempt"]);
     if (read.tooLarge) return send(res, 413, { detail: "the request is larger than this route accepts" });
     if (read.invalid) return send(res, 400, { detail: read.invalid });
+    // The page's own id for this request. The farm keeps it with the watering, so a page whose
+    // answer was lost can find this watering again and never takes another one for it.
+    const attempt = read.body.attempt ?? null;
+    if (attempt !== null && !(typeof attempt === "string" && /^[0-9a-f]{32}$/.test(attempt))) {
+      return send(res, 422, { detail: "the request's own id is not one this notebook makes" });
+    }
     const inputs = irrigationInputs(read.body);
     if (inputs.invalid) return send(res, 422, { detail: inputs.invalid });
     const context = await cropAndEnvironment(session.token, inputs.scope);
@@ -1851,7 +1858,8 @@ export function createBff({
       dose: inputs.irrigation.dose,
       payload: { recorded_by: "field_notebook", lane: "software_only_simulation",
                  requested_by: String(session.userId),
-                 requested_dose_ml: inputs.irrigation.dose?.dose_ml ?? null }
+                 requested_dose_ml: inputs.irrigation.dose?.dose_ml ?? null,
+                 ...(attempt === null ? {} : { attempt }) }
     };
     const result = await upstream(upstreamOrigin, "/api/v1/pump-simulation/operations", {
       method: "POST", token: session.token,
@@ -3399,7 +3407,9 @@ export function createBff({
         return send(res, 504, { detail: "the farm did not answer in time" });
       }
       logger("upstream.failure", { message: String(error?.message ?? error) });
-      return send(res, 502, { detail: "the farm could not be reached" });
+      // A refused connection carried nothing. Any other loss leaves open what the farm received.
+      return send(res, 502, { detail: "the farm could not be reached",
+        ...(error?.cause?.code === "ECONNREFUSED" ? { code: "FARM_REFUSED_CONNECTION" } : {}) });
     }
 
     return send(res, 404, { detail: "not found" });

@@ -67,7 +67,8 @@ export function SoilSample({ examples, setExamples, current, setCurrent, ready, 
   end: Shown | null;
   setEnd: Dispatch<SetStateAction<Shown | null>>;
   /** A person had the plot read again, and the farm answered. */
-  onChecked?: () => void;
+  /** A person's check, with what it read. */
+  onChecked?: (record: BenchRecord) => void;
   vents: { a: VentPicture; b: VentPicture };
   vent: (picture: VentPicture) => string;
   busy: boolean;
@@ -160,7 +161,7 @@ export function SoilSample({ examples, setExamples, current, setCurrent, ready, 
     const before = now.current.end;
     const result = await read();
     if (!result || moving.current || now.current.walking || now.current.end !== before) return;
-    if (asked) { setTried({ at: Date.now(), read: result.state === "ok" }); if (result.state === "ok") now.current.onChecked?.(); }
+    if (asked) { setTried({ at: Date.now(), read: result.state === "ok" }); if (result.state === "ok") now.current.onChecked?.(result.data); }
     setUnread(result.state !== "ok");
     if (result.state !== "ok") {
       setRecord(null);

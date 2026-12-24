@@ -25,6 +25,8 @@ let calls = [];
 let pumpStatus = 200;
 let pumpSteps = [];
 let listStatus = 200;
+/** What the farm kept with the listed watering. */
+let listed = null;
 let listMany = 0;
 
 async function listen(server) {
@@ -116,7 +118,7 @@ before(async () => {
             status: "confirmed", version: 1, created_at: "2026-12-17T09:00:00Z" })) });
       }
       return json(res, 200, { operations: [{ operation_id: "sim-1", status: "command_created",
-        version: 1, proposed_dose_ml: 150, reserved_dose_ml: 150, delivered_ml: 0,
+        version: 1, proposed_dose_ml: 150, reserved_dose_ml: 150, delivered_ml: 0, ...(listed ? { payload: listed } : {}),
         created_at: "2026-12-17T09:00:00Z" }], count: 1,
         simulated: true, physical_pump_command: false });
     }
@@ -358,6 +360,41 @@ describe("the irrigation record and Rule 4 (UX-CP05-C)", () => {
     assert.equal(sent.payload.requested_dose_ml, 150);
     assert.equal(opened.operation.requestedMl, 150);
     assert.equal(JSON.stringify(opened).includes("usr-1"), false);
+  });
+
+  it("hands the page's own request id to the farm and back, and refuses any other text there (UX-R8)", async () => {
+    const attempt = "0123456789abcdef0123456789abcdef";
+    assert.equal((await post("/api/bff/irrigation/simulation", irrigationBody({ attempt }))).status, 200);
+    const sent = JSON.parse(calls.find((call) => call.method === "POST" && call.url === "/api/v1/pump-simulation/operations").body);
+    assert.equal(sent.payload.attempt, attempt);
+    assert.equal(sent.event_id.includes(attempt), false); // it names the request, it does not make it repeatable
+    listed = { requested_by: "usr-1", attempt };
+    try {
+      const { lastOperation, history } = await (await fetch(`${appOrigin}/api/bff/irrigation/status?farm=farm-a&plot=plot-1`, { headers: { cookie } })).json();
+      assert.equal(lastOperation.attempt, attempt); assert.equal(history[0].attempt, attempt);
+    } finally { listed = null; }
+    calls.length = 0;
+    for (const wrong of ["x", 7, "../me", attempt.toUpperCase(), `${attempt}0`]) assert.equal((await post("/api/bff/irrigation/simulation", irrigationBody({ attempt: wrong }))).status, 422);
+    assert.equal(calls.length, 0);
+  });
+
+  it("tells a farm that refused the connection from one whose answer was lost (UX-R8)", async () => {
+    const cut = createServer((req, res) => {
+      if (req.url === "/api/v1/g01/sessions") return json(res, 200, { session_token: TOKEN });
+      if (req.url === "/api/v1/g01/me") return json(res, 200, { user_id: "usr-1", memberships: [{ farm: "farm-a", plot: "plot-1", role: "OWNER" }] });
+      return req.socket.destroy(); // the request arrived, and no answer comes
+    });
+    const alive = await listen(cut);
+    const bff = createBff({ upstreamOrigin: alive, distDir: dist, sessionTtlSeconds: 3600 });
+    const web = createServer((req, res) => { void bff.handle(req, res); }), at = await listen(web);
+    try {
+      const head = { "Content-Type": "application/json", "x-notebook-request": "1", Origin: at };
+      const jar = ((await fetch(`${at}/api/bff/session`, { method: "POST", headers: head, body: JSON.stringify({ username: "a", password: "b" }) })).headers.get("set-cookie") ?? "").split(";")[0];
+      const ask = async () => { const r = await fetch(`${at}/api/bff/irrigation/simulation`, { method: "POST", headers: { ...head, cookie: jar }, body: JSON.stringify(irrigationBody()) }); return { status: r.status, body: await r.json() }; };
+      const lost = await ask(); assert.equal(lost.status, 502); assert.equal(lost.body.code, undefined);
+      cut.closeAllConnections(); await new Promise((done) => cut.close(done));
+      const refused = await ask(); assert.equal(refused.status, 502); assert.equal(refused.body.code, "FARM_REFUSED_CONNECTION");
+    } finally { await new Promise((done) => web.close(done)); }
   });
 
   it("does not turn an unreadable list into an empty one (UX-R1.1)", async () => {

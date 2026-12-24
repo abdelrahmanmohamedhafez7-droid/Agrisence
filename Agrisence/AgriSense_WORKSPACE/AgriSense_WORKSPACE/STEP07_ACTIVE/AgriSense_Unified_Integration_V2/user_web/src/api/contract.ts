@@ -735,6 +735,8 @@ export type PumpOperationView = {
   stoppedAtUtc?: string | null;
   /** What the recorded amount rests on. Null when nothing is confirmed; absent when it was not read. */
   deliveryBasis?: string | null;
+  /** The id the page gave to the request that opened it. Null when it was opened without one. */
+  attempt?: string | null;
   /** True when this signed-in account opened it, false when another did, null when unrecorded. */
   mine?: boolean | null;
   createdAtUtc: string | number | null; updatedAtUtc: string | number | null;

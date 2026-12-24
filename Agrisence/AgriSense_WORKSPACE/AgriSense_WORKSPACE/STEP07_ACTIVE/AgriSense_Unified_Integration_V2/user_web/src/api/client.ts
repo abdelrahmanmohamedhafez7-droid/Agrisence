@@ -64,6 +64,7 @@ let page: { actor: string; changed: () => void } | null = null;
 export function bindActor(actor: string | null, changed: () => void = () => undefined): void {
   page = actor === null ? null : { actor, changed };
 }
+export const boundActor = (): string | null => page?.actor ?? null;
 
 async function call<T>(path: string, init: RequestInit = {}): Promise<Result<T>> {
   let response: Response;
@@ -118,7 +119,7 @@ async function call<T>(path: string, init: RequestInit = {}): Promise<Result<T>>
     case 422: return { state: "invalid", detail, ...codeOf(body) };
     case 503: return { state: "unavailable", detail, ...codeOf(body) };
     case 502:
-    case 504: return { state: "degraded", detail };
+    case 504: return { state: "degraded", detail, ...codeOf(body) };
     default: return { state: "error", detail };
   }
 }

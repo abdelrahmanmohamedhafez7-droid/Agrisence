@@ -28,12 +28,14 @@ const gate = (): Gate => { let open = () => {}; const wait = new Promise<void>((
 let op: Op | null; let sent: string[]; let opened: number; let lose: string[]; let drop: string[];
 let reads: { code: number; gate: Gate | null }; let later: Gate | null; let onLost: () => void;
 type Frame = { water: string | null; pump: string; label: string; step: string | null; stop: boolean; confirm: boolean; card: string };
+/** Lets the farm record the request that was dropped, as if it had been held up on the way. */
+let arrive: () => void; let asks: string[]; let refuse: number;
 let past: Op | null; let asked: number; let user: string; let cut: boolean;
 let frames: Frame[]; let watch: MutationObserver | null;
 
 beforeEach(() => {
   window.localStorage.clear(); window.sessionStorage.clear();
-  past = null; asked = 0; user = "usr-1"; cut = false; op = null; sent = []; opened = 0; lose = []; drop = []; reads = { code: 200, gate: null }; later = null; onLost = () => {}; frames = []; watch = null;
+  arrive = () => {}; asks = []; refuse = 0; past = null; asked = 0; user = "usr-1"; cut = false; op = null; sent = []; opened = 0; lose = []; drop = []; reads = { code: 200, gate: null }; later = null; onLost = () => {}; frames = []; watch = null;
   vi.stubGlobal("fetch", vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
     const url = new URL(String(input), "http://bff.invalid"), path = url.pathname.replace("/api/bff", "");
     const body = typeof init?.body === "string" ? JSON.parse(init.body) as Record<string, unknown> : {};
@@ -41,10 +43,13 @@ beforeEach(() => {
     const now = new Date().toISOString();
     if (path === "/irrigation/advice") return reply({ rule4: { decision: "irrigate_recommended", estimatedRunS: 20, reasons: [], missing: [], skipped: [], recommendation: { doseMl: 35 }, approval: {}, profile: {}, policy: {}, projection: {} } });
     if (path === "/irrigation/simulation") {
-      opened += 1;
-      if (drop.includes("open")) { if (cut) reads.code = 503; onLost(); return reply({ detail: "x" }, 504); }
-      op = { operationId: "op-1", status: "command_created", requestedMl: 150, doseMl: 35, reservedMl: 35, reservationMl: 35, estimatedRunS: 20, authorizedRunS: 20, flowMlPerMin: 105,
+      opened += 1; asks.push(String(body.attempt));
+      if (refuse) return reply({ detail: "x", ...(refuse === 502 ? { code: "FARM_REFUSED_CONNECTION" } : {}) }, refuse);
+      const made = { operationId: `op-${opened}`, attempt: body.attempt, status: "command_created", requestedMl: 150, doseMl: 35, reservedMl: 35, reservationMl: 35, estimatedRunS: 20, authorizedRunS: 20, flowMlPerMin: 105,
         mine: true, simulated: true, physicalPumpCommand: false, deliveredMl: 0, uncertainMl: 0, running: false, startedAtUtc: null, updatedAtUtc: now };
+      arrive = () => { op = made; };
+      if (drop.includes("open")) { if (cut) reads.code = 503; onLost(); return reply({ detail: "x" }, 504); }
+      arrive();
       if (lose.includes("open")) { if (cut) reads.code = 503; onLost(); return reply({ detail: "x" }, 504); }
       return reply({ operation: op });
     }
@@ -212,8 +217,9 @@ describe("whose record it is", () => {
     await walk(2_000);
     expect(look()).toMatchObject({ pump: UNKNOWN, step: "unknown" });
     reads.code = 200; if (when === "after it") await finish(); else await check();
-    expect(card()).not.toMatch(/31/); expect(look().card).toBe("No practice watering was opened");
-    expect(look()).toMatchObject({ pump: OFF, step: "refused", stop: false, confirm: false });
+    // UX-R8: an empty list proves nothing about a request that may still be on its way.
+    expect(card()).not.toMatch(/31/); expect(look().card).toMatch(/state is not known/); expect(card()).toMatch(/may still reach the farm/);
+    expect(look()).toMatchObject({ water: null, pump: UNKNOWN, step: "unknown", stop: false, confirm: false });
     expect(opened).toBe(1); expect(sent).toEqual([]);
   });
 
@@ -235,6 +241,66 @@ describe("whose record it is", () => {
   });
 });
 
+describe("an opening whose reply was lost (UX-R8)", () => {
+  const again = async () => { cleanup(); render(<PreferencesProvider><I18nProvider><SessionProvider><SimulationPage /></SessionProvider></I18nProvider></PreferencesProvider>); await pass(500); };
+  const practise = async (ms = 2_000) => { fireEvent.click(document.querySelector('[data-action="practice-reset"]') ?? document.body); await pass(50);
+    fireEvent.click(document.querySelector('[data-practice="custom"]')!); fireEvent.click(document.querySelector('[data-action="practice-agree"]')!); fireEvent.click(document.querySelector('[data-action="practice-run"]')!); await pass(ms); };
+
+  it("stays unknown through empty readings and takes the same watering when the farm shows it", async () => {
+    drop = ["open"];
+    await walk(2_000); // the reply is lost and the first reading is empty
+    for (let round = 0; round < 3; round += 1) {
+      expect(look()).toMatchObject({ water: null, pump: UNKNOWN, step: "unknown", stop: false, confirm: false });
+      expect(card()).toMatch(/may still reach the farm/); expect(card()).not.toMatch(/No practice watering was opened|Nothing was given/);
+      const before = asked; await check(); expect(asked).toBe(before + 1);
+    }
+    const quiet = asked; await pass(120_000); expect(asked).toBe(quiet); // nothing is read by itself
+    arrive(); await check();
+    expect(look()).toMatchObject({ pump: OFF, card: "A practice watering is still open" });
+    expect(opened).toBe(1); expect(sent).toEqual([]); expect(op!.attempt).toBe(asks[0]);
+    expect(frames.map((frame) => frame.card)).not.toContain("No practice watering was opened"); agree();
+    await finish(); fireEvent.click(press("Cancel this watering")!); await pass(200);
+    expect(sent).toEqual(["cancel"]);
+  });
+
+  it("does not take another watering for it", async () => {
+    drop = ["open"]; await walk(2_000);
+    past = { ...op!, operationId: "op-8", attempt: null, status: "confirmed", deliveredMl: 7, mine: true };
+    await check();
+    expect(look()).toMatchObject({ pump: UNKNOWN }); expect(card()).not.toMatch(/7 ml/);
+  });
+
+  it("opens no second watering beside it, in a new practice or after the page was opened again", async () => {
+    drop = ["open"]; await walk(2_000); await finish(); drop = [];
+    const one = asked; await check(); expect(asked).toBe(one + 1); // also when no practice runs
+    await practise();
+    expect(opened).toBe(1); expect(look()).toMatchObject({ pump: UNKNOWN, step: "unknown" });
+    await finish().catch(() => undefined);
+    await again();
+    expect(look()).toMatchObject({ pump: UNKNOWN }); expect(card()).toMatch(/may still reach the farm/);
+    await practise(); expect(opened).toBe(1);
+    arrive(); await check(500);
+    expect(look()).toMatchObject({ pump: OFF, card: "A practice watering is still open" });
+    fireEvent.click(press("Cancel this watering")!); await pass(200);
+    await again(); // the farm's record named it, so nothing is waited for any more
+    expect(look()).toMatchObject({ pump: OFF, card: "" }); expect(opened).toBe(1);
+  });
+
+  it.each([422, 403, 409, 502])("calls it refused at once when it is certain that the farm opened nothing (%i)", async (status) => {
+    refuse = status; await walk(2_000);
+    expect(look()).toMatchObject({ pump: OFF, step: "refused", card: "No practice watering was opened" });
+    expect(window.sessionStorage.getItem("agrisense.notebook.opening")).toBeNull();
+  });
+
+  it("is kept for the account that asked, and never shown to another one", async () => {
+    drop = ["open"]; await walk(2_000); await finish();
+    user = "usr-2"; await again();
+    expect(look()).toMatchObject({ pump: OFF, card: "" });
+    user = "usr-1"; await again();
+    expect(look()).toMatchObject({ pump: UNKNOWN });
+  });
+});
+
 describe("the rule itself", () => {
   const row = (operationId: string, status: string, mine = true) => ({ operationId, status, mine }) as unknown as PumpOperationView;
   const lost = (about: About) => ({ kind: "unknown", failure: null, about }) as const;
@@ -249,11 +315,11 @@ describe("the rule itself", () => {
     expect(reconcile({ kind: "open", operation: row("a", "simulated_running"), failure: null }, { last: b, recent: [b, a] })).toMatchObject({ operation: a });
     expect(reconcile({ kind: "ended", operation: a, failure: null }, { last: b, recent: [b] })).toMatchObject({ operation: a });
   });
-  it("tells a request that never arrived from one that did, and claims nothing where the list cannot tell", () => {
-    expect(reconcile(lost({ id: null, before: "a" }), { last: a, recent: [a] })).toMatchObject({ kind: "refused" });
-    expect(reconcile(lost({ id: null, before: null }), { last: null, recent: [] })).toMatchObject({ kind: "refused" });
-    expect(reconcile(lost({ id: null, before: "a" }), { last: b, recent: [b, a] })).toMatchObject({ kind: "ended", operation: b });
-    for (const recent of [[c, b, a], [b], [row("b", "confirmed", false), a]]) expect(reconcile(lost({ id: null, before: "a" }), { last: recent[0]!, recent })).toMatchObject({ kind: "unknown" });
+  it("finds a lost request only by the id it carried, and never says that nothing was opened", () => {
+    const about = { id: null, attempt: "1f" } as const, made = { ...b, attempt: "1f" };
+    expect(reconcile(lost(about), { last: null, recent: [] })).toEqual({ kind: "unknown", failure: null, about });
+    for (const recent of [[a], [b, a], [c, b, a], [row("b", "confirmed", false)], [{ ...b, attempt: "2e" }], [{ ...b, attempt: null }]]) expect(reconcile(lost(about), { last: recent[0]!, recent })).toMatchObject({ kind: "unknown", about });
+    expect(reconcile(lost(about), { last: c, recent: [c, made, a] })).toMatchObject({ kind: "ended", operation: { operationId: "b" } });
   });
   it("claims nothing for a watering nobody asked about, and keeps an end when a read fails", () => {
     expect(reconcile(null, { last: a, recent: [a] })).toBeNull();

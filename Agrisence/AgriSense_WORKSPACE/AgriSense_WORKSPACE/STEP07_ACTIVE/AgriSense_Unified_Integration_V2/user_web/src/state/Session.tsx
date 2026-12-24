@@ -5,6 +5,7 @@ import type { FarmScope, SessionView } from "../api/contract";
 import type { Failure } from "../api/client";
 import { clearLastJourney, readLastJourney } from "./lastJourney";
 import { isPractice } from "./places";
+import { clearOpenings } from "./opening";
 import { clearSetupDraft } from "./setupDraft";
 
 export type SessionStatus = "unknown" | "anonymous" | "signedIn" | "unreachable";
@@ -173,6 +174,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     // What is on screen goes first: a slow or lost answer must not leave it there.
     forget();
     clearSetupDraft();
+    clearOpenings();
     await api.logout();
   }, [forget]);
 

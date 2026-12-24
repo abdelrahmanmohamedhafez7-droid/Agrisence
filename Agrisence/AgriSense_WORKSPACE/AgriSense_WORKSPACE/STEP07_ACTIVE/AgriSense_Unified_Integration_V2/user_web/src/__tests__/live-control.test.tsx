@@ -37,7 +37,7 @@ let calls: string[];
 const down = () => new Response("{}", { status: 503, headers: { "Content-Type": "application/json" } });
 beforeEach(() => {
   vi.useFakeTimers(); vi.setSystemTime(START);
-  window.localStorage.clear(); window.localStorage.setItem("agrisense.notebook.locale", "en");
+  window.localStorage.clear(); window.sessionStorage.clear(); window.localStorage.setItem("agrisense.notebook.locale", "en");
   calls = [];
   answers = { "/session": SESSION, "/farms": FARMS, "/crop-sessions": { count: 2, cropSessions: [season("plot-1"), season("plot-2")] }, "/irrigation/status": water(null),
     "/irrigation/profiles": { mode: "software_only_simulation", approvalStatus: "x", verified: false, productionActuationEnabled: false, profiles: [] },
@@ -60,6 +60,20 @@ const scene = (name: string) => document.querySelector(".scene")?.getAttribute(`
 const reads = (path: string) => calls.filter((call) => call.startsWith(path)).length;
 
 describe("the irrigation page and its picture", () => {
+  it("keeps a lost opening unknown through empty readings, offers no second one, and then follows that very watering (UX-R8)", async () => {
+    window.sessionStorage.setItem("agrisense.notebook.opening", JSON.stringify([{ actor: "usr-1", farm: "farm-a", plot: "plot-1", attempt: "1f" }]));
+    await show(<IrrigationPage />);
+    await pass(31_000);
+    expect(words()).toMatch(/may still reach the farm/); expect(words()).not.toMatch(/No practice watering was opened/);
+    expect(document.querySelector('[data-action="irrigation-run"]')).toBeNull();
+    answers["/irrigation/status"] = water(op("confirmed", { operationId: "sim-7", attempt: "2e", deliveredMl: 7 })); await pass(15_500);
+    expect(words()).toMatch(/may still reach the farm/);
+    answers["/irrigation/status"] = water(op("command_acknowledged", { attempt: "1f" })); await pass(15_500);
+    expect(words()).not.toMatch(/may still reach the farm/);
+    expect(document.querySelector('[data-action="pump-start"]')).not.toBeNull();
+    expect(window.sessionStorage.getItem("agrisense.notebook.opening")).toBeNull();
+  });
+
   it("shows a watering that somebody else opened, without a press or a reload", async () => {
     await show(<IrrigationPage />);
     expect(words()).not.toMatch(/The practice pump is running/);

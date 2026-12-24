@@ -30,7 +30,7 @@ import { fieldName } from "../i18n/farmWords";
 import { readNumber } from "../i18n/number";
 import { statusLabel } from "../i18n/status";
 import { usableZone } from "../components/Chart";
-import { movePump, openPump, reconcile, unread, unsure } from "../state/bench";
+import { lostOpening, movePump, openPump, reconcile, unread, unsure } from "../state/bench";
 import type { CycleEnd, Plot, PumpStep } from "../state/bench";
 import { mayDo } from "../state/places";
 import { usePlotRecord } from "../state/plotRecord";
@@ -241,7 +241,7 @@ function Irrigation({ here, readOnly, record }: Shared) {
                                      maxDaily: "400", maxCycle: "300", maxRun: "300", flow: "105" });
   const [advice, setAdvice] = useState<{ asked: string; view: IrrigationAdviceView } | null>(null);
   const status = record.water?.data ?? null;
-  const [end, setEnd] = useState<Shown | null>(null);
+  const [end, setEnd] = useState<Shown | null>(() => lostOpening(place));
   const [delivered, setDelivered] = useState("");
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState<Failure | null>(null);

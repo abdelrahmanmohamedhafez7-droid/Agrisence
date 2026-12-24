@@ -9,6 +9,8 @@ import { api } from "../api/client";
 import type { Failure, Result } from "../api/client";
 import type { IrrigationStatusView, PumpOperationView } from "../api/contract";
 import { readNumber } from "../i18n/number";
+import { dropOpening, keepOpening, newAttempt, openingAt } from "./opening";
+import type { Attempt } from "./opening";
 
 export const BENCH_FARM = "synthetic-lab";
 export const BENCH_PLOT = "bench-1";
@@ -85,11 +87,13 @@ export type CycleEnd =
   | { kind: "unknown"; failure: Failure | null; /** Absent when nothing had been asked for. */ about?: About }
   | { kind: "left" };
 
-/** Which watering an answer is about: its id, or, when no id ever came back, the newest one there was before it. */
-export type About = { id: string } | { id: null; before: string | null };
+/** Which watering an answer is about: its id, or, when no id ever came back, the request that asked for it. */
+export type About = { id: string } | Attempt;
 
 /** A reply that may hide a request the farm did carry out. */
 export const unsure = (failure: Failure) => ["disconnected", "degraded", "unavailable", "error"].includes(failure.state);
+/** The farm's own machine refused the connection, so the request was never handed over. A timeout is no such proof. */
+const neverSent = (failure: Failure) => failure.state === "degraded" && failure.code === "FARM_REFUSED_CONNECTION";
 
 type Shown = Exclude<CycleEnd, { kind: "left" }>;
 const aboutOf = ({ operationId: id }: PumpOperationView): About | undefined => (id === null ? undefined : { id });
@@ -98,8 +102,8 @@ const stands = (operation: PumpOperationView, failure: Failure | null = null): S
 /**
  * What a new reading of the plot says about the watering on the page. A watering the farm holds
  * open is always shown. Otherwise only the same watering answers for itself: an earlier or a later
- * one never stands for it. When a request may not have arrived, the farm's list decides: nothing
- * new in it means nothing was opened. Where the list cannot tell, the state stays unknown.
+ * one never stands for it. A request whose answer was lost is known by the id it carried: a list
+ * without it proves nothing, because the farm may still be about to record it.
  */
 export function reconcile(now: Shown | null, { last, recent }: Pick<BenchRecord, "last" | "recent">): Shown | null {
   if (last && isOpen(last)) return stands(last);
@@ -111,9 +115,14 @@ export function reconcile(now: Shown | null, { last, recent }: Pick<BenchRecord,
     const same = list.find((row) => row.operationId === about.id);
     return same ? stands(same) : now.kind === "ended" ? now : { kind: "unknown", failure: null, about };
   }
-  const end = about.before === null ? list.length : list.findIndex((row) => row.operationId === about.before);
-  if (end === 0) return { kind: "refused", failure: null };
-  return end === 1 && list[0]!.mine ? stands(list[0]!) : { kind: "unknown", failure: null, about };
+  const made = list.find((row) => row.attempt === about.attempt);
+  return made ? stands(made) : { kind: "unknown", failure: null, about };
+}
+
+/** An opening this account asked for here and never heard of again, as a page starts with it. */
+export function lostOpening(place: Plot = BENCH): Shown | null {
+  const about = openingAt(place);
+  return about ? { kind: "unknown", failure: null, about } : null;
 }
 
 /** The same, when the plot could not be read. What had ended stays ended; what had not is not known. */
@@ -170,20 +179,28 @@ export async function moveBench(operation: PumpOperationView, eventType: PumpSte
 /**
  * Open one watering. The farm is read first, so a watering it still holds is shown instead of a
  * second one being asked for; and a reply that was lost is answered by reading, never by asking again.
+ * While an earlier request has no answer, this one is not sent: it could become the second of two.
  */
 export async function openPump(place: Plot, body: Record<string, unknown>, here: () => boolean = () => true, lost?: () => void): Promise<CycleEnd> {
   const before = await readBench(place);
-  if (before.state !== "ok") return { kind: "unknown", failure: before };
+  const waiting = lostOpening(place);
+  if (before.state !== "ok") return unread(waiting, before) ?? { kind: "unknown", failure: before };
+  if (waiting) return reconcile(waiting, before.data) ?? waiting;
   if (before.data.last && isOpen(before.data.last)) return { kind: "open", operation: before.data.last, failure: null };
   if (!here()) return { kind: "left" };
 
-  const about = { id: null, before: before.data.last?.operationId ?? null };
-  const created = await api.irrigationSimulate(body);
+  const about: Attempt = { id: null, attempt: newAttempt() };
+  keepOpening(place, about.attempt);
+  const created = await api.irrigationSimulate({ ...body, attempt: about.attempt });
   if (created.state !== "ok") {
-    if (!unsure(created)) return created.state === "unauthenticated" ? { kind: "unknown", failure: created, about } : { kind: "refused", failure: created };
+    if (!unsure(created) || neverSent(created)) {
+      dropOpening(about.attempt);
+      return created.state === "unauthenticated" ? { kind: "unknown", failure: created } : { kind: "refused", failure: created };
+    }
     lost?.();
     return settle(place, about, created);
   }
+  if (created.data.operation) dropOpening(about.attempt);
   if (created.data.operation) return { kind: "open", operation: created.data.operation, failure: null, fresh: true };
   lost?.();
   return settle(place, about, null);

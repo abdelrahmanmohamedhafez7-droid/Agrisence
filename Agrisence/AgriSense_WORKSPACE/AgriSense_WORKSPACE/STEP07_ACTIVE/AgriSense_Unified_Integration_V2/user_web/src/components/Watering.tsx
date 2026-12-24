@@ -8,6 +8,7 @@ import type { IrrigationAdviceView, PumpOperationView } from "../api/contract";
 import { useI18n } from "../i18n/I18nProvider";
 import type { MessageKey } from "../i18n/catalogue";
 import type { BenchRecord, CycleEnd } from "../state/bench";
+import { dropOpening } from "../state/opening";
 import { Button, FailurePanel, Icons, Steps } from "./ui";
 
 export type Shown = Exclude<CycleEnd, { kind: "left" }>;
@@ -59,6 +60,9 @@ export function Watering({ end, record, busy, readOnly = false, late = null, loo
     if (pressed.current && (document.activeElement === null || document.activeElement === document.body)) heading.current?.focus({ preventScroll: true });
     pressed.current = false;
   }, [state]);
+  // The farm's record names the request that opened it, so nobody waits for that request any more.
+  const attempt = end.kind === "open" || end.kind === "ended" ? end.operation.attempt : null;
+  useEffect(() => { dropOpening(attempt); }, [attempt]);
   // It keeps the focus while it reads: a button that is switched off would lose it.
   const recheck = <Button disabled={look ? !look.may : busy} aria-disabled={look?.reading || undefined}
                           onClick={() => { if (look?.reading) return; pressed.current = true; onCheck(); }}>{t(look?.reading ? "alerts.looking" : "sim.open.check")}</Button>;
@@ -78,6 +82,7 @@ export function Watering({ end, record, busy, readOnly = false, late = null, loo
         <div className="guide-head">
           <h2 ref={heading} tabIndex={-1}>{t("sim.cycle.unknown")}</h2>
           <p>{t("sim.cycle.unknown.body")}</p>
+          {end.about?.id === null ? <p>{t("sim.cycle.unknown.opening")}</p> : null}
           {end.failure?.state === "unauthenticated" ? <FailurePanel failure={end.failure} />
             : <><div className="next-actions">{recheck}</div>{note}</>}
         </div>

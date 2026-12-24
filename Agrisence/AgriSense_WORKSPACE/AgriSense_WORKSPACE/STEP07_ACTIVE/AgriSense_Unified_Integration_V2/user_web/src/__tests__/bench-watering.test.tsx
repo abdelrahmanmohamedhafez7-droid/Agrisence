@@ -45,7 +45,7 @@ beforeEach(() => {
     }
     if (url.includes("/irrigation/simulation")) {
       opened += 1;
-      if (refuse.includes("open")) return reply({ detail: "x" }, 503);
+      if (refuse.includes("open")) return reply({ detail: "x" }, 422);
       op = { ...grant };
       return lose.includes("open") ? reply({ detail: "x" }, 504) : reply({ operation: op });
     }
