@@ -108,3 +108,21 @@ Written before any edit. Remote head at the start: `85b6ffe4467d80ed948e22c62533
 **Next:** tests first, the change, full tests, `tsc -b`, build, browser on throwaway farms, code commit, evidence commit.
 
 **Done.** Code `ee2424f38e700b37acab3acffc6e70d98f86d12d`, published and read back: **the last code commit now.** Results are in section 9 of the packet and in `results/farm-zones.json`. Left open, see `OPEN_ITEMS.md`: older practice farms need one press by their owner; History and Reports keep the device's zone, named, for a farm without one; two old unhandled errors in `render.test.tsx`. No further step is planned in this stage.
+
+## GUI closure 3: headings of the full-page screens, focus evidence, test exit code, local run
+
+Written before any edit. Remote head at the start: `9e8088f17e41482589613c384325a1c93fc05318`; both protected branches as before. Last code commit: `ee2424f3`.
+
+**What the code does now.**
+- `StatePanel` always writes a level 2 heading. That is right under a page title. `App.tsx` also uses it as the whole page three times: first loading, "no farm open to this account", "cannot reach the service". Those have no level 1 heading.
+- Found while reading, the same fault: `ChoosePlace`, which seven pages show instead of themselves while no plot is chosen, and one passing moment of Setup.
+- `render.test.tsx` answers every read with one body. For `/observations` it has no `freshness`, so the overview throws after two tests have already passed. That is where the two unhandled errors and exit code 1 come from.
+- `ux.css` gives every element a transition of 1 ms on all properties when less motion is asked for. The R7 browser script asks for less motion and reads the focus outline in the same moment. This may be why it reads `0px`; it is to be measured, on `6e9a46cd` and on the current code.
+
+**Plan.**
+- Code: one property of the shared `StatePanel` for "this is the page", used at the places above. Same words, same look. No heading is added where a page has its own.
+- Tests: headings of the three screens and of the waiting moment of every page, both languages. A complete observation answer in `render.test.tsx`; no assertion and no production code is changed for it.
+- Evidence only: the focus question. The R7 script stays as published. A product change only if a real defect is reproduced.
+- History and Reports keep the device's zone, named, for a farm without a usable one. The owner confirmed it: that zone also fixes the chosen days.
+- A local-run guide for the owner, from the existing scripts, tried from a new clone with a new Python environment.
+- Not touched: Python sources, bridge, contracts, Rules, any farm record.
