@@ -118,7 +118,7 @@ Full record: `results/open-never-reconciliation.json`. The published script (blo
 
 ## 8. GUI closure 1: times on `/simulation`
 
-Code `53d06634fd0860be897c14fe3563615a55e1d603`, tree `ef76b2a424ea68982cdd654dfbef153d7bea4042`; **this is now the last code commit.** Sections 1 to 7 describe `821d841f`. Record: `results/farm-zone.json`.
+Code `53d06634fd0860be897c14fe3563615a55e1d603`, tree `ef76b2a424ea68982cdd654dfbef153d7bea4042`; the last code commit until section 9. Sections 1 to 7 describe `821d841f`. Record: `results/farm-zone.json`.
 
 - **Before:** the page wrote its times in the device's zone and named none. "Read at" was the one listed. The same held for "Checked at", the start of a watering that cannot be followed, the newest reading and the time of an alert. All five were changed, because one page must not mix two zones.
 - **Source:** the `timezone` of the practice farm's own record, from `GET /farms`, which the page already read. Everything on this page belongs to that farm, so the zone of a grower's own farm is not used.
@@ -137,6 +137,34 @@ Code `53d06634fd0860be897c14fe3563615a55e1d603`, tree `ef76b2a424ea68982cdd654df
 
 **Limits.** The page's setup writes UTC to the practice farm, so today a practice farm shows UTC until someone changes that record. The farm service puts UTC where no zone was given, so the page cannot tell a chosen UTC from a filled-in one. The farm service gives every farm it describes a zone; the missing one was made on purpose for the check, while the misspelt one was really stored on the throwaway farm. The other scripts of section 2 were not run again.
 
+## 9. GUI closure 2: the farm's time on every grower page
+
+Code `ee2424f38e700b37acab3acffc6e70d98f86d12d`, tree `14590b62ecaa81f62a6b8542832e957dee49a9eb`; **this is now the last code commit.** Record: `results/farm-zones.json`.
+
+**Practice farm.** The owner decided `Africa/Cairo` for the demonstration farm, and for no other. The page's setup wrote a fixed UTC; it now writes Egypt time, through the same existing route.
+- An existing record is changed only when it has the demonstration's code and exact name and its zone is UTC, missing or unusable. Another zone that somebody chose stays. The farm refuses the change if the record moved since it was read.
+- Nothing is written on a visit. The setup text says before the press what will change. The page cannot tell a chosen UTC from the old default, so a chosen UTC becomes Egypt time too.
+- The pump takes its day from a separate trusted configuration and not from this record; the day's practice water read the same before and after.
+
+**Farm times.** Alerts, Camera, Journeys, Overview with its chart, Irrigation, Ventilation and `/simulation` share one formatter, `useFarmZone`. Example: "24 Dec 2026, 18:55, Saudi Arabia time".
+- Without a usable zone, or when the farm's record cannot be read: "24 Dec 2026, 15:55 UTC (the farm's time zone is not known)".
+- Two short lists give bare times under a line that names the zone: the readings of the overview and the steps of an alert.
+- The formatter without a zone and the shared fallback to the device are gone from the code.
+- Also corrected, because they had the same fault: the first day of a crop in Setup, and the line in History that named the device's zone as if it were the farm's.
+
+**The session's end** belongs to the account: "(time zone of this device: Asia/Tokyo)", or UTC with the reason if the device gives no usable zone.
+
+| Check on `ee2424f3` | Result |
+|---|---|
+| `farm-zones.test.tsx`: devices in Tokyo and New York, both languages, four kinds of unusable zone, same requests, practice farm | 49 of 49; on `53d06634` 48 of the 49 fail |
+| `npx vitest run`, bridge tests | 502 of 502, 227 of 227. Two unhandled errors in `render.test.tsx`, the same two on `53d06634` |
+| `npx tsc -b`, `npm run build`, `git diff --check` | clean |
+| `farm_zones.mjs`: real farm service, nine pages, five zones, both languages, order, widths, no write, records unchanged | 236 of 236; the same script on `53d06634` 84 of 236 |
+| Pump: `late` in both languages, `never`, `accepted` | 15, 15, 9 and 4, all pass |
+| Device clock wrong by 3 hours; the five R7 pages | 7 of 7, 84 of 84 |
+
+**Limits.** A brand-new practice farm was checked in the page tests only; the browser farm already had the record. History and Reports keep the device's zone for a farm without one, and say so: there it also fixes where the chosen days begin. `farm_zone.mjs` of section 8 expects UTC from the setup and was not run again. All farms were throwaway farms; readings, photo and alert were made for the check.
+
 ## Files
 
-`RESUME_UX_R8.md`, `OPEN_ITEMS.md`, scripts `lib.mjs`, `pump_late_open.mjs`, `cross_tab_actor.mjs`, `closure.mjs`, `count_reads.mjs`, `farm_zone.mjs`, and `results/`: `farm-zone.json`, `open-never-reconciliation.json`, `checks.json`, `pump-late-open.json`, `cross-tab-actor.json`, `signout-no-place.json`, `six-journeys.json`, `pdf-final.json`, `localized-title.json`.
+`RESUME_UX_R8.md`, `OPEN_ITEMS.md`, scripts `lib.mjs`, `pump_late_open.mjs`, `cross_tab_actor.mjs`, `closure.mjs`, `count_reads.mjs`, `farm_zone.mjs`, `farm_zones.mjs`, `farm_zones_seed.py`, and `results/`: `farm-zones.json`, `farm-zone.json`, `open-never-reconciliation.json`, `checks.json`, `pump-late-open.json`, `cross-tab-actor.json`, `signout-no-place.json`, `six-journeys.json`, `pdf-final.json`, `localized-title.json`.

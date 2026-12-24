@@ -106,3 +106,5 @@ Written before any edit. Remote head at the start: `85b6ffe4467d80ed948e22c62533
 - Not touched: requests other than that one zone, stored times, pump, Rule 4, the bridge, Python, any real farm.
 
 **Next:** tests first, the change, full tests, `tsc -b`, build, browser on throwaway farms, code commit, evidence commit.
+
+**Done.** Code `ee2424f38e700b37acab3acffc6e70d98f86d12d`, published and read back: **the last code commit now.** Results are in section 9 of the packet and in `results/farm-zones.json`. Left open, see `OPEN_ITEMS.md`: older practice farms need one press by their owner; History and Reports keep the device's zone, named, for a farm without one; two old unhandled errors in `render.test.tsx`. No further step is planned in this stage.

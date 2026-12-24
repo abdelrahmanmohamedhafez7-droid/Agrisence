@@ -1,0 +1,1598 @@
+{
+ "stage": "UX-R8 GUI closure 2",
+ "status": "not an acceptance",
+ "under_test": {
+  "commit": "ee2424f38e700b37acab3acffc6e70d98f86d12d",
+  "tree": "14590b62ecaa81f62a6b8542832e957dee49a9eb",
+  "files_as_committed": true
+ },
+ "practice_farm_zone": {
+  "default": "Africa/Cairo",
+  "decided_by": "owner, for the demonstration farm synthetic-lab only",
+  "route": "the existing PUT /api/bff/farms/synthetic-lab, sent by the page's own setup, with the revision it read",
+  "existing_record": "changes from UTC, no zone or an unusable zone when its owner runs the setup again and the record has the demonstration's exact name; any other zone stays",
+  "remaining_dependency": "a practice farm set up before this commit stays on UTC until an owner account presses Set it up on /simulation. The owner's own installation cannot be reached from here and was not changed"
+ },
+ "page_tests": {
+  "new_file": "src/__tests__/farm-zones.test.tsx",
+  "new_file_result": "49 of 49",
+  "on_53d06634": "48 of the 49 fail; the one that passes says that no grower's farm is written to",
+  "vitest": "502 of 502, 34 files",
+  "vitest_unhandled_errors": "2, both from render.test.tsx, whose stubbed answer has no freshness; the same 2 on 53d06634. They make the vitest command end with code 1",
+  "bridge": "227 of 227",
+  "tsc_build_diff_check": "clean",
+  "updated_expectation": "timeline.test.tsx: History names the zone by country, not by its raw id"
+ },
+ "browser": {
+  "passed": 236,
+  "total": 236,
+  "under_test": {
+   "commit": "ee2424f38e700b37acab3acffc6e70d98f86d12d",
+   "tree": "14590b62ecaa81f62a6b8542832e957dee49a9eb",
+   "files_as_committed": true
+  },
+  "when": "2026-12-24T16:03:48.802Z",
+  "moments_utc": {
+   "alert": "2026-12-24T16:03:48.371798Z",
+   "photo": "2026-12-24T16:03:48.180976+00:00",
+   "asked": "2026-12-24T16:02:45.059829Z",
+   "due": "2026-12-24T16:04:40.198775Z",
+   "water": "2026-12-24T16:03:49.034574+00:00",
+   "vent": "2026-12-24T16:00:37.276816+00:00",
+   "reading": "2026-12-24T15:55:39Z",
+   "season": "2026-12-24T16:00:36.000Z"
+  },
+  "seen": [
+   {
+    "page": "alerts",
+    "tag": "Africa/Cairo, en, device Asia/Tokyo",
+    "shows": [
+     "24 Dec 2026, 18:03, Egypt time"
+    ]
+   },
+   {
+    "page": "camera",
+    "tag": "Africa/Cairo, en, device Asia/Tokyo",
+    "shows": [
+     "24 Dec 2026, 18:03, Egypt time",
+     "24 Dec 2026, 18:02, Egypt time",
+     "24 Dec 2026, 18:04, Egypt time"
+    ]
+   },
+   {
+    "page": "irrigation",
+    "tag": "Africa/Cairo, en, device Asia/Tokyo",
+    "shows": [
+     "24 Dec 2026, 18:03, Egypt time"
+    ]
+   },
+   {
+    "page": "ventilation",
+    "tag": "Africa/Cairo, en, device Asia/Tokyo",
+    "shows": [
+     "24 Dec 2026, 18:00, Egypt time"
+    ]
+   },
+   {
+    "page": "overview",
+    "tag": "Africa/Cairo, en, device Asia/Tokyo",
+    "shows": [
+     "24 Dec 2026, 18:02, Egypt time"
+    ]
+   },
+   {
+    "page": "alerts",
+    "tag": "Africa/Cairo, ar, device America/New_York",
+    "shows": [
+     "24/12/2026، 6:03 م بتوقيت مصر"
+    ]
+   },
+   {
+    "page": "camera",
+    "tag": "Africa/Cairo, ar, device America/New_York",
+    "shows": [
+     "24/12/2026، 6:03 م بتوقيت مصر",
+     "24/12/2026، 6:02 م بتوقيت مصر",
+     "24/12/2026، 6:04 م بتوقيت مصر"
+    ]
+   },
+   {
+    "page": "irrigation",
+    "tag": "Africa/Cairo, ar, device America/New_York",
+    "shows": [
+     "24/12/2026، 6:03 م بتوقيت مصر"
+    ]
+   },
+   {
+    "page": "ventilation",
+    "tag": "Africa/Cairo, ar, device America/New_York",
+    "shows": [
+     "24/12/2026، 6:00 م بتوقيت مصر"
+    ]
+   },
+   {
+    "page": "overview",
+    "tag": "Africa/Cairo, ar, device America/New_York",
+    "shows": [
+     "24/12/2026، 6:02 م بتوقيت مصر"
+    ]
+   },
+   {
+    "page": "alerts",
+    "tag": "Asia/Riyadh, en, device Asia/Tokyo",
+    "shows": [
+     "24 Dec 2026, 19:03, Saudi Arabia time"
+    ]
+   },
+   {
+    "page": "camera",
+    "tag": "Asia/Riyadh, en, device Asia/Tokyo",
+    "shows": [
+     "24 Dec 2026, 19:03, Saudi Arabia time",
+     "24 Dec 2026, 19:02, Saudi Arabia time",
+     "24 Dec 2026, 19:04, Saudi Arabia time"
+    ]
+   },
+   {
+    "page": "irrigation",
+    "tag": "Asia/Riyadh, en, device Asia/Tokyo",
+    "shows": [
+     "24 Dec 2026, 19:03, Saudi Arabia time"
+    ]
+   },
+   {
+    "page": "ventilation",
+    "tag": "Asia/Riyadh, en, device Asia/Tokyo",
+    "shows": [
+     "24 Dec 2026, 19:00, Saudi Arabia time"
+    ]
+   },
+   {
+    "page": "overview",
+    "tag": "Asia/Riyadh, en, device Asia/Tokyo",
+    "shows": [
+     "24 Dec 2026, 19:02, Saudi Arabia time"
+    ]
+   },
+   {
+    "page": "alerts",
+    "tag": "Asia/Riyadh, ar, device America/New_York",
+    "shows": [
+     "24/12/2026، 7:03 م بتوقيت المملكة العربية السعودية"
+    ]
+   },
+   {
+    "page": "camera",
+    "tag": "Asia/Riyadh, ar, device America/New_York",
+    "shows": [
+     "24/12/2026، 7:03 م بتوقيت المملكة العربية السعودية",
+     "24/12/2026، 7:02 م بتوقيت المملكة العربية السعودية",
+     "24/12/2026، 7:04 م بتوقيت المملكة العربية السعودية"
+    ]
+   },
+   {
+    "page": "irrigation",
+    "tag": "Asia/Riyadh, ar, device America/New_York",
+    "shows": [
+     "24/12/2026، 7:03 م بتوقيت المملكة العربية السعودية"
+    ]
+   },
+   {
+    "page": "ventilation",
+    "tag": "Asia/Riyadh, ar, device America/New_York",
+    "shows": [
+     "24/12/2026، 7:00 م بتوقيت المملكة العربية السعودية"
+    ]
+   },
+   {
+    "page": "overview",
+    "tag": "Asia/Riyadh, ar, device America/New_York",
+    "shows": [
+     "24/12/2026، 7:02 م بتوقيت المملكة العربية السعودية"
+    ]
+   },
+   {
+    "page": "alerts",
+    "tag": "Mars/Olympus, en, device Asia/Tokyo",
+    "shows": [
+     "24 Dec 2026, 16:03 UTC (the farm's time zone is not known)"
+    ]
+   },
+   {
+    "page": "camera",
+    "tag": "Mars/Olympus, en, device Asia/Tokyo",
+    "shows": [
+     "24 Dec 2026, 16:03 UTC (the farm's time zone is not known)",
+     "24 Dec 2026, 16:02 UTC (the farm's time zone is not known)",
+     "24 Dec 2026, 16:04 UTC (the farm's time zone is not known)"
+    ]
+   },
+   {
+    "page": "irrigation",
+    "tag": "Mars/Olympus, en, device Asia/Tokyo",
+    "shows": [
+     "24 Dec 2026, 16:03 UTC (the farm's time zone is not known)"
+    ]
+   },
+   {
+    "page": "ventilation",
+    "tag": "Mars/Olympus, en, device Asia/Tokyo",
+    "shows": [
+     "24 Dec 2026, 16:00 UTC (the farm's time zone is not known)"
+    ]
+   },
+   {
+    "page": "overview",
+    "tag": "Mars/Olympus, en, device Asia/Tokyo",
+    "shows": [
+     "24 Dec 2026, 16:02 UTC (the farm's time zone is not known)"
+    ]
+   },
+   {
+    "page": "alerts",
+    "tag": "Mars/Olympus, ar, device America/New_York",
+    "shows": [
+     "24/12/2026، 4:03 م بتوقيت UTC (المنطقة الزمنية للمزرعة غير معروفة)"
+    ]
+   },
+   {
+    "page": "camera",
+    "tag": "Mars/Olympus, ar, device America/New_York",
+    "shows": [
+     "24/12/2026، 4:03 م بتوقيت UTC (المنطقة الزمنية للمزرعة غير معروفة)",
+     "24/12/2026، 4:02 م بتوقيت UTC (المنطقة الزمنية للمزرعة غير معروفة)",
+     "24/12/2026، 4:04 م بتوقيت UTC (المنطقة الزمنية للمزرعة غير معروفة)"
+    ]
+   },
+   {
+    "page": "irrigation",
+    "tag": "Mars/Olympus, ar, device America/New_York",
+    "shows": [
+     "24/12/2026، 4:03 م بتوقيت UTC (المنطقة الزمنية للمزرعة غير معروفة)"
+    ]
+   },
+   {
+    "page": "ventilation",
+    "tag": "Mars/Olympus, ar, device America/New_York",
+    "shows": [
+     "24/12/2026، 4:00 م بتوقيت UTC (المنطقة الزمنية للمزرعة غير معروفة)"
+    ]
+   },
+   {
+    "page": "overview",
+    "tag": "Mars/Olympus, ar, device America/New_York",
+    "shows": [
+     "24/12/2026، 4:02 م بتوقيت UTC (المنطقة الزمنية للمزرعة غير معروفة)"
+    ]
+   },
+   {
+    "page": "alerts",
+    "tag": "no zone, en, device Asia/Tokyo",
+    "shows": [
+     "24 Dec 2026, 16:03 UTC (the farm's time zone is not known)"
+    ]
+   },
+   {
+    "page": "camera",
+    "tag": "no zone, en, device Asia/Tokyo",
+    "shows": [
+     "24 Dec 2026, 16:03 UTC (the farm's time zone is not known)",
+     "24 Dec 2026, 16:02 UTC (the farm's time zone is not known)",
+     "24 Dec 2026, 16:04 UTC (the farm's time zone is not known)"
+    ]
+   },
+   {
+    "page": "irrigation",
+    "tag": "no zone, en, device Asia/Tokyo",
+    "shows": [
+     "24 Dec 2026, 16:03 UTC (the farm's time zone is not known)"
+    ]
+   },
+   {
+    "page": "ventilation",
+    "tag": "no zone, en, device Asia/Tokyo",
+    "shows": [
+     "24 Dec 2026, 16:00 UTC (the farm's time zone is not known)"
+    ]
+   },
+   {
+    "page": "overview",
+    "tag": "no zone, en, device Asia/Tokyo",
+    "shows": [
+     "24 Dec 2026, 16:02 UTC (the farm's time zone is not known)"
+    ]
+   },
+   {
+    "page": "alerts",
+    "tag": "no zone, ar, device America/New_York",
+    "shows": [
+     "24/12/2026، 4:03 م بتوقيت UTC (المنطقة الزمنية للمزرعة غير معروفة)"
+    ]
+   },
+   {
+    "page": "camera",
+    "tag": "no zone, ar, device America/New_York",
+    "shows": [
+     "24/12/2026، 4:03 م بتوقيت UTC (المنطقة الزمنية للمزرعة غير معروفة)",
+     "24/12/2026، 4:02 م بتوقيت UTC (المنطقة الزمنية للمزرعة غير معروفة)",
+     "24/12/2026، 4:04 م بتوقيت UTC (المنطقة الزمنية للمزرعة غير معروفة)"
+    ]
+   },
+   {
+    "page": "irrigation",
+    "tag": "no zone, ar, device America/New_York",
+    "shows": [
+     "24/12/2026، 4:03 م بتوقيت UTC (المنطقة الزمنية للمزرعة غير معروفة)"
+    ]
+   },
+   {
+    "page": "ventilation",
+    "tag": "no zone, ar, device America/New_York",
+    "shows": [
+     "24/12/2026، 4:00 م بتوقيت UTC (المنطقة الزمنية للمزرعة غير معروفة)"
+    ]
+   },
+   {
+    "page": "overview",
+    "tag": "no zone, ar, device America/New_York",
+    "shows": [
+     "24/12/2026، 4:02 م بتوقيت UTC (المنطقة الزمنية للمزرعة غير معروفة)"
+    ]
+   },
+   {
+    "page": "alerts",
+    "tag": "an empty zone, en, device Asia/Tokyo",
+    "shows": [
+     "24 Dec 2026, 16:03 UTC (the farm's time zone is not known)"
+    ]
+   },
+   {
+    "page": "camera",
+    "tag": "an empty zone, en, device Asia/Tokyo",
+    "shows": [
+     "24 Dec 2026, 16:03 UTC (the farm's time zone is not known)",
+     "24 Dec 2026, 16:02 UTC (the farm's time zone is not known)",
+     "24 Dec 2026, 16:04 UTC (the farm's time zone is not known)"
+    ]
+   },
+   {
+    "page": "irrigation",
+    "tag": "an empty zone, en, device Asia/Tokyo",
+    "shows": [
+     "24 Dec 2026, 16:03 UTC (the farm's time zone is not known)"
+    ]
+   },
+   {
+    "page": "ventilation",
+    "tag": "an empty zone, en, device Asia/Tokyo",
+    "shows": [
+     "24 Dec 2026, 16:00 UTC (the farm's time zone is not known)"
+    ]
+   },
+   {
+    "page": "overview",
+    "tag": "an empty zone, en, device Asia/Tokyo",
+    "shows": [
+     "24 Dec 2026, 16:02 UTC (the farm's time zone is not known)"
+    ]
+   },
+   {
+    "page": "alerts",
+    "tag": "an empty zone, ar, device America/New_York",
+    "shows": [
+     "24/12/2026، 4:03 م بتوقيت UTC (المنطقة الزمنية للمزرعة غير معروفة)"
+    ]
+   },
+   {
+    "page": "camera",
+    "tag": "an empty zone, ar, device America/New_York",
+    "shows": [
+     "24/12/2026، 4:03 م بتوقيت UTC (المنطقة الزمنية للمزرعة غير معروفة)",
+     "24/12/2026، 4:02 م بتوقيت UTC (المنطقة الزمنية للمزرعة غير معروفة)",
+     "24/12/2026، 4:04 م بتوقيت UTC (المنطقة الزمنية للمزرعة غير معروفة)"
+    ]
+   },
+   {
+    "page": "irrigation",
+    "tag": "an empty zone, ar, device America/New_York",
+    "shows": [
+     "24/12/2026، 4:03 م بتوقيت UTC (المنطقة الزمنية للمزرعة غير معروفة)"
+    ]
+   },
+   {
+    "page": "ventilation",
+    "tag": "an empty zone, ar, device America/New_York",
+    "shows": [
+     "24/12/2026، 4:00 م بتوقيت UTC (المنطقة الزمنية للمزرعة غير معروفة)"
+    ]
+   },
+   {
+    "page": "overview",
+    "tag": "an empty zone, ar, device America/New_York",
+    "shows": [
+     "24/12/2026، 4:02 م بتوقيت UTC (المنطقة الزمنية للمزرعة غير معروفة)"
+    ]
+   }
+  ],
+  "reads": [
+   "/account",
+   "/alerts/summary?farm=farm-a&plot=plot-1",
+   "/alerts?farm=farm-a&plot=plot-1",
+   "/capture-requests?farm=farm-a&plot=plot-1",
+   "/captures/schedules?farm=farm-a&plot=plot-1",
+   "/captures?farm=farm-a&plot=plot-1&limit=100",
+   "/captures?farm=farm-a&plot=plot-1&limit=50",
+   "/crop-profile?crop=tomato&environment=greenhouse",
+   "/crop-sessions",
+   "/crop-sessions?farm=farm-a&plot=plot-1",
+   "/crops",
+   "/crops?environment=greenhouse",
+   "/farms",
+   "/irrigation/profiles",
+   "/irrigation/status?farm=farm-a&plot=plot-1",
+   "/irrigation/status?farm=farm-a&plot=plot-1&rows=200",
+   "/observations?farm=farm-a&plot=plot-1&hours=24&limit=2000",
+   "/session",
+   "/team?farm=farm-a",
+   "/ventilation/status?farm=farm-a&plot=plot-1&window=a",
+   "/ventilation/status?farm=farm-a&plot=plot-1&window=b"
+  ],
+  "setup_writes": [
+   "PUT /farms/synthetic-lab",
+   "PUT /farms/synthetic-lab/plots/bench-1",
+   "POST /memberships",
+   "POST /ventilation/initialize",
+   "POST /ventilation/initialize",
+   "PUT /farms/synthetic-lab",
+   "PUT /farms/synthetic-lab/plots/bench-1",
+   "POST /memberships",
+   "PUT /farms/synthetic-lab",
+   "PUT /farms/synthetic-lab/plots/bench-1",
+   "POST /memberships"
+  ],
+  "checks": [
+   {
+    "name": "a simulated watering is on record on the throwaway farm",
+    "pass": true
+   },
+   {
+    "name": "alerts, Africa/Cairo, en, device Asia/Tokyo: alert in the farm's time, with its name",
+    "pass": true
+   },
+   {
+    "name": "alerts, Africa/Cairo, en, device Asia/Tokyo: no other time without its zone",
+    "pass": true
+   },
+   {
+    "name": "alerts, Africa/Cairo, en, device Asia/Tokyo: direction, words and widths are in order",
+    "pass": true
+   },
+   {
+    "name": "camera, Africa/Cairo, en, device Asia/Tokyo: photo, asked, due in the farm's time, with its name",
+    "pass": true
+   },
+   {
+    "name": "camera, Africa/Cairo, en, device Asia/Tokyo: no other time without its zone",
+    "pass": true
+   },
+   {
+    "name": "camera, Africa/Cairo, en, device Asia/Tokyo: direction, words and widths are in order",
+    "pass": true
+   },
+   {
+    "name": "irrigation, Africa/Cairo, en, device Asia/Tokyo: water in the farm's time, with its name",
+    "pass": true
+   },
+   {
+    "name": "irrigation, Africa/Cairo, en, device Asia/Tokyo: no other time without its zone",
+    "pass": true
+   },
+   {
+    "name": "irrigation, Africa/Cairo, en, device Asia/Tokyo: direction, words and widths are in order",
+    "pass": true
+   },
+   {
+    "name": "ventilation, Africa/Cairo, en, device Asia/Tokyo: vent in the farm's time, with its name",
+    "pass": true
+   },
+   {
+    "name": "ventilation, Africa/Cairo, en, device Asia/Tokyo: no other time without its zone",
+    "pass": true
+   },
+   {
+    "name": "ventilation, Africa/Cairo, en, device Asia/Tokyo: direction, words and widths are in order",
+    "pass": true
+   },
+   {
+    "name": "overview, Africa/Cairo, en, device Asia/Tokyo: asked in the farm's time, with its name",
+    "pass": true
+   },
+   {
+    "name": "overview, Africa/Cairo, en, device Asia/Tokyo: no other time without its zone",
+    "pass": true
+   },
+   {
+    "name": "overview, Africa/Cairo, en, device Asia/Tokyo: the readings, the chart and the check name it too",
+    "pass": true
+   },
+   {
+    "name": "overview, Africa/Cairo, en, device Asia/Tokyo: direction, words and widths are in order",
+    "pass": true
+   },
+   {
+    "name": "journeys, Africa/Cairo, en, device Asia/Tokyo: the reading is dated in the farm's time, with its name",
+    "pass": true
+   },
+   {
+    "name": "journeys, Africa/Cairo, en, device Asia/Tokyo: direction, words and widths are in order",
+    "pass": true
+   },
+   {
+    "name": "setup, Africa/Cairo, en, device Asia/Tokyo: the crop's first day is the farm's day",
+    "pass": true
+   },
+   {
+    "name": "history, Africa/Cairo, en, device Asia/Tokyo: the page says whose zone it uses",
+    "pass": true
+   },
+   {
+    "name": "settings, Africa/Cairo, en, device Asia/Tokyo: the session ends in the device's time, and says so",
+    "pass": true
+   },
+   {
+    "name": "Africa/Cairo, en, device Asia/Tokyo: looking wrote nothing, and no page error",
+    "pass": true
+   },
+   {
+    "name": "alerts, Africa/Cairo, ar, device America/New_York: alert in the farm's time, with its name",
+    "pass": true
+   },
+   {
+    "name": "alerts, Africa/Cairo, ar, device America/New_York: no other time without its zone",
+    "pass": true
+   },
+   {
+    "name": "alerts, Africa/Cairo, ar, device America/New_York: direction, words and widths are in order",
+    "pass": true
+   },
+   {
+    "name": "camera, Africa/Cairo, ar, device America/New_York: photo, asked, due in the farm's time, with its name",
+    "pass": true
+   },
+   {
+    "name": "camera, Africa/Cairo, ar, device America/New_York: no other time without its zone",
+    "pass": true
+   },
+   {
+    "name": "camera, Africa/Cairo, ar, device America/New_York: direction, words and widths are in order",
+    "pass": true
+   },
+   {
+    "name": "irrigation, Africa/Cairo, ar, device America/New_York: water in the farm's time, with its name",
+    "pass": true
+   },
+   {
+    "name": "irrigation, Africa/Cairo, ar, device America/New_York: no other time without its zone",
+    "pass": true
+   },
+   {
+    "name": "irrigation, Africa/Cairo, ar, device America/New_York: direction, words and widths are in order",
+    "pass": true
+   },
+   {
+    "name": "ventilation, Africa/Cairo, ar, device America/New_York: vent in the farm's time, with its name",
+    "pass": true
+   },
+   {
+    "name": "ventilation, Africa/Cairo, ar, device America/New_York: no other time without its zone",
+    "pass": true
+   },
+   {
+    "name": "ventilation, Africa/Cairo, ar, device America/New_York: direction, words and widths are in order",
+    "pass": true
+   },
+   {
+    "name": "overview, Africa/Cairo, ar, device America/New_York: asked in the farm's time, with its name",
+    "pass": true
+   },
+   {
+    "name": "overview, Africa/Cairo, ar, device America/New_York: no other time without its zone",
+    "pass": true
+   },
+   {
+    "name": "overview, Africa/Cairo, ar, device America/New_York: the readings, the chart and the check name it too",
+    "pass": true
+   },
+   {
+    "name": "overview, Africa/Cairo, ar, device America/New_York: direction, words and widths are in order",
+    "pass": true
+   },
+   {
+    "name": "journeys, Africa/Cairo, ar, device America/New_York: the reading is dated in the farm's time, with its name",
+    "pass": true
+   },
+   {
+    "name": "journeys, Africa/Cairo, ar, device America/New_York: direction, words and widths are in order",
+    "pass": true
+   },
+   {
+    "name": "setup, Africa/Cairo, ar, device America/New_York: the crop's first day is the farm's day",
+    "pass": true
+   },
+   {
+    "name": "history, Africa/Cairo, ar, device America/New_York: the page says whose zone it uses",
+    "pass": true
+   },
+   {
+    "name": "settings, Africa/Cairo, ar, device America/New_York: the session ends in the device's time, and says so",
+    "pass": true
+   },
+   {
+    "name": "Africa/Cairo, ar, device America/New_York: looking wrote nothing, and no page error",
+    "pass": true
+   },
+   {
+    "name": "the throwaway farm now holds Asia/Riyadh",
+    "pass": true
+   },
+   {
+    "name": "alerts, Asia/Riyadh, en, device Asia/Tokyo: alert in the farm's time, with its name",
+    "pass": true
+   },
+   {
+    "name": "alerts, Asia/Riyadh, en, device Asia/Tokyo: no other time without its zone",
+    "pass": true
+   },
+   {
+    "name": "alerts, Asia/Riyadh, en, device Asia/Tokyo: direction, words and widths are in order",
+    "pass": true
+   },
+   {
+    "name": "camera, Asia/Riyadh, en, device Asia/Tokyo: photo, asked, due in the farm's time, with its name",
+    "pass": true
+   },
+   {
+    "name": "camera, Asia/Riyadh, en, device Asia/Tokyo: no other time without its zone",
+    "pass": true
+   },
+   {
+    "name": "camera, Asia/Riyadh, en, device Asia/Tokyo: direction, words and widths are in order",
+    "pass": true
+   },
+   {
+    "name": "irrigation, Asia/Riyadh, en, device Asia/Tokyo: water in the farm's time, with its name",
+    "pass": true
+   },
+   {
+    "name": "irrigation, Asia/Riyadh, en, device Asia/Tokyo: no other time without its zone",
+    "pass": true
+   },
+   {
+    "name": "irrigation, Asia/Riyadh, en, device Asia/Tokyo: direction, words and widths are in order",
+    "pass": true
+   },
+   {
+    "name": "ventilation, Asia/Riyadh, en, device Asia/Tokyo: vent in the farm's time, with its name",
+    "pass": true
+   },
+   {
+    "name": "ventilation, Asia/Riyadh, en, device Asia/Tokyo: no other time without its zone",
+    "pass": true
+   },
+   {
+    "name": "ventilation, Asia/Riyadh, en, device Asia/Tokyo: direction, words and widths are in order",
+    "pass": true
+   },
+   {
+    "name": "overview, Asia/Riyadh, en, device Asia/Tokyo: asked in the farm's time, with its name",
+    "pass": true
+   },
+   {
+    "name": "overview, Asia/Riyadh, en, device Asia/Tokyo: no other time without its zone",
+    "pass": true
+   },
+   {
+    "name": "overview, Asia/Riyadh, en, device Asia/Tokyo: the readings, the chart and the check name it too",
+    "pass": true
+   },
+   {
+    "name": "overview, Asia/Riyadh, en, device Asia/Tokyo: direction, words and widths are in order",
+    "pass": true
+   },
+   {
+    "name": "journeys, Asia/Riyadh, en, device Asia/Tokyo: the reading is dated in the farm's time, with its name",
+    "pass": true
+   },
+   {
+    "name": "journeys, Asia/Riyadh, en, device Asia/Tokyo: direction, words and widths are in order",
+    "pass": true
+   },
+   {
+    "name": "setup, Asia/Riyadh, en, device Asia/Tokyo: the crop's first day is the farm's day",
+    "pass": true
+   },
+   {
+    "name": "history, Asia/Riyadh, en, device Asia/Tokyo: the page says whose zone it uses",
+    "pass": true
+   },
+   {
+    "name": "settings, Asia/Riyadh, en, device Asia/Tokyo: the session ends in the device's time, and says so",
+    "pass": true
+   },
+   {
+    "name": "Asia/Riyadh, en, device Asia/Tokyo: looking wrote nothing, and no page error",
+    "pass": true
+   },
+   {
+    "name": "alerts, Asia/Riyadh, ar, device America/New_York: alert in the farm's time, with its name",
+    "pass": true
+   },
+   {
+    "name": "alerts, Asia/Riyadh, ar, device America/New_York: no other time without its zone",
+    "pass": true
+   },
+   {
+    "name": "alerts, Asia/Riyadh, ar, device America/New_York: direction, words and widths are in order",
+    "pass": true
+   },
+   {
+    "name": "camera, Asia/Riyadh, ar, device America/New_York: photo, asked, due in the farm's time, with its name",
+    "pass": true
+   },
+   {
+    "name": "camera, Asia/Riyadh, ar, device America/New_York: no other time without its zone",
+    "pass": true
+   },
+   {
+    "name": "camera, Asia/Riyadh, ar, device America/New_York: direction, words and widths are in order",
+    "pass": true
+   },
+   {
+    "name": "irrigation, Asia/Riyadh, ar, device America/New_York: water in the farm's time, with its name",
+    "pass": true
+   },
+   {
+    "name": "irrigation, Asia/Riyadh, ar, device America/New_York: no other time without its zone",
+    "pass": true
+   },
+   {
+    "name": "irrigation, Asia/Riyadh, ar, device America/New_York: direction, words and widths are in order",
+    "pass": true
+   },
+   {
+    "name": "ventilation, Asia/Riyadh, ar, device America/New_York: vent in the farm's time, with its name",
+    "pass": true
+   },
+   {
+    "name": "ventilation, Asia/Riyadh, ar, device America/New_York: no other time without its zone",
+    "pass": true
+   },
+   {
+    "name": "ventilation, Asia/Riyadh, ar, device America/New_York: direction, words and widths are in order",
+    "pass": true
+   },
+   {
+    "name": "overview, Asia/Riyadh, ar, device America/New_York: asked in the farm's time, with its name",
+    "pass": true
+   },
+   {
+    "name": "overview, Asia/Riyadh, ar, device America/New_York: no other time without its zone",
+    "pass": true
+   },
+   {
+    "name": "overview, Asia/Riyadh, ar, device America/New_York: the readings, the chart and the check name it too",
+    "pass": true
+   },
+   {
+    "name": "overview, Asia/Riyadh, ar, device America/New_York: direction, words and widths are in order",
+    "pass": true
+   },
+   {
+    "name": "journeys, Asia/Riyadh, ar, device America/New_York: the reading is dated in the farm's time, with its name",
+    "pass": true
+   },
+   {
+    "name": "journeys, Asia/Riyadh, ar, device America/New_York: direction, words and widths are in order",
+    "pass": true
+   },
+   {
+    "name": "setup, Asia/Riyadh, ar, device America/New_York: the crop's first day is the farm's day",
+    "pass": true
+   },
+   {
+    "name": "history, Asia/Riyadh, ar, device America/New_York: the page says whose zone it uses",
+    "pass": true
+   },
+   {
+    "name": "settings, Asia/Riyadh, ar, device America/New_York: the session ends in the device's time, and says so",
+    "pass": true
+   },
+   {
+    "name": "Asia/Riyadh, ar, device America/New_York: looking wrote nothing, and no page error",
+    "pass": true
+   },
+   {
+    "name": "the throwaway farm now holds Mars/Olympus",
+    "pass": true
+   },
+   {
+    "name": "alerts, Mars/Olympus, en, device Asia/Tokyo: alert in the farm's time, with its name",
+    "pass": true
+   },
+   {
+    "name": "alerts, Mars/Olympus, en, device Asia/Tokyo: no other time without its zone",
+    "pass": true
+   },
+   {
+    "name": "alerts, Mars/Olympus, en, device Asia/Tokyo: direction, words and widths are in order",
+    "pass": true
+   },
+   {
+    "name": "camera, Mars/Olympus, en, device Asia/Tokyo: photo, asked, due in the farm's time, with its name",
+    "pass": true
+   },
+   {
+    "name": "camera, Mars/Olympus, en, device Asia/Tokyo: no other time without its zone",
+    "pass": true
+   },
+   {
+    "name": "camera, Mars/Olympus, en, device Asia/Tokyo: direction, words and widths are in order",
+    "pass": true
+   },
+   {
+    "name": "irrigation, Mars/Olympus, en, device Asia/Tokyo: water in the farm's time, with its name",
+    "pass": true
+   },
+   {
+    "name": "irrigation, Mars/Olympus, en, device Asia/Tokyo: no other time without its zone",
+    "pass": true
+   },
+   {
+    "name": "irrigation, Mars/Olympus, en, device Asia/Tokyo: direction, words and widths are in order",
+    "pass": true
+   },
+   {
+    "name": "ventilation, Mars/Olympus, en, device Asia/Tokyo: vent in the farm's time, with its name",
+    "pass": true
+   },
+   {
+    "name": "ventilation, Mars/Olympus, en, device Asia/Tokyo: no other time without its zone",
+    "pass": true
+   },
+   {
+    "name": "ventilation, Mars/Olympus, en, device Asia/Tokyo: direction, words and widths are in order",
+    "pass": true
+   },
+   {
+    "name": "overview, Mars/Olympus, en, device Asia/Tokyo: asked in the farm's time, with its name",
+    "pass": true
+   },
+   {
+    "name": "overview, Mars/Olympus, en, device Asia/Tokyo: no other time without its zone",
+    "pass": true
+   },
+   {
+    "name": "overview, Mars/Olympus, en, device Asia/Tokyo: the readings, the chart and the check name it too",
+    "pass": true
+   },
+   {
+    "name": "overview, Mars/Olympus, en, device Asia/Tokyo: direction, words and widths are in order",
+    "pass": true
+   },
+   {
+    "name": "journeys, Mars/Olympus, en, device Asia/Tokyo: the reading is dated in the farm's time, with its name",
+    "pass": true
+   },
+   {
+    "name": "journeys, Mars/Olympus, en, device Asia/Tokyo: direction, words and widths are in order",
+    "pass": true
+   },
+   {
+    "name": "setup, Mars/Olympus, en, device Asia/Tokyo: the crop's first day is the farm's day, marked UTC",
+    "pass": true
+   },
+   {
+    "name": "history, Mars/Olympus, en, device Asia/Tokyo: the page says whose zone it uses",
+    "pass": true
+   },
+   {
+    "name": "settings, Mars/Olympus, en, device Asia/Tokyo: the session ends in the device's time, and says so",
+    "pass": true
+   },
+   {
+    "name": "Mars/Olympus, en, device Asia/Tokyo: looking wrote nothing, and no page error",
+    "pass": true
+   },
+   {
+    "name": "alerts, Mars/Olympus, ar, device America/New_York: alert in the farm's time, with its name",
+    "pass": true
+   },
+   {
+    "name": "alerts, Mars/Olympus, ar, device America/New_York: no other time without its zone",
+    "pass": true
+   },
+   {
+    "name": "alerts, Mars/Olympus, ar, device America/New_York: direction, words and widths are in order",
+    "pass": true
+   },
+   {
+    "name": "camera, Mars/Olympus, ar, device America/New_York: photo, asked, due in the farm's time, with its name",
+    "pass": true
+   },
+   {
+    "name": "camera, Mars/Olympus, ar, device America/New_York: no other time without its zone",
+    "pass": true
+   },
+   {
+    "name": "camera, Mars/Olympus, ar, device America/New_York: direction, words and widths are in order",
+    "pass": true
+   },
+   {
+    "name": "irrigation, Mars/Olympus, ar, device America/New_York: water in the farm's time, with its name",
+    "pass": true
+   },
+   {
+    "name": "irrigation, Mars/Olympus, ar, device America/New_York: no other time without its zone",
+    "pass": true
+   },
+   {
+    "name": "irrigation, Mars/Olympus, ar, device America/New_York: direction, words and widths are in order",
+    "pass": true
+   },
+   {
+    "name": "ventilation, Mars/Olympus, ar, device America/New_York: vent in the farm's time, with its name",
+    "pass": true
+   },
+   {
+    "name": "ventilation, Mars/Olympus, ar, device America/New_York: no other time without its zone",
+    "pass": true
+   },
+   {
+    "name": "ventilation, Mars/Olympus, ar, device America/New_York: direction, words and widths are in order",
+    "pass": true
+   },
+   {
+    "name": "overview, Mars/Olympus, ar, device America/New_York: asked in the farm's time, with its name",
+    "pass": true
+   },
+   {
+    "name": "overview, Mars/Olympus, ar, device America/New_York: no other time without its zone",
+    "pass": true
+   },
+   {
+    "name": "overview, Mars/Olympus, ar, device America/New_York: the readings, the chart and the check name it too",
+    "pass": true
+   },
+   {
+    "name": "overview, Mars/Olympus, ar, device America/New_York: direction, words and widths are in order",
+    "pass": true
+   },
+   {
+    "name": "journeys, Mars/Olympus, ar, device America/New_York: the reading is dated in the farm's time, with its name",
+    "pass": true
+   },
+   {
+    "name": "journeys, Mars/Olympus, ar, device America/New_York: direction, words and widths are in order",
+    "pass": true
+   },
+   {
+    "name": "setup, Mars/Olympus, ar, device America/New_York: the crop's first day is the farm's day, marked UTC",
+    "pass": true
+   },
+   {
+    "name": "history, Mars/Olympus, ar, device America/New_York: the page says whose zone it uses",
+    "pass": true
+   },
+   {
+    "name": "settings, Mars/Olympus, ar, device America/New_York: the session ends in the device's time, and says so",
+    "pass": true
+   },
+   {
+    "name": "Mars/Olympus, ar, device America/New_York: looking wrote nothing, and no page error",
+    "pass": true
+   },
+   {
+    "name": "alerts, no zone, en, device Asia/Tokyo: alert in the farm's time, with its name",
+    "pass": true
+   },
+   {
+    "name": "alerts, no zone, en, device Asia/Tokyo: no other time without its zone",
+    "pass": true
+   },
+   {
+    "name": "alerts, no zone, en, device Asia/Tokyo: direction, words and widths are in order",
+    "pass": true
+   },
+   {
+    "name": "camera, no zone, en, device Asia/Tokyo: photo, asked, due in the farm's time, with its name",
+    "pass": true
+   },
+   {
+    "name": "camera, no zone, en, device Asia/Tokyo: no other time without its zone",
+    "pass": true
+   },
+   {
+    "name": "camera, no zone, en, device Asia/Tokyo: direction, words and widths are in order",
+    "pass": true
+   },
+   {
+    "name": "irrigation, no zone, en, device Asia/Tokyo: water in the farm's time, with its name",
+    "pass": true
+   },
+   {
+    "name": "irrigation, no zone, en, device Asia/Tokyo: no other time without its zone",
+    "pass": true
+   },
+   {
+    "name": "irrigation, no zone, en, device Asia/Tokyo: direction, words and widths are in order",
+    "pass": true
+   },
+   {
+    "name": "ventilation, no zone, en, device Asia/Tokyo: vent in the farm's time, with its name",
+    "pass": true
+   },
+   {
+    "name": "ventilation, no zone, en, device Asia/Tokyo: no other time without its zone",
+    "pass": true
+   },
+   {
+    "name": "ventilation, no zone, en, device Asia/Tokyo: direction, words and widths are in order",
+    "pass": true
+   },
+   {
+    "name": "overview, no zone, en, device Asia/Tokyo: asked in the farm's time, with its name",
+    "pass": true
+   },
+   {
+    "name": "overview, no zone, en, device Asia/Tokyo: no other time without its zone",
+    "pass": true
+   },
+   {
+    "name": "overview, no zone, en, device Asia/Tokyo: the readings, the chart and the check name it too",
+    "pass": true
+   },
+   {
+    "name": "overview, no zone, en, device Asia/Tokyo: direction, words and widths are in order",
+    "pass": true
+   },
+   {
+    "name": "journeys, no zone, en, device Asia/Tokyo: the reading is dated in the farm's time, with its name",
+    "pass": true
+   },
+   {
+    "name": "journeys, no zone, en, device Asia/Tokyo: direction, words and widths are in order",
+    "pass": true
+   },
+   {
+    "name": "setup, no zone, en, device Asia/Tokyo: the crop's first day is the farm's day, marked UTC",
+    "pass": true
+   },
+   {
+    "name": "history, no zone, en, device Asia/Tokyo: the page says whose zone it uses",
+    "pass": true
+   },
+   {
+    "name": "settings, no zone, en, device Asia/Tokyo: the session ends in the device's time, and says so",
+    "pass": true
+   },
+   {
+    "name": "no zone, en, device Asia/Tokyo: looking wrote nothing, and no page error",
+    "pass": true
+   },
+   {
+    "name": "alerts, no zone, ar, device America/New_York: alert in the farm's time, with its name",
+    "pass": true
+   },
+   {
+    "name": "alerts, no zone, ar, device America/New_York: no other time without its zone",
+    "pass": true
+   },
+   {
+    "name": "alerts, no zone, ar, device America/New_York: direction, words and widths are in order",
+    "pass": true
+   },
+   {
+    "name": "camera, no zone, ar, device America/New_York: photo, asked, due in the farm's time, with its name",
+    "pass": true
+   },
+   {
+    "name": "camera, no zone, ar, device America/New_York: no other time without its zone",
+    "pass": true
+   },
+   {
+    "name": "camera, no zone, ar, device America/New_York: direction, words and widths are in order",
+    "pass": true
+   },
+   {
+    "name": "irrigation, no zone, ar, device America/New_York: water in the farm's time, with its name",
+    "pass": true
+   },
+   {
+    "name": "irrigation, no zone, ar, device America/New_York: no other time without its zone",
+    "pass": true
+   },
+   {
+    "name": "irrigation, no zone, ar, device America/New_York: direction, words and widths are in order",
+    "pass": true
+   },
+   {
+    "name": "ventilation, no zone, ar, device America/New_York: vent in the farm's time, with its name",
+    "pass": true
+   },
+   {
+    "name": "ventilation, no zone, ar, device America/New_York: no other time without its zone",
+    "pass": true
+   },
+   {
+    "name": "ventilation, no zone, ar, device America/New_York: direction, words and widths are in order",
+    "pass": true
+   },
+   {
+    "name": "overview, no zone, ar, device America/New_York: asked in the farm's time, with its name",
+    "pass": true
+   },
+   {
+    "name": "overview, no zone, ar, device America/New_York: no other time without its zone",
+    "pass": true
+   },
+   {
+    "name": "overview, no zone, ar, device America/New_York: the readings, the chart and the check name it too",
+    "pass": true
+   },
+   {
+    "name": "overview, no zone, ar, device America/New_York: direction, words and widths are in order",
+    "pass": true
+   },
+   {
+    "name": "journeys, no zone, ar, device America/New_York: the reading is dated in the farm's time, with its name",
+    "pass": true
+   },
+   {
+    "name": "journeys, no zone, ar, device America/New_York: direction, words and widths are in order",
+    "pass": true
+   },
+   {
+    "name": "setup, no zone, ar, device America/New_York: the crop's first day is the farm's day, marked UTC",
+    "pass": true
+   },
+   {
+    "name": "history, no zone, ar, device America/New_York: the page says whose zone it uses",
+    "pass": true
+   },
+   {
+    "name": "settings, no zone, ar, device America/New_York: the session ends in the device's time, and says so",
+    "pass": true
+   },
+   {
+    "name": "no zone, ar, device America/New_York: looking wrote nothing, and no page error",
+    "pass": true
+   },
+   {
+    "name": "alerts, an empty zone, en, device Asia/Tokyo: alert in the farm's time, with its name",
+    "pass": true
+   },
+   {
+    "name": "alerts, an empty zone, en, device Asia/Tokyo: no other time without its zone",
+    "pass": true
+   },
+   {
+    "name": "alerts, an empty zone, en, device Asia/Tokyo: direction, words and widths are in order",
+    "pass": true
+   },
+   {
+    "name": "camera, an empty zone, en, device Asia/Tokyo: photo, asked, due in the farm's time, with its name",
+    "pass": true
+   },
+   {
+    "name": "camera, an empty zone, en, device Asia/Tokyo: no other time without its zone",
+    "pass": true
+   },
+   {
+    "name": "camera, an empty zone, en, device Asia/Tokyo: direction, words and widths are in order",
+    "pass": true
+   },
+   {
+    "name": "irrigation, an empty zone, en, device Asia/Tokyo: water in the farm's time, with its name",
+    "pass": true
+   },
+   {
+    "name": "irrigation, an empty zone, en, device Asia/Tokyo: no other time without its zone",
+    "pass": true
+   },
+   {
+    "name": "irrigation, an empty zone, en, device Asia/Tokyo: direction, words and widths are in order",
+    "pass": true
+   },
+   {
+    "name": "ventilation, an empty zone, en, device Asia/Tokyo: vent in the farm's time, with its name",
+    "pass": true
+   },
+   {
+    "name": "ventilation, an empty zone, en, device Asia/Tokyo: no other time without its zone",
+    "pass": true
+   },
+   {
+    "name": "ventilation, an empty zone, en, device Asia/Tokyo: direction, words and widths are in order",
+    "pass": true
+   },
+   {
+    "name": "overview, an empty zone, en, device Asia/Tokyo: asked in the farm's time, with its name",
+    "pass": true
+   },
+   {
+    "name": "overview, an empty zone, en, device Asia/Tokyo: no other time without its zone",
+    "pass": true
+   },
+   {
+    "name": "overview, an empty zone, en, device Asia/Tokyo: the readings, the chart and the check name it too",
+    "pass": true
+   },
+   {
+    "name": "overview, an empty zone, en, device Asia/Tokyo: direction, words and widths are in order",
+    "pass": true
+   },
+   {
+    "name": "journeys, an empty zone, en, device Asia/Tokyo: the reading is dated in the farm's time, with its name",
+    "pass": true
+   },
+   {
+    "name": "journeys, an empty zone, en, device Asia/Tokyo: direction, words and widths are in order",
+    "pass": true
+   },
+   {
+    "name": "setup, an empty zone, en, device Asia/Tokyo: the crop's first day is the farm's day, marked UTC",
+    "pass": true
+   },
+   {
+    "name": "history, an empty zone, en, device Asia/Tokyo: the page says whose zone it uses",
+    "pass": true
+   },
+   {
+    "name": "settings, an empty zone, en, device Asia/Tokyo: the session ends in the device's time, and says so",
+    "pass": true
+   },
+   {
+    "name": "an empty zone, en, device Asia/Tokyo: looking wrote nothing, and no page error",
+    "pass": true
+   },
+   {
+    "name": "alerts, an empty zone, ar, device America/New_York: alert in the farm's time, with its name",
+    "pass": true
+   },
+   {
+    "name": "alerts, an empty zone, ar, device America/New_York: no other time without its zone",
+    "pass": true
+   },
+   {
+    "name": "alerts, an empty zone, ar, device America/New_York: direction, words and widths are in order",
+    "pass": true
+   },
+   {
+    "name": "camera, an empty zone, ar, device America/New_York: photo, asked, due in the farm's time, with its name",
+    "pass": true
+   },
+   {
+    "name": "camera, an empty zone, ar, device America/New_York: no other time without its zone",
+    "pass": true
+   },
+   {
+    "name": "camera, an empty zone, ar, device America/New_York: direction, words and widths are in order",
+    "pass": true
+   },
+   {
+    "name": "irrigation, an empty zone, ar, device America/New_York: water in the farm's time, with its name",
+    "pass": true
+   },
+   {
+    "name": "irrigation, an empty zone, ar, device America/New_York: no other time without its zone",
+    "pass": true
+   },
+   {
+    "name": "irrigation, an empty zone, ar, device America/New_York: direction, words and widths are in order",
+    "pass": true
+   },
+   {
+    "name": "ventilation, an empty zone, ar, device America/New_York: vent in the farm's time, with its name",
+    "pass": true
+   },
+   {
+    "name": "ventilation, an empty zone, ar, device America/New_York: no other time without its zone",
+    "pass": true
+   },
+   {
+    "name": "ventilation, an empty zone, ar, device America/New_York: direction, words and widths are in order",
+    "pass": true
+   },
+   {
+    "name": "overview, an empty zone, ar, device America/New_York: asked in the farm's time, with its name",
+    "pass": true
+   },
+   {
+    "name": "overview, an empty zone, ar, device America/New_York: no other time without its zone",
+    "pass": true
+   },
+   {
+    "name": "overview, an empty zone, ar, device America/New_York: the readings, the chart and the check name it too",
+    "pass": true
+   },
+   {
+    "name": "overview, an empty zone, ar, device America/New_York: direction, words and widths are in order",
+    "pass": true
+   },
+   {
+    "name": "journeys, an empty zone, ar, device America/New_York: the reading is dated in the farm's time, with its name",
+    "pass": true
+   },
+   {
+    "name": "journeys, an empty zone, ar, device America/New_York: direction, words and widths are in order",
+    "pass": true
+   },
+   {
+    "name": "setup, an empty zone, ar, device America/New_York: the crop's first day is the farm's day, marked UTC",
+    "pass": true
+   },
+   {
+    "name": "history, an empty zone, ar, device America/New_York: the page says whose zone it uses",
+    "pass": true
+   },
+   {
+    "name": "settings, an empty zone, ar, device America/New_York: the session ends in the device's time, and says so",
+    "pass": true
+   },
+   {
+    "name": "an empty zone, ar, device America/New_York: looking wrote nothing, and no page error",
+    "pass": true
+   },
+   {
+    "name": "the pages asked the farm the same whatever its zone was",
+    "pass": true
+   },
+   {
+    "name": "nothing the farm holds has changed, apart from the zone this script set",
+    "pass": true
+   },
+   {
+    "name": "the practice farm holds UTC, as the old setup left it",
+    "pass": true
+   },
+   {
+    "name": "opening the page wrote nothing",
+    "pass": true
+   },
+   {
+    "name": "the page says before the press that UTC becomes Egypt time",
+    "pass": true
+   },
+   {
+    "name": "the page's own setup gave the existing practice farm Africa/Cairo",
+    "pass": true
+   },
+   {
+    "name": "its times are then Egypt's, and named",
+    "pass": true
+   },
+   {
+    "name": "no grower farm was written to",
+    "pass": true
+   },
+   {
+    "name": "the practice water of the day is counted as before",
+    "pass": true
+   },
+   {
+    "name": "a practice place in use shows UTC until its owner runs the setup again, and a visit writes nothing",
+    "pass": true
+   },
+   {
+    "name": "running it again then gives Egypt time",
+    "pass": true
+   },
+   {
+    "name": "a zone somebody chose for the practice farm stays",
+    "pass": true
+   },
+   {
+    "name": "the setup gave no page error",
+    "pass": true
+   }
+  ]
+ },
+ "same_script_on_the_previous_code": {
+  "commit": "53d06634fd0860be897c14fe3563615a55e1d603",
+  "passed": 84,
+  "total": 236,
+  "note": "expected: it shows that the script sees the old behaviour. The checkout differs from the commit only by a link to node_modules",
+  "failed": [
+   "alerts, Africa/Cairo, en, device Asia/Tokyo: alert in the farm's time, with its name",
+   "alerts, Africa/Cairo, en, device Asia/Tokyo: no other time without its zone",
+   "camera, Africa/Cairo, en, device Asia/Tokyo: photo, asked, due in the farm's time, with its name",
+   "camera, Africa/Cairo, en, device Asia/Tokyo: no other time without its zone",
+   "irrigation, Africa/Cairo, en, device Asia/Tokyo: water in the farm's time, with its name",
+   "irrigation, Africa/Cairo, en, device Asia/Tokyo: no other time without its zone",
+   "ventilation, Africa/Cairo, en, device Asia/Tokyo: vent in the farm's time, with its name",
+   "ventilation, Africa/Cairo, en, device Asia/Tokyo: no other time without its zone",
+   "overview, Africa/Cairo, en, device Asia/Tokyo: asked in the farm's time, with its name",
+   "overview, Africa/Cairo, en, device Asia/Tokyo: no other time without its zone",
+   "overview, Africa/Cairo, en, device Asia/Tokyo: the readings, the chart and the check name it too",
+   "journeys, Africa/Cairo, en, device Asia/Tokyo: the reading is dated in the farm's time, with its name",
+   "history, Africa/Cairo, en, device Asia/Tokyo: the page says whose zone it uses",
+   "settings, Africa/Cairo, en, device Asia/Tokyo: the session ends in the device's time, and says so",
+   "alerts, Africa/Cairo, ar, device America/New_York: alert in the farm's time, with its name",
+   "alerts, Africa/Cairo, ar, device America/New_York: no other time without its zone",
+   "camera, Africa/Cairo, ar, device America/New_York: photo, asked, due in the farm's time, with its name",
+   "camera, Africa/Cairo, ar, device America/New_York: no other time without its zone",
+   "irrigation, Africa/Cairo, ar, device America/New_York: water in the farm's time, with its name",
+   "irrigation, Africa/Cairo, ar, device America/New_York: no other time without its zone",
+   "ventilation, Africa/Cairo, ar, device America/New_York: vent in the farm's time, with its name",
+   "ventilation, Africa/Cairo, ar, device America/New_York: no other time without its zone",
+   "overview, Africa/Cairo, ar, device America/New_York: asked in the farm's time, with its name",
+   "overview, Africa/Cairo, ar, device America/New_York: no other time without its zone",
+   "overview, Africa/Cairo, ar, device America/New_York: the readings, the chart and the check name it too",
+   "journeys, Africa/Cairo, ar, device America/New_York: the reading is dated in the farm's time, with its name",
+   "history, Africa/Cairo, ar, device America/New_York: the page says whose zone it uses",
+   "settings, Africa/Cairo, ar, device America/New_York: the session ends in the device's time, and says so",
+   "alerts, Asia/Riyadh, en, device Asia/Tokyo: alert in the farm's time, with its name",
+   "alerts, Asia/Riyadh, en, device Asia/Tokyo: no other time without its zone",
+   "camera, Asia/Riyadh, en, device Asia/Tokyo: photo, asked, due in the farm's time, with its name",
+   "camera, Asia/Riyadh, en, device Asia/Tokyo: no other time without its zone",
+   "irrigation, Asia/Riyadh, en, device Asia/Tokyo: water in the farm's time, with its name",
+   "irrigation, Asia/Riyadh, en, device Asia/Tokyo: no other time without its zone",
+   "ventilation, Asia/Riyadh, en, device Asia/Tokyo: vent in the farm's time, with its name",
+   "ventilation, Asia/Riyadh, en, device Asia/Tokyo: no other time without its zone",
+   "overview, Asia/Riyadh, en, device Asia/Tokyo: asked in the farm's time, with its name",
+   "overview, Asia/Riyadh, en, device Asia/Tokyo: no other time without its zone",
+   "overview, Asia/Riyadh, en, device Asia/Tokyo: the readings, the chart and the check name it too",
+   "journeys, Asia/Riyadh, en, device Asia/Tokyo: the reading is dated in the farm's time, with its name",
+   "history, Asia/Riyadh, en, device Asia/Tokyo: the page says whose zone it uses",
+   "settings, Asia/Riyadh, en, device Asia/Tokyo: the session ends in the device's time, and says so",
+   "alerts, Asia/Riyadh, ar, device America/New_York: alert in the farm's time, with its name",
+   "alerts, Asia/Riyadh, ar, device America/New_York: no other time without its zone",
+   "camera, Asia/Riyadh, ar, device America/New_York: photo, asked, due in the farm's time, with its name",
+   "camera, Asia/Riyadh, ar, device America/New_York: no other time without its zone",
+   "irrigation, Asia/Riyadh, ar, device America/New_York: water in the farm's time, with its name",
+   "irrigation, Asia/Riyadh, ar, device America/New_York: no other time without its zone",
+   "ventilation, Asia/Riyadh, ar, device America/New_York: vent in the farm's time, with its name",
+   "ventilation, Asia/Riyadh, ar, device America/New_York: no other time without its zone",
+   "overview, Asia/Riyadh, ar, device America/New_York: asked in the farm's time, with its name",
+   "overview, Asia/Riyadh, ar, device America/New_York: no other time without its zone",
+   "overview, Asia/Riyadh, ar, device America/New_York: the readings, the chart and the check name it too",
+   "journeys, Asia/Riyadh, ar, device America/New_York: the reading is dated in the farm's time, with its name",
+   "history, Asia/Riyadh, ar, device America/New_York: the page says whose zone it uses",
+   "settings, Asia/Riyadh, ar, device America/New_York: the session ends in the device's time, and says so",
+   "alerts, Mars/Olympus, en, device Asia/Tokyo: alert in the farm's time, with its name",
+   "alerts, Mars/Olympus, en, device Asia/Tokyo: no other time without its zone",
+   "camera, Mars/Olympus, en, device Asia/Tokyo: photo, asked, due in the farm's time, with its name",
+   "camera, Mars/Olympus, en, device Asia/Tokyo: no other time without its zone",
+   "irrigation, Mars/Olympus, en, device Asia/Tokyo: water in the farm's time, with its name",
+   "irrigation, Mars/Olympus, en, device Asia/Tokyo: no other time without its zone",
+   "ventilation, Mars/Olympus, en, device Asia/Tokyo: vent in the farm's time, with its name",
+   "ventilation, Mars/Olympus, en, device Asia/Tokyo: no other time without its zone",
+   "overview, Mars/Olympus, en, device Asia/Tokyo: asked in the farm's time, with its name",
+   "overview, Mars/Olympus, en, device Asia/Tokyo: no other time without its zone",
+   "overview, Mars/Olympus, en, device Asia/Tokyo: the readings, the chart and the check name it too",
+   "journeys, Mars/Olympus, en, device Asia/Tokyo: the reading is dated in the farm's time, with its name",
+   "setup, Mars/Olympus, en, device Asia/Tokyo: the crop's first day is the farm's day, marked UTC",
+   "history, Mars/Olympus, en, device Asia/Tokyo: the page says whose zone it uses",
+   "settings, Mars/Olympus, en, device Asia/Tokyo: the session ends in the device's time, and says so",
+   "alerts, Mars/Olympus, ar, device America/New_York: alert in the farm's time, with its name",
+   "alerts, Mars/Olympus, ar, device America/New_York: no other time without its zone",
+   "camera, Mars/Olympus, ar, device America/New_York: photo, asked, due in the farm's time, with its name",
+   "camera, Mars/Olympus, ar, device America/New_York: no other time without its zone",
+   "irrigation, Mars/Olympus, ar, device America/New_York: water in the farm's time, with its name",
+   "irrigation, Mars/Olympus, ar, device America/New_York: no other time without its zone",
+   "ventilation, Mars/Olympus, ar, device America/New_York: vent in the farm's time, with its name",
+   "ventilation, Mars/Olympus, ar, device America/New_York: no other time without its zone",
+   "overview, Mars/Olympus, ar, device America/New_York: asked in the farm's time, with its name",
+   "overview, Mars/Olympus, ar, device America/New_York: no other time without its zone",
+   "overview, Mars/Olympus, ar, device America/New_York: the readings, the chart and the check name it too",
+   "journeys, Mars/Olympus, ar, device America/New_York: the reading is dated in the farm's time, with its name",
+   "setup, Mars/Olympus, ar, device America/New_York: the crop's first day is the farm's day, marked UTC",
+   "history, Mars/Olympus, ar, device America/New_York: the page says whose zone it uses",
+   "settings, Mars/Olympus, ar, device America/New_York: the session ends in the device's time, and says so",
+   "alerts, no zone, en, device Asia/Tokyo: alert in the farm's time, with its name",
+   "alerts, no zone, en, device Asia/Tokyo: no other time without its zone",
+   "camera, no zone, en, device Asia/Tokyo: photo, asked, due in the farm's time, with its name",
+   "camera, no zone, en, device Asia/Tokyo: no other time without its zone",
+   "irrigation, no zone, en, device Asia/Tokyo: water in the farm's time, with its name",
+   "irrigation, no zone, en, device Asia/Tokyo: no other time without its zone",
+   "ventilation, no zone, en, device Asia/Tokyo: vent in the farm's time, with its name",
+   "ventilation, no zone, en, device Asia/Tokyo: no other time without its zone",
+   "overview, no zone, en, device Asia/Tokyo: asked in the farm's time, with its name",
+   "overview, no zone, en, device Asia/Tokyo: no other time without its zone",
+   "overview, no zone, en, device Asia/Tokyo: the readings, the chart and the check name it too",
+   "journeys, no zone, en, device Asia/Tokyo: the reading is dated in the farm's time, with its name",
+   "setup, no zone, en, device Asia/Tokyo: the crop's first day is the farm's day, marked UTC",
+   "history, no zone, en, device Asia/Tokyo: the page says whose zone it uses",
+   "settings, no zone, en, device Asia/Tokyo: the session ends in the device's time, and says so",
+   "alerts, no zone, ar, device America/New_York: alert in the farm's time, with its name",
+   "alerts, no zone, ar, device America/New_York: no other time without its zone",
+   "camera, no zone, ar, device America/New_York: photo, asked, due in the farm's time, with its name",
+   "camera, no zone, ar, device America/New_York: no other time without its zone",
+   "irrigation, no zone, ar, device America/New_York: water in the farm's time, with its name",
+   "irrigation, no zone, ar, device America/New_York: no other time without its zone",
+   "ventilation, no zone, ar, device America/New_York: vent in the farm's time, with its name",
+   "ventilation, no zone, ar, device America/New_York: no other time without its zone",
+   "overview, no zone, ar, device America/New_York: asked in the farm's time, with its name",
+   "overview, no zone, ar, device America/New_York: no other time without its zone",
+   "overview, no zone, ar, device America/New_York: the readings, the chart and the check name it too",
+   "journeys, no zone, ar, device America/New_York: the reading is dated in the farm's time, with its name",
+   "setup, no zone, ar, device America/New_York: the crop's first day is the farm's day, marked UTC",
+   "history, no zone, ar, device America/New_York: the page says whose zone it uses",
+   "settings, no zone, ar, device America/New_York: the session ends in the device's time, and says so",
+   "alerts, an empty zone, en, device Asia/Tokyo: alert in the farm's time, with its name",
+   "alerts, an empty zone, en, device Asia/Tokyo: no other time without its zone",
+   "camera, an empty zone, en, device Asia/Tokyo: photo, asked, due in the farm's time, with its name",
+   "camera, an empty zone, en, device Asia/Tokyo: no other time without its zone",
+   "irrigation, an empty zone, en, device Asia/Tokyo: water in the farm's time, with its name",
+   "irrigation, an empty zone, en, device Asia/Tokyo: no other time without its zone",
+   "ventilation, an empty zone, en, device Asia/Tokyo: vent in the farm's time, with its name",
+   "ventilation, an empty zone, en, device Asia/Tokyo: no other time without its zone",
+   "overview, an empty zone, en, device Asia/Tokyo: asked in the farm's time, with its name",
+   "overview, an empty zone, en, device Asia/Tokyo: no other time without its zone",
+   "overview, an empty zone, en, device Asia/Tokyo: the readings, the chart and the check name it too",
+   "journeys, an empty zone, en, device Asia/Tokyo: the reading is dated in the farm's time, with its name",
+   "setup, an empty zone, en, device Asia/Tokyo: the crop's first day is the farm's day, marked UTC",
+   "history, an empty zone, en, device Asia/Tokyo: the page says whose zone it uses",
+   "settings, an empty zone, en, device Asia/Tokyo: the session ends in the device's time, and says so",
+   "alerts, an empty zone, ar, device America/New_York: alert in the farm's time, with its name",
+   "alerts, an empty zone, ar, device America/New_York: no other time without its zone",
+   "camera, an empty zone, ar, device America/New_York: photo, asked, due in the farm's time, with its name",
+   "camera, an empty zone, ar, device America/New_York: no other time without its zone",
+   "irrigation, an empty zone, ar, device America/New_York: water in the farm's time, with its name",
+   "irrigation, an empty zone, ar, device America/New_York: no other time without its zone",
+   "ventilation, an empty zone, ar, device America/New_York: vent in the farm's time, with its name",
+   "ventilation, an empty zone, ar, device America/New_York: no other time without its zone",
+   "overview, an empty zone, ar, device America/New_York: asked in the farm's time, with its name",
+   "overview, an empty zone, ar, device America/New_York: no other time without its zone",
+   "overview, an empty zone, ar, device America/New_York: the readings, the chart and the check name it too",
+   "journeys, an empty zone, ar, device America/New_York: the reading is dated in the farm's time, with its name",
+   "setup, an empty zone, ar, device America/New_York: the crop's first day is the farm's day, marked UTC",
+   "history, an empty zone, ar, device America/New_York: the page says whose zone it uses",
+   "settings, an empty zone, ar, device America/New_York: the session ends in the device's time, and says so",
+   "nothing the farm holds has changed, apart from the zone this script set",
+   "the page says before the press that UTC becomes Egypt time",
+   "the page's own setup gave the existing practice farm Africa/Cairo",
+   "its times are then Egypt's, and named",
+   "running it again then gives Egypt time",
+   "a zone somebody chose for the practice farm stays"
+  ]
+ },
+ "regression_in_the_browser": {
+  "late-en": {
+   "passed": 15,
+   "total": 15
+  },
+  "late-ar": {
+   "passed": 15,
+   "total": 15
+  },
+  "never-ar": {
+   "passed": 9,
+   "total": 9
+  },
+  "accepted-en": {
+   "passed": 4,
+   "total": 4
+  },
+  "clock": {
+   "passed": 7,
+   "total": 7
+  },
+  "five": {
+   "passed": 84,
+   "total": 84
+  }
+ },
+ "made_on_purpose": [
+  "all farms are throwaway farms",
+  "sensor readings are synthetic_demo",
+  "the photo is a made-up pattern and its check fails because no model is installed; that is the alert",
+  "the missing and the empty zone are changed on the way to the page, Mars/Olympus and Asia/Riyadh were really stored",
+  "waterings and window positions are simulated"
+ ],
+ "not_run": [
+  "farm_zone.mjs of closure 1: it expects that the setup writes UTC, which this stage changed on purpose",
+  "Python suites: no Python source changed",
+  "Firefox, Safari, screen reader, physical phone"
+ ]
+}
