@@ -36,6 +36,7 @@ const en = {
   ...historyEn,
   "brand.name": "AgriSense",
   "brand.product": "Field Notebook",
+  "brand.title": "AgriSense Field Notebook",
   "app.skip": "Skip to content",
 
   "nav.overview": "My farm today",
@@ -609,6 +610,7 @@ const ar: Record<MessageKey, string> = {
   ...historyAr,
   "brand.name": "أجري‌سنس",
   "brand.product": "دفتر الحقل",
+  "brand.title": "دفتر الحقل من أجري‌سنس",
   "app.skip": "تخطَّ إلى المحتوى",
 
   "nav.overview": "مزرعتي اليوم",

@@ -44,6 +44,8 @@ export function I18nProvider({ children }: { children: ReactNode }) {
     const root = document.documentElement;
     root.lang = locale;
     root.dir = dir;
+    // The tab, a bookmark and a screen reader name the page by this.
+    document.title = translate(locale, "brand.title");
   }, [locale, dir]);
 
   const setLocale = useCallback((next: Locale) => {
