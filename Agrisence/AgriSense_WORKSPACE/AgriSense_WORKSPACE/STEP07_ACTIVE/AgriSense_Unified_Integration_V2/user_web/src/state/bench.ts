@@ -60,13 +60,13 @@ export const isOpen = (operation: PumpOperationView): boolean => OPEN_STATES.inc
 export type Plot = { farm: string; plot: string };
 
 /** What the farm holds for a plot now: its last watering and the day's totals. */
-export type BenchRecord = { last: PumpOperationView | null; totals: IrrigationStatusView["accounting"]; readAtUtc: string | null };
-export async function readBench(place: Plot = BENCH): Promise<Result<BenchRecord>> {
-  const result = await api.irrigationStatus(place);
+export type BenchRecord = { last: PumpOperationView | null; /** The newest waterings the farm listed, newest first. */ recent?: PumpOperationView[]; totals: IrrigationStatusView["accounting"]; readAtUtc: string | null };
+export async function readBench(place: Plot = BENCH, signal?: AbortSignal): Promise<Result<BenchRecord>> {
+  const result = await api.irrigationStatus(place, signal);
   if (result.state !== "ok") return result;
   // The day's totals can be readable while the list is not; "no list" is not "no watering".
   if (result.data.operationsRead === false) return { state: "unavailable", detail: "" };
-  return { state: "ok", data: { last: result.data.lastOperation ?? null, totals: result.data.accounting ?? null,
+  return { state: "ok", data: { last: result.data.lastOperation ?? null, recent: result.data.history ?? [], totals: result.data.accounting ?? null,
                                 readAtUtc: result.data.readAtUtc ?? null } };
 }
 
@@ -82,20 +82,53 @@ export type CycleEnd =
   | { kind: "ended"; operation: PumpOperationView; failure: Failure | null }
   | { kind: "open"; operation: PumpOperationView; failure: Failure | null; /** Opened by this very request. */ fresh?: true }
   | { kind: "refused"; failure: Failure | null }
-  | { kind: "unknown"; failure: Failure | null }
+  | { kind: "unknown"; failure: Failure | null; /** Absent when nothing had been asked for. */ about?: About }
   | { kind: "left" };
+
+/** Which watering an answer is about: its id, or, when no id ever came back, the newest one there was before it. */
+export type About = { id: string } | { id: null; before: string | null };
 
 /** A reply that may hide a request the farm did carry out. */
 export const unsure = (failure: Failure) => ["disconnected", "degraded", "unavailable", "error"].includes(failure.state);
 
+type Shown = Exclude<CycleEnd, { kind: "left" }>;
+const aboutOf = ({ operationId: id }: PumpOperationView): About | undefined => (id === null ? undefined : { id });
+const stands = (operation: PumpOperationView, failure: Failure | null = null): Shown => ({ kind: isOpen(operation) ? "open" : "ended", operation, failure });
+
+/**
+ * What a new reading of the plot says about the watering on the page. A watering the farm holds
+ * open is always shown. Otherwise only the same watering answers for itself: an earlier or a later
+ * one never stands for it. When a request may not have arrived, the farm's list decides: nothing
+ * new in it means nothing was opened. Where the list cannot tell, the state stays unknown.
+ */
+export function reconcile(now: Shown | null, { last, recent }: Pick<BenchRecord, "last" | "recent">): Shown | null {
+  if (last && isOpen(last)) return stands(last);
+  if (now === null || now.kind === "refused") return now;
+  const about = now.kind === "unknown" ? now.about : aboutOf(now.operation);
+  if (!about) return now.kind === "unknown" ? null : now.kind === "ended" ? now : { kind: "unknown", failure: null };
+  const list = recent?.length ? recent : last ? [last] : [];
+  if (about.id !== null) {
+    const same = list.find((row) => row.operationId === about.id);
+    return same ? stands(same) : now.kind === "ended" ? now : { kind: "unknown", failure: null, about };
+  }
+  const end = about.before === null ? list.length : list.findIndex((row) => row.operationId === about.before);
+  if (end === 0) return { kind: "refused", failure: null };
+  return end === 1 && list[0]!.mine ? stands(list[0]!) : { kind: "unknown", failure: null, about };
+}
+
+/** The same, when the plot could not be read. What had ended stays ended; what had not is not known. */
+export function unread(now: Shown | null, failure: Failure | null): Shown | null {
+  if (now === null || now.kind === "ended" || now.kind === "refused") return now;
+  return { kind: "unknown", failure, about: now.kind === "open" ? aboutOf(now.operation) : now.about };
+}
+
 /** Read the same operation back after a step went wrong. Nothing is sent again. */
-async function settle(place: Plot, operationId: string | null, failure: Failure | null): Promise<CycleEnd> {
-  if (failure?.state === "unauthenticated") return { kind: "unknown", failure };
+async function settle(place: Plot, about: About | undefined, failure: Failure | null): Promise<CycleEnd> {
+  if (failure?.state === "unauthenticated") return { kind: "unknown", failure, about };
   const record = await readBench(place);
-  if (record.state !== "ok") return { kind: "unknown", failure: record };
-  const last = record.data.last;
-  if (!last || (operationId !== null && last.operationId !== operationId)) return { kind: "unknown", failure };
-  return { kind: isOpen(last) ? "open" : "ended", operation: last, failure };
+  if (record.state !== "ok") return { kind: "unknown", failure: record, about };
+  const now = reconcile({ kind: "unknown", failure, about }, record.data) ?? { kind: "unknown" as const, failure };
+  return now.failure ? now : { ...now, failure };
 }
 
 /**
@@ -120,9 +153,10 @@ export async function movePump(place: Plot, operation: PumpOperationView, eventT
                                evidence: { tankLevelPct?: number; deliveredMl?: number } = {}, lost?: () => void): Promise<CycleEnd> {
   const moved = await api.irrigationStep({ farm: place.farm, plot: place.plot, operationId: operation.operationId, eventType, ...evidence });
   // Until it is read back, nobody knows how far the watering got.
-  if (moved.state !== "ok") { if (unsure(moved)) lost?.(); return settle(place, operation.operationId, moved); }
+  const about = aboutOf(operation);
+  if (moved.state !== "ok") { if (unsure(moved)) lost?.(); return settle(place, about, moved); }
   const now = moved.data.operation;
-  if (!now) { lost?.(); return settle(place, operation.operationId, null); }
+  if (!now) { lost?.(); return settle(place, about, null); }
   return { kind: isOpen(now) ? "open" : "ended", operation: now, failure: null };
 }
 
@@ -143,19 +177,16 @@ export async function openPump(place: Plot, body: Record<string, unknown>, here:
   if (before.data.last && isOpen(before.data.last)) return { kind: "open", operation: before.data.last, failure: null };
   if (!here()) return { kind: "left" };
 
+  const about = { id: null, before: before.data.last?.operationId ?? null };
   const created = await api.irrigationSimulate(body);
   if (created.state !== "ok") {
-    if (!unsure(created)) return created.state === "unauthenticated" ? { kind: "unknown", failure: created } : { kind: "refused", failure: created };
+    if (!unsure(created)) return created.state === "unauthenticated" ? { kind: "unknown", failure: created, about } : { kind: "refused", failure: created };
     lost?.();
-    const after = await readBench(place);
-    if (after.state !== "ok") return { kind: "unknown", failure: after };
-    const last = after.data.last;
-    if (!last || last.operationId === before.data.last?.operationId) return { kind: "refused", failure: created };
-    return { kind: isOpen(last) ? "open" : "ended", operation: last, failure: created };
+    return settle(place, about, created);
   }
   if (created.data.operation) return { kind: "open", operation: created.data.operation, failure: null, fresh: true };
   lost?.();
-  return settle(place, null, null);
+  return settle(place, about, null);
 }
 
 /**

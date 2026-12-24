@@ -226,7 +226,8 @@ describe("a report belongs to one place, one account and one reading", () => {
     expect(gaps).toMatch(/Leaf photos: could not be read/);
     expect(gaps).toMatch(/Alerts: your account may not read it/);
     expect(gaps).toMatch(/Practice watering: only the newest records are here/);
-    expect(text()).not.toMatch(/Every part of this report was read/);
+    expect(text()).not.toMatch(/All the farm records this report asked for were read/);
+    expect(document.querySelector(".report-whole")).toBeNull();
   });
 
   it("names the file after the plot and its days only while it is printed", async () => {

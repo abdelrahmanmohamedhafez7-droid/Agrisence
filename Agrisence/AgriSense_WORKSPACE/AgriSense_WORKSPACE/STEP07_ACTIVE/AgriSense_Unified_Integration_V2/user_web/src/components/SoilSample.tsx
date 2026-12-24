@@ -8,13 +8,13 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Dispatch, ReactNode, SetStateAction } from "react";
 import { api } from "../api/client";
-import type { Failure } from "../api/client";
+import type { Failure, Result } from "../api/client";
 import type { IrrigationAdviceView, PumpOperationView } from "../api/contract";
 import { useI18n } from "../i18n/I18nProvider";
 import type { MessageKey } from "../i18n/catalogue";
 import { readNumber } from "../i18n/number";
 import { SceneStage } from "../scene/SceneStage";
-import { irrigationBody, isOpen, MOISTURE, moistureOf, moveBench, readBench, runCycle } from "../state/bench";
+import { BENCH, irrigationBody, MOISTURE, moistureOf, moveBench, readBench, reconcile, runCycle, unread as notRead } from "../state/bench";
 import type { BenchRecord, CycleEnd } from "../state/bench";
 import { STOP_GRACE_MS } from "../state/plotFacts";
 import { Says } from "./JourneyReading";
@@ -40,10 +40,12 @@ const dueAt = (operation: PumpOperationView | null): number | null => {
   const from = Date.parse(operation?.startedAtUtc ?? "");
   return operation?.status === "simulated_running" && operation.authorizedRunS && from ? from + operation.authorizedRunS * 1000 + STOP_GRACE_MS : null;
 };
+/** The longest a reading of the plot may take. After that it counts as not answered. */
+const READ_MS = 20_000;
 /** A watering this page is moving now. How it ended is kept apart, because it outlives the page. */
 type Cycle = { phase: "opening" | "closing" } | { phase: "running"; seconds: number; passed: number };
 
-export function SoilSample({ examples, setExamples, current, setCurrent, ready, checking, setup, look = false, round = 0, pumping = false, end, setEnd,
+export function SoilSample({ examples, setExamples, current, setCurrent, ready, checking, setup, look = false, round = 0, pumping = false, walking = false, end, setEnd, onChecked,
                              vents, vent, busy, setBusy }: {
   examples: Examples;
   setExamples: (update: (now: Examples) => Examples) => void;
@@ -59,15 +61,19 @@ export function SoilSample({ examples, setExamples, current, setCurrent, ready, 
   round?: number;
   /** A guided practice has the pump running now, by the farm's own answer. */
   pumping?: boolean | "unknown";
+  /** A guided practice is moving a watering now, from its opening to its last step. */
+  walking?: boolean;
   /** How the last watering stands: the farm's record of it, or that the farm did not answer. */
   end: Shown | null;
   setEnd: Dispatch<SetStateAction<Shown | null>>;
+  /** A person had the plot read again, and the farm answered. */
+  onChecked?: () => void;
   vents: { a: VentPicture; b: VentPicture };
   vent: (picture: VentPicture) => string;
   busy: boolean;
   setBusy: (busy: boolean) => void;
 }) {
-  const { t, locale, formatNumber } = useI18n();
+  const { t, locale, formatNumber, formatDateTime } = useI18n();
   const [asking, setAsking] = useState(false);
   const [failure, setFailure] = useState<Failure | null>(null);
   const [cycle, setCycle] = useState<Cycle | null>(null);
@@ -85,7 +91,19 @@ export function SoilSample({ examples, setExamples, current, setCurrent, ready, 
   const settled = useRef(ready);
   settled.current = ready;
   const alive = useRef(true);
-  useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
+  /** Counts the readings of the plot. Only the newest one may say anything, and there is one at a time. */
+  const turn = useRef(0);
+  const under = useRef<AbortController | null>(null);
+  useEffect(() => { alive.current = true; return () => { alive.current = false; under.current?.abort(); }; }, []);
+  const [reading, setReading] = useState(false);
+  /** The last time a person had the plot read, and whether the farm answered. */
+  const [tried, setTried] = useState<{ at: number; read: boolean } | null>(null);
+  /** This page is moving a watering itself: what is read meanwhile is already old. */
+  const moving = useRef(false);
+  // By reference: `check` must stay the same function, or every render would read the plot again.
+  const now = useRef({ end, walking, onChecked });
+  now.current = { end, walking, onChecked };
+  useEffect(() => { if (walking) setTried(null); }, [walking]);
 
   const example = examples[current];
   const value = moistureOf(example.text);
@@ -119,25 +137,43 @@ export function SoilSample({ examples, setExamples, current, setCurrent, ready, 
     return () => window.clearInterval(timer);
   }, [started]);
 
-  /** Read the record of this plot. A watering left open by a reload or a lost reply shows up here. */
-  const check = useCallback(async () => {
-    const result = await readBench();
-    if (!alive.current) return;
+  /** One reading of the plot, or null when the page was left or a newer reading took its place. */
+  const read = useCallback(async (): Promise<Result<BenchRecord> | null> => {
+    under.current?.abort();
+    const mine = ++turn.current, gone = new AbortController();
+    under.current = gone;
+    setReading(true);
+    const timer = window.setTimeout(() => gone.abort(), READ_MS);
+    const result = await readBench(BENCH, gone.signal);
+    window.clearTimeout(timer);
+    if (!alive.current || mine !== turn.current) return null;
+    setReading(false);
+    return result;
+  }, []);
+
+  /**
+   * Read the record of this plot. A watering left open by a reload or a lost reply shows up here.
+   * It only reads. An answer from before the watering changed is dropped: what changed it knows more.
+   */
+  const check = useCallback(async (asked = false) => {
+    if (moving.current || now.current.walking) return;
+    const before = now.current.end;
+    const result = await read();
+    if (!result || moving.current || now.current.walking || now.current.end !== before) return;
+    if (asked) { setTried({ at: Date.now(), read: result.state === "ok" }); if (result.state === "ok") now.current.onChecked?.(); }
     setUnread(result.state !== "ok");
     if (result.state !== "ok") {
       setRecord(null);
       // Nothing was asked for here yet, so a plot that cannot be read is not a lost watering.
-      if (!settled.current) { setEnd((now) => (now === null ? null : { kind: "unknown", failure: result })); return; }
+      if (!settled.current) { setEnd((now) => notRead(now, result)); return; }
       // An ended session says nothing about a watering, unless one was already on this page.
-      setEnd((now) => (now === null && result.state === "unauthenticated" ? null : { kind: "unknown", failure: result }));
+      setEnd((now) => (now === null && result.state !== "unauthenticated" ? { kind: "unknown", failure: result } : notRead(now, result)));
       if (result.state === "unauthenticated") setFailure(result);
       return;
     }
     setRecord(result.data);
-    const last = result.data.last;
-    setEnd((now) => last && isOpen(last) ? { kind: "open", operation: last, failure: null }
-      : last && now && now.kind !== "refused" ? { kind: "ended", operation: last, failure: null } : null);
-  }, [setEnd]);
+    setEnd((now) => reconcile(now, result.data));
+  }, [read, setEnd]);
   useEffect(() => { if (ready || look) void check(); }, [check, ready, look, round]);
 
   const forget = () => {
@@ -169,15 +205,17 @@ export function SoilSample({ examples, setExamples, current, setCurrent, ready, 
 
   const finish = async (result: CycleEnd) => {
     if (!alive.current || result.kind === "left") return;
+    moving.current = false;
     setCycle(null);
     setLost(false);
     setBusy(false);
     setEnd(result);
-    const now = await readBench();
-    if (alive.current && now.state === "ok") setRecord(now.data);
+    const plot = await read();
+    if (plot?.state === "ok") setRecord(plot.data);
   };
   const water = async () => {
     if (!example.advice) return;
+    moving.current = true; setTried(null);
     setBusy(true);
     setEnd(null);
     setCycle({ phase: "opening" });
@@ -191,6 +229,7 @@ export function SoilSample({ examples, setExamples, current, setCurrent, ready, 
   /** One step a person asked for on a watering that was left open. */
   const move = async (eventType: "stop" | "confirm" | "cancel") => {
     if (!open) return;
+    moving.current = true; setTried(null);
     setBusy(true);
     await finish(await moveBench(open, eventType, undefined, () => { if (alive.current) setLost(true); }));
   };
@@ -278,7 +317,9 @@ export function SoilSample({ examples, setExamples, current, setCurrent, ready, 
         </figure>
       </section>
 
-      {end ? <Watering end={end} record={record} busy={busy} late={overdue ? t("today.water.overdue") : null} onMove={(step) => void move(step)} onCheck={() => void check()} /> : null}
+      {end ? <Watering end={end} record={record} busy={busy} late={overdue ? t("today.water.overdue") : null} onMove={(step) => void move(step)} onCheck={() => void check(true)}
+                       look={{ may: !walking && !moving.current, reading, held: busy && !walking && !moving.current ? t("sim.open.held") : null,
+                               note: tried ? t(tried.read ? "sim.check.at" : "sim.check.unread", { time: formatDateTime(new Date(tried.at).toISOString()) }) : null }} /> : null}
 
       {advice ? (
         <section className="verdict" data-tone={answerOf(advice.view).tone}>

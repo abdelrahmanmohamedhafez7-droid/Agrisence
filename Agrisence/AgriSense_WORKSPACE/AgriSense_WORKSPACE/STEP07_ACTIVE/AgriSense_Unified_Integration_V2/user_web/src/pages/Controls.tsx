@@ -30,7 +30,7 @@ import { fieldName } from "../i18n/farmWords";
 import { readNumber } from "../i18n/number";
 import { statusLabel } from "../i18n/status";
 import { usableZone } from "../components/Chart";
-import { isOpen, movePump, openPump, unsure } from "../state/bench";
+import { movePump, openPump, reconcile, unread, unsure } from "../state/bench";
 import type { CycleEnd, Plot, PumpStep } from "../state/bench";
 import { mayDo } from "../state/places";
 import { usePlotRecord } from "../state/plotRecord";
@@ -263,7 +263,7 @@ function Irrigation({ here, readOnly, record }: Shared) {
     if (busy || !slot) return;
     if (slot.failure || slot.data?.operationsRead === false) {
       const why = slot.failure ?? null;
-      setEnd((now) => (now?.kind === "unknown" || now?.kind === "open" ? { kind: "unknown", failure: why } : now));
+      setEnd((now) => unread(now, why));
       return;
     }
     const last = slot.data?.lastOperation ?? null;
@@ -271,8 +271,7 @@ function Irrigation({ here, readOnly, record }: Shared) {
     // Advice given before a watering changed no longer describes the plot.
     if (seen.current !== undefined && seen.current !== key) setAdvice(null);
     seen.current = key;
-    setEnd((now) => (last && isOpen(last) ? { kind: "open", operation: last, failure: null }
-      : now === null || now.kind === "refused" ? now : last ? { kind: "ended", operation: last, failure: null } : null));
+    setEnd((now) => reconcile(now, { last, recent: slot.data?.history }));
   }, [slot, busy]);
   const again = () => { setFailure(null); record.check(); };
 

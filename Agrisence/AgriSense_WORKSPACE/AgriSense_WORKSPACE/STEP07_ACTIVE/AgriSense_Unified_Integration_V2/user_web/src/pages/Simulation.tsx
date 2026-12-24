@@ -92,7 +92,13 @@ function revisionsOf(farms: FarmRecordView[]): Record<string, number> {
   return out;
 }
 
+/** What the page shows and walks belongs to one account. Another one starts with nothing of it. */
 export function SimulationPage() {
+  const { session } = useSession();
+  return <Lab key={session?.actor.id ?? "none"} />;
+}
+
+function Lab() {
   const { t, locale, formatNumber, formatDateTime } = useI18n();
   const { session, refresh } = useSession();
   const [steps, setSteps] = useState<Step[]>([]);
@@ -110,6 +116,8 @@ export function SimulationPage() {
   const [held, setHeld] = useState<Held | null>(null);
   /** The practice pump runs now, by the farm's own answer to `start`. */
   const [pumping, setPumping] = useState<boolean | "unknown">(false);
+  /** A practice watering is being moved now, from its opening to its last step. */
+  const [walking, setWalking] = useState(false);
   /** How the last practice watering stands. A guided practice and the example above write the same one. */
   const [watering, setWatering] = useState<Shown | null>(null);
   /** Rises after a practice, so the watering example reads the plot again too. */
@@ -215,9 +223,11 @@ export function SimulationPage() {
   }, [session?.memberships, t]);
 
   /** What the farm has on record for the bench. A read only: it moves nothing. */
+  const recordsSeq = useRef(0);
   const readRecords = useCallback(async () => {
+    const mine = ++recordsSeq.current;
     const [water, a, b] = await Promise.all([readBench(), api.ventilationStatus(BENCH, "a"), api.ventilationStatus(BENCH, "b")]);
-    if (!alive.current) return;
+    if (!alive.current || mine !== recordsSeq.current) return;
     const at = Date.now();
     const slot = (result: typeof a) => result?.state === "ok" ? { id: "", data: result.data, readAt: at, failure: null } : { id: "", data: null, readAt: null, failure: result };
     setHeld({ at, water: water.state === "ok" ? water.data : water, a: windowFact(slot(a), at), b: windowFact(slot(b), at) });
@@ -409,6 +419,40 @@ export function SimulationPage() {
     }
   };
 
+  /** The practice's own line about its watering, in the words of how that watering stands. */
+  const tellWater = useCallback((end: Shown) => {
+    const label = t("lab.step.water");
+    // The line is about a watering the farm's advice led to.
+    if (end.kind === "refused" || end.kind === "unknown") {
+      push({ id: "water", label, state: end.kind === "refused" ? "refused" : "unknown", status: "irrigate_recommended",
+             detail: t(end.kind === "refused" ? "lab.step.water.refusedCycle" : "sim.cycle.unknown") });
+      return;
+    }
+    const { operation } = end;
+    if (end.kind === "open") {
+      // Its own card, above, names it and has the steps a person may still take.
+      push({ id: "water", label, state: "refused", status: operation.status, detail: t("try.water.open") });
+      return;
+    }
+    // This watering's own figures, not the day's: earlier runs are in the day's totals too.
+    push({ id: "water", label, state: operation.status === "confirmed" ? "ok" : "refused", status: operation.status,
+           detail: t("lab.step.water.figures", {
+             delivered: operation.deliveredMl === null ? "—" : formatNumber(operation.deliveredMl),
+             uncertain: operation.uncertainMl === null ? "—" : formatNumber(operation.uncertainMl) }) });
+  }, [formatNumber, push, t]);
+  /** How the practice's own watering stood when its line was last written, while that line is on the page. */
+  const told = useRef<Shown | null>(null);
+  // A later reading can say more about the same watering. Then its line says it too.
+  useEffect(() => {
+    const was = told.current;
+    if (!was || !watering || was === watering || walking) return;
+    const id = was.kind === "open" || was.kind === "ended" ? was.operation.operationId : was.kind === "unknown" ? was.about?.id : undefined;
+    const same = watering.kind === "refused" || watering.kind === "unknown" ? was.kind === "unknown" || was.kind === "open"
+      : id === undefined ? false : id === null || id === watering.operation.operationId;
+    told.current = same ? watering : null;
+    if (same) tellWater(watering);
+  }, [tellWater, walking, watering]);
+
   const runIrrigation = async ({ moisture: moisturePct, tank }: Practice) => {
     const label = t("lab.step.water");
     push({ id: "water", label, state: "running", status: null, detail: null });
@@ -424,6 +468,7 @@ export function SimulationPage() {
 
     // An earlier watering that is over is not about this one.
     setWatering((now) => (now?.kind === "ended" || now?.kind === "refused" ? null : now));
+    setWalking(true);
     const end = await runCycle(moisturePct, {
       here: () => alive.current,
       running: (seconds) => { if (!alive.current) return; setPumping(true); push({ id: "water", label, state: "running", status: decision,
@@ -436,23 +481,10 @@ export function SimulationPage() {
     // the farm's own record, or that there was no answer. "Not walking" alone is not "off".
     setWatering(end);
     setPumping(false);
-    if (end.kind === "refused" || end.kind === "unknown") {
-      if (end.failure?.state === "unauthenticated") { halted.current = true; setFailure(end.failure); }
-      push({ id: "water", label, state: end.kind === "refused" ? "refused" : "unknown", status: decision,
-             detail: t(end.kind === "refused" ? "lab.step.water.refusedCycle" : "sim.cycle.unknown") });
-      return;
-    }
-    const { operation } = end;
-    if (end.kind === "open") {
-      // Its own card, above, names it and has the steps a person may still take.
-      push({ id: "water", label, state: "refused", status: operation.status, detail: t("try.water.open") });
-      return;
-    }
-    // This watering's own figures, not the day's: earlier runs are in the day's totals too.
-    push({ id: "water", label, state: operation.status === "confirmed" ? "ok" : "refused", status: operation.status,
-           detail: t("lab.step.water.figures", {
-             delivered: operation.deliveredMl === null ? "—" : formatNumber(operation.deliveredMl),
-             uncertain: operation.uncertainMl === null ? "—" : formatNumber(operation.uncertainMl) }) });
+    setWalking(false);
+    if (end.kind === "unknown" && end.failure?.state === "unauthenticated") { halted.current = true; setFailure(end.failure); }
+    told.current = end;
+    tellWater(end);
   };
 
   const runWindow = async (windowId: "a" | "b", practice: Practice) => {
@@ -583,6 +615,7 @@ export function SimulationPage() {
       camera: () => runCamera(practice.id === "camera" ? null : photo), alerts: runAlerts
     };
     setBusy(true); setFailure(null); setSteps([]); setAnalysis(null); setPhase("checks"); setAgreed(false);
+    told.current = null;
     halted.current = false;
     try {
       // Read again, never written here: setting the bench up is its own request.
@@ -607,7 +640,7 @@ export function SimulationPage() {
     }
   };
   /** Clears this page only. The farm keeps what it recorded, and the page says so. */
-  const reset = () => { setSteps([]); setPhase("choose"); setAgreed(false); setPhoto(null); setAnalysis(null); setCustom(CUSTOM_START); setFailure(null); };
+  const reset = () => { told.current = null; setSteps([]); setPhase("choose"); setAgreed(false); setPhoto(null); setAnalysis(null); setCustom(CUSTOM_START); setFailure(null); };
 
   const setUp = async () => {
     setBusy(true);
@@ -655,7 +688,7 @@ export function SimulationPage() {
 
       <SoilSample examples={examples} setExamples={setExamples} current={current} setCurrent={setCurrent}
                   ready={check.verified && !setupAgain && !settingUp} checking={!checked} setup={readable ? setup : <p className="notice notice--warn"><Icons.alert size={18} />{t("sim.unread")}</p>} vents={vents}
-                  look={checked && readable && !check.verified && !barred && !settingUp} round={round} pumping={pumping} end={watering} setEnd={setWatering}
+                  look={checked && readable && !check.verified && !barred && !settingUp} round={round} pumping={pumping} walking={walking} onChecked={() => { if (!busy) void readRecords(); }} end={watering} setEnd={setWatering}
                   vent={({ state }) => state === null || state === "uninitialized" ? t("sim.vent.none") : statusLabel(t, state)}
                   busy={busy} setBusy={setBusy} />
       {failure ? <FailurePanel failure={failure} onRetry={busy ? undefined : () => void load()} /> : null}
@@ -676,7 +709,7 @@ export function SimulationPage() {
       </details>
 
       {barred ? null : (
-        <Practices chosen={chosen} choose={(id) => { setChosen(id); setAgreed(false); setSteps([]); setPhase("choose"); }}
+        <Practices chosen={chosen} choose={(id) => { told.current = null; setChosen(id); setAgreed(false); setSteps([]); setPhase("choose"); }}
                    custom={custom} setCustom={(next) => { setCustom(next); setAgreed(false); }} agreed={agreed} setAgreed={setAgreed} photo={photo} setPhoto={setPhoto}
                    ready={check.verified && !setupAgain && !settingUp} busy={busy} phase={phase} steps={steps} held={check.verified ? held : null}
                    onRun={(practice) => void run(practice)} onReset={reset} onRead={() => { setRound((value) => value + 1); void readRecords(); }} />

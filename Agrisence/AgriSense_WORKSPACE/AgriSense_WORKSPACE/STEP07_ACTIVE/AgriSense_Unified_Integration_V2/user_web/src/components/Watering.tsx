@@ -34,25 +34,40 @@ export const answerOf = (view: { rule4: Pick<IrrigationAdviceView["rule4"], "dec
 };
 
 /** One watering as the farm recorded it, with the steps a person may still take on it. */
-export function Watering({ end, record, busy, readOnly = false, late = null, onMove, onCheck, steps }: {
+export function Watering({ end, record, busy, readOnly = false, late = null, look, onMove, onCheck, steps }: {
   end: Shown; record: BenchRecord | null; busy: boolean;
   /** This account may read the watering and not move it. The page says so itself. */
   readOnly?: boolean;
   /** Said instead of "it is running" when the farm's record can no longer stand for that. */
   late?: string | null;
+  /**
+   * How "Check again" stands, on a page whose steps can be locked while a reading is still allowed.
+   * `may` is false only while a step of this very watering is on its way.
+   */
+  look?: { may: boolean; reading: boolean; note: string | null; /** Why the steps are locked. */ held: string | null };
   onMove: (step: "stop" | "confirm" | "cancel") => void; onCheck: () => void;
   /** A page that walks the watering by hand gives its own controls for the state it is in. */
   steps?: (operation: PumpOperationView) => ReactNode;
 }) {
   const { t, formatNumber } = useI18n();
   const heading = useRef<HTMLHeadingElement | null>(null);
+  /** The button was pressed, and its answer may take it off the page. The reader then goes to the answer. */
+  const pressed = useRef(false);
+  const state = end.kind === "open" || end.kind === "ended" ? end.operation.status : end.kind;
   useEffect(() => { heading.current?.closest("section")?.scrollIntoView?.({ block: "nearest" }); }, [end.kind]);
-  const recheck = <Button disabled={busy} onClick={onCheck}>{t("sim.open.check")}</Button>;
+  useEffect(() => {
+    if (pressed.current && (document.activeElement === null || document.activeElement === document.body)) heading.current?.focus({ preventScroll: true });
+    pressed.current = false;
+  }, [state]);
+  // It keeps the focus while it reads: a button that is switched off would lose it.
+  const recheck = <Button disabled={look ? !look.may : busy} aria-disabled={look?.reading || undefined}
+                          onClick={() => { if (look?.reading) return; pressed.current = true; onCheck(); }}>{t(look?.reading ? "alerts.looking" : "sim.open.check")}</Button>;
+  const note = look?.note ? <p className="small">{look.note}</p> : null;
   if (end.kind === "refused") {
     return (
       <section className="verdict" data-tone="stop" role="status">
         <span className="verdict-icon" aria-hidden="true"><Icons.alert size={32} /></span>
-        <div className="guide-head"><h2 ref={heading}>{t("sim.cycle.stopped")}</h2><p>{t("sim.cycle.stopped.body")}</p></div>
+        <div className="guide-head"><h2 ref={heading} tabIndex={-1}>{t("sim.cycle.stopped")}</h2><p>{t("sim.cycle.stopped.body")}</p></div>
       </section>
     );
   }
@@ -61,10 +76,10 @@ export function Watering({ end, record, busy, readOnly = false, late = null, onM
       <section className="verdict" data-tone="stop" role="status">
         <span className="verdict-icon" aria-hidden="true"><Icons.alert size={32} /></span>
         <div className="guide-head">
-          <h2 ref={heading}>{t("sim.cycle.unknown")}</h2>
+          <h2 ref={heading} tabIndex={-1}>{t("sim.cycle.unknown")}</h2>
           <p>{t("sim.cycle.unknown.body")}</p>
           {end.failure?.state === "unauthenticated" ? <FailurePanel failure={end.failure} />
-            : <div className="next-actions">{recheck}</div>}
+            : <><div className="next-actions">{recheck}</div>{note}</>}
         </div>
       </section>
     );
@@ -93,7 +108,7 @@ export function Watering({ end, record, busy, readOnly = false, late = null, onM
     <section className="verdict" data-tone={sure ? "good" : "act"} role="status">
       <span className="verdict-icon" aria-hidden="true">{sure ? <Icons.check size={32} /> : <Icons.droplet size={32} />}</span>
       <div className="guide-head">
-        <h2 ref={heading}>{t(title)}</h2>
+        <h2 ref={heading} tabIndex={-1}>{t(title)}</h2>
         <p>{open ? status === "simulated_running" && late ? late : t(status === "simulated_running" ? "sim.open.running" : status === "awaiting_confirmation" ? "sim.open.awaiting" : "sim.open.created")
           : sure ? t(steps ? "irrigation.done.body" : "sim.cycle.done.body", { ml: formatNumber(operation.deliveredMl ?? 0) })
             : t("sim.cycle.unsure", { ml: formatNumber(operation.uncertainMl ?? 0) })}</p>
@@ -108,6 +123,8 @@ export function Watering({ end, record, busy, readOnly = false, late = null, onM
           {open && mine && (steps || status !== "simulated_running") ? <Button disabled={busy} data-action="pump-cancel" onClick={() => onMove("cancel")}>{t("sim.open.cancel")}</Button> : null}
           {open ? recheck : null}
         </div>
+        {open && mine && look?.held ? <p className="small">{look.held}</p> : null}
+        {note}
         {open && mine && (steps || status !== "simulated_running") ? <p className="small">{t("sim.open.cancel.body")}</p> : null}
         {!open && !steps && record?.totals ? <p className="small">{t("sim.fact.today", {
           delivered: record.totals.deliveredTodayMl === null ? "—" : formatNumber(record.totals.deliveredTodayMl),

@@ -189,6 +189,22 @@ describe("an act the farm did not answer", () => {
   });
 });
 
+describe("a watering that was not known for a while", () => {
+  it("is answered by its own record, not by a later watering", async () => {
+    answers["/irrigation/status"] = water(op("simulated_running"));
+    await show(<IrrigationPage />);
+    answers["/irrigation/status"] = down;
+    await pass(5_500);
+    expect(words()).toMatch(/state is not known/i);
+    const own = op("confirmed", { deliveredMl: 31 }), later = op("confirmed", { operationId: "sim-2", deliveredMl: 7 });
+    answers["/irrigation/status"] = () => ({ ...water(later)(), operationCount: 2, history: [later, own] });
+    await pass(30_500);
+    expect(document.querySelector(".verdict")!.textContent).toMatch(/31 ml/);
+    expect(document.querySelector(".verdict")!.textContent).not.toMatch(/\b7 ml/);
+    expect(reads("/irrigation/simulation")).toBe(0);
+  });
+});
+
 describe("going from one plot to another and back", () => {
   it("never paints one plot's water on the other, not even for one frame", async () => {
     answers["/session"] = { ...SESSION, memberships: [{ farm: "farm-a", plot: "plot-1" }, { farm: "farm-a", plot: "plot-2" }] };
