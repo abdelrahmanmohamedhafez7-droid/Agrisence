@@ -59,12 +59,19 @@ function codeOf(body: unknown): { code?: string } {
  * Whose page this is. The cookie belongs to the browser: another tab may have signed in as somebody
  * else, or the session may have ended. Every answer names the account it was given to, so one that
  * was given to another account is never handed to this page, and the page is told to look again.
+ * A request that changes something also says whose page it comes from, so that the bridge can refuse
+ * it before the farm hears of it. It is not a permission; the farm decides those.
  */
 let page: { actor: string; changed: () => void } | null = null;
 export function bindActor(actor: string | null, changed: () => void = () => undefined): void {
   page = actor === null ? null : { actor, changed };
 }
 export const boundActor = (): string | null => page?.actor ?? null;
+
+const expecting = (actor: string | null | undefined): Record<string, string> => (actor ? { "x-notebook-expected-actor": actor } : {});
+
+/** This tab shows another account, or nobody, since the request was made. Whatever the answer, the work it belonged to stops here. */
+const left = (asked: { actor: string } | null): boolean => asked !== null && asked.actor !== page?.actor;
 
 async function call<T>(path: string, init: RequestInit = {}): Promise<Result<T>> {
   let response: Response;
@@ -84,13 +91,15 @@ async function call<T>(path: string, init: RequestInit = {}): Promise<Result<T>>
         "x-notebook-request": "1",
         ...(init.body && !(init.body instanceof FormData)
           ? { "Content-Type": "application/json" } : {}),
+        ...(init.method && init.method !== "GET" ? expecting(asked?.actor) : {}),
         ...(init.headers ?? {})
       }
     });
     text = response.status === 204 ? "" : await response.text();
   } catch {
-    return { state: "disconnected" };
+    return left(asked) ? { state: "unauthenticated" } : { state: "disconnected" };
   }
+  if (left(asked)) return { state: "unauthenticated" };
 
   const given = response.headers?.get("x-notebook-actor");
   if (asked && ((given && given !== asked.actor) || response.status === 401)) {
@@ -144,7 +153,8 @@ export const api = {
       method: "POST",
       body: JSON.stringify({ username, password })
     }),
-  logout: () => call<void>("/session", { method: "DELETE" }),
+  /** The page is cleared before it asks, so it says here whose session it means to end. */
+  logout: (actor: string | null = null) => call<void>("/session", { method: "DELETE", headers: expecting(actor) }),
   context: () => call<import("./contract").ContextView>("/context"),
   account: () => call<import("./contract").AccountView>("/account"),
   changePassword: (currentPassword: string, newPassword: string) =>

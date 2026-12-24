@@ -2,6 +2,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { PreferencesProvider } from "../state/Preferences";
 import { I18nProvider } from "../i18n/I18nProvider";
+import { App } from "../App";
+import { bindActor } from "../api/client";
 import { SessionProvider, useSession } from "../state/Session";
 import { SetupPage } from "../pages/Setup";
 import { SimulationPage } from "../pages/Simulation";
@@ -25,6 +27,8 @@ type World = {
 };
 const ALL = ["membership:manage", "identity:enroll", "identity:read", "crops:write", "farms:read"];
 let world: World;
+/** Whose session the browser holds now; another tab can change it. */
+let cookie = "usr-1";
 
 const farm = (id: string, label: string, plots: Plot[] = []): Farm =>
   ({ farm: id, label, timezone: "Africa/Cairo", role: "OWNER", described: true, revision: 1, plots });
@@ -39,7 +43,7 @@ function serve() {
     const reply = (value: unknown, status = 200) =>
       new Response(JSON.stringify(value), { status, headers: { "Content-Type": "application/json" } });
     if (path.endsWith("/api/bff/session")) {
-      return reply({ actor: { id: "usr-1", role: world.role }, scope: { farm: null, plot: null, global: world.global },
+      return reply({ actor: { id: cookie, role: world.role }, scope: { farm: null, plot: null, global: world.global },
                      memberships: world.memberships, expiresAtUtc: new Date(Date.now() + 3600_000).toISOString() });
     }
     if (path.includes("/api/bff/account")) {
@@ -97,6 +101,7 @@ async function toPlot(name = "Palm Farm") {
 
 describe("setting up the first farm", () => {
   beforeEach(() => {
+    cookie = "usr-1"; bindActor(null); window.history.replaceState(null, "", "/setup");
     window.localStorage.clear(); window.sessionStorage.clear();
     world = { farms: [], global: true, role: "OWNER", permissions: ALL, memberships: [{ farm: "*", plot: null, role: "OWNER" }],
               team: [], sessions: [], loseReply: false, conflict: false, writes: [] };
@@ -194,6 +199,32 @@ describe("setting up the first farm", () => {
     await screen.findByRole("heading", { name: /House is ready/ });
     expect(world.team).toEqual([{ userId: "usr-1", farm: "palm-farm", plot: "house" }]);
     expect(world.sessions).toMatchObject([{ farm: "palm-farm", plot: "house", crop: "tomato" }]);
+  });
+
+  it("shows the next account nothing that the last one had typed (UX-R8)", async () => {
+    render(<PreferencesProvider><I18nProvider><SessionProvider><App /></SessionProvider></I18nProvider></PreferencesProvider>);
+    await waitFor(() => expect(field("label")).toBeTruthy());
+    type("label", "Amal's own words");
+    cookie = "usr-2"; document.dispatchEvent(new Event("visibilitychange"));
+    await waitFor(() => expect(field("label")?.value).toBe(""));
+    expect(window.sessionStorage.getItem(SETUP_KEY) ?? "").not.toMatch(/Amal/);
+    expect(world.writes).toEqual([]);
+  });
+
+  it("does not record the crop in the name of an account found between the two steps (UX-R8)", async () => {
+    open(); await toPlot(); type("label", "House"); fireEvent.click(screen.getByRole("button", { name: "Greenhouse" })); send();
+    await waitFor(() => expect(field("crop")).toBeTruthy());
+    type("crop", "tomato");
+    await screen.findByText(/also adds your account/);
+    const answer = vi.mocked(fetch).getMockImplementation()!;
+    // The other tab signs in just after the first step was carried out.
+    vi.mocked(fetch).mockImplementation(async (input, init) => { const got = await answer(input, init); if (String(input).includes("/memberships")) cookie = "usr-2"; return got; });
+    const before = world.writes.length;
+    send();
+    await waitFor(() => expect(vi.mocked(fetch).mock.calls.filter(([input]) => String(input).endsWith("/api/bff/session")).length).toBeGreaterThan(1));
+    await new Promise((done) => setTimeout(done, 60));
+    expect(world.writes.slice(before).map((write) => write.path.replace(/.*bff/, ""))).toEqual(["/memberships"]);
+    expect(world.sessions).toEqual([]);
   });
 
   it("offers a viewer nothing that the farm would refuse", async () => {

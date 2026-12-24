@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { FormEvent, ReactNode } from "react";
-import { api } from "../api/client";
+import { api, boundActor } from "../api/client";
 import type { Failure } from "../api/client";
 import type { AccountView, CropOption, CropSessionView, FarmRecordView, PlotRecordView, TeamMemberView } from "../api/contract";
 import { INTL_LOCALE, greenhouseFieldKey, teamRoleKey } from "../i18n/catalogue";
@@ -454,6 +454,8 @@ function Guide({ flow, records, load, go, farmStep, plotStep, cropStep, selected
       if (joined.state !== "ok" && !already) { setBusy(false); setFailure(joined); return; }
       setTeam([{ membershipId: null, userId: actor, username: null, farm: place.farm, plot: place.plot, role: "OPERATOR", grantedAt: null, revokedAt: null }]);
       await refresh();
+      // Reading the account again can find another one; this page's next step is not theirs to take.
+      if (boundActor() !== actor) return;
     }
     const result = await api.startCropSession({ ...place, crop: draft.crop });
     if (await settle(result, (fresh) => (fresh.sessions ?? []).some((entry) => entry.farm === place.farm && entry.plot === place.plot

@@ -11,7 +11,8 @@ import { I18nProvider } from "../i18n/I18nProvider";
 import { PreferencesProvider } from "../state/Preferences";
 import { IrrigationPage, VentilationPage } from "../pages/Controls";
 import { ScopeSelector } from "../components/Shell";
-import { SessionProvider } from "../state/Session";
+import { bindActor } from "../api/client";
+import { SessionProvider, useSession } from "../state/Session";
 
 const START = Date.parse("2026-12-23T09:00:00Z");
 const iso = (at = Date.now()) => new Date(at).toISOString();
@@ -34,20 +35,28 @@ const move = (status: string, window = "a") => ({ operationId: "vs-1", status, v
 
 let answers: Record<string, unknown>;
 let calls: string[];
+/** Whose cookie the browser holds, and what the bridge refused because the page was drawn for somebody else. */
+let cookie: string; let refused: string[];
 const down = () => new Response("{}", { status: 503, headers: { "Content-Type": "application/json" } });
 beforeEach(() => {
   vi.useFakeTimers(); vi.setSystemTime(START);
   window.localStorage.clear(); window.sessionStorage.clear(); window.localStorage.setItem("agrisense.notebook.locale", "en");
-  calls = [];
+  bindActor(null); // a page starts without an account, as after a load
+  calls = []; cookie = "usr-1"; refused = [];
   answers = { "/session": SESSION, "/farms": FARMS, "/crop-sessions": { count: 2, cropSessions: [season("plot-1"), season("plot-2")] }, "/irrigation/status": water(null),
     "/irrigation/profiles": { mode: "software_only_simulation", approvalStatus: "x", verified: false, productionActuationEnabled: false, profiles: [] },
     "/crop-profile": { crop: "tomato", environment: "greenhouse", media: ["mineral_soil"], stages: ["vegetative"], moisture: null }, "/ventilation/status": roof("closed") };
-  vi.stubGlobal("fetch", vi.fn(async (input: RequestInfo | URL) => {
+  vi.stubGlobal("fetch", vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
     const url = new URL(String(input), "http://bff.invalid"), path = url.pathname.replace("/api/bff", "");
+    const whose = { "Content-Type": "application/json", "x-notebook-actor": cookie }, named = (init?.headers as Record<string, string> | undefined)?.["x-notebook-expected-actor"];
+    if (init?.method && init.method !== "GET") {
+      if (named !== cookie) { refused.push(`${path} ${named}`); return new Response(JSON.stringify({ code: "ACTOR_CHANGED" }), { status: 409, headers: whose }); }
+      if (path === "/session") return new Response(null, { status: 204 });
+    } else if (named) throw new Error("a read names nobody");
     calls.push(path + url.search);
     const found = answers[path];
     const value = await (typeof found === "function" ? (found as (url: URL) => unknown)(url) : found);
-    return value instanceof Response ? value.clone() : new Response(JSON.stringify(value ?? {}), { status: value === undefined ? 404 : 200, headers: { "Content-Type": "application/json" } });
+    return value instanceof Response ? value.clone() : new Response(JSON.stringify(value ?? {}), { status: value === undefined ? 404 : 200, headers: whose });
   }));
 });
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); vi.useRealTimers(); hide(false); });
@@ -246,5 +255,46 @@ describe("going from one plot to another and back", () => {
     expect(frames).toContain("farm-a::plot-2 null");
     expect(frames).toContain("farm-a::plot-1 true");
     expect(frames.filter((frame) => frame === "farm-a::plot-2 true")).toEqual([]);
+  });
+});
+
+describe("a page whose account was replaced from another tab (UX-R8)", () => {
+  const OTHER = { ...SESSION, actor: { id: "usr-2", role: "OWNER" }, scope: { farm: "farm-a", plot: "plot-2", global: false }, memberships: [{ farm: "farm-a", plot: "plot-2" }] };
+  /** The other tab signed in. This one was not looked at again and has read nothing since. */
+  const replace = () => { cookie = "usr-2"; answers["/session"] = OTHER; answers["/irrigation/status"] = water(null); };
+  const kept = () => calls.filter((call) => /simulation|session.*DELETE/.test(call));
+
+  it("moves no pump: the request is refused, nothing is recorded, and the first account's page is gone", async () => {
+    answers["/irrigation/status"] = water(op("simulated_running", { reservedMl: 33 }));
+    await show(<IrrigationPage />); await pass(1_000);
+    fireEvent.change(document.getElementById("irr-tank")!, { target: { value: "80" } });
+    replace();
+    fireEvent.click(document.querySelector('[data-action="pump-stop"]')!); await pass(400);
+    expect(refused).toEqual(["/irrigation/simulation/transition usr-1"]); expect(kept()).toEqual([]);
+    expect(document.querySelector('[data-action="pump-stop"]')).toBeNull(); expect(scene("water")).toBeNull();
+    expect(words()).not.toMatch(/33 ml/);
+    await pass(30_000); expect(refused).toHaveLength(1);
+  });
+
+  it("moves no window either", async () => {
+    answers["/ventilation/status"] = roof("closed", move("moving"));
+    await show(<VentilationPage />); await pass(1_000);
+    replace(); answers["/ventilation/status"] = roof("closed");
+    fireEvent.click(document.querySelector('[data-action="vent-pending"]')!); await pass(400);
+    expect(refused).toEqual(["/ventilation/simulation/transition usr-1"]); expect(kept()).toEqual([]);
+    expect(document.querySelector('[data-action="vent-pending"]')).toBeNull();
+  });
+
+  it("does not end the other account's session by signing out, and shows who is signed in", async () => {
+    let leave = async () => {}; let who: string | undefined;
+    function Hands() { const { signOut, session } = useSession(); leave = signOut; who = session?.actor.id; return null; }
+    window.sessionStorage.setItem("agrisense.notebook.opening", JSON.stringify([{ actor: "usr-1", farm: "farm-a", plot: "plot-1", attempt: "1f" }]));
+    await show(<Hands />); expect(who).toBe("usr-1");
+    replace();
+    await act(async () => { await leave(); }); await pass(100);
+    expect(refused).toEqual(["/session usr-1"]); expect(who).toBe("usr-2");
+    expect(window.sessionStorage.getItem("agrisense.notebook.opening")).toBeNull();
+    answers["/session"] = () => new Response("{}", { status: 401 });
+    await act(async () => { await leave(); }); expect(refused).toHaveLength(1); expect(who).toBeUndefined();
   });
 });

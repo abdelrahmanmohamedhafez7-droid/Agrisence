@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { api } from "../api/client";
+import { api, bindActor } from "../api/client";
 
 /** Every transport fact maps to exactly one interface state, and none of them leaks a body. */
 function mockFetch(status: number, body: unknown = null) {
@@ -61,4 +61,32 @@ describe("the client's state mapping", () => {
     const firstCall = spy.mock.calls.at(0) as unknown as [string, RequestInit] | undefined;
     expect(firstCall?.[0]).toBe("/api/bff/capture-requests?farm=farm-a&plot=plot-1");
   });
+});
+
+describe("a request of a page that was replaced (UX-R8)", () => {
+  afterEach(() => bindActor(null));
+  const named = (init?: RequestInit) => (init?.headers as Record<string, string>)["x-notebook-expected-actor"];
+
+  it("says whose page it is on everything that changes something, and on nothing else", async () => {
+    const seen: (string | undefined)[] = [];
+    vi.stubGlobal("fetch", vi.fn(async (_: string, init?: RequestInit) => { seen.push(named(init)); return new Response("{}", { status: 200 }); }));
+    bindActor("usr-1");
+    await api.farms(); await api.irrigationStep({}); await api.uploadCapture(new Blob(["x"]), "r-1", { farm: "f", plot: "p" });
+    await api.writeFarm("f", { label: "F", timezoneName: "UTC" }); await api.logout("usr-1"); await api.login("u", "p");
+    expect(seen).toEqual([undefined, "usr-1", "usr-1", "usr-1", "usr-1", undefined]);
+  });
+
+  for (const [what, end] of [["an answer that says yes", () => new Response("{}", { status: 200, headers: { "x-notebook-actor": "usr-1" } })],
+    ["a lost answer", () => { throw new TypeError("network down"); }]] as [string, () => Response][]) {
+    for (const next of ["usr-2", null]) {
+      it(`gives ${what} to nobody once the page belongs to ${next ?? "no account"}, so its next step is not taken`, async () => {
+        let go = () => {}; const asked = vi.fn();
+        vi.stubGlobal("fetch", vi.fn(async () => { await new Promise<void>((done) => { go = done; }); return end(); }));
+        bindActor("usr-1", asked);
+        const result = api.irrigationStep({}); await Promise.resolve();
+        bindActor(next); go();
+        expect((await result).state).toBe("unauthenticated"); expect(asked).not.toHaveBeenCalled();
+      });
+    }
+  }
 });

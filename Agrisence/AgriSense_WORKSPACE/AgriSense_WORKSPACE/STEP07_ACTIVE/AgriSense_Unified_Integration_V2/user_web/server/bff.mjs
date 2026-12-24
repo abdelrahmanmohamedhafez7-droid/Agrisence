@@ -33,6 +33,7 @@ const UPSTREAM_TIMEOUT_MS = 15_000;
 // window; only a journey waits for as long as the cycle legitimately takes.
 const JOURNEY_TIMEOUT_MS = 60_000;
 const CSRF_HEADER = "x-notebook-request";
+const EXPECTED_ACTOR_HEADER = "x-notebook-expected-actor";
 // A route id is an opaque domain key: capture:job-…, infjob-…, alr…, usr… . A browser
 // percent-encodes the colon, so an id is decoded exactly once and then validated; a segment
 // that encodes a separator or a NUL is not an id at all and is refused as "not found"
@@ -2773,6 +2774,16 @@ export function createBff({
     // Two tabs share one cookie. A page that is still open learns from this that the answer was
     // given to somebody else. The id is the one the session answer already carries.
     if (session?.userId) res.setHeader("x-notebook-actor", session.userId);
+
+    // A page says for whom it was drawn. When another tab signed in as somebody else since, its
+    // request is refused here, before anything is sent on. This only stops a mix-up: it grants
+    // nothing, and the farm still decides every action by the session's own key.
+    const expected = req.headers[EXPECTED_ACTOR_HEADER];
+    if (session && expected !== undefined && expected !== session.userId
+        && req.method !== "GET" && req.method !== "HEAD" && route.handler !== "login") {
+      logger("session.other_account", {});
+      return send(res, 409, { code: "ACTOR_CHANGED", detail: "another account is signed in in this browser now" });
+    }
 
     // Every handler below reads a body, parses a cookie or talks upstream. One boundary
     // catches all of it: a body-size violation must answer 413, not become an internal

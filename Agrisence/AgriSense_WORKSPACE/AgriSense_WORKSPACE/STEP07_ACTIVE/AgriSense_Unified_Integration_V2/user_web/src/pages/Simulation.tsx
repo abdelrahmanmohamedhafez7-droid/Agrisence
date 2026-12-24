@@ -24,7 +24,7 @@
  */
 import { PracticeReturn } from "../components/Shell";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { api } from "../api/client";
+import { api, boundActor } from "../api/client";
 import type { Failure } from "../api/client";
 import { mayDo } from "../state/places";
 import type { AccountView, AlertView, FarmRecordView, ObservationHistoryView, VentilationStatusView, VentOperationView } from "../api/contract";
@@ -301,6 +301,8 @@ function Lab() {
     // rather than trusting the login-time snapshot: the verification below is what decides.
     await refresh();
     const seasons = await api.cropSessions(BENCH);
+    // Another account may have been found meanwhile. The bench is not set up in its name.
+    if (boundActor() !== actorId) return BLANK_CHECK;
     const active = seasons.state === "ok"
       && seasons.data.cropSessions.some((row) => row.status === "ACTIVE"
         && row.farm === BENCH_FARM && row.plot === BENCH_PLOT);
@@ -325,6 +327,7 @@ function Lab() {
         // window `uninitialized`. That row is not an established position.
         && current.data.state.state !== "uninitialized";
       if (known) continue;
+      if (boundActor() !== actorId) return BLANK_CHECK;
       const initialized = await api.ventilationInitialize({
         farm: BENCH_FARM, plot: BENCH_PLOT, window: windowId, state: "closed"
       });

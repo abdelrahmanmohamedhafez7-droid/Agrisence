@@ -30,17 +30,21 @@ let reads: { code: number; gate: Gate | null }; let later: Gate | null; let onLo
 type Frame = { water: string | null; pump: string; label: string; step: string | null; stop: boolean; confirm: boolean; card: string };
 /** Lets the farm record the request that was dropped, as if it had been held up on the way. */
 let arrive: () => void; let asks: string[]; let refuse: number;
+/** Requests refused because the page belongs to another account than the cookie. */
+let stale: number;
 let past: Op | null; let asked: number; let user: string; let cut: boolean;
 let frames: Frame[]; let watch: MutationObserver | null;
 
 beforeEach(() => {
   window.localStorage.clear(); window.sessionStorage.clear();
-  arrive = () => {}; asks = []; refuse = 0; past = null; asked = 0; user = "usr-1"; cut = false; op = null; sent = []; opened = 0; lose = []; drop = []; reads = { code: 200, gate: null }; later = null; onLost = () => {}; frames = []; watch = null;
+  arrive = () => {}; stale = 0; asks = []; refuse = 0; past = null; asked = 0; user = "usr-1"; cut = false; op = null; sent = []; opened = 0; lose = []; drop = []; reads = { code: 200, gate: null }; later = null; onLost = () => {}; frames = []; watch = null;
   vi.stubGlobal("fetch", vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
     const url = new URL(String(input), "http://bff.invalid"), path = url.pathname.replace("/api/bff", "");
     const body = typeof init?.body === "string" ? JSON.parse(init.body) as Record<string, unknown> : {};
     const reply = (data: unknown, status = 200) => new Response(JSON.stringify(data), { status, headers: { "Content-Type": "application/json" } });
     const now = new Date().toISOString();
+    const named = (init?.headers as Record<string, string>)["x-notebook-expected-actor"];
+    if (init?.method && named !== user) { stale += 1; return new Response("{}", { status: 409, headers: { "Content-Type": "application/json", "x-notebook-actor": user } }); }
     if (path === "/irrigation/advice") return reply({ rule4: { decision: "irrigate_recommended", estimatedRunS: 20, reasons: [], missing: [], skipped: [], recommendation: { doseMl: 35 }, approval: {}, profile: {}, policy: {}, projection: {} } });
     if (path === "/irrigation/simulation") {
       opened += 1; asks.push(String(body.attempt));
@@ -238,6 +242,22 @@ describe("whose record it is", () => {
     await check();
     expect(look().card).toBe("Practice watering finished");
     expect(card()).not.toMatch(/recorded 7 ml|\b7 ml/);
+  });
+});
+
+describe("the moment the page learns of another account (UX-R8)", () => {
+  it("sends no step that was waiting, neither in the old name nor in the new one", async () => {
+    await walk(5_000); expect(look().pump).toBe(ON);
+    user = "usr-2";
+    // The answer about the new account and the time to stop the pump fall into one stretch of work.
+    await act(async () => { document.dispatchEvent(new Event("visibilitychange")); await vi.advanceTimersByTimeAsync(40_000); });
+    expect(sent).toEqual(["acknowledge", "start"]); expect(stale).toBe(0);
+    expect(document.querySelector('[data-step="water"]')).toBeNull();
+  });
+  it("is refused as a stale page when it has not learned of it yet", async () => {
+    await walk(5_000); user = "usr-2"; await pass(40_000);
+    expect(sent).toEqual(["acknowledge", "start"]); expect(stale).toBe(1);
+    expect(document.querySelector('[data-step="water"]')).toBeNull();
   });
 });
 

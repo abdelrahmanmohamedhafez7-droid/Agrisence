@@ -33,7 +33,7 @@ const PAGES: Record<Route, () => JSX.Element> = {
 
 export function App() {
   const { t } = useI18n();
-  const { status, failure, refresh, signOut } = useSession();
+  const { status, session, failure, refresh, signOut } = useSession();
   const route = useRoute();
   const Page = PAGES[normalise(route)];
 
@@ -86,8 +86,9 @@ export function App() {
     return <LoginPage />;
   }
 
+  // Another account gets a new page: nothing typed, read or half done by the last one stays in it.
   return (
-    <Shell route={normalise(route)}>
+    <Shell key={session?.actor.id} route={normalise(route)}>
       <Page />
     </Shell>
   );

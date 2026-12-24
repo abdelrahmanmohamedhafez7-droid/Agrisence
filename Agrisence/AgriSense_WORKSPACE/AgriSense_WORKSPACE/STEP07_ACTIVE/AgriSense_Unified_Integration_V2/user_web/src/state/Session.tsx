@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
+import { flushSync } from "react-dom";
 import { api, bindActor } from "../api/client";
 import type { FarmScope, SessionView } from "../api/contract";
 import type { Failure } from "../api/client";
@@ -84,14 +85,19 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const adopt = useCallback((next: SessionView) => {
     const same = actor.current === next.actor.id;
     actor.current = next.actor.id;
-    bindActor(next.actor.id, () => recheck.current());
     const kept = readLastJourney();
     if (kept && kept.binding.actorId !== next.actor.id) clearLastJourney();
-    setSession(next);
-    setStatus("signedIn");
-    setFailure(null);
-    if (!same) setHome(readStoredScope(next.actor.id, "home"));
-    setScope((current) => applyScope(next, (same ? current : null) ?? readStoredScope(next.actor.id)));
+    bindActor(next.actor.id, () => recheck.current());
+    const show = () => {
+      setSession(next);
+      setStatus("signedIn");
+      setFailure(null);
+      if (!same) setHome(readStoredScope(next.actor.id, "home"));
+      setScope((current) => applyScope(next, (same ? current : null) ?? readStoredScope(next.actor.id)));
+    };
+    // From here on a request goes out in the new account's name, so the other account's page has to
+    // be gone in this same moment: a step it was waiting to send must not find itself renamed.
+    if (same) show(); else flushSync(show);
   }, [applyScope]);
 
   const forget = useCallback(() => {
@@ -172,11 +178,15 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 
   const signOut = useCallback(async () => {
     // What is on screen goes first: a slow or lost answer must not leave it there.
+    const mine = actor.current;
     forget();
     clearSetupDraft();
     clearOpenings();
-    await api.logout();
-  }, [forget]);
+    const result = await api.logout(mine);
+    // Somebody else signed in from another tab. Their session is not this page's to end, and saying
+    // "signed out" over it would be wrong, so the page shows who is signed in.
+    if (result.state === "conflict") await refresh();
+  }, [forget, refresh]);
 
   const real = scope && scope.plot && scope.farm !== "*" && !isPractice(scope.farm) ? scope : null;
   useEffect(() => { if (real) setHome(real); }, [real]);

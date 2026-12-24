@@ -141,6 +141,21 @@ describe("the watering example (UX-R1)", () => {
     expect(writes.every((row) => JSON.stringify(row).includes("synthetic-lab"))).toBe(true);
   });
 
+  it("stops setting the practice plot up when another account is found half way (UX-R8)", async () => {
+    prepared = false;
+    open();
+    const button = await screen.findByRole("button", { name: "Set it up" });
+    const answer = vi.mocked(fetch).getMockImplementation()!; let other = false;
+    vi.mocked(fetch).mockImplementation(async (input, init) => {
+      if (String(input).endsWith("/session") && other) return new Response(JSON.stringify({ ...SESSION, actor: { ...SESSION.actor, id: "usr-2" } }), { status: 200, headers: { "Content-Type": "application/json" } });
+      const got = await answer(input, init); if (String(input).includes("/memberships")) other = true; return got;
+    });
+    fireEvent.click(button);
+    await waitFor(() => expect(writes.some((row) => row.path === "/memberships")).toBe(true));
+    await new Promise((done) => setTimeout(done, 80));
+    expect(writes.map((row) => row.path)).toEqual(["/farms/synthetic-lab", "/farms/synthetic-lab/plots/bench-1", "/memberships"]);
+  });
+
   it("starts the watering only when asked, and shows the pump running only between start and stop", async () => {
     open();
     fireEvent.click(await askButton());
