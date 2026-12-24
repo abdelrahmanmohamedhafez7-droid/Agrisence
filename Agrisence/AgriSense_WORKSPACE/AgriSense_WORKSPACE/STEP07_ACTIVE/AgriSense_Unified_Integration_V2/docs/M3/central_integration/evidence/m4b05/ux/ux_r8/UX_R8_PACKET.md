@@ -63,7 +63,7 @@ New build, restarted servers, fresh throwaway farms. Each result file names comm
 
 **The 22 failing rows are in published scripts and are not regressions.**
 - 20 keyboard rows of R7 `pages`: the script reads the focus mark before this machine draws it. The same 20 fail on the R7 build here. The same question two frames later passes on all five pages.
-- 2 rows of R7 `open-never`: they expect "nothing was opened" after one empty reading, the claim slice A removed.
+- 2 rows of R7 `open-never`: they expect "nothing was opened" after one empty reading, the claim slice A removed. The numbers in one of them, `asked` 8 and `two` 7, are right; see section 7.
 - The R6 group `report` was not run: it looks for a sentence R7 replaced.
 
 ## 3. What the farm answered in the six journeys
@@ -95,6 +95,27 @@ A leaf photo got "not available" (503) in all four views, and no disease was nam
 
 See `OPEN_ITEMS.md`: three small GUI items, nine Central items (C1 to C9) with the evidence each needs, and what this environment cannot test. FRQ-SOAK-1 to 4 stay open. TERM1_ACCEPTED, GATE_SW_ACCEPTED, GATE_FULL_ACCEPTED and PHYSICAL_ENABLEMENT stay FALSE.
 
+## 7. Follow-up: the two `open-never` rows
+
+Full record: `results/open-never-reconciliation.json`. The published script (blob `45fa031a`), the farm service and the farm setup are the same for both commits. Each run had its own farm. `count_reads.mjs` listened to the script without changing it.
+
+| | R7 `6e9a46cd`, 3 runs | R8 `821d841f`, 3 runs |
+|---|---|---|
+| Rows passed | 14 of 14 each | 12 of 14 each |
+| Reads before the first press (`two`) | 7 | 7 |
+| Reads when the row was judged (`asked`) | 8 | 8 |
+| Reads added by three quick presses | 1 | 1 |
+| Reads at the end of the case | 10 | 10 |
+| Openings sent by the page / arrived at the farm | 1 / 0 | 1 / 0 |
+| Pump steps sent | 0 | 0 |
+| Page after the empty reading | "off", "No practice watering was opened" | "not known right now" |
+
+- **There is no count mismatch.** `two` is the count before the press and `asked` the count after it. The script itself requires `asked === two + 1`, and 8 is 7 + 1.
+- The row "one press is one read" joins that count with a second demand: the page must stop saying "not known" within 8 seconds. Only that part fails. The script prints its numbers only when a row fails, so on R7 they were never seen.
+- The row "nothing was opened" has the same cause: the farm's list is empty as expected, and only the claim is missing.
+- Both rows therefore fail on R8 only, from one obsolete expectation. It is no regression, and no code was changed. One empty reading still proves nothing, and the lost request is still not sent again.
+- Run again on `821d841f`: `late` in both languages 15 of 15 each, `never` 9 of 9, `accepted` 4 of 4, and 60 of 60 page tests on the pump.
+
 ## Files
 
-`RESUME_UX_R8.md`, `OPEN_ITEMS.md`, scripts `lib.mjs`, `pump_late_open.mjs`, `cross_tab_actor.mjs`, `closure.mjs`, and `results/`: `checks.json`, `pump-late-open.json`, `cross-tab-actor.json`, `signout-no-place.json`, `six-journeys.json`, `pdf-final.json`, `localized-title.json`.
+`RESUME_UX_R8.md`, `OPEN_ITEMS.md`, scripts `lib.mjs`, `pump_late_open.mjs`, `cross_tab_actor.mjs`, `closure.mjs`, `count_reads.mjs`, and `results/`: `open-never-reconciliation.json`, `checks.json`, `pump-late-open.json`, `cross-tab-actor.json`, `signout-no-place.json`, `six-journeys.json`, `pdf-final.json`, `localized-title.json`.

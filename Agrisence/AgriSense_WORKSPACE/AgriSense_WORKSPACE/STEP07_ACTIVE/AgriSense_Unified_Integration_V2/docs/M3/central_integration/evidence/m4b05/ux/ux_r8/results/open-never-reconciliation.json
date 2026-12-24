@@ -1,0 +1,1977 @@
+{
+ "stage": "UX-R8 follow-up",
+ "status": "not an acceptance",
+ "question": "why two rows of the unchanged R7 case open-never fail on UX-R8, and whether \"asked 8, two 7\" is a wrong number of reads",
+ "commits": {
+  "r7": {
+   "commit": "6e9a46cdc39424c3adedcac52bcea240cdf9a978",
+   "tree": "3975144935e583f97bb7fb90bf7ee4abf87932fd"
+  },
+  "r8": {
+   "commit": "821d841f8f4878597dc72102f3c2b5d9dfdbc6c7",
+   "tree": "f0e92dfa56102a896bfb874af9f386076523f255"
+  }
+ },
+ "answer": {
+  "read_counts": "the same on both commits in every run. two is the count before the press and asked the count after it; the script itself requires asked === two + 1. 7 then 8 is therefore the right number, not a mismatch",
+  "why_the_row_failed": "it joins that count with a second demand, that the page stops saying \"not known\" within 8 s. R7 did, because it took one empty list as proof. UX-R8 stays at \"not known\" on purpose (slice A, 5f00aa88)",
+  "why_the_numbers_were_only_seen_on_r8": "the script prints numbers only for a row that fails",
+  "classification": "both failing rows occur on UX-R8 only and come from one obsolete expectation. No wrong count on either commit, no regression, no code change"
+ },
+ "same_on_both_commits": {
+  "script_blob": "45fa031ac5eaae5abaa95d40b81daa9f8ad4ab6e",
+  "script_blob_when_published (edd3610f)": "45fa031ac5eaae5abaa95d40b81daa9f8ad4ab6e",
+  "farm_service_tree (services)": [
+   "4b7c4bb4d9b4586dff95afd66a56d988baf7c43d",
+   "4b7c4bb4d9b4586dff95afd66a56d988baf7c43d"
+  ],
+  "farm_api_tree (api)": [
+   "292b2c43cbb4b759a2aec368d9a6686032f54f7b",
+   "292b2c43cbb4b759a2aec368d9a6686032f54f7b"
+  ],
+  "farm_setup_blobs": [
+   [
+    "342d6224c751ab9c4876e128d61e6ed97ee5c11e",
+    "714a8e254569da87a7e5a2b90417658bdac37374"
+   ],
+   [
+    "342d6224c751ab9c4876e128d61e6ed97ee5c11e",
+    "714a8e254569da87a7e5a2b90417658bdac37374"
+   ]
+  ],
+  "user_web_tree": [
+   "1ee4780e4776733f2e52bbef5f495187ff5d78a3",
+   "fbba3d6df2d94e55b0c9d2b491ae3370a1836573"
+  ]
+ },
+ "method": "own checkout and build of each commit, a fresh throwaway farm for each run, the published script unchanged, listened to by ux_r8/count_reads.mjs, which answers, delays and blocks nothing. requests of the page only; the script reads the farm by itself apart from the page",
+ "left_out": "one first run on R7 stopped before the case began, because the fonts of the rebuilt test browser were not found and headings had no size. Nothing of it is used",
+ "runs": {
+  "r7": [
+   {
+    "run": 2,
+    "passed": 14,
+    "total": 14,
+    "counts": {
+     "two_reads_before_the_first_press": 7,
+     "asked_reads_when_the_row_was_judged": 8,
+     "added_by_three_quick_presses": 1,
+     "reads_at_the_end_of_the_case": 10,
+     "openings_sent_by_the_page": 1,
+     "openings_that_reached_the_farm": 0,
+     "pump_steps_sent": 0
+    },
+    "row_one_press_is_one_read": {
+     "part_1_exactly_one_read (asked === two + 1)": true,
+     "part_2_page_leaves_not_known_within_8_s": true,
+     "row": true,
+     "ms_from_the_answer_to_the_judgement": 105
+    },
+    "row_nothing_was_opened": {
+     "part_1_farm_list_is_empty": true,
+     "part_2_page_claims_that_nothing_was_opened": true,
+     "row": true
+    },
+    "pump_words_after_the_loss": [
+     "Practice pump: not known right now.",
+     "Practice pump is off."
+    ],
+    "reads_and_openings_at_each_row": [
+     {
+      "ms": 9325,
+      "row": "the reply to open was thrown away (it never reached the farm)",
+      "pass": true,
+      "reads": 6,
+      "openings": 1,
+      "steps": 0
+     },
+     {
+      "ms": 9331,
+      "row": "the page says unknown, draws no water and offers no step, while the other checks go on",
+      "pass": true,
+      "reads": 6,
+      "openings": 1,
+      "steps": 0
+     },
+     {
+      "ms": 9337,
+      "row": "\"Check again\" can be pressed during the practice, and the page says that it only reads",
+      "pass": true,
+      "reads": 6,
+      "openings": 1,
+      "steps": 0
+     },
+     {
+      "ms": 10768,
+      "row": "a press while the farm cannot be read changes nothing, and says when it was tried",
+      "pass": true,
+      "reads": 7,
+      "openings": 1,
+      "steps": 0
+     },
+     {
+      "ms": 16769,
+      "row": "the page does not read again by itself",
+      "pass": true,
+      "reads": 7,
+      "openings": 1,
+      "steps": 0
+     },
+     {
+      "ms": 17824,
+      "row": "one press is one read, however often it is pressed",
+      "pass": true,
+      "reads": 8,
+      "openings": 1,
+      "steps": 0
+     },
+     {
+      "ms": 17857,
+      "row": "the practice still runs",
+      "pass": true,
+      "reads": 8,
+      "openings": 1,
+      "steps": 0
+     },
+     {
+      "ms": 17865,
+      "row": "the keyboard is on the answer, not lost",
+      "pass": true,
+      "reads": 8,
+      "openings": 1,
+      "steps": 0
+     },
+     {
+      "ms": 17865,
+      "row": "nothing new is in the farm's list: the page says that nothing was opened",
+      "pass": true,
+      "reads": 8,
+      "openings": 1,
+      "steps": 0
+     },
+     {
+      "ms": 18191,
+      "row": "the practice ran to its end",
+      "pass": true,
+      "reads": 10,
+      "openings": 1,
+      "steps": 0
+     },
+     {
+      "ms": 18192,
+      "row": "no step was sent and no second watering was opened by any of this",
+      "pass": true,
+      "reads": 10,
+      "openings": 1,
+      "steps": 0
+     },
+     {
+      "ms": 18195,
+      "row": "picture, spoken label and words agree in every change of the page",
+      "pass": true,
+      "reads": 10,
+      "openings": 1,
+      "steps": 0
+     },
+     {
+      "ms": 18204,
+      "row": "the page fits its width and reads left to right",
+      "pass": true,
+      "reads": 10,
+      "openings": 1,
+      "steps": 0
+     },
+     {
+      "ms": 18204,
+      "row": "no page error",
+      "pass": true,
+      "reads": 10,
+      "openings": 1,
+      "steps": 0
+     }
+    ],
+    "requests_and_keys": [
+     {
+      "ms": 891,
+      "what": "read asked",
+      "reads": 1
+     },
+     {
+      "ms": 932,
+      "what": "read answered",
+      "status": 200
+     },
+     {
+      "ms": 3998,
+      "what": "read asked",
+      "reads": 2
+     },
+     {
+      "ms": 4209,
+      "what": "read answered",
+      "status": 200
+     },
+     {
+      "ms": 4692,
+      "what": "read asked",
+      "reads": 3
+     },
+     {
+      "ms": 4792,
+      "what": "read answered",
+      "status": 200
+     },
+     {
+      "ms": 4796,
+      "what": "read asked",
+      "reads": 4
+     },
+     {
+      "ms": 4824,
+      "what": "read answered",
+      "status": 200
+     },
+     {
+      "ms": 9194,
+      "what": "read asked",
+      "reads": 5
+     },
+     {
+      "ms": 9220,
+      "what": "read answered",
+      "status": 200
+     },
+     {
+      "ms": 9223,
+      "what": "opening asked",
+      "reads": 5
+     },
+     {
+      "ms": 9238,
+      "what": "opening got no answer"
+     },
+     {
+      "ms": 9238,
+      "what": "read asked",
+      "reads": 6
+     },
+     {
+      "ms": 9244,
+      "what": "read got no answer"
+     },
+     {
+      "ms": 10061,
+      "what": "read asked",
+      "reads": 7
+     },
+     {
+      "ms": 10116,
+      "what": "read got no answer"
+     },
+     {
+      "ms": 16778,
+      "what": "key Enter",
+      "reads": 7
+     },
+     {
+      "ms": 16784,
+      "what": "read asked",
+      "reads": 8
+     },
+     {
+      "ms": 16784,
+      "what": "key Enter",
+      "reads": 8
+     },
+     {
+      "ms": 16786,
+      "what": "key Enter",
+      "reads": 8
+     },
+     {
+      "ms": 17719,
+      "what": "read answered",
+      "status": 200
+     },
+     {
+      "ms": 18082,
+      "what": "read asked",
+      "reads": 9
+     },
+     {
+      "ms": 18123,
+      "what": "read answered",
+      "status": 200
+     },
+     {
+      "ms": 18129,
+      "what": "read asked",
+      "reads": 10
+     },
+     {
+      "ms": 18147,
+      "what": "read answered",
+      "status": 200
+     }
+    ],
+    "exact_output": [
+     "  ok   the reply to open was thrown away (it never reached the farm) ",
+     "  ok   the page says unknown, draws no water and offers no step, while the other checks go on ",
+     "  ok   \"Check again\" can be pressed during the practice, and the page says that it only reads ",
+     "  ok   a press while the farm cannot be read changes nothing, and says when it was tried ",
+     "  ok   the page does not read again by itself ",
+     "  ok   one press is one read, however often it is pressed ",
+     "  ok   the practice still runs ",
+     "  ok   the keyboard is on the answer, not lost ",
+     "  ok   nothing new is in the farm's list: the page says that nothing was opened ",
+     "  ok   the practice ran to its end ",
+     "  ok   no step was sent and no second watering was opened by any of this ",
+     "  ok   picture, spoken label and words agree in every change of the page ",
+     "  ok   the page fits its width and reads left to right ",
+     "  ok   no page error ",
+     "exit 0"
+    ]
+   },
+   {
+    "run": 3,
+    "passed": 14,
+    "total": 14,
+    "counts": {
+     "two_reads_before_the_first_press": 7,
+     "asked_reads_when_the_row_was_judged": 8,
+     "added_by_three_quick_presses": 1,
+     "reads_at_the_end_of_the_case": 10,
+     "openings_sent_by_the_page": 1,
+     "openings_that_reached_the_farm": 0,
+     "pump_steps_sent": 0
+    },
+    "row_one_press_is_one_read": {
+     "part_1_exactly_one_read (asked === two + 1)": true,
+     "part_2_page_leaves_not_known_within_8_s": true,
+     "row": true,
+     "ms_from_the_answer_to_the_judgement": 26
+    },
+    "row_nothing_was_opened": {
+     "part_1_farm_list_is_empty": true,
+     "part_2_page_claims_that_nothing_was_opened": true,
+     "row": true
+    },
+    "pump_words_after_the_loss": [
+     "Practice pump: not known right now.",
+     "Practice pump is off."
+    ],
+    "reads_and_openings_at_each_row": [
+     {
+      "ms": 5462,
+      "row": "the reply to open was thrown away (it never reached the farm)",
+      "pass": true,
+      "reads": 6,
+      "openings": 1,
+      "steps": 0
+     },
+     {
+      "ms": 5465,
+      "row": "the page says unknown, draws no water and offers no step, while the other checks go on",
+      "pass": true,
+      "reads": 6,
+      "openings": 1,
+      "steps": 0
+     },
+     {
+      "ms": 5470,
+      "row": "\"Check again\" can be pressed during the practice, and the page says that it only reads",
+      "pass": true,
+      "reads": 6,
+      "openings": 1,
+      "steps": 0
+     },
+     {
+      "ms": 7042,
+      "row": "a press while the farm cannot be read changes nothing, and says when it was tried",
+      "pass": true,
+      "reads": 7,
+      "openings": 1,
+      "steps": 0
+     },
+     {
+      "ms": 13044,
+      "row": "the page does not read again by itself",
+      "pass": true,
+      "reads": 7,
+      "openings": 1,
+      "steps": 0
+     },
+     {
+      "ms": 14011,
+      "row": "one press is one read, however often it is pressed",
+      "pass": true,
+      "reads": 8,
+      "openings": 1,
+      "steps": 0
+     },
+     {
+      "ms": 14030,
+      "row": "the practice still runs",
+      "pass": true,
+      "reads": 8,
+      "openings": 1,
+      "steps": 0
+     },
+     {
+      "ms": 14032,
+      "row": "the keyboard is on the answer, not lost",
+      "pass": true,
+      "reads": 8,
+      "openings": 1,
+      "steps": 0
+     },
+     {
+      "ms": 14032,
+      "row": "nothing new is in the farm's list: the page says that nothing was opened",
+      "pass": true,
+      "reads": 8,
+      "openings": 1,
+      "steps": 0
+     },
+     {
+      "ms": 14350,
+      "row": "the practice ran to its end",
+      "pass": true,
+      "reads": 10,
+      "openings": 1,
+      "steps": 0
+     },
+     {
+      "ms": 14351,
+      "row": "no step was sent and no second watering was opened by any of this",
+      "pass": true,
+      "reads": 10,
+      "openings": 1,
+      "steps": 0
+     },
+     {
+      "ms": 14353,
+      "row": "picture, spoken label and words agree in every change of the page",
+      "pass": true,
+      "reads": 10,
+      "openings": 1,
+      "steps": 0
+     },
+     {
+      "ms": 14356,
+      "row": "the page fits its width and reads left to right",
+      "pass": true,
+      "reads": 10,
+      "openings": 1,
+      "steps": 0
+     },
+     {
+      "ms": 14356,
+      "row": "no page error",
+      "pass": true,
+      "reads": 10,
+      "openings": 1,
+      "steps": 0
+     }
+    ],
+    "requests_and_keys": [
+     {
+      "ms": 866,
+      "what": "read asked",
+      "reads": 1
+     },
+     {
+      "ms": 896,
+      "what": "read answered",
+      "status": 200
+     },
+     {
+      "ms": 2667,
+      "what": "read asked",
+      "reads": 2
+     },
+     {
+      "ms": 2735,
+      "what": "read answered",
+      "status": 200
+     },
+     {
+      "ms": 2964,
+      "what": "read asked",
+      "reads": 3
+     },
+     {
+      "ms": 3026,
+      "what": "read answered",
+      "status": 200
+     },
+     {
+      "ms": 3034,
+      "what": "read asked",
+      "reads": 4
+     },
+     {
+      "ms": 3059,
+      "what": "read answered",
+      "status": 200
+     },
+     {
+      "ms": 5402,
+      "what": "read asked",
+      "reads": 5
+     },
+     {
+      "ms": 5420,
+      "what": "read answered",
+      "status": 200
+     },
+     {
+      "ms": 5420,
+      "what": "opening asked",
+      "reads": 5
+     },
+     {
+      "ms": 5427,
+      "what": "opening got no answer"
+     },
+     {
+      "ms": 5427,
+      "what": "read asked",
+      "reads": 6
+     },
+     {
+      "ms": 5429,
+      "what": "read got no answer"
+     },
+     {
+      "ms": 5978,
+      "what": "read asked",
+      "reads": 7
+     },
+     {
+      "ms": 6030,
+      "what": "read got no answer"
+     },
+     {
+      "ms": 13054,
+      "what": "key Enter",
+      "reads": 7
+     },
+     {
+      "ms": 13064,
+      "what": "read asked",
+      "reads": 8
+     },
+     {
+      "ms": 13067,
+      "what": "key Enter",
+      "reads": 8
+     },
+     {
+      "ms": 13072,
+      "what": "key Enter",
+      "reads": 8
+     },
+     {
+      "ms": 13985,
+      "what": "read answered",
+      "status": 200
+     },
+     {
+      "ms": 14204,
+      "what": "read asked",
+      "reads": 9
+     },
+     {
+      "ms": 14250,
+      "what": "read answered",
+      "status": 200
+     },
+     {
+      "ms": 14252,
+      "what": "read asked",
+      "reads": 10
+     },
+     {
+      "ms": 14270,
+      "what": "read answered",
+      "status": 200
+     }
+    ],
+    "exact_output": [
+     "  ok   the reply to open was thrown away (it never reached the farm) ",
+     "  ok   the page says unknown, draws no water and offers no step, while the other checks go on ",
+     "  ok   \"Check again\" can be pressed during the practice, and the page says that it only reads ",
+     "  ok   a press while the farm cannot be read changes nothing, and says when it was tried ",
+     "  ok   the page does not read again by itself ",
+     "  ok   one press is one read, however often it is pressed ",
+     "  ok   the practice still runs ",
+     "  ok   the keyboard is on the answer, not lost ",
+     "  ok   nothing new is in the farm's list: the page says that nothing was opened ",
+     "  ok   the practice ran to its end ",
+     "  ok   no step was sent and no second watering was opened by any of this ",
+     "  ok   picture, spoken label and words agree in every change of the page ",
+     "  ok   the page fits its width and reads left to right ",
+     "  ok   no page error ",
+     "exit 0"
+    ]
+   },
+   {
+    "run": 4,
+    "passed": 14,
+    "total": 14,
+    "counts": {
+     "two_reads_before_the_first_press": 7,
+     "asked_reads_when_the_row_was_judged": 8,
+     "added_by_three_quick_presses": 1,
+     "reads_at_the_end_of_the_case": 10,
+     "openings_sent_by_the_page": 1,
+     "openings_that_reached_the_farm": 0,
+     "pump_steps_sent": 0
+    },
+    "row_one_press_is_one_read": {
+     "part_1_exactly_one_read (asked === two + 1)": true,
+     "part_2_page_leaves_not_known_within_8_s": true,
+     "row": true,
+     "ms_from_the_answer_to_the_judgement": 103
+    },
+    "row_nothing_was_opened": {
+     "part_1_farm_list_is_empty": true,
+     "part_2_page_claims_that_nothing_was_opened": true,
+     "row": true
+    },
+    "pump_words_after_the_loss": [
+     "Practice pump: not known right now.",
+     "Practice pump is off."
+    ],
+    "reads_and_openings_at_each_row": [
+     {
+      "ms": 5633,
+      "row": "the reply to open was thrown away (it never reached the farm)",
+      "pass": true,
+      "reads": 6,
+      "openings": 1,
+      "steps": 0
+     },
+     {
+      "ms": 5641,
+      "row": "the page says unknown, draws no water and offers no step, while the other checks go on",
+      "pass": true,
+      "reads": 6,
+      "openings": 1,
+      "steps": 0
+     },
+     {
+      "ms": 5652,
+      "row": "\"Check again\" can be pressed during the practice, and the page says that it only reads",
+      "pass": true,
+      "reads": 6,
+      "openings": 1,
+      "steps": 0
+     },
+     {
+      "ms": 7370,
+      "row": "a press while the farm cannot be read changes nothing, and says when it was tried",
+      "pass": true,
+      "reads": 7,
+      "openings": 1,
+      "steps": 0
+     },
+     {
+      "ms": 13371,
+      "row": "the page does not read again by itself",
+      "pass": true,
+      "reads": 7,
+      "openings": 1,
+      "steps": 0
+     },
+     {
+      "ms": 15621,
+      "row": "one press is one read, however often it is pressed",
+      "pass": true,
+      "reads": 8,
+      "openings": 1,
+      "steps": 0
+     },
+     {
+      "ms": 15649,
+      "row": "the practice still runs",
+      "pass": true,
+      "reads": 8,
+      "openings": 1,
+      "steps": 0
+     },
+     {
+      "ms": 15651,
+      "row": "the keyboard is on the answer, not lost",
+      "pass": true,
+      "reads": 8,
+      "openings": 1,
+      "steps": 0
+     },
+     {
+      "ms": 15651,
+      "row": "nothing new is in the farm's list: the page says that nothing was opened",
+      "pass": true,
+      "reads": 8,
+      "openings": 1,
+      "steps": 0
+     },
+     {
+      "ms": 15977,
+      "row": "the practice ran to its end",
+      "pass": true,
+      "reads": 10,
+      "openings": 1,
+      "steps": 0
+     },
+     {
+      "ms": 15977,
+      "row": "no step was sent and no second watering was opened by any of this",
+      "pass": true,
+      "reads": 10,
+      "openings": 1,
+      "steps": 0
+     },
+     {
+      "ms": 15979,
+      "row": "picture, spoken label and words agree in every change of the page",
+      "pass": true,
+      "reads": 10,
+      "openings": 1,
+      "steps": 0
+     },
+     {
+      "ms": 15984,
+      "row": "the page fits its width and reads left to right",
+      "pass": true,
+      "reads": 10,
+      "openings": 1,
+      "steps": 0
+     },
+     {
+      "ms": 15984,
+      "row": "no page error",
+      "pass": true,
+      "reads": 10,
+      "openings": 1,
+      "steps": 0
+     }
+    ],
+    "requests_and_keys": [
+     {
+      "ms": 744,
+      "what": "read asked",
+      "reads": 1
+     },
+     {
+      "ms": 765,
+      "what": "read answered",
+      "status": 200
+     },
+     {
+      "ms": 2476,
+      "what": "read asked",
+      "reads": 2
+     },
+     {
+      "ms": 2571,
+      "what": "read answered",
+      "status": 200
+     },
+     {
+      "ms": 2875,
+      "what": "read asked",
+      "reads": 3
+     },
+     {
+      "ms": 2920,
+      "what": "read answered",
+      "status": 200
+     },
+     {
+      "ms": 2927,
+      "what": "read asked",
+      "reads": 4
+     },
+     {
+      "ms": 2957,
+      "what": "read answered",
+      "status": 200
+     },
+     {
+      "ms": 5556,
+      "what": "read asked",
+      "reads": 5
+     },
+     {
+      "ms": 5576,
+      "what": "read answered",
+      "status": 200
+     },
+     {
+      "ms": 5576,
+      "what": "opening asked",
+      "reads": 5
+     },
+     {
+      "ms": 5584,
+      "what": "opening got no answer"
+     },
+     {
+      "ms": 5585,
+      "what": "read asked",
+      "reads": 6
+     },
+     {
+      "ms": 5587,
+      "what": "read got no answer"
+     },
+     {
+      "ms": 6649,
+      "what": "read asked",
+      "reads": 7
+     },
+     {
+      "ms": 6657,
+      "what": "read got no answer"
+     },
+     {
+      "ms": 13383,
+      "what": "key Enter",
+      "reads": 7
+     },
+     {
+      "ms": 13389,
+      "what": "read asked",
+      "reads": 8
+     },
+     {
+      "ms": 13390,
+      "what": "key Enter",
+      "reads": 8
+     },
+     {
+      "ms": 13399,
+      "what": "key Enter",
+      "reads": 8
+     },
+     {
+      "ms": 15518,
+      "what": "read answered",
+      "status": 200
+     },
+     {
+      "ms": 15829,
+      "what": "read asked",
+      "reads": 9
+     },
+     {
+      "ms": 15882,
+      "what": "read answered",
+      "status": 200
+     },
+     {
+      "ms": 15885,
+      "what": "read asked",
+      "reads": 10
+     },
+     {
+      "ms": 15912,
+      "what": "read answered",
+      "status": 200
+     }
+    ],
+    "exact_output": [
+     "  ok   the reply to open was thrown away (it never reached the farm) ",
+     "  ok   the page says unknown, draws no water and offers no step, while the other checks go on ",
+     "  ok   \"Check again\" can be pressed during the practice, and the page says that it only reads ",
+     "  ok   a press while the farm cannot be read changes nothing, and says when it was tried ",
+     "  ok   the page does not read again by itself ",
+     "  ok   one press is one read, however often it is pressed ",
+     "  ok   the practice still runs ",
+     "  ok   the keyboard is on the answer, not lost ",
+     "  ok   nothing new is in the farm's list: the page says that nothing was opened ",
+     "  ok   the practice ran to its end ",
+     "  ok   no step was sent and no second watering was opened by any of this ",
+     "  ok   picture, spoken label and words agree in every change of the page ",
+     "  ok   the page fits its width and reads left to right ",
+     "  ok   no page error ",
+     "exit 0"
+    ]
+   }
+  ],
+  "r8": [
+   {
+    "run": 2,
+    "passed": 12,
+    "total": 14,
+    "counts": {
+     "two_reads_before_the_first_press": 7,
+     "asked_reads_when_the_row_was_judged": 8,
+     "added_by_three_quick_presses": 1,
+     "reads_at_the_end_of_the_case": 10,
+     "openings_sent_by_the_page": 1,
+     "openings_that_reached_the_farm": 0,
+     "pump_steps_sent": 0
+    },
+    "row_one_press_is_one_read": {
+     "part_1_exactly_one_read (asked === two + 1)": true,
+     "part_2_page_leaves_not_known_within_8_s": false,
+     "row": false,
+     "ms_from_the_answer_to_the_judgement": 7132
+    },
+    "row_nothing_was_opened": {
+     "part_1_farm_list_is_empty": true,
+     "part_2_page_claims_that_nothing_was_opened": false,
+     "row": false
+    },
+    "pump_words_after_the_loss": [
+     "Practice pump: not known right now."
+    ],
+    "reads_and_openings_at_each_row": [
+     {
+      "ms": 8501,
+      "row": "the reply to open was thrown away (it never reached the farm)",
+      "pass": true,
+      "reads": 6,
+      "openings": 1,
+      "steps": 0
+     },
+     {
+      "ms": 8510,
+      "row": "the page says unknown, draws no water and offers no step, while the other checks go on",
+      "pass": true,
+      "reads": 6,
+      "openings": 1,
+      "steps": 0
+     },
+     {
+      "ms": 8520,
+      "row": "\"Check again\" can be pressed during the practice, and the page says that it only reads",
+      "pass": true,
+      "reads": 6,
+      "openings": 1,
+      "steps": 0
+     },
+     {
+      "ms": 11450,
+      "row": "a press while the farm cannot be read changes nothing, and says when it was tried",
+      "pass": true,
+      "reads": 7,
+      "openings": 1,
+      "steps": 0
+     },
+     {
+      "ms": 17451,
+      "row": "the page does not read again by itself",
+      "pass": true,
+      "reads": 7,
+      "openings": 1,
+      "steps": 0
+     },
+     {
+      "ms": 25533,
+      "row": "one press is one read, however often it is pressed",
+      "pass": false,
+      "reads": 8,
+      "openings": 1,
+      "steps": 0
+     },
+     {
+      "ms": 25557,
+      "row": "the practice still runs",
+      "pass": true,
+      "reads": 8,
+      "openings": 1,
+      "steps": 0
+     },
+     {
+      "ms": 25558,
+      "row": "the keyboard is on the answer, not lost",
+      "pass": true,
+      "reads": 8,
+      "openings": 1,
+      "steps": 0
+     },
+     {
+      "ms": 25558,
+      "row": "nothing new is in the farm's list: the page says that nothing was opened",
+      "pass": false,
+      "reads": 8,
+      "openings": 1,
+      "steps": 0
+     },
+     {
+      "ms": 25777,
+      "row": "the practice ran to its end",
+      "pass": true,
+      "reads": 10,
+      "openings": 1,
+      "steps": 0
+     },
+     {
+      "ms": 25777,
+      "row": "no step was sent and no second watering was opened by any of this",
+      "pass": true,
+      "reads": 10,
+      "openings": 1,
+      "steps": 0
+     },
+     {
+      "ms": 25780,
+      "row": "picture, spoken label and words agree in every change of the page",
+      "pass": true,
+      "reads": 10,
+      "openings": 1,
+      "steps": 0
+     },
+     {
+      "ms": 25785,
+      "row": "the page fits its width and reads left to right",
+      "pass": true,
+      "reads": 10,
+      "openings": 1,
+      "steps": 0
+     },
+     {
+      "ms": 25785,
+      "row": "no page error",
+      "pass": true,
+      "reads": 10,
+      "openings": 1,
+      "steps": 0
+     }
+    ],
+    "requests_and_keys": [
+     {
+      "ms": 1215,
+      "what": "read asked",
+      "reads": 1
+     },
+     {
+      "ms": 1288,
+      "what": "read answered",
+      "status": 200
+     },
+     {
+      "ms": 3667,
+      "what": "read asked",
+      "reads": 2
+     },
+     {
+      "ms": 3850,
+      "what": "read answered",
+      "status": 200
+     },
+     {
+      "ms": 4227,
+      "what": "read asked",
+      "reads": 3
+     },
+     {
+      "ms": 4273,
+      "what": "read answered",
+      "status": 200
+     },
+     {
+      "ms": 4281,
+      "what": "read asked",
+      "reads": 4
+     },
+     {
+      "ms": 4335,
+      "what": "read answered",
+      "status": 200
+     },
+     {
+      "ms": 8389,
+      "what": "read asked",
+      "reads": 5
+     },
+     {
+      "ms": 8414,
+      "what": "read answered",
+      "status": 200
+     },
+     {
+      "ms": 8415,
+      "what": "opening asked",
+      "reads": 5
+     },
+     {
+      "ms": 8420,
+      "what": "opening got no answer"
+     },
+     {
+      "ms": 8425,
+      "what": "read asked",
+      "reads": 6
+     },
+     {
+      "ms": 8426,
+      "what": "read got no answer"
+     },
+     {
+      "ms": 10745,
+      "what": "read asked",
+      "reads": 7
+     },
+     {
+      "ms": 10799,
+      "what": "read got no answer"
+     },
+     {
+      "ms": 17462,
+      "what": "key Enter",
+      "reads": 7
+     },
+     {
+      "ms": 17475,
+      "what": "read asked",
+      "reads": 8
+     },
+     {
+      "ms": 17475,
+      "what": "key Enter",
+      "reads": 8
+     },
+     {
+      "ms": 17482,
+      "what": "key Enter",
+      "reads": 8
+     },
+     {
+      "ms": 18401,
+      "what": "read answered",
+      "status": 200
+     },
+     {
+      "ms": 25686,
+      "what": "read asked",
+      "reads": 9
+     },
+     {
+      "ms": 25730,
+      "what": "read answered",
+      "status": 200
+     },
+     {
+      "ms": 25737,
+      "what": "read asked",
+      "reads": 10
+     },
+     {
+      "ms": 25761,
+      "what": "read answered",
+      "status": 200
+     }
+    ],
+    "exact_output": [
+     "  ok   the reply to open was thrown away (it never reached the farm) ",
+     "  ok   the page says unknown, draws no water and offers no step, while the other checks go on ",
+     "  ok   \"Check again\" can be pressed during the practice, and the page says that it only reads ",
+     "  ok   a press while the farm cannot be read changes nothing, and says when it was tried ",
+     "  ok   the page does not read again by itself ",
+     "  FAIL one press is one read, however often it is pressed {\"asked\":8,\"two\":7,\"now\":{\"pump\":\"Practice pump: not known right now.\",\"water\":null,\"spoken\":\"Illustration of a practice greenhouse bed. The soil colour follows the number you chose, 22%. Practice pump: not known right now. Window A: closed. Window B: closed.\",\"card\":\"The farm did not answer, so this watering's state is not known\",\"said\":\"The farm did not answer, so this watering's state is not knownNothing was sent again. “Check again” only reads the farm's record; it does not move the pump.It may still reach the farm. Until the farm's record shows it, no other watering can be opened here.Check againChecked at 24 Dec 2026, 14:59.\",\"stop\":false,\"confirm\":false,\"stopOn\":false,\"confirmOn\":false,\"check\":true,\"water_line\":\"unknown\",\"done\":false}}",
+     "  ok   the practice still runs ",
+     "  ok   the keyboard is on the answer, not lost ",
+     "  FAIL nothing new is in the farm's list: the page says that nothing was opened {\"held\":null,\"now\":{\"pump\":\"Practice pump: not known right now.\",\"water\":null,\"spoken\":\"Illustration of a practice greenhouse bed. The soil colour follows the number you chose, 22%. Practice pump: not known right now. Window A: closed. Window B: closed.\",\"card\":\"The farm did not answer, so this watering's state is not known\",\"said\":\"The farm did not answer, so this watering's state is not knownNothing was sent again. “Check again” only reads the farm's record; it does not move the pump.It may still reach the farm. Until the farm's record shows it, no other watering can be opened here.Check againChecked at 24 Dec 2026, 14:59.\",\"stop\":false,\"confirm\":false,\"stopOn\":false,\"confirmOn\":false,\"check\":true,\"water_line\":\"unknown\",\"done\":false}}",
+     "  ok   the practice ran to its end ",
+     "  ok   no step was sent and no second watering was opened by any of this ",
+     "  ok   picture, spoken label and words agree in every change of the page ",
+     "  ok   the page fits its width and reads left to right ",
+     "  ok   no page error ",
+     "exit 0"
+    ]
+   },
+   {
+    "run": 3,
+    "passed": 12,
+    "total": 14,
+    "counts": {
+     "two_reads_before_the_first_press": 7,
+     "asked_reads_when_the_row_was_judged": 8,
+     "added_by_three_quick_presses": 1,
+     "reads_at_the_end_of_the_case": 10,
+     "openings_sent_by_the_page": 1,
+     "openings_that_reached_the_farm": 0,
+     "pump_steps_sent": 0
+    },
+    "row_one_press_is_one_read": {
+     "part_1_exactly_one_read (asked === two + 1)": true,
+     "part_2_page_leaves_not_known_within_8_s": false,
+     "row": false,
+     "ms_from_the_answer_to_the_judgement": 7105
+    },
+    "row_nothing_was_opened": {
+     "part_1_farm_list_is_empty": true,
+     "part_2_page_claims_that_nothing_was_opened": false,
+     "row": false
+    },
+    "pump_words_after_the_loss": [
+     "Practice pump: not known right now."
+    ],
+    "reads_and_openings_at_each_row": [
+     {
+      "ms": 5368,
+      "row": "the reply to open was thrown away (it never reached the farm)",
+      "pass": true,
+      "reads": 6,
+      "openings": 1,
+      "steps": 0
+     },
+     {
+      "ms": 5381,
+      "row": "the page says unknown, draws no water and offers no step, while the other checks go on",
+      "pass": true,
+      "reads": 6,
+      "openings": 1,
+      "steps": 0
+     },
+     {
+      "ms": 5391,
+      "row": "\"Check again\" can be pressed during the practice, and the page says that it only reads",
+      "pass": true,
+      "reads": 6,
+      "openings": 1,
+      "steps": 0
+     },
+     {
+      "ms": 7873,
+      "row": "a press while the farm cannot be read changes nothing, and says when it was tried",
+      "pass": true,
+      "reads": 7,
+      "openings": 1,
+      "steps": 0
+     },
+     {
+      "ms": 13873,
+      "row": "the page does not read again by itself",
+      "pass": true,
+      "reads": 7,
+      "openings": 1,
+      "steps": 0
+     },
+     {
+      "ms": 21912,
+      "row": "one press is one read, however often it is pressed",
+      "pass": false,
+      "reads": 8,
+      "openings": 1,
+      "steps": 0
+     },
+     {
+      "ms": 21938,
+      "row": "the practice still runs",
+      "pass": true,
+      "reads": 8,
+      "openings": 1,
+      "steps": 0
+     },
+     {
+      "ms": 21940,
+      "row": "the keyboard is on the answer, not lost",
+      "pass": true,
+      "reads": 8,
+      "openings": 1,
+      "steps": 0
+     },
+     {
+      "ms": 21940,
+      "row": "nothing new is in the farm's list: the page says that nothing was opened",
+      "pass": false,
+      "reads": 8,
+      "openings": 1,
+      "steps": 0
+     },
+     {
+      "ms": 22179,
+      "row": "the practice ran to its end",
+      "pass": true,
+      "reads": 10,
+      "openings": 1,
+      "steps": 0
+     },
+     {
+      "ms": 22179,
+      "row": "no step was sent and no second watering was opened by any of this",
+      "pass": true,
+      "reads": 10,
+      "openings": 1,
+      "steps": 0
+     },
+     {
+      "ms": 22187,
+      "row": "picture, spoken label and words agree in every change of the page",
+      "pass": true,
+      "reads": 10,
+      "openings": 1,
+      "steps": 0
+     },
+     {
+      "ms": 22197,
+      "row": "the page fits its width and reads left to right",
+      "pass": true,
+      "reads": 10,
+      "openings": 1,
+      "steps": 0
+     },
+     {
+      "ms": 22197,
+      "row": "no page error",
+      "pass": true,
+      "reads": 10,
+      "openings": 1,
+      "steps": 0
+     }
+    ],
+    "requests_and_keys": [
+     {
+      "ms": 754,
+      "what": "read asked",
+      "reads": 1
+     },
+     {
+      "ms": 780,
+      "what": "read answered",
+      "status": 200
+     },
+     {
+      "ms": 1427,
+      "what": "read asked",
+      "reads": 2
+     },
+     {
+      "ms": 2151,
+      "what": "read answered",
+      "status": 200
+     },
+     {
+      "ms": 2482,
+      "what": "read asked",
+      "reads": 3
+     },
+     {
+      "ms": 2531,
+      "what": "read answered",
+      "status": 200
+     },
+     {
+      "ms": 2532,
+      "what": "read asked",
+      "reads": 4
+     },
+     {
+      "ms": 2548,
+      "what": "read answered",
+      "status": 200
+     },
+     {
+      "ms": 5287,
+      "what": "read asked",
+      "reads": 5
+     },
+     {
+      "ms": 5303,
+      "what": "read answered",
+      "status": 200
+     },
+     {
+      "ms": 5305,
+      "what": "opening asked",
+      "reads": 5
+     },
+     {
+      "ms": 5312,
+      "what": "opening got no answer"
+     },
+     {
+      "ms": 5312,
+      "what": "read asked",
+      "reads": 6
+     },
+     {
+      "ms": 5317,
+      "what": "read got no answer"
+     },
+     {
+      "ms": 7165,
+      "what": "read asked",
+      "reads": 7
+     },
+     {
+      "ms": 7169,
+      "what": "read got no answer"
+     },
+     {
+      "ms": 13881,
+      "what": "key Enter",
+      "reads": 7
+     },
+     {
+      "ms": 13885,
+      "what": "read asked",
+      "reads": 8
+     },
+     {
+      "ms": 13887,
+      "what": "key Enter",
+      "reads": 8
+     },
+     {
+      "ms": 13891,
+      "what": "key Enter",
+      "reads": 8
+     },
+     {
+      "ms": 14807,
+      "what": "read answered",
+      "status": 200
+     },
+     {
+      "ms": 22087,
+      "what": "read asked",
+      "reads": 9
+     },
+     {
+      "ms": 22123,
+      "what": "read answered",
+      "status": 200
+     },
+     {
+      "ms": 22131,
+      "what": "read asked",
+      "reads": 10
+     },
+     {
+      "ms": 22156,
+      "what": "read answered",
+      "status": 200
+     }
+    ],
+    "exact_output": [
+     "  ok   the reply to open was thrown away (it never reached the farm) ",
+     "  ok   the page says unknown, draws no water and offers no step, while the other checks go on ",
+     "  ok   \"Check again\" can be pressed during the practice, and the page says that it only reads ",
+     "  ok   a press while the farm cannot be read changes nothing, and says when it was tried ",
+     "  ok   the page does not read again by itself ",
+     "  FAIL one press is one read, however often it is pressed {\"asked\":8,\"two\":7,\"now\":{\"pump\":\"Practice pump: not known right now.\",\"water\":null,\"spoken\":\"Illustration of a practice greenhouse bed. The soil colour follows the number you chose, 22%. Practice pump: not known right now. Window A: closed. Window B: closed.\",\"card\":\"The farm did not answer, so this watering's state is not known\",\"said\":\"The farm did not answer, so this watering's state is not knownNothing was sent again. “Check again” only reads the farm's record; it does not move the pump.It may still reach the farm. Until the farm's record shows it, no other watering can be opened here.Check againChecked at 24 Dec 2026, 15:00.\",\"stop\":false,\"confirm\":false,\"stopOn\":false,\"confirmOn\":false,\"check\":true,\"water_line\":\"unknown\",\"done\":false}}",
+     "  ok   the practice still runs ",
+     "  ok   the keyboard is on the answer, not lost ",
+     "  FAIL nothing new is in the farm's list: the page says that nothing was opened {\"held\":null,\"now\":{\"pump\":\"Practice pump: not known right now.\",\"water\":null,\"spoken\":\"Illustration of a practice greenhouse bed. The soil colour follows the number you chose, 22%. Practice pump: not known right now. Window A: closed. Window B: closed.\",\"card\":\"The farm did not answer, so this watering's state is not known\",\"said\":\"The farm did not answer, so this watering's state is not knownNothing was sent again. “Check again” only reads the farm's record; it does not move the pump.It may still reach the farm. Until the farm's record shows it, no other watering can be opened here.Check againChecked at 24 Dec 2026, 15:00.\",\"stop\":false,\"confirm\":false,\"stopOn\":false,\"confirmOn\":false,\"check\":true,\"water_line\":\"unknown\",\"done\":false}}",
+     "  ok   the practice ran to its end ",
+     "  ok   no step was sent and no second watering was opened by any of this ",
+     "  ok   picture, spoken label and words agree in every change of the page ",
+     "  ok   the page fits its width and reads left to right ",
+     "  ok   no page error ",
+     "exit 0"
+    ]
+   },
+   {
+    "run": 4,
+    "passed": 12,
+    "total": 14,
+    "counts": {
+     "two_reads_before_the_first_press": 7,
+     "asked_reads_when_the_row_was_judged": 8,
+     "added_by_three_quick_presses": 1,
+     "reads_at_the_end_of_the_case": 10,
+     "openings_sent_by_the_page": 1,
+     "openings_that_reached_the_farm": 0,
+     "pump_steps_sent": 0
+    },
+    "row_one_press_is_one_read": {
+     "part_1_exactly_one_read (asked === two + 1)": true,
+     "part_2_page_leaves_not_known_within_8_s": false,
+     "row": false,
+     "ms_from_the_answer_to_the_judgement": 7168
+    },
+    "row_nothing_was_opened": {
+     "part_1_farm_list_is_empty": true,
+     "part_2_page_claims_that_nothing_was_opened": false,
+     "row": false
+    },
+    "pump_words_after_the_loss": [
+     "Practice pump: not known right now."
+    ],
+    "reads_and_openings_at_each_row": [
+     {
+      "ms": 5458,
+      "row": "the reply to open was thrown away (it never reached the farm)",
+      "pass": true,
+      "reads": 6,
+      "openings": 1,
+      "steps": 0
+     },
+     {
+      "ms": 5472,
+      "row": "the page says unknown, draws no water and offers no step, while the other checks go on",
+      "pass": true,
+      "reads": 6,
+      "openings": 1,
+      "steps": 0
+     },
+     {
+      "ms": 5480,
+      "row": "\"Check again\" can be pressed during the practice, and the page says that it only reads",
+      "pass": true,
+      "reads": 6,
+      "openings": 1,
+      "steps": 0
+     },
+     {
+      "ms": 7090,
+      "row": "a press while the farm cannot be read changes nothing, and says when it was tried",
+      "pass": true,
+      "reads": 7,
+      "openings": 1,
+      "steps": 0
+     },
+     {
+      "ms": 13091,
+      "row": "the page does not read again by itself",
+      "pass": true,
+      "reads": 7,
+      "openings": 1,
+      "steps": 0
+     },
+     {
+      "ms": 21197,
+      "row": "one press is one read, however often it is pressed",
+      "pass": false,
+      "reads": 8,
+      "openings": 1,
+      "steps": 0
+     },
+     {
+      "ms": 21226,
+      "row": "the practice still runs",
+      "pass": true,
+      "reads": 8,
+      "openings": 1,
+      "steps": 0
+     },
+     {
+      "ms": 21228,
+      "row": "the keyboard is on the answer, not lost",
+      "pass": true,
+      "reads": 8,
+      "openings": 1,
+      "steps": 0
+     },
+     {
+      "ms": 21228,
+      "row": "nothing new is in the farm's list: the page says that nothing was opened",
+      "pass": false,
+      "reads": 8,
+      "openings": 1,
+      "steps": 0
+     },
+     {
+      "ms": 21450,
+      "row": "the practice ran to its end",
+      "pass": true,
+      "reads": 10,
+      "openings": 1,
+      "steps": 0
+     },
+     {
+      "ms": 21450,
+      "row": "no step was sent and no second watering was opened by any of this",
+      "pass": true,
+      "reads": 10,
+      "openings": 1,
+      "steps": 0
+     },
+     {
+      "ms": 21455,
+      "row": "picture, spoken label and words agree in every change of the page",
+      "pass": true,
+      "reads": 10,
+      "openings": 1,
+      "steps": 0
+     },
+     {
+      "ms": 21466,
+      "row": "the page fits its width and reads left to right",
+      "pass": true,
+      "reads": 10,
+      "openings": 1,
+      "steps": 0
+     },
+     {
+      "ms": 21466,
+      "row": "no page error",
+      "pass": true,
+      "reads": 10,
+      "openings": 1,
+      "steps": 0
+     }
+    ],
+    "requests_and_keys": [
+     {
+      "ms": 891,
+      "what": "read asked",
+      "reads": 1
+     },
+     {
+      "ms": 925,
+      "what": "read answered",
+      "status": 200
+     },
+     {
+      "ms": 2427,
+      "what": "read asked",
+      "reads": 2
+     },
+     {
+      "ms": 2501,
+      "what": "read answered",
+      "status": 200
+     },
+     {
+      "ms": 2806,
+      "what": "read asked",
+      "reads": 3
+     },
+     {
+      "ms": 2842,
+      "what": "read answered",
+      "status": 200
+     },
+     {
+      "ms": 2878,
+      "what": "read asked",
+      "reads": 4
+     },
+     {
+      "ms": 2896,
+      "what": "read answered",
+      "status": 200
+     },
+     {
+      "ms": 5395,
+      "what": "read asked",
+      "reads": 5
+     },
+     {
+      "ms": 5419,
+      "what": "read answered",
+      "status": 200
+     },
+     {
+      "ms": 5421,
+      "what": "opening asked",
+      "reads": 5
+     },
+     {
+      "ms": 5429,
+      "what": "opening got no answer"
+     },
+     {
+      "ms": 5429,
+      "what": "read asked",
+      "reads": 6
+     },
+     {
+      "ms": 5435,
+      "what": "read got no answer"
+     },
+     {
+      "ms": 6302,
+      "what": "read asked",
+      "reads": 7
+     },
+     {
+      "ms": 6357,
+      "what": "read got no answer"
+     },
+     {
+      "ms": 13101,
+      "what": "key Enter",
+      "reads": 7
+     },
+     {
+      "ms": 13107,
+      "what": "read asked",
+      "reads": 8
+     },
+     {
+      "ms": 13111,
+      "what": "key Enter",
+      "reads": 8
+     },
+     {
+      "ms": 13113,
+      "what": "key Enter",
+      "reads": 8
+     },
+     {
+      "ms": 14029,
+      "what": "read answered",
+      "status": 200
+     },
+     {
+      "ms": 21385,
+      "what": "read asked",
+      "reads": 9
+     },
+     {
+      "ms": 21442,
+      "what": "read answered",
+      "status": 200
+     },
+     {
+      "ms": 21450,
+      "what": "read asked",
+      "reads": 10
+     }
+    ],
+    "exact_output": [
+     "  ok   the reply to open was thrown away (it never reached the farm) ",
+     "  ok   the page says unknown, draws no water and offers no step, while the other checks go on ",
+     "  ok   \"Check again\" can be pressed during the practice, and the page says that it only reads ",
+     "  ok   a press while the farm cannot be read changes nothing, and says when it was tried ",
+     "  ok   the page does not read again by itself ",
+     "  FAIL one press is one read, however often it is pressed {\"asked\":8,\"two\":7,\"now\":{\"pump\":\"Practice pump: not known right now.\",\"water\":null,\"spoken\":\"Illustration of a practice greenhouse bed. The soil colour follows the number you chose, 22%. Practice pump: not known right now. Window A: closed. Window B: closed.\",\"card\":\"The farm did not answer, so this watering's state is not known\",\"said\":\"The farm did not answer, so this watering's state is not knownNothing was sent again. “Check again” only reads the farm's record; it does not move the pump.It may still reach the farm. Until the farm's record shows it, no other watering can be opened here.Check againChecked at 24 Dec 2026, 15:01.\",\"stop\":false,\"confirm\":false,\"stopOn\":false,\"confirmOn\":false,\"check\":true,\"water_line\":\"unknown\",\"done\":false}}",
+     "  ok   the practice still runs ",
+     "  ok   the keyboard is on the answer, not lost ",
+     "  FAIL nothing new is in the farm's list: the page says that nothing was opened {\"held\":null,\"now\":{\"pump\":\"Practice pump: not known right now.\",\"water\":null,\"spoken\":\"Illustration of a practice greenhouse bed. The soil colour follows the number you chose, 22%. Practice pump: not known right now. Window A: closed. Window B: closed.\",\"card\":\"The farm did not answer, so this watering's state is not known\",\"said\":\"The farm did not answer, so this watering's state is not knownNothing was sent again. “Check again” only reads the farm's record; it does not move the pump.It may still reach the farm. Until the farm's record shows it, no other watering can be opened here.Check againChecked at 24 Dec 2026, 15:01.\",\"stop\":false,\"confirm\":false,\"stopOn\":false,\"confirmOn\":false,\"check\":true,\"water_line\":\"unknown\",\"done\":false}}",
+     "  ok   the practice ran to its end ",
+     "  ok   no step was sent and no second watering was opened by any of this ",
+     "  ok   picture, spoken label and words agree in every change of the page ",
+     "  ok   the page fits its width and reads left to right ",
+     "  ok   no page error ",
+     "exit 0"
+    ]
+   }
+  ]
+ },
+ "late_opening_rerun_on_r8": {
+  "late-en": {
+   "passed": 15,
+   "total": 15,
+   "under_test": {
+    "commit": "821d841f8f4878597dc72102f3c2b5d9dfdbc6c7",
+    "tree": "f0e92dfa56102a896bfb874af9f386076523f255",
+    "files_as_committed": true
+   },
+   "when": "2026-12-24T15:01:46.296Z",
+   "late_request_status": 200,
+   "checks": [
+    {
+     "name": "after the lost reply and an empty reading the page says unknown, and not that nothing was opened",
+     "pass": true
+    },
+    {
+     "name": "the farm's record is really empty at this moment",
+     "pass": true
+    },
+    {
+     "name": "one press is one reading, and an empty one changes nothing",
+     "pass": true
+    },
+    {
+     "name": "the same after a second press",
+     "pass": true
+    },
+    {
+     "name": "the page reads nothing by itself",
+     "pass": true
+    },
+    {
+     "name": "a new practice opens no second watering beside it",
+     "pass": true
+    },
+    {
+     "name": "a reload does not turn it into \"off\" or \"nothing opened\"",
+     "pass": true
+    },
+    {
+     "name": "the held-up request now reaches the farm, which opens the watering",
+     "pass": true
+    },
+    {
+     "name": "the page does not notice by itself",
+     "pass": true
+    },
+    {
+     "name": "the next check is one reading, and it finds that very watering",
+     "pass": true
+    },
+    {
+     "name": "it carries the id of the page's own request",
+     "pass": true
+    },
+    {
+     "name": "no step was sent and nothing was opened twice",
+     "pass": true
+    },
+    {
+     "name": "the person can end it, once",
+     "pass": true
+    },
+    {
+     "name": "nothing is waited for any more",
+     "pass": true
+    },
+    {
+     "name": "no page error",
+     "pass": true
+    }
+   ]
+  },
+  "late-ar": {
+   "passed": 15,
+   "total": 15,
+   "under_test": {
+    "commit": "821d841f8f4878597dc72102f3c2b5d9dfdbc6c7",
+    "tree": "f0e92dfa56102a896bfb874af9f386076523f255",
+    "files_as_committed": true
+   },
+   "when": "2026-12-24T15:02:17.051Z",
+   "late_request_status": 200,
+   "checks": [
+    {
+     "name": "after the lost reply and an empty reading the page says unknown, and not that nothing was opened",
+     "pass": true
+    },
+    {
+     "name": "the farm's record is really empty at this moment",
+     "pass": true
+    },
+    {
+     "name": "one press is one reading, and an empty one changes nothing",
+     "pass": true
+    },
+    {
+     "name": "the same after a second press",
+     "pass": true
+    },
+    {
+     "name": "the page reads nothing by itself",
+     "pass": true
+    },
+    {
+     "name": "a new practice opens no second watering beside it",
+     "pass": true
+    },
+    {
+     "name": "a reload does not turn it into \"off\" or \"nothing opened\"",
+     "pass": true
+    },
+    {
+     "name": "the held-up request now reaches the farm, which opens the watering",
+     "pass": true
+    },
+    {
+     "name": "the page does not notice by itself",
+     "pass": true
+    },
+    {
+     "name": "the next check is one reading, and it finds that very watering",
+     "pass": true
+    },
+    {
+     "name": "it carries the id of the page's own request",
+     "pass": true
+    },
+    {
+     "name": "no step was sent and nothing was opened twice",
+     "pass": true
+    },
+    {
+     "name": "the person can end it, once",
+     "pass": true
+    },
+    {
+     "name": "nothing is waited for any more",
+     "pass": true
+    },
+    {
+     "name": "no page error",
+     "pass": true
+    }
+   ]
+  },
+  "never-ar": {
+   "passed": 9,
+   "total": 9,
+   "under_test": {
+    "commit": "821d841f8f4878597dc72102f3c2b5d9dfdbc6c7",
+    "tree": "f0e92dfa56102a896bfb874af9f386076523f255",
+    "files_as_committed": true
+   },
+   "when": "2026-12-24T15:02:41.355Z",
+   "checks": [
+    {
+     "name": "after the lost reply and an empty reading the page says unknown, and not that nothing was opened",
+     "pass": true
+    },
+    {
+     "name": "the farm's record is really empty at this moment",
+     "pass": true
+    },
+    {
+     "name": "one press is one reading, and an empty one changes nothing",
+     "pass": true
+    },
+    {
+     "name": "the same after a second press",
+     "pass": true
+    },
+    {
+     "name": "the page reads nothing by itself",
+     "pass": true
+    },
+    {
+     "name": "a new practice opens no second watering beside it",
+     "pass": true
+    },
+    {
+     "name": "a reload does not turn it into \"off\" or \"nothing opened\"",
+     "pass": true
+    },
+    {
+     "name": "without proof it stays unknown",
+     "pass": true
+    },
+    {
+     "name": "no page error",
+     "pass": true
+    }
+   ]
+  },
+  "accepted-en": {
+   "passed": 4,
+   "total": 4,
+   "under_test": {
+    "commit": "821d841f8f4878597dc72102f3c2b5d9dfdbc6c7",
+    "tree": "f0e92dfa56102a896bfb874af9f386076523f255",
+    "files_as_committed": true
+   },
+   "when": "2026-12-24T15:03:06.215Z",
+   "farm_said": 200,
+   "checks": [
+    {
+     "name": "the page shows the farm's own watering, not a refusal",
+     "pass": true
+    },
+    {
+     "name": "the farm holds exactly one, and one request was made",
+     "pass": true
+    },
+    {
+     "name": "the page never said that nothing was opened",
+     "pass": true
+    },
+    {
+     "name": "no page error",
+     "pass": true
+    }
+   ]
+  }
+ },
+ "page_tests_rerun_on_r8": "pump-recheck, bench-watering, practice-pump: 60 of 60"
+}

@@ -13,6 +13,7 @@ This record is not an acceptance. The R7 number is given where the item comes fr
 | 6, local part | Sign-out of an account whose last place was removed | Test in `69d6abbe`: the notebook's session and cookie end. **The farm's own record of the key does not end**, see Central item C6 |
 | new | Panels under a page title skipped a heading level | `e4343905` |
 | new | A report printed while the page still faded in came out as empty pages. Older than UX-R8 | `821d841f` |
+| follow-up | Two rows of the unchanged R7 case `open-never` fail on UX-R8 | **Explained, no code change.** Three runs on each commit: the page's reads are the same, 7 before the press and 8 after it, which is what the script asks for (`asked === two + 1`). Both rows fail only because they expect "nothing was opened" after one empty reading, the claim `5f00aa88` removed on purpose. They will keep failing on every later commit that keeps this rule; the script stays as published, and `pump_late_open.mjs` (`never`, `late`) asks the valid questions. Record: `results/open-never-reconciliation.json` |
 
 ## Can be closed in the GUI, not done here
 

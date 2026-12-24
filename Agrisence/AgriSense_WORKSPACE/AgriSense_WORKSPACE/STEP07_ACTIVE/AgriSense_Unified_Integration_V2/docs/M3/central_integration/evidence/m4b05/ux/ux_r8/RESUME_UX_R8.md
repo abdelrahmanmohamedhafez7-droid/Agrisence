@@ -60,3 +60,7 @@ A first full browser run on `e4343905` was stopped, because it led to the findin
 To continue: a fresh clone in a new folder, compare the remote head, read the packet, then `OPEN_ITEMS.md`. While browser checks run, nothing may build `user_web`, because the build removes the page files for a moment.
 
 No acceptance, merge, pull request, deployment or device action was made.
+
+## Follow-up: `open-never`
+
+Asked by the owner after the packet: compare the two failing rows on `6e9a46cd` and `821d841f`. Done in new checkouts of both commits, three runs each. Result: equal counts, one obsolete expectation, no code change. See section 7 of the packet. The last code commit is still `821d841f`.

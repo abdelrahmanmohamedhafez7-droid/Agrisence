@@ -782,5 +782,5 @@
    }
   }
  },
- "r7_open_never": "this case expects the sentence \"nothing was opened\" after one empty reading. UX-R8 removed that claim on purpose, so its failing rows are historical text and not a regression"
+ "r7_open_never": "two rows fail. The numbers asked 8 and two 7 in the first are right: one press, one read, the same on the R7 commit. Both rows fail because they expect the claim \"nothing was opened\" after one empty reading, which UX-R8 removed on purpose. See open-never-reconciliation.json"
 }
