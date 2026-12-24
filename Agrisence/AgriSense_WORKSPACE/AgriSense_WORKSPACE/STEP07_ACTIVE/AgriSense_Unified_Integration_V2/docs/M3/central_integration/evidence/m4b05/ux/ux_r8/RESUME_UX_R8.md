@@ -1,0 +1,41 @@
+# UX-R8 resume ledger
+
+Read this first when continuing. This record is not an acceptance.
+
+| Item | Value |
+|---|---|
+| Branch | `arena/fd54290f-agrisence` (the only branch this session may push) |
+| Entry commit / tree | `edd3610fc00d2a3ea9c19d03d43afa03380b72e4` / `10668b9c70941d39dd62e901ac8ca6c66e3d4c6e` |
+| Protected refs at entry | `arena/92fe256e-agrisense` `06b703b7c462789ff0385ceb979218c29bd4f109`; `arena/92fe256e-agrisence` `e36181b035ab33602974539bb6c0366771024109` |
+| Work area | fresh clone `/home/user/uxr8/repo`; the older checkout was not touched |
+
+Rules in force: English only, no media, evidence is text and JSON, fast-forward pushes with an explicit refspec, code commits separate from evidence commits. The cumulative R1 to R6 patch was not used.
+
+Read before editing: `UX_R7_PACKET.md`, `RESUME_UX_R7.md`, the four R7 result files, and the code named below.
+
+## What the inspection found, before any edit
+
+| Item | Finding |
+|---|---|
+| P0-1 late open | `reconcile()` in `src/state/bench.ts` turns an empty list after an ambiguous open into `refused`. The page then says that nothing was opened, and offers a new watering. A list also cannot name the request it answers: the match is "the newest one of mine that was not there before" |
+| P0-1 duplicate | A person can start the guided practice again while an earlier open is unresolved. After a page change or a reload the unresolved open is forgotten |
+| P0-1 evidence available | The farm keeps the `payload` of an operation and hands it back; the bridge already uses it for `requested_by`. A page-made request id can travel the same way with no change to the farm's contract. A refused connection between bridge and farm proves that the request never arrived; a timeout or a lost reply proves nothing |
+| P0-2 stale tab | The bridge compares nothing before it forwards. The page notices another account only from the answer, after the write. `handle()` in `server/bff.mjs` has one place where the session is known and nothing has been sent yet |
+| P0-2 second gap | When the page itself adopts a new account, a step of the old page can still run between binding the new account and removing the old page |
+| P0-2 sign-out | `signOut` unbinds the account before it asks to sign out, so a stale tab can end the other account's session |
+| P1 title | `index.html` has a fixed English title and nothing changes it. `Reports.tsx` changes it for the time of a print and puts it back |
+| P1 last place | The bridge already treats a 403 from `DELETE /g01/sessions/current` as a local sign-out (since R3) and one test covers part of it. Not covered: cookie cleared, the farm was asked, the old cookie causes no farm request. G01 answers 403 there because an account with no membership cannot be verified |
+| P2 clock | `SoilSample.tsx` compares the farm's start time with `Date.now()`. The status and step answers already carry the bridge's `readAtUtc`, and the bridge only accepts a farm on the same machine (`server/main.mjs`), so both times come from one clock. `plotFacts.ts` already relies on it |
+
+## Intended files, all under `user_web/`
+
+| Slice | Files | Tests |
+|---|---|---|
+| A late open | `src/state/bench.ts`, `src/api/client.ts`, `src/api/contract.ts`, `server/bff.mjs`, `Watering.tsx`, `SoilSample.tsx`, `Controls.tsx`, `Simulation.tsx`, `Session.tsx`, `src/i18n/sim.ts` | `pump-recheck.test.tsx`, a new late-open test, a new bridge test |
+| B stale tab | `server/bff.mjs`, `src/api/client.ts`, `src/state/Session.tsx` | new bridge test, new page test |
+| C title | `src/i18n/I18nProvider.tsx` | new page test |
+| D last place | tests only, unless the test fails | bridge test |
+| E clock | `src/state/bench.ts`, `SoilSample.tsx` | fast and slow device clock |
+
+No Python, Rule, threshold, profile, schema, model, G01 or G04 file is to be changed.
+Then: final regression on the exact last code commit, results, packet, open items.
