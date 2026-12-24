@@ -183,7 +183,7 @@ export const uxAr: Record<keyof typeof uxEn, string> = {
   "welcome.body": "اقرأ حال مزرعتك بنظرة، واختر محصولًا يناسب تربتك، وجرّب قرار الري قبل أن تحتاج إليه.",
   "welcome.returning": "تسجيل الدخول",
   "welcome.new": "أنا جديد هنا",
-  "welcome.sample": "جرّب قطعة التدريب",
+  "welcome.sample": "جرّب القطعة التجريبية",
   "welcome.sample.note": "يحتاج إلى حساب المالك الرئيسي. لا تتغير مزرعتك.",
   "welcome.sample.title": "سجّل الدخول للتدريب",
   "welcome.sample.body": "استخدم حساب المالك الرئيسي. للتدريب قطعة خاصة به ولا يغيّر مزرعتك أبدًا.",

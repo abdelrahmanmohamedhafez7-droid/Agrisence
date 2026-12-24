@@ -155,7 +155,7 @@ export const setupAr: Record<keyof typeof setupEn, string> = {
   "setup.unfinished": "أكمل إعداد {farm}",
   "setup.unfinished.body": "حُفظت المزرعة. تحتاج إلى قطعة واحدة قبل أن تستخدمها.",
   "setup.practice": "التدريب",
-  "setup.practice.body": "قطعة التدريب منفصلة عن مزارعك. لا يغيّرها أي شيء تجرّبه هناك.",
+  "setup.practice.body": "القطعة التجريبية منفصلة عن مزارعك. لا يغيّرها أي شيء تجرّبه هناك.",
   "setup.practice.open": "افتح التدريب",
   "setup.start.title": "جهّز مزرعتك الأولى",
   "setup.start.body": "ثلاث خطوات قصيرة: المزرعة، ثم قطعة واحدة، ثم ما ينمو فيها الآن. يمكنك تغيير كل شيء لاحقًا.",
@@ -275,8 +275,8 @@ export const setupAr: Record<keyof typeof setupEn, string> = {
 
   "scope.farms": "مزارعك",
   "scope.practice": "التدريب",
-  "practice.name": "قطعة التدريب",
-  "practice.banner": "أنت في قطعة التدريب، لا في مزرعتك.",
+  "practice.name": "القطعة التجريبية",
+  "practice.banner": "أنت في القطعة التجريبية، لا في مزرعتك.",
   "practice.return": "عُد إلى {place}",
   "practice.leave": "اختر مزرعة"
 };

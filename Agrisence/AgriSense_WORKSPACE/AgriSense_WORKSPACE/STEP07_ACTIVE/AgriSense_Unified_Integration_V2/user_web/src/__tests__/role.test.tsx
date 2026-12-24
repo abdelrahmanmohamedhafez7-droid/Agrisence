@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, render, waitFor } from "@testing-library/react";
 import { PreferencesProvider } from "../state/Preferences";
 import { I18nProvider } from "../i18n/I18nProvider";
+import { CATALOGUES } from "../i18n/catalogue";
 import { SessionProvider, useSession } from "../state/Session";
 import { SettingsPage } from "../pages/Static";
 import { mayDo, roleAt } from "../state/places";
@@ -109,5 +110,17 @@ describe("the role on the settings page", () => {
     actor = "usr-2"; account = accountOf(row("farm-a", null, "VIEWER"));
     await act(async () => { await look(); });
     await waitFor(() => expect(line()).toBe("Your role on House 1 · North field: Viewer"));
+  });
+
+  it("names the practice plot as the practice page does, and counts in the digits of the language", async () => {
+    window.localStorage.setItem("agrisense.notebook.locale", "ar");
+    open();
+    await waitFor(() => expect(line()).toMatch(/مالك$/));
+    act(() => choose("synthetic-lab", "bench-1"));
+    expect(line()).toContain(CATALOGUES.ar["practice.name"]);
+    expect(CATALOGUES.ar["sim.ready"]).toContain(CATALOGUES.ar["practice.name"]);
+    expect(document.body.textContent).toMatch(/٣ إجراء/);
+    expect(document.body.textContent).not.toMatch(/\d إجراء/);
+    window.localStorage.removeItem("agrisense.notebook.locale");
   });
 });

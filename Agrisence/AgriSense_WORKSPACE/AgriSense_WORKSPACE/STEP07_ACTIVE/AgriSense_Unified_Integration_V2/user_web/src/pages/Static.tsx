@@ -320,7 +320,7 @@ function PasswordCard() {
 
 /** What this account may do, as the authority reported it — never guessed by the page. */
 function PermissionsCard() {
-  const { t } = useI18n();
+  const { t, formatNumber } = useI18n();
   const { scope: here } = useSession();
   const [read, setFarms] = useState<FarmRecordView[] | null>(null);
   const farms = read ?? [];
@@ -365,7 +365,7 @@ function PermissionsCard() {
                 {accountRoleKey(scope.role) ? t(accountRoleKey(scope.role)!) : scope.role}
               </span>
             </span>
-            <Pill tone="muted">{t("settings.permissions.count", { count: String(scope.permissions.length) })}</Pill>
+            <Pill tone="muted">{t("settings.permissions.count", { count: formatNumber(scope.permissions.length) })}</Pill>
           </li>
         ))}
       </ul>
