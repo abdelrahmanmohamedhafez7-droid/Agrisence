@@ -43,6 +43,8 @@ function serve() {
     const reply = (value: unknown, status = 200) =>
       new Response(JSON.stringify(value), { status, headers: { "Content-Type": "application/json" } });
     if (path.endsWith("/api/bff/session")) {
+      const named = (init?.headers as Record<string, string>)["x-notebook-expected-actor"];
+      if (method === "DELETE") return named === cookie ? new Response(null, { status: 204 }) : reply({ code: "ACTOR_CHANGED" }, 409);
       return reply({ actor: { id: cookie, role: world.role }, scope: { farm: null, plot: null, global: world.global },
                      memberships: world.memberships, expiresAtUtc: new Date(Date.now() + 3600_000).toISOString() });
     }
@@ -209,6 +211,16 @@ describe("setting up the first farm", () => {
     await waitFor(() => expect(field("label")?.value).toBe(""));
     expect(window.sessionStorage.getItem(SETUP_KEY) ?? "").not.toMatch(/Amal/);
     expect(world.writes).toEqual([]);
+  });
+
+  it("leads a refused sign-out to the account that is signed in, not to an address that asks to sign in (UX-R8)", async () => {
+    render(<PreferencesProvider><I18nProvider><SessionProvider><App /></SessionProvider></I18nProvider></PreferencesProvider>);
+    await waitFor(() => expect(field("label")).toBeTruthy());
+    cookie = "usr-2";
+    fireEvent.click(screen.getAllByRole("button", { name: "Sign out" })[0]!);
+    await waitFor(() => expect(window.location.pathname).toBe("/overview"));
+    expect(document.querySelector("#login-username, [data-intent]")).toBeNull();
+    expect(screen.getAllByRole("button", { name: "Sign out" }).length).toBeGreaterThan(0);
   });
 
   it("does not record the crop in the name of an account found between the two steps (UX-R8)", async () => {

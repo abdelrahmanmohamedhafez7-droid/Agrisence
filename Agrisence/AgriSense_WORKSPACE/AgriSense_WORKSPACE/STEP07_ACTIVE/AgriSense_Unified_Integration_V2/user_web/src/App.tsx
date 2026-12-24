@@ -46,6 +46,9 @@ export function App() {
       if (before.current === "unknown" && window.location.pathname !== "/") rememberWanted(normalise(window.location.pathname));
       navigate("/login");
     }
+    // Somebody is signed in after all, for one because another tab did it. The page under this
+    // address is already the overview, so the address says so too.
+    if (status === "signedIn" && window.location.pathname === "/login") window.history.replaceState({}, "", "/overview");
     before.current = status;
   }, [status]);
 
