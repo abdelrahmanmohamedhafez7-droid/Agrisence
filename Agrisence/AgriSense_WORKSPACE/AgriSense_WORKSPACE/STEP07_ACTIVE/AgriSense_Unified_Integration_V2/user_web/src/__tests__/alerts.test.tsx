@@ -202,6 +202,18 @@ describe("alerts", () => {
     expect(screen.queryByRole("button", { name: /try again|retry/i })).toBeNull();
   });
 
+  it("skips no heading level when there is no alert or the list could not be read", async () => {
+    for (const [list, says] of [[() => [{ alerts: [] }, 200], "No alert for this place"], [() => [{ detail: "x" }, 503], null]] as const) {
+      stubBff({ list: list as () => [unknown, number] });
+      renderAlerts();
+      if (says) await screen.findByRole("heading", { name: says }); else await screen.findByRole("button", { name: /try again|retry/i });
+      const levels = screen.getAllByRole("heading").map((heading) => Number(heading.tagName[1]));
+      expect(levels.length).toBeGreaterThan(1);
+      levels.forEach((level, index) => expect(level).toBeLessThanOrEqual((levels[index - 1] ?? 0) + 1));
+      cleanup();
+    }
+  });
+
   it("asks for a place instead of checking a whole wildcard", async () => {
     const calls = stubBff({ session: { ...SESSION, scope: { farm: "*", plot: null, global: true }, memberships: [] } });
     renderAlerts({ farm: "*", plot: null });

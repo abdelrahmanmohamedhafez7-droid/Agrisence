@@ -144,7 +144,8 @@ export function StatePanel({ kind, title, body, actions, tone }: {
         {kind === "loading" ? <span className="spinner" aria-hidden="true" /> : <IconComponent size={22} />}
       </span>
       <div>
-        <h3>{title ?? (keys ? t(keys.title) : "")}</h3>
+        {/* Most panels stand right under the page title, so no level is skipped. */}
+        <h2>{title ?? (keys ? t(keys.title) : "")}</h2>
         <p>{body ?? (keys ? t(keys.body) : "")}</p>
         {actions ? <div className="panel-actions">{actions}</div> : null}
       </div>
