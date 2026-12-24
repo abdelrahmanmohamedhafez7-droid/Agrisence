@@ -83,3 +83,26 @@ Written before any edit. Remote head at the start: `a8e5a6d955ed65e9b0a79222421d
 **Next:** test first and see it fail, then the change, focused and full tests, `tsc -b`, build, browser check on a throwaway farm, code commit, evidence commit.
 
 **Done.** Code `53d06634fd0860be897c14fe3563615a55e1d603`, published and read back: **the last code commit now.** The new file is `src/state/farmZone.ts`, not `farmTime.ts`, because `farmClock.ts` already has a `farmTime()`. Results are in section 8 of the packet. Not part of this and left open: the times on other pages that still follow the device, see `OPEN_ITEMS.md`.
+
+## GUI closure 2: farm time on every grower page
+
+Written before any edit. Remote head at the start: `85b6ffe4467d80ed948e22c62533b72ea905c899`; both protected branches as before. Last code commit: `53d06634`.
+
+**Owner decision.** The Egypt demonstration practice farm uses `Africa/Cairo`. This holds for that one farm only. A real farm keeps the zone on its own record.
+
+**What the code does now.**
+- `prepare()` in `Simulation.tsx` writes the practice farm with a fixed `UTC`, each time a person runs the setup. The provisioning script `cp05/cp06_bootstrap.py` already gives it `Africa/Cairo`; the page's setup then puts UTC over it.
+- Alerts, Camera, Journeys, the photo line of the overview and the session's end in Settings use the device's zone and name none.
+- The overview, its chart, Irrigation and Ventilation use the farm's zone. Only the chart names it. Without a usable zone they take the device's silently.
+- Found while reading, and missing from the open items: the date a crop began in Setup falls back the same way, and History then names the device's zone as if it were the farm's. Reports says that it uses the device's zone.
+- The zone on the farm's record is stored and returned by G01 and read by nothing else in the farm service.
+
+**Plan, page code only.**
+- Practice farm: the existing setup request writes `Africa/Cairo` when there is no record, or when the record carries the demonstration's code and exact name and its zone is UTC, missing or unusable. Another zone somebody chose there stays. A record with that code and another name keeps its zone. Nothing is written on a visit; an existing record changes when its owner runs the setup again, and the page says so.
+- One hook for all farm times, with the zone's name. Without a usable zone: UTC, marked, with the words that the farm's zone is not known. While the farm's record is still being read: UTC, marked.
+- The session's end: the viewer's own zone, named as this device's; UTC, marked, if the device gives none.
+- The formatter without a zone and the shared fallback to the device are removed, so that no page can take them again.
+- History and Reports keep the device's zone for a farm without a usable one, because there it also decides where the chosen days begin, and so what is asked. History will say it plainly.
+- Not touched: requests other than that one zone, stored times, pump, Rule 4, the bridge, Python, any real farm.
+
+**Next:** tests first, the change, full tests, `tsc -b`, build, browser on throwaway farms, code commit, evidence commit.
