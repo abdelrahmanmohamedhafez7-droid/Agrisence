@@ -64,3 +64,20 @@ No acceptance, merge, pull request, deployment or device action was made.
 ## Follow-up: `open-never`
 
 Asked by the owner after the packet: compare the two failing rows on `6e9a46cd` and `821d841f`. Done in new checkouts of both commits, three runs each. Result: equal counts, one obsolete expectation, no code change. See section 7 of the packet. The last code commit is still `821d841f`.
+
+## GUI closure 1: times on `/simulation`
+
+Written before any edit. Remote head at the start: `a8e5a6d955ed65e9b0a79222421d637ca16b94ea`; both protected branches as before. Last code commit: `821d841f`.
+
+**What the code does now.** Five times on this page are written in the device's zone and name none: "Read at" (`Practices.tsx`), "Checked at" and the start of a watering that cannot be followed (`SoilSample.tsx`), the newest accepted reading and the time of an alert (`Simulation.tsx`).
+
+**Where the zone comes from.** `GET /farms` returns `timezone` for each farm, and `verify()` on this page already reads that list. Everything on the page belongs to the practice farm `synthetic-lab`, so the zone of that record is the right one, as on the other pages for the same plot. The grower's own farm is not asked for it.
+
+**Plan, page code only.**
+- One strict helper: the farm's zone, or nothing. The shared `usableZone` turns a missing zone into the device's and is not used here; it stays as it is for the other pages.
+- One formatter for all five times, so that the page never mixes two zones. It names the zone in the reader's language.
+- No zone on the record: the time is given in UTC, marked as UTC, and the page says that the farm's zone is not known.
+- Files: `Chart.tsx` (helper only), a new `src/state/farmTime.ts`, `Simulation.tsx`, `SoilSample.tsx`, `Practices.tsx`, `src/i18n/sim.ts`, a new test `farm-time.test.tsx`.
+- Not touched: stored times, watering lengths, Rule 4, pump steps, the bridge, any Python file, the zone the page writes when it sets up the practice farm.
+
+**Next:** test first and see it fail, then the change, focused and full tests, `tsc -b`, build, browser check on a throwaway farm, code commit, evidence commit.
