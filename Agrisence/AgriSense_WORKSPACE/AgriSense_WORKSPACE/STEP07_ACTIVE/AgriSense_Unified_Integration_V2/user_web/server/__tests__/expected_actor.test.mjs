@@ -104,3 +104,28 @@ describe("what stays as it was", () => {
     assert.equal(answer.status, 403); assert.deepEqual(calls, []);
   });
 });
+
+describe("signing out of an account whose last place was taken away", () => {
+  it("ends the notebook's session: cookie cleared, session dropped, old cookie useless, and the farm was asked once", async () => {
+    barred = true;
+    const answer = await send("DELETE", "/api/bff/session", first, "usr-first");
+    assert.equal(answer.status, 204);
+    const cookie = answer.headers.get("set-cookie");
+    assert.match(cookie, /^[^=;]+=;/); assert.match(cookie, /Max-Age=0/); assert.match(cookie, /HttpOnly/); assert.match(cookie, /SameSite=Strict/);
+    // The farm said 403, so its own record of the key was not ended here. Only the notebook's copy is gone.
+    assert.deepEqual(calls, [{ line: "DELETE /api/v1/g01/sessions/current", who: "first" }]);
+    calls = []; barred = false; // even if the place comes back, the old cookie opens nothing
+    for (const [method, path] of [["GET", "/api/bff/session"], ["GET", "/api/bff/context"], ["GET", "/api/bff/farms"], ["POST", "/api/bff/irrigation/simulation"]]) {
+      assert.equal((await fetch(`${origin}${path}`, { method, headers: head({ cookie: first }), ...(method === "POST" ? { body: "{}" } : {}) })).status, 401, path);
+    }
+    assert.deepEqual(calls, []);
+    assert.equal(logged.some((line) => /usr-|token-/.test(line)), false);
+    // Somebody else's session in the same bridge is not touched.
+    assert.equal((await fetch(`${origin}/api/bff/session`, { headers: head({ cookie: second }) })).status, 200);
+  });
+  it("works for a page that never learned who it is", async () => {
+    barred = true;
+    assert.equal((await send("DELETE", "/api/bff/session", first, null)).status, 204);
+    assert.equal((await fetch(`${origin}/api/bff/session`, { headers: head({ cookie: first }) })).status, 401);
+  });
+});
