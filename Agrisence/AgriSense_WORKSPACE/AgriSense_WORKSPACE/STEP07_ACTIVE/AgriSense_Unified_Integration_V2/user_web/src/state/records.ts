@@ -12,7 +12,7 @@ import type {
   AlertView, CaptureHistoryRow, CaptureHistoryView, CropSessionView, FarmRecordView, IrrigationStatusView,
   ObservationHistoryView, PlotRecordView, PumpOperationView, VentilationStatusView
 } from "../api/contract";
-import { usableZone } from "../components/Chart";
+import { knownZone } from "./places";
 import { orderReadings } from "./history";
 import { spanOf, within } from "./period";
 import type { Period, Span } from "./period";
@@ -61,7 +61,8 @@ async function readRecords(farm: string, plot: string, period: Period): Promise<
   const record: Records["record"] = farms.state === "ok"
     ? { state: "ok", data: (farms.data.farms ?? []).find((entry) => entry.farm === farm) ?? null } : farms;
   const named = record.state === "ok" ? record.data?.timezone : null;
-  const zone = usableZone(named);
+  // It also decides where the chosen days begin, and so what is asked. The pages say whose zone it is.
+  const zone = knownZone(named) ?? Intl.DateTimeFormat().resolvedOptions().timeZone;
   const span = spanOf(period, Date.now(), zone);
   const [seasons, water, a, b, photos, readings, alerts] = await Promise.all([
     api.cropSessions(place), api.irrigationStatus(place, undefined, MOST_WATERINGS), api.ventilationStatus(place, "a"),

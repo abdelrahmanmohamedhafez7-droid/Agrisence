@@ -3,7 +3,7 @@ import type { FormEvent, ReactNode } from "react";
 import { api, boundActor } from "../api/client";
 import type { Failure } from "../api/client";
 import type { AccountView, CropOption, CropSessionView, FarmRecordView, PlotRecordView, TeamMemberView } from "../api/contract";
-import { INTL_LOCALE, greenhouseFieldKey, teamRoleKey } from "../i18n/catalogue";
+import { greenhouseFieldKey, teamRoleKey } from "../i18n/catalogue";
 import type { MessageKey } from "../i18n/catalogue";
 import { cropName } from "../i18n/crops";
 import { useI18n } from "../i18n/I18nProvider";
@@ -12,7 +12,7 @@ import { navigate } from "../app/router";
 import { useSession } from "../state/Session";
 import { CODE, ZONES, codeFor, hasMember, isPractice, mayDo, otherZones, sameName, zoneHere, zoneName } from "../state/places";
 import { SETUP_KEY } from "../state/setupDraft";
-import { usableZone } from "../components/Chart";
+import { useFarmZone } from "../state/farmZone";
 import { SceneStage } from "../scene/SceneStage";
 import { Button, FailurePanel, Field, Icons, PageHead, StatePanel } from "../components/ui";
 
@@ -234,7 +234,8 @@ function PlotRow({ farm, plot, records, load, say, mayPlot, mayCrop, edit, addCr
   const [failure, setFailure] = useState<Failure | null>(null);
   const live = (records.sessions ?? []).filter((entry) => entry.farm === farm.farm && entry.plot === plot.plot && entry.status === "ACTIVE");
   const named = (id: string | null) => cropName(locale, id ?? "", records.crops.find((entry) => entry.id === id)?.label);
-  const day = new Intl.DateTimeFormat(INTL_LOCALE[locale], { dateStyle: "medium", timeZone: usableZone(farm.timezone) });
+  // The farm's heading names its zone. Where it has no usable one, the date says so itself.
+  const { when, bare, known } = useFarmZone(farm.timezone), day = known ? bare : when;
   const declared = Object.entries(plot.characteristics ?? {});
   const worth = (name: string, value: string | number | boolean) => (typeof value === "boolean" ? t(value ? "common.yes" : "common.no")
     : typeof value === "number" ? formatNumber(value)
@@ -259,7 +260,7 @@ function PlotRow({ farm, plot, records, load, say, mayPlot, mayCrop, edit, addCr
         <p>{plot.environment ? t(`setup.environment.${plot.environment}`) : "—"}
           {records.sessions === null ? null : live.length
             ? live.map((entry) => <span key={entry.cropSessionId}> · {t("setup.crop.active", { crop: named(entry.crop) })}{" "}
-              {entry.startedAt ? t("setup.crop.since", { when: day.format(new Date(entry.startedAt * 1000)) }) : null}</span>)
+              {entry.startedAt ? t("setup.crop.since", { when: day(entry.startedAt * 1000, { dateStyle: "medium" }) }) : null}</span>)
             : <> · {t("setup.crop.none")}</>}</p>
         {declared.length ? (
           <details className="explain">

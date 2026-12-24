@@ -26,6 +26,8 @@ import { cropName, leafName } from "../i18n/crops";
 import { useI18n } from "../i18n/I18nProvider";
 import { useReads } from "../state/live";
 import { openRequests } from "../state/photos";
+import { useFarmZone } from "../state/farmZone";
+import type { When } from "../state/farmZone";
 import { mayDo } from "../state/places";
 import { useSession } from "../state/Session";
 import { ChoosePlace } from "./Overview";
@@ -123,6 +125,7 @@ function LeafPage({ id, farm, plot }: { id: string; farm: string; plot: string }
 
   const record = farms?.data?.farms?.find((entry) => entry.farm === farm);
   const ground = record?.plots?.find((entry) => entry.plot === plot);
+  const { when } = useFarmZone(farms ? record?.timezone ?? null : undefined);
   const kind = ground?.environment === "greenhouse" || ground?.environment === "open_field" ? ground.environment : null;
   useEffect(() => { setEnvironment(kind); }, [kind]);
 
@@ -160,7 +163,7 @@ function LeafPage({ id, farm, plot }: { id: string; farm: string; plot: string }
     body = <p className="notice notice--info"><Icons.lock size={18} /><span>{t("leaf.readOnly")}</span></p>;
   } else {
     // Another crop is another question: an answer about the old one does not stay.
-    body = <LeafCheck key={crop} farm={farm} plot={plot} crop={crop!} open={open} rows={rows} onStored={reads.check} />;
+    body = <LeafCheck key={crop} farm={farm} plot={plot} crop={crop!} open={open} rows={rows} when={when} onStored={reads.check} />;
   }
 
   return (
@@ -172,8 +175,8 @@ function LeafPage({ id, farm, plot }: { id: string; farm: string; plot: string }
           <dd>{growing.length ? growing.map((entry) => cropName(locale, entry)).join(" · ") : "—"}</dd></div>
       </dl>
       {body}
-      <SavedPhotos slot={saved} readOnly={readOnly} onChecked={reads.check} />
-      <PhotoPlan slot={plan} farm={farm} plot={plot} open={requests?.data && saved?.data ? open.length : null}
+      <SavedPhotos slot={saved} when={when} readOnly={readOnly} onChecked={reads.check} />
+      <PhotoPlan slot={plan} when={when} farm={farm} plot={plot} open={requests?.data && saved?.data ? open.length : null}
                  readOnly={readOnly} onSaved={reads.check} />
     </>
   );
@@ -201,10 +204,10 @@ export function share(value: number | null | undefined, unit: string | null): nu
 
 /* ------------------------------------------------------------------ the photo and its answer */
 
-function LeafCheck({ farm, plot, crop, open, rows, onStored }: {
-  farm: string; plot: string; crop: string; open: CaptureRequestView[]; rows: CaptureHistoryRow[]; onStored: () => void;
+function LeafCheck({ farm, plot, crop, open, rows, when, onStored }: {
+  farm: string; plot: string; crop: string; open: CaptureRequestView[]; rows: CaptureHistoryRow[]; when: When; onStored: () => void;
 }) {
-  const { t, formatDateTime, formatNumber } = useI18n();
+  const { t, formatNumber } = useI18n();
   const alive = useAlive();
   const video = useRef<HTMLVideoElement | null>(null);
   const stream = useRef<MediaStream | null>(null);
@@ -365,7 +368,7 @@ function LeafCheck({ farm, plot, crop, open, rows, onStored }: {
             <select id="leaf-request" className="input" value={target.requestId} onChange={(event) => setRequestId(event.target.value)}>
               {open.slice(0, 8).map((entry, index) => (
                 <option key={entry.requestId} value={entry.requestId}>
-                  {index ? formatDateTime(entry.requestedAtUtc) : t("leaf.request.newest", { when: formatDateTime(entry.requestedAtUtc) })}
+                  {index ? when(entry.requestedAtUtc) : t("leaf.request.newest", { when: when(entry.requestedAtUtc) })}
                 </option>
               ))}
             </select>
@@ -501,10 +504,10 @@ function Result({ outcome, heading, onAgain }: {
 
 /* ------------------------------------------------------------------ what the farm keeps */
 
-function SavedPhotos({ slot, readOnly, onChecked }: {
-  slot: { data: CaptureHistoryView | null; failure: Failure | null; readAt: number | null } | undefined; readOnly: boolean; onChecked: () => void;
+function SavedPhotos({ slot, when, readOnly, onChecked }: {
+  slot: { data: CaptureHistoryView | null; failure: Failure | null; readAt: number | null } | undefined; when: When; readOnly: boolean; onChecked: () => void;
 }) {
-  const { t, locale, formatDateTime } = useI18n();
+  const { t, locale } = useI18n();
   const score = useScore();
   const alive = useAlive();
   const [busy, setBusy] = useState<string | null>(null);
@@ -527,7 +530,7 @@ function SavedPhotos({ slot, readOnly, onChecked }: {
       {!slot ? <StatePanel kind="loading" /> : null}
       {slot?.failure ? (
         <p className="notice notice--warn" role="status"><Icons.info size={18} /><span>{slot.data && slot.readAt
-          ? t("leaf.saved.stale", { when: formatDateTime(new Date(slot.readAt).toISOString()) }) : t("leaf.saved.unread")}</span></p>
+          ? t("leaf.saved.stale", { when: when(slot.readAt) }) : t("leaf.saved.unread")}</span></p>
       ) : null}
       {slot?.data && !rows.length ? <p className="absent">{t("leaf.saved.empty")}</p> : null}
       {rows.length ? (
@@ -540,7 +543,7 @@ function SavedPhotos({ slot, readOnly, onChecked }: {
                 <span className="row-main">
                   <span className="row-title">{row.label ? leafName(locale, row.label) : t("leaf.saved.none")}</span>
                   <span className="row-meta">
-                    {[formatDateTime(row.admittedAtUtc), row.crop ? cropName(locale, row.crop) : t("leaf.saved.noCrop"),
+                    {[when(row.admittedAtUtc), row.crop ? cropName(locale, row.crop) : t("leaf.saved.noCrop"),
                       value === null ? null : t("leaf.saved.score", { value: score(value) })].filter(Boolean).join(" · ")}
                   </span>
                   {said?.id === row.captureId ? <span className="row-meta" role="status">{t(said.key)}</span> : null}
@@ -561,11 +564,11 @@ function SavedPhotos({ slot, readOnly, onChecked }: {
   );
 }
 
-function PhotoPlan({ slot, farm, plot, open, readOnly, onSaved }: {
-  slot: { data: CaptureSchedulesView | null; failure: Failure | null } | undefined; farm: string; plot: string;
+function PhotoPlan({ slot, when, farm, plot, open, readOnly, onSaved }: {
+  slot: { data: CaptureSchedulesView | null; failure: Failure | null } | undefined; when: When; farm: string; plot: string;
   open: number | null; readOnly: boolean; onSaved: () => void;
 }) {
-  const { t, formatDateTime, formatNumber } = useI18n();
+  const { t, formatNumber } = useI18n();
   const alive = useAlive();
   const [minutes, setMinutes] = useState("30");
   const [busy, setBusy] = useState(false);
@@ -595,7 +598,7 @@ function PhotoPlan({ slot, farm, plot, open, readOnly, onSaved }: {
               <span className="row-main">
                 <span className="row-title">{plan.intervalSeconds ? t("leaf.plan.every", { every: every(Math.round(plan.intervalSeconds / 60)) }) : t("leaf.plan.everyUnknown")}</span>
                 <span className="row-meta">{!plan.enabled ? t("leaf.plan.off") : plan.nextDueUtc
-                  ? t("leaf.plan.next", { at: formatDateTime(plan.nextDueUtc) }) : t("leaf.plan.noNext")}</span>
+                  ? t("leaf.plan.next", { at: when(plan.nextDueUtc) }) : t("leaf.plan.noNext")}</span>
               </span>
               <span className="inline">
                 <Pill tone={plan.enabled ? "ok" : "muted"}>{t(plan.enabled ? "leaf.plan.on" : "leaf.plan.paused")}</Pill>
@@ -622,7 +625,7 @@ function PhotoPlan({ slot, farm, plot, open, readOnly, onSaved }: {
       {note ? <p className={note.bad ? "field-error" : "small"} role={note.bad ? "alert" : "status"}>{note.text}</p> : null}
       {slot?.data ? (
         <p className="small">{open ? `${t("leaf.plan.open", { count: formatNumber(open) })}. ` : ""}
-          {beat ? t("leaf.plan.worker", { at: formatDateTime(beat) }) : t("leaf.plan.noWorker")}</p>
+          {beat ? t("leaf.plan.worker", { at: when(beat) }) : t("leaf.plan.noWorker")}</p>
       ) : null}
     </Card>
   );

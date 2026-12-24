@@ -8,11 +8,13 @@ import type { Failure } from "../api/client";
 import type { AccountView, FarmRecordView, TeamMemberView } from "../api/contract";
 import { teamRoleKey } from "../i18n/catalogue";
 import type { MessageKey } from "../i18n/catalogue";
+import { useDeviceTime } from "../state/farmZone";
 import { isPractice, mayDo, roleAt } from "../state/places";
 import { Button, Card, FailurePanel, Field, PageHead, Pill, StatePanel } from "../components/ui";
 
 export function SettingsPage() {
-  const { t, locale, setLocale, formatDateTime } = useI18n();
+  const { t, locale, setLocale } = useI18n();
+  const deviceTime = useDeviceTime();
   const { theme, setTheme, reducedMotion, setReducedMotion, systemPrefersReducedMotion } = usePreferences();
   const { session, signOut } = useSession();
   const navigate = useNavigate();
@@ -79,7 +81,7 @@ export function SettingsPage() {
             <li className="row-item">
               <span className="row-title">{t("settings.session")}</span>
               <span className="mono">
-                {session ? t("settings.session.expires", { when: formatDateTime(session.expiresAtUtc) })
+                {session ? t("settings.session.expires", { when: deviceTime(session.expiresAtUtc) })
                   : t("settings.session.none")}
               </span>
             </li>

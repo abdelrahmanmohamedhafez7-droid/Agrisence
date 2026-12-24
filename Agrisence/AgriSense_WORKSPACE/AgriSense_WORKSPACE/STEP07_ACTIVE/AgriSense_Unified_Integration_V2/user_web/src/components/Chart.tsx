@@ -2,7 +2,8 @@ import { Fragment, useCallback, useEffect, useId, useMemo, useRef, useState } fr
 import { useI18n } from "../i18n/I18nProvider";
 import { INTL_LOCALE } from "../i18n/catalogue";
 import type { MessageKey } from "../i18n/catalogue";
-import { zoneName } from "../state/places";
+import { knownZone, zoneName } from "../state/places";
+import { useFarmZone } from "../state/farmZone";
 import type { Reading, Source } from "../state/history";
 
 /**
@@ -33,7 +34,7 @@ export type ChartProps = {
   label: string;
   /** Expected spacing between readings, in milliseconds — the break threshold. */
   cadenceMs: number | null;
-  /** The place's own timezone; the reader's is used, and named, when the farm has none. */
+  /** The farm's own timezone. Without a usable one the times are in UTC, and the chart says so. */
   timeZone?: string | null;
   tone?: "air" | "humidity" | "light" | "co2" | "outdoor";
   height?: number;
@@ -71,17 +72,6 @@ export function useDuration(): (seconds: number | null) => string {
     if (seconds < 172800) return t("dur.hours", { count: formatNumber(Math.round(seconds / 3600)) });
     return t("dur.days", { count: formatNumber(Math.round(seconds / 86400)) });
   };
-}
-
-/** The farm's zone if the browser knows it, and otherwise nothing. Nothing stands in for it here. */
-export function knownZone(zone: string | null | undefined): string | null {
-  if (!zone) return null;
-  try { new Intl.DateTimeFormat("en", { timeZone: zone }); return zone; } catch { return null; }
-}
-
-/** A zone the browser knows, or its own: a misspelt record must not blank the chart. */
-export function usableZone(zone: string | null | undefined): string {
-  return knownZone(zone) ?? Intl.DateTimeFormat().resolvedOptions().timeZone;
 }
 
 /** Round steps an eye can count, never a stretched or padded claim about the data. */
@@ -130,7 +120,7 @@ export function Chart({ points, start, end, unit, label, cadenceMs, timeZone, to
     observer.current.observe(node);
   }, []);
 
-  const zone = usableZone(timeZone);
+  const own = knownZone(timeZone), zone = own ?? "UTC", { line: zoneLine } = useFarmZone(timeZone);
   const days = end - start > 26 * 3_600_000;
   const clock = useMemo(() => new Intl.DateTimeFormat(INTL_LOCALE[locale],
     { hour: "2-digit", minute: "2-digit", timeZone: zone }), [locale, zone]);
@@ -216,7 +206,7 @@ export function Chart({ points, start, end, unit, label, cadenceMs, timeZone, to
     gaps.length ? t("chart.gaps", { count: formatNumber(gaps.length),
                                     duration: duration(longest / 1000) }) : "",
     other ? t("chart.otherUnit", { count: formatNumber(other) }) : "",
-    t("chart.times", { zone: zoneName(zone, locale) })
+    own ? t("chart.times", { zone: zoneName(own, locale) }) : zoneLine
   ].filter(Boolean).join(" ");
 
   return (

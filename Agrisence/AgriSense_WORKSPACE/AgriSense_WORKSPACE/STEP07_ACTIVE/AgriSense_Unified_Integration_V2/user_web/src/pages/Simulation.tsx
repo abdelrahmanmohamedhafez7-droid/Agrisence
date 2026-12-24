@@ -40,6 +40,7 @@ import { BENCH, BENCH_FARM, BENCH_PLOT, irrigationBody, lostOpening, readBench, 
 import type { BenchRecord } from "../state/bench";
 import { windowFact } from "../state/plotFacts";
 import { useFarmZone } from "../state/farmZone";
+import { knownZone } from "../state/places";
 import { practiceSoil } from "../state/practices";
 import type { Practice, PracticeId, StepId } from "../state/practices";
 import { CUSTOM_START, Practices } from "../components/Practices";
@@ -50,6 +51,8 @@ import type { Shown } from "../components/Watering";
 import { Button, Card, FailurePanel, Icons } from "../components/ui";
 
 const BENCH_FARM_LABEL = "Synthetic bench (not a real farm)";
+/** Set by the owner for this one demonstration farm. A real farm keeps the zone on its own record. */
+const BENCH_ZONE = "Africa/Cairo";
 const BENCH_PLOT_LABEL = "Bench plot";
 const BENCH_CROP = "tomato";
 
@@ -108,7 +111,7 @@ function Lab() {
   const [steps, setSteps] = useState<Step[]>([]);
   const [check, setCheck] = useState<BenchCheck>(BLANK_CHECK);
   /** Every time on this page belongs to the practice farm, so all are in that farm's zone. */
-  const when = useFarmZone(check.zone);
+  const { when } = useFarmZone(check.zone, true);
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState<Failure | null>(null);
   /** The two soils a reader can change. Nothing here is sent until it is asked for. */
@@ -275,8 +278,14 @@ function Lab() {
     }
     operational.current ??= revisionsOf(farmsResult.data.farms);
 
-    const farm = await api.writeFarm(BENCH_FARM, { label: BENCH_FARM_LABEL,
-      timezoneName: "UTC" });
+    // Egypt time for a new practice farm, and for one that still has the UTC this setup used to
+    // write. Another zone on the record was somebody's choice, and a record under another name is
+    // not known to be the demonstration: both keep their zone. The revision makes the farm refuse
+    // this if the record changed since it was read.
+    const held = farmsResult.data.farms.find((entry) => entry.farm === BENCH_FARM && entry.described) ?? null;
+    const unset = !knownZone(held?.timezone) || held?.timezone === "UTC";
+    const timezoneName = !held || (held.label === BENCH_FARM_LABEL && unset) ? BENCH_ZONE : held.timezone ?? "UTC";
+    const farm = await api.writeFarm(BENCH_FARM, { label: BENCH_FARM_LABEL, timezoneName, expectedRevision: held?.revision ?? 0 });
     if (farm.state !== "ok") {
       setFailure(farm);
       return stop(t("lab.step.scope.farmRefused"));

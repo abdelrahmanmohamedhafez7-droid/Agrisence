@@ -31,7 +31,6 @@ type I18nValue = {
   setLocale: (locale: Locale) => void;
   t: (key: MessageKey, vars?: Record<string, string | number>) => string;
   formatNumber: (value: number, options?: Intl.NumberFormatOptions) => string;
-  formatDateTime: (iso: string | null | undefined) => string;
 };
 
 const I18nContext = createContext<I18nValue | null>(null);
@@ -62,16 +61,7 @@ export function I18nProvider({ children }: { children: ReactNode }) {
     dir,
     setLocale,
     t: (key, vars) => translate(locale, key, vars),
-    formatNumber: (value, options) => new Intl.NumberFormat(INTL_LOCALE[locale], options).format(value),
-    formatDateTime: (iso) => {
-      if (!iso) return "—";
-      const date = new Date(iso);
-      if (Number.isNaN(date.getTime())) return "—";
-      return new Intl.DateTimeFormat(INTL_LOCALE[locale], {
-        dateStyle: "medium",
-        timeStyle: "short"
-      }).format(date);
-    }
+    formatNumber: (value, options) => new Intl.NumberFormat(INTL_LOCALE[locale], options).format(value)
   }), [locale, dir, setLocale]);
 
   return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>;

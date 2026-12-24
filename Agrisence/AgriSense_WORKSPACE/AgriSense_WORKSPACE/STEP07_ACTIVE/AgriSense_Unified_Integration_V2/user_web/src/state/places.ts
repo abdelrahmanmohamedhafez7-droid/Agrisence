@@ -55,6 +55,12 @@ export const ZONES: readonly [zone: string, region: string][] = [
   ["Asia/Dubai", "AE"], ["Asia/Aden", "YE"]
 ];
 
+/** The zone if the browser knows it, and otherwise nothing. Nothing stands in for it here. */
+export function knownZone(zone: string | null | undefined): string | null {
+  if (!zone) return null;
+  try { new Intl.DateTimeFormat("en", { timeZone: zone }); return zone; } catch { return null; }
+}
+
 export function zoneName(zone: string | null | undefined, locale: string): string {
   const region = ZONES.find(([entry]) => entry === zone)?.[1];
   if (region) {

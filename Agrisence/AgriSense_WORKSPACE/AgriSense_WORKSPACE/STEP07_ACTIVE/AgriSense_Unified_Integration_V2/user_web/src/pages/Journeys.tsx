@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type { FormEvent, ReactNode } from "react";
 import { api } from "../api/client";
 import type { Failure } from "../api/client";
+import { useFarmZone } from "../state/farmZone";
 import type { CropOption, CropSessionView, JourneyAnswer, JourneyId, PlotRecordView } from "../api/contract";
 import type { MessageKey } from "../i18n/catalogue";
 import { cropName } from "../i18n/crops";
@@ -96,7 +97,10 @@ export function JourneysPage() {
 
 function Guide({ actor, farm, plot, onPlace }: { actor: string | null; farm: string; plot: string; onPlace: () => void }) {
   const i18n = useI18n();
-  const { t, locale, formatNumber, formatDateTime } = i18n;
+  const { t, locale, formatNumber } = i18n;
+  /** The zone on the farm's record; undefined until that was read. */
+  const [zone, setZone] = useState<string | null>();
+  const { when } = useFarmZone(zone);
   const [step, setStep] = useState<Step>("choose");
   const [environment, setEnvironment] = useState<Environment | null>(null);
   const [goal, setGoal] = useState<Goal>("recommend_crop");
@@ -131,9 +135,9 @@ function Guide({ actor, farm, plot, onPlace }: { actor: string | null; farm: str
     void (async () => {
       const [farms, sessions] = await Promise.all([api.farms(), api.cropSessions({ farm, plot })]);
       if (gone) return;
-      const found = farms.state === "ok"
-        ? (farms.data.farms ?? []).find((entry) => entry.farm === farm)?.plots?.find((entry) => entry.plot === plot) ?? null
-        : null;
+      const held = farms.state === "ok" ? (farms.data.farms ?? []).find((entry) => entry.farm === farm) : undefined;
+      const found = held?.plots?.find((entry) => entry.plot === plot) ?? null;
+      setZone(held?.timezone ?? null);
       const kind = found?.environment === "greenhouse" || found?.environment === "open_field" ? found.environment : null;
       const options = kind ? await api.crops(kind) : null;
       if (gone) return;
@@ -548,7 +552,7 @@ function Guide({ actor, farm, plot, onPlace }: { actor: string | null; farm: str
   }
 
   const sourceNote = (id: string) => {
-    const text = sourceText(i18n, id, form.sources[id], (value) => formatDateTime(value));
+    const text = sourceText(i18n, id, form.sources[id], (value) => when(value));
     return text ? <span id={`g-${id}-source`} className="source-note">{text}</span> : null;
   };
   const numberField = (spec: NumberSpec, extra?: ReactNode) => {
@@ -776,7 +780,7 @@ function Guide({ actor, farm, plot, onPlace }: { actor: string | null; farm: str
 
   const review = () => {
     const asked = askedNow();
-    const rows = askedRows(i18n, asked, (value) => formatDateTime(value));
+    const rows = askedRows(i18n, asked, (value) => when(value));
     const left = !planting ? [] : [...SOIL.map((spec) => spec.id), "month", ...(inside ? AIR.map((spec) => spec.id) : ["outdoor"])]
       .filter((id) => (id === "month" ? !asked.month : !(id in asked.numbers)));
     const mainTitle = t(planting ? "guide.review.soil" : "guide.review.crop");

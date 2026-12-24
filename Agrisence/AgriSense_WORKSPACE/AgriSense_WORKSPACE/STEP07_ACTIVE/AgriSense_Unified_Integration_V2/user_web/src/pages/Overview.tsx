@@ -19,10 +19,11 @@ import { pumpFact, pumpOpen, windowFact, windowMoving } from "../state/plotFacts
 import type { PumpFact, WindowFact } from "../state/plotFacts";
 import { useSession } from "../state/Session";
 import { openRequests } from "../state/photos";
+import { useFarmZone } from "../state/farmZone";
 import { isPractice } from "../state/places";
 import { Button, FailurePanel, Icons, Pill, StatePanel } from "../components/ui";
 import type { PillTone } from "../components/ui";
-import { Chart, usableZone, useDuration } from "../components/Chart";
+import { Chart, useDuration } from "../components/Chart";
 import { sceneFacts } from "../components/PlotScene";
 import { SceneStage } from "../scene/SceneStage";
 import { navigate } from "../app/router";
@@ -122,8 +123,11 @@ function latestOf(points: ObservationPoint[], feature: string):
   return null;
 }
 
+const CLOCK = { hour: "2-digit", minute: "2-digit" } as const;
+const DATED = { day: "numeric", month: "short", ...CLOCK } as const;
+
 export function OverviewPage() {
-  const { t, locale, formatNumber, formatDateTime } = useI18n();
+  const { t, locale, formatNumber } = useI18n();
   const duration = useDuration();
   const { scope, session, refresh } = useSession();
   const [hours, setHours] = useState<WindowHours>(24);
@@ -162,6 +166,8 @@ export function OverviewPage() {
 
   const farm = slots.farms?.data?.farms?.find((entry) => entry.farm === place?.farm) ?? null;
   const plot = farm?.plots?.find((entry) => entry.plot === place?.plot) ?? null;
+  const zone = slots.farms ? farm?.timezone ?? null : undefined;
+  const farmTime = useFarmZone(zone);
   const field = plot?.environment === "open_field";
   const busy = pumpOpen(slots.irrigation?.data) || windowMoving(slots.ventA?.data) || windowMoving(slots.ventB?.data);
   useEffect(() => { setPace({ key, active: busy, roof: !field }); }, [key, busy, field]);
@@ -217,12 +223,11 @@ export function OverviewPage() {
           : t("dash.age.days", { count: formatNumber(Math.round(age / 86_400)) });
   const old = freshness === "STALE" || freshness === "LATE";
 
-  const zone = usableZone(farm?.timezone);
-  const clock = new Intl.DateTimeFormat(INTL_LOCALE[locale], { hour: "2-digit", minute: "2-digit", timeZone: zone });
-  const dated = new Intl.DateTimeFormat(INTL_LOCALE[locale], { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: zone });
-  const dayOf = new Intl.DateTimeFormat("en-CA", { timeZone: zone });
   /** An hour alone would read as today's, so another day is always named. */
-  const when = (moment: number) => (dayOf.format(moment) === dayOf.format(time) ? clock : dated).format(moment);
+  const style = (moment: number) => (farmTime.bare(moment, { dateStyle: "short" }) === farmTime.bare(time, { dateStyle: "short" }) ? CLOCK : DATED);
+  const when = (moment: number) => farmTime.when(moment, style(moment));
+  /** For the readings, whose heading names the zone once for all of them. */
+  const short = (moment: number) => farmTime.bare(moment, style(moment));
   const synthetic = points.some((point) => point.origin === "synthetic_demo");
 
   const summary = slots.summary;
@@ -295,11 +300,11 @@ export function OverviewPage() {
     if (!found) return null;
     const digits = entry.feature === "Tair" ? 1 : 0;
     const size = Number(Math.abs(found.by).toFixed(digits));
-    if (size === 0) return t("today.change.same", { time: when(found.since) });
+    if (size === 0) return t("today.change.same", { time: short(found.since) });
     const unit = latestOf(points, entry.feature)?.point.units[entry.feature] ?? entry.unit;
     const value = `${formatNumber(size, { maximumFractionDigits: digits })} ${unit}`;
     return t(found.by > 0 ? "today.change.up" : "today.change.down",
-             { value: locale === "ar" ? `\u2066${value}\u2069` : value, time: when(found.since) });
+             { value: locale === "ar" ? `\u2066${value}\u2069` : value, time: short(found.since) });
   };
   /** The farm counts practice water by the UTC date it names; the hour that day began here is said too. */
   const accountingDay = (day: string) => new Intl.DateTimeFormat(INTL_LOCALE[locale], { day: "numeric", month: "long", timeZone: "UTC" })
@@ -401,6 +406,7 @@ export function OverviewPage() {
           <section className="block" aria-labelledby="now-title" aria-busy={updating}>
             <div className="block-head">
               <h2 id="now-title">{t(old ? "today.now.old" : "today.now")}</h2>
+              <p className="small">{farmTime.line}</p>
             </div>
             {history.readTo ? (
               <p className="notice notice--warn" role="status"><Icons.alert size={18} />
@@ -421,7 +427,7 @@ export function OverviewPage() {
                       ) : <span className="number absent">{t("dash.notReported")}</span>}
                       {moved ? <span className="number-change">{moved}</span> : null}
                       <span className="number-from">
-                        {latest ? <>{t("today.at", { time: when(Date.parse(latest.point.observedAtUtc)) })}
+                        {latest ? <>{t("today.at", { time: short(Date.parse(latest.point.observedAtUtc)) })}
                           <br />{t(SOURCE_LABEL[sourceOf(latest.point, entry.feature)])}</> : null}
                       </span>
                     </button>
@@ -444,7 +450,7 @@ export function OverviewPage() {
             <Chart points={readingsNow}
                    start={history.window ? Date.parse(history.window.startUtc) : time - hours * 3_600_000}
                    end={history.window ? Date.parse(history.window.endUtc) : time}
-                   unit={unitNow} label={t(chosen.label)} timeZone={farm?.timezone}
+                   unit={unitNow} label={t(chosen.label)} timeZone={zone}
                    cadenceMs={history.cadence ? history.cadence.intervalMinutes * 60_000 : null}
                    tone={chosen.tone} emptyText={t("dash.chart.empty")} />
           </section>
@@ -472,7 +478,7 @@ export function OverviewPage() {
                 ) : null}
                 <p className="small">{t("today.water.body")}{" "}
                   {pump.accounting?.today ? t("today.water.day", { day: accountingDay(pump.accounting.today),
-                                                                    time: clock.format(Date.parse(`${pump.accounting.today}T00:00:00Z`)) }) : null}</p>
+                                                                    time: farmTime.when(`${pump.accounting.today}T00:00:00Z`, CLOCK) }) : null}</p>
               </>
             ) : <p>{unread(slots.irrigation)}</p>}
             <Button size="sm" onClick={() => navigate("/irrigation")}>{t("dash.irrigation.open")}</Button>
@@ -525,7 +531,7 @@ export function OverviewPage() {
             <p>{requests === null ? t(slots.requests?.failure ? "today.photos.unread" : "today.updating")
               : requests.length === 0 ? t("today.photos.none")
                 : t("today.photos.some", { count: formatNumber(requests.length),
-                                           when: formatDateTime(requests[0]?.requestedAtUtc) })}</p>
+                                           when: farmTime.when(requests[0]?.requestedAtUtc) })}</p>
             <Button size="sm" onClick={() => navigate("/camera")}>{t("dash.camera.open")}</Button>
           </section>
         </div>

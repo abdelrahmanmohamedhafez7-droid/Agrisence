@@ -29,7 +29,7 @@ import { cropName } from "../i18n/crops";
 import { fieldName } from "../i18n/farmWords";
 import { readNumber } from "../i18n/number";
 import { statusLabel } from "../i18n/status";
-import { usableZone } from "../components/Chart";
+import { useFarmZone } from "../state/farmZone";
 import { lostOpening, movePump, openPump, reconcile, unread, unsure } from "../state/bench";
 import type { CycleEnd, Plot, PumpStep } from "../state/bench";
 import { mayDo } from "../state/places";
@@ -39,7 +39,9 @@ import { useSession } from "../state/Session";
 import { ChoosePlace } from "./Overview";
 
 type Here = Plot & {
-  title: string; farmTitle: string; zone: string | undefined;
+  title: string; farmTitle: string;
+  /** The zone on the farm's record, as it stands there. */
+  zone: string | null;
   environment: "open_field" | "greenhouse" | null;
   /** The one crop in season; null when there is none or more than one; undefined when unread. */
   crop: string | null | undefined;
@@ -66,7 +68,7 @@ function usePlace() {
       };
       setRead({ failure: null, account: own.state === "ok" && own.data.scopes ? own.data : null, places: farms.data.farms.flatMap((record) => (record.plots ?? []).map((row) => ({
         farm: record.farm, plot: row.plot, title: row.label ?? row.plot, farmTitle: record.label ?? record.farm,
-        zone: usableZone(record.timezone),
+        zone: record.timezone ?? null,
         environment: row.environment === "greenhouse" || row.environment === "open_field" ? row.environment : null,
         crop: cropOf(row, record.farm) }))) });
     });
@@ -123,10 +125,10 @@ function ControlPage({ title, lede, needs, denied, children }: {
 function LivePlot({ id, here, readOnly, denied, children }: {
   id: string; here: Shared["here"]; readOnly: boolean; denied: MessageKey; children: (shared: Shared) => ReactNode;
 }) {
-  const { t, locale } = useI18n();
+  const { t } = useI18n();
   const record = usePlotRecord(id, here.farm, here.plot, here.environment === "greenhouse");
   const { readAt, missed, checking, checked, check } = record;
-  const at = readAt === null ? "—" : new Intl.DateTimeFormat(INTL_LOCALE[locale], { timeStyle: "medium", timeZone: here.zone }).format(readAt);
+  const at = useFarmZone(here.zone).when(readAt, { timeStyle: "medium" });
   const said = missed ? readAt === null ? t("today.unread") : t("today.check.failed", { time: at }) : readAt === null ? t("today.updating") : t("today.checked", { time: at });
   return (
     <div className="control-body">
@@ -360,8 +362,7 @@ function Irrigation({ here, readOnly, record }: Shared) {
   const totals = status?.accounting ?? null;
   const day = (value: string | null | undefined) => (value && !Number.isNaN(Date.parse(value))
     ? new Intl.DateTimeFormat(INTL_LOCALE[locale], { dateStyle: "medium", timeZone: "UTC" }).format(new Date(value)) : "—");
-  const time = (value: string | number | null) => (value !== null && !Number.isNaN(new Date(value).getTime())
-    ? new Intl.DateTimeFormat(INTL_LOCALE[locale], { dateStyle: "medium", timeStyle: "short", timeZone: here.zone }).format(new Date(value)) : "—");
+  const { when: time } = useFarmZone(here.zone);
   const verdict = shown ? answerOf(shown) : null;
   const late = record.pumping === "overdue" ? t("today.water.overdue") : record.pumping === "lost" ? t("today.water.lost", { time: slot?.readAt ? time(slot.readAt) : "—" }) : null;
   // A watering that is already open still needs the tank level, so its form stays.
@@ -601,8 +602,7 @@ function RoofWindow({ here, readOnly, record, windowId, stages, form, change }: 
   const settled = state?.reportedState === "open" || state?.reportedState === "closed";
   // The day of the position that is shown: a later movement replaces the first record.
   const recorded = state?.lastConfirmedAtUtc ?? state?.initializationTimestamp;
-  const since = recorded && !Number.isNaN(Date.parse(recorded))
-    ? new Intl.DateTimeFormat(INTL_LOCALE[locale], { dateStyle: "medium", timeStyle: "short", timeZone: here.zone }).format(new Date(recorded)) : "—";
+  const since = useFarmZone(here.zone).when(recorded);
   const goal = decision?.desiredState ?? decision?.advisory?.to ?? null;
   const verdict: { key: MessageKey; tone: "good" | "act" | "stop" } | null = !decision ? null
     : decision.status === "blocked" ? { key: "ventilation.say.blocked", tone: "stop" }

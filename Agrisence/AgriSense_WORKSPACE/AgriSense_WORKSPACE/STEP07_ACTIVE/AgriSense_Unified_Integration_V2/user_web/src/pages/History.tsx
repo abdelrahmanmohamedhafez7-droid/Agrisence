@@ -8,7 +8,7 @@ import { cropName, leafName } from "../i18n/crops";
 import { statusLabel } from "../i18n/status";
 import { useSession } from "../state/Session";
 import { readJourneysFor } from "../state/lastJourney";
-import { isPractice } from "../state/places";
+import { isPractice, zoneName } from "../state/places";
 import { dayOf, keepPeriod, periodIn } from "../state/period";
 import { MOST_PHOTOS, gapsOf, plotOf, useRecords } from "../state/records";
 import type { Gap, Records } from "../state/records";
@@ -90,8 +90,8 @@ function History({ actor, farm, plot }: { actor: string | null; farm: string; pl
       </div>
       {records ? <>
         {isPractice(farm) ? <p className="notice notice--info">{t("reports.doc.practice")}</p> : null}
-        <p className="small" role="status">{reading ? t("history.checking") : t("history.readAt", {
-          at: new Intl.DateTimeFormat(INTL_LOCALE[locale], { dateStyle: "medium", timeStyle: "short", timeZone: records.zone }).format(new Date(records.at)), zone: records.zone })}</p>
+        <p className="small" role="status">{reading ? t("history.checking") : t(records.zoneKnown ? "history.readAt" : "history.readAt.device", {
+          at: new Intl.DateTimeFormat(INTL_LOCALE[locale], { dateStyle: "medium", timeStyle: "short", timeZone: records.zone }).format(new Date(records.at)), zone: `\u2068${zoneName(records.zone, locale)}\u2069` })}</p>
         <Timeline key={kind ?? "all"} records={records} kind={kind} actor={actor} />
       </> : <StatePanel kind="loading" title={t("reports.reading")} />}
     </>

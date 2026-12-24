@@ -20,6 +20,7 @@ import type { MessageKey } from "../i18n/catalogue";
 import { useI18n } from "../i18n/I18nProvider";
 import { statusLabel } from "../i18n/status";
 import { useReads } from "../state/live";
+import { useFarmZone } from "../state/farmZone";
 import { mayDo } from "../state/places";
 import { useSession } from "../state/Session";
 import { ChoosePlace } from "./Overview";
@@ -56,7 +57,7 @@ export function AlertsPage() {
 }
 
 function PlaceAlerts({ id, farm, plot }: { id: string; farm: string; plot: string | null }) {
-  const { t, formatNumber, formatDateTime } = useI18n();
+  const { t, formatNumber } = useI18n();
   const alive = useRef(true);
   useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
   const place = { farm, plot };
@@ -74,6 +75,7 @@ function PlaceAlerts({ id, farm, plot }: { id: string; farm: string; plot: strin
   const [looked, setLooked] = useState<{ lines: string[]; care: boolean } | null>(null);
 
   const record = farms?.data?.farms?.find((entry) => entry.farm === farm);
+  const { when, bare, name: zone } = useFarmZone(farms ? record?.timezone ?? null : undefined);
   const nameOf = (code: string | null) => (code ? record?.plots?.find((entry) => entry.plot === code)?.label ?? code : t("alerts.whole"));
   const readOnly = account?.data?.scopes ? !mayDo(account.data, "alerts:act", farm, plot) : false;
 
@@ -132,7 +134,7 @@ function PlaceAlerts({ id, farm, plot }: { id: string; farm: string; plot: strin
           </span>
         </div>
         <p className="small">
-          {[plot ? null : nameOf(alert.scope.plot), t("alerts.last", { when: formatDateTime(alert.lastSeenUtc ?? alert.firstSeenUtc) }),
+          {[plot ? null : nameOf(alert.scope.plot), t("alerts.last", { when: when(alert.lastSeenUtc ?? alert.firstSeenUtc) }),
             alert.occurrences && alert.occurrences > 1 ? t("alerts.times", { count: formatNumber(alert.occurrences) }) : null].filter(Boolean).join(" · ")}
         </p>
         {HINTED.has(kind) && known !== "RESOLVED" ? <p>{t(`alerts.do.${kind}` as MessageKey)}</p> : null}
@@ -142,7 +144,7 @@ function PlaceAlerts({ id, farm, plot }: { id: string; farm: string; plot: strin
             <li key={key} data-state={index === 0 || at ? "done" : index === reached + 1 ? "wait" : "next"}
                 aria-current={index === reached ? "step" : undefined}>
               <span className="track-dot" aria-hidden="true">{index === 0 || at ? <Icons.check size={16} /> : null}</span>
-              {t(key)}{at ? <small>{formatDateTime(at)}</small> : null}
+              {t(key)}{at ? <small>{bare(at)}</small> : null}
             </li>
           ))}
         </ol>
@@ -170,6 +172,7 @@ function PlaceAlerts({ id, farm, plot }: { id: string; farm: string; plot: strin
       <PageHead title={t("alerts.title")} lede={t("alerts.lede")} eyebrow={t("nav.group.work")} />
       <dl className="facts place-facts">
         <div><dt>{t("control.plot")}</dt><dd>{[nameOf(plot), record?.label ?? farm].join(" · ")}</dd></div>
+        <div><dt>{t("time.label")}</dt><dd>{zone}</dd></div>
       </dl>
 
       {alerts ? (
@@ -187,7 +190,7 @@ function PlaceAlerts({ id, farm, plot }: { id: string; farm: string; plot: strin
       {list?.failure && !alerts ? <FailurePanel failure={list.failure} onRetry={reads.check} /> : null}
       {list?.failure && alerts && list.readAt ? (
         <p className="notice notice--warn" role="status"><Icons.info size={18} />
-          <span>{t("alerts.stale", { when: formatDateTime(new Date(list.readAt).toISOString()) })}</span></p>
+          <span>{t("alerts.stale", { when: when(list.readAt) })}</span></p>
       ) : null}
       {readOnly ? <p className="notice notice--info"><Icons.lock size={18} /><span>{t("alerts.readOnly")}</span></p> : null}
 

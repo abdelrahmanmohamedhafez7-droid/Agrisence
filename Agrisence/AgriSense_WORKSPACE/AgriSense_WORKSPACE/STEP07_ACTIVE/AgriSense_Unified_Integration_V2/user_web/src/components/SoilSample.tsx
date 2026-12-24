@@ -17,7 +17,7 @@ import { SceneStage } from "../scene/SceneStage";
 import { BENCH, irrigationBody, MOISTURE, moistureOf, moveBench, readBench, reconcile, runCycle, unread as notRead } from "../state/bench";
 import type { BenchRecord, CycleEnd } from "../state/bench";
 import { timeIsUp } from "../state/farmClock";
-import type { useFarmZone } from "../state/farmZone";
+import type { When } from "../state/farmZone";
 import { Says } from "./JourneyReading";
 import { answerOf, Watering } from "./Watering";
 import type { Shown } from "./Watering";
@@ -68,7 +68,7 @@ export function SoilSample({ examples, setExamples, current, setCurrent, ready, 
   vents: { a: VentPicture; b: VentPicture };
   vent: (picture: VentPicture) => string;
   /** Writes a moment in the practice farm's time. */
-  when: ReturnType<typeof useFarmZone>;
+  when: When;
   busy: boolean;
   setBusy: (busy: boolean) => void;
 }) {

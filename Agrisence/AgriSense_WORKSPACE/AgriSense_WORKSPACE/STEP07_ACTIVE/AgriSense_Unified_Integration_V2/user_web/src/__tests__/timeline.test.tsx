@@ -125,7 +125,7 @@ describe("the history of a plot", () => {
     expect(items()[4]!.textContent).toMatch(/Field sensor/);
     expect(items()[5]!.textContent).toMatch(/synthetic/);
     expect(items()[9]!.textContent).toMatch(/Outside any crop season/); // set the day before the season began
-    expect(document.body.textContent).toMatch(/Africa\/Cairo/);
+    expect(document.body.textContent).toContain("Times are in \u2068Egypt\u2069 time.");
     expect(document.body.textContent).toMatch(/no list of older movements/);
   });
 

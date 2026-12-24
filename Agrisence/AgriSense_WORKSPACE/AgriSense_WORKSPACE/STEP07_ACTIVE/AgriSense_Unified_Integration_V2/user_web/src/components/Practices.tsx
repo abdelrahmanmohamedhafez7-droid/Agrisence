@@ -14,7 +14,7 @@ import { PRACTICES, practiceOf, recordsOf } from "../state/practices";
 import type { Practice, PracticeId } from "../state/practices";
 import type { BenchRecord } from "../state/bench";
 import type { WindowFact } from "../state/plotFacts";
-import type { useFarmZone } from "../state/farmZone";
+import type { When } from "../state/farmZone";
 import { Button, Icons, Pill, Steps } from "./ui";
 
 export type Step = {
@@ -47,7 +47,7 @@ export function Practices({ chosen, choose, custom, setCustom, agreed, setAgreed
   agreed: boolean; setAgreed: (yes: boolean) => void; photo: File | null; setPhoto: (file: File | null) => void;
   ready: boolean; busy: boolean; phase: Phase; steps: Step[]; held: Held | null;
   /** Writes a moment in the practice farm's time. */
-  when: ReturnType<typeof useFarmZone>;
+  when: When;
   onRun: (practice: Practice) => void; onReset: () => void; onRead: () => void;
 }) {
   const { t, locale, formatNumber } = useI18n();
