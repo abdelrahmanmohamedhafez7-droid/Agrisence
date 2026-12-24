@@ -304,7 +304,7 @@ export function SoilSample({ examples, setExamples, current, setCurrent, ready, 
                       vents={{ a: seenIn(vents.a), b: seenIn(vents.b) }}
                       onPickBed={() => input.current?.focus()}
                       label={t("sim.scene", { value: shown ?? "—", pump, vents: windows })} />
-          <button type="button" className="sample-bed" disabled={locked} onClick={() => input.current?.focus()}>
+          <button type="button" className="sample-bed" data-over-scene="" disabled={locked} onClick={() => input.current?.focus()}>
             <Icons.soil size={18} />{shown === null ? t("sim.bed.none") : t("sim.bed", { value: shown })}
           </button>
           </div>

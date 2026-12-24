@@ -19,12 +19,14 @@
 import {
   ACESFilmicToneMapping, BoxGeometry, BufferGeometry, CapsuleGeometry, CatmullRomCurve3, Color,
   ConeGeometry, CylinderGeometry, DirectionalLight, DoubleSide, ExtrudeGeometry, Float32BufferAttribute,
-  Group, HemisphereLight, IcosahedronGeometry, InstancedMesh, LineBasicMaterial, LineSegments,
+  Group, HemisphereLight, IcosahedronGeometry, InstancedMesh, LineBasicMaterial, LineSegments, Matrix4,
   CanvasTexture, EdgesGeometry, FrontSide, MathUtils, Mesh, MeshBasicMaterial, MeshStandardMaterial, Object3D, PCFShadowMap,
   PerspectiveCamera, PlaneGeometry, PointLight, Raycaster, Scene, Shape, SphereGeometry,
   SRGBColorSpace, TubeGeometry, Vector2, Vector3, WebGLRenderer
 } from "three";
 import type { Material } from "three";
+import { SceneCamera } from "./SceneCamera";
+import type { Rect, SceneHome, Zoom } from "./SceneCamera";
 
 export type SceneView = "hero" | "house" | "field" | "bench";
 
@@ -42,14 +44,17 @@ export type SceneState = {
 
 export type SceneStats = { frames: number; averageMs: number; worstMs: number; pixelRatio: number };
 
-const CAMERA: Record<SceneView, { target: [number, number, number]; distance: number;
-                                  azimuth: number; polar: number }> = {
-  hero: { target: [0.2, 0.75, 0], distance: 27.5, azimuth: 0.5, polar: 1.06 },
-  /** A greenhouse plot: close on the glass house and its two roof windows. */
-  house: { target: [-3.1, 1.35, 0], distance: 17.5, azimuth: 0.36, polar: 1.04 },
-  /** An open-field plot: close on the crop rows, seen from their own side. */
-  field: { target: [3.9, 0.45, 0.2], distance: 16.5, azimuth: 0.98, polar: 1.0 },
-  bench: { target: [-2.9, 1.05, 0.6], distance: 14, azimuth: 0.34, polar: 1.13 }
+/**
+ * From which side each view shows the farm, and what its buttons zoom to first. The distance is not
+ * written here: `SceneCamera` works it out, so that all of the farm is seen in every box.
+ */
+const HOME: Record<SceneView, SceneHome> = {
+  hero: { azimuth: 0.5, polar: 1.06, focus: [0.2, 0.75, 0] },
+  /** A greenhouse plot: the glass house and its two roof windows. */
+  house: { azimuth: 0.36, polar: 1.04, focus: [-3.1, 1.35, 0] },
+  /** An open-field plot: the crop rows, seen from their own side. */
+  field: { azimuth: 0.98, polar: 1.0, focus: [3.9, 0.45, 0.2] },
+  bench: { azimuth: 0.34, polar: 1.13, focus: [-2.9, 1.05, 0.6] }
 };
 
 const DAY = {
@@ -134,7 +139,7 @@ function leafGeometry(length: number, width: number, droop: number): BufferGeome
 export class FarmScene {
   private readonly renderer: WebGLRenderer;
   private readonly scene = new Scene();
-  private readonly camera = new PerspectiveCamera(30, 1, 0.5, 80);
+  private readonly camera = new PerspectiveCamera(30, 1);
   private readonly hemi = new HemisphereLight();
   private readonly sun = new DirectionalLight();
   private readonly lamps: PointLight[] = [];
@@ -153,11 +158,15 @@ export class FarmScene {
   private readonly dropSeeds: { x: number; y: number; z: number; offset: number; field: boolean }[] = [];
 
   private state: SceneState;
-  private readonly eased = { azimuth: 0, polar: 0, distance: 0, moisture: 45, ventA: 0, ventB: 0,
-                             water: 0, dusk: 0, target: new Vector3() };
-  private readonly orbit = { azimuth: 0, polar: 0 };
+  private readonly eased = { moisture: 45, ventA: 0, ventB: 0, water: 0, dusk: 0 };
+  private readonly view: SceneCamera;
   private raf = 0;
+  /** The model moves by itself. */
   private running = false;
+  /** At rest, but something the reader asked for is still on its way. */
+  private waking = false;
+  /** Less motion was asked for: at rest, everything arrives at once. */
+  calm = false;
   private last = 0;
   private frames = 0;
   private slow = 0;
@@ -182,6 +191,8 @@ export class FarmScene {
     this.renderer.shadowMap.autoUpdate = false;
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
     this.build();
+    this.view = new SceneCamera(this.camera, HOME[initial.view]);
+    this.view.measure((visit) => this.eachPoint(visit));
     this.settle();
   }
 
@@ -644,11 +655,8 @@ export class FarmScene {
 
   /** Put every eased value at its target, with no animation: the first frame is a true one. */
   private settle(): void {
-    const goal = CAMERA[this.state.view];
-    this.eased.azimuth = goal.azimuth;
-    this.eased.polar = goal.polar;
-    this.eased.distance = goal.distance;
-    this.eased.target.set(...goal.target);
+    this.view.look(HOME[this.state.view]);
+    this.view.step(0, false);
     this.eased.moisture = this.state.moisture ?? 45;
     this.eased.ventA = this.state.vents.a === "open" ? 1 : 0;
     this.eased.ventB = this.state.vents.b === "open" ? 1 : 0;
@@ -660,45 +668,137 @@ export class FarmScene {
 
   update(next: Partial<SceneState>): void {
     this.state = { ...this.state, ...next };
+    this.view.look(HOME[this.state.view]);
     if (!this.running) { this.settle(); this.render(); }
   }
 
+  /** Every point of the model, with the roof windows at both ends of their way. */
+  private eachPoint(visit: (x: number, y: number, z: number) => void): void {
+    const point = new Vector3();
+    const place = new Matrix4();
+    const leaves = [this.ventA, this.ventB].map((vent) => [vent.children[0]!, vent.userData.tilt as number] as const);
+    for (const open of [0, 1]) {
+      for (const [leaf, tilt] of leaves) leaf.rotation.x = tilt - open * 0.62;
+      this.scene.updateMatrixWorld(true);
+      this.scene.traverse((object) => {
+        // Water is only ever drawn along lines that lie well inside the model.
+        if (!(object instanceof Mesh) || object === this.drops) return;
+        const points = (object.geometry as BufferGeometry).getAttribute("position");
+        const copies = object instanceof InstancedMesh ? object.count : 1;
+        for (let copy = 0; copy < copies; copy += 1) {
+          place.copy(object.matrixWorld);
+          if (object instanceof InstancedMesh) { object.getMatrixAt(copy, place); place.premultiply(object.matrixWorld); }
+          for (let index = 0; index < points.count; index += 1) {
+            point.fromBufferAttribute(points, index).applyMatrix4(place);
+            visit(point.x, point.y, point.z);
+          }
+        }
+      });
+    }
+  }
+
+  /* -------------------------------------------------------- the reader's hand */
+
+  set onZoom(listen: ((zoom: Zoom) => void) | null) { this.view.onZoom = listen; }
+
   /** Turn the model by a step. Used by drag, and by the labelled buttons beside the picture. */
-  turn(azimuth: number, polar = 0): void {
-    this.orbit.azimuth = MathUtils.clamp(this.orbit.azimuth + azimuth, -0.85, 0.85);
-    this.orbit.polar = MathUtils.clamp(this.orbit.polar + polar, -0.3, 0.14);
-    // At rest nothing eases, so the turn itself is drawn at once.
-    if (!this.running) { this.apply(0); this.render(); }
+  turn(azimuth: number, polar = 0): void { this.view.turn(azimuth, polar); this.wake(); }
+
+  /** Choose what later zooming goes to. False where there is no farm under the point. */
+  aim(clientX: number, clientY: number): boolean {
+    const point = this.under(clientX, clientY);
+    if (!point) return false;
+    this.view.aim(point);
+    this.wake();
+    return true;
+  }
+
+  /** Above 1 comes nearer. `towards` keeps a point of the model where it is in the picture. */
+  zoom(factor: number, towards: Vector3 | null = null): void { this.view.zoom(factor, towards); this.wake(); }
+
+  /** Both in pixels of the picture. */
+  carry(x: number, y: number): void {
+    const box = this.canvas.getBoundingClientRect();
+    this.view.carry((2 * x) / box.width, (-2 * y) / box.height);
+    this.wake();
+  }
+
+  pan(x: number, y: number): void {
+    const box = this.canvas.getBoundingClientRect();
+    this.view.pan((2 * x) / box.width, (-2 * y) / box.height);
+    this.wake();
+  }
+
+  reset(): void { this.view.reset(); this.wake(); }
+
+  grip(on: boolean): void { this.view.grip(on); }
+
+  /** The point of the model under a point of the screen. Glass is looked through, as an eye does. */
+  under(clientX: number, clientY: number): Vector3 | null {
+    this.point(clientX, clientY);
+    let glass: Vector3 | null = null;
+    for (const hit of this.raycaster.intersectObjects(this.scene.children, true)) {
+      if (!(hit.object instanceof Mesh) || hit.object === this.drops) continue;
+      let seen = true;
+      for (let object: Object3D | null = hit.object; object; object = object.parent) seen &&= object.visible;
+      if (!seen) continue;
+      if (!(hit.object.material as Material).transparent) return hit.point;
+      glass ??= hit.point;
+    }
+    return glass;
   }
 
   /** What sits under a point of the canvas: the soil bed, or nothing this scene names. */
   pick(clientX: number, clientY: number): "bed" | null {
+    this.point(clientX, clientY);
+    return this.raycaster.intersectObject(this.bedSoil, false).length ? "bed" : null;
+  }
+
+  private point(clientX: number, clientY: number): void {
     const box = this.canvas.getBoundingClientRect();
     this.pointer.set(((clientX - box.left) / box.width) * 2 - 1,
                      -((clientY - box.top) / box.height) * 2 + 1);
     this.raycaster.setFromCamera(this.pointer, this.camera);
-    return this.raycaster.intersectObject(this.bedSoil, false).length ? "bed" : null;
   }
 
-  resize(width: number, height: number): void {
+  /** How large the farm would be drawn in a box like this. */
+  sizeIn(width: number, height: number, covers: Rect[]): number { return this.view.sizeIn(width, height, covers); }
+
+  /** All of the farm is in view, and nothing was moved aside. */
+  get whole(): boolean { return this.view.zoomed().atMin; }
+
+  /** `covers`: what lies over the picture and must not hide any of the farm. */
+  resize(width: number, height: number, covers?: Rect[]): void {
     if (width < 2 || height < 2) return;
     this.renderer.setSize(width, height, false);
-    this.camera.aspect = width / height;
-    this.camera.updateProjectionMatrix();
-    if (!this.running) this.apply(0);
+    this.view.layout(width, height, covers);
     this.render();
   }
 
   start(): void {
     if (this.running || this.disposed) return;
     this.running = true;
-    this.last = performance.now();
-    this.raf = requestAnimationFrame(this.frame);
+    this.roll();
   }
 
   stop(): void {
     this.running = false;
+    this.waking = false;
     cancelAnimationFrame(this.raf);
+  }
+
+  private roll(): void {
+    cancelAnimationFrame(this.raf);
+    this.last = performance.now();
+    this.raf = requestAnimationFrame(this.frame);
+  }
+
+  /** At rest the reader's own turn or zoom is still drawn smoothly; then the drawing stops again. */
+  private wake(): void {
+    if (this.running || this.waking || this.disposed) return;
+    if (this.calm) { this.apply(0); this.render(); return; }
+    this.waking = true;
+    this.roll();
   }
 
   private averageMs(): number {
@@ -713,17 +813,22 @@ export class FarmScene {
   }
 
   private readonly frame = (now: number): void => {
-    if (!this.running) return;
+    if (!this.running && !this.waking) return;
     this.raf = requestAnimationFrame(this.frame);
     const elapsed = now - this.last;
     // A miniature does not need sixty frames; a slower machine gets a calmer rate, not a stall.
-    if (elapsed < (this.quality >= 2 ? 62 : 30)) return;
+    // A hand on the model is followed at the screen's own rate.
+    if (elapsed < (this.quality >= 2 ? 62 : this.view.handled ? 12 : 30)) return;
     this.last = now;
     const delta = Math.min(elapsed / 1000, 0.1);
-    this.time.value += delta;
-    this.apply(delta);
+    if (this.running) this.time.value += delta;
+    const settled = this.apply(delta);
     this.render();
     this.frames += 1;
+    if (!this.running) {
+      if (settled) this.stop();
+      return;
+    }
     // The first frames also build the shaders, so they say nothing about the pace that follows.
     if (this.frames <= 2) return;
     if (this.samples.push(elapsed) > 120) this.samples.shift();
@@ -731,12 +836,13 @@ export class FarmScene {
   };
 
   /**
-   * A slow device is found in its first second or two, not after ten. Quality falls first; when
+   * A slow device is found in its first seconds, not after ten. Quality falls first; when
    * the lightest drawing is still slow the page rests the model, and the reader can start it again.
    */
   private adapt(elapsed: number): void {
     this.slow = elapsed > (this.quality >= 2 ? 90 : 48) ? this.slow + 1 : Math.max(0, this.slow - 1);
-    if (this.slow < 8) return;
+    // A page that is still filling in is not a slow device, so stopping needs longer proof than drawing less.
+    if (this.slow < (this.quality >= 2 ? 24 : 8)) return;
     this.slow = 0;
     if (this.quality >= 2) { if (!this.insisted) this.onSlow?.(); return; }
     this.lighten(elapsed > 90 ? 2 : this.quality + 1);
@@ -750,24 +856,10 @@ export class FarmScene {
     this.resize(box.width, box.height);
   }
 
-  private apply(delta: number): void {
+  private apply(delta: number): boolean {
     const ease = delta === 0 ? 1 : 1 - Math.exp(-delta * 4.2);
-    const goal = CAMERA[this.state.view];
     const lerp = (from: number, to: number) => MathUtils.lerp(from, to, ease);
-    // Portrait frames need more distance to keep the whole slab in view.
-    const narrow = this.camera.aspect < 1.5 ? 1.5 / Math.max(this.camera.aspect, 0.6) : 1;
-    this.eased.azimuth = lerp(this.eased.azimuth, goal.azimuth + this.orbit.azimuth);
-    this.eased.polar = lerp(this.eased.polar, goal.polar + this.orbit.polar);
-    this.eased.distance = lerp(this.eased.distance, goal.distance * narrow);
-    this.eased.target.lerp(new Vector3(...goal.target), ease);
-    const drift = Math.sin(this.time.value * 0.22) * 0.05;
-    const azimuth = this.eased.azimuth + drift;
-    const flat = Math.sin(this.eased.polar) * this.eased.distance;
-    this.camera.position.set(
-      this.eased.target.x + Math.sin(azimuth) * flat,
-      this.eased.target.y + Math.cos(this.eased.polar) * this.eased.distance,
-      this.eased.target.z + Math.cos(azimuth) * flat);
-    this.camera.lookAt(this.eased.target);
+    const settled = this.view.step(delta, this.running);
 
     const ventA = lerp(this.eased.ventA, this.state.vents.a === "open" ? 1 : 0);
     const ventB = lerp(this.eased.ventB, this.state.vents.b === "open" ? 1 : 0);
@@ -801,6 +893,7 @@ export class FarmScene {
     const dusk = lerp(this.eased.dusk, this.state.dusk ? 1 : 0);
     if (delta === 0 || Math.abs(dusk - this.eased.dusk) > 0.0005) this.paint(dusk);
     this.eased.dusk = dusk;
+    return settled;
   }
 
   private moveDrops(): void {

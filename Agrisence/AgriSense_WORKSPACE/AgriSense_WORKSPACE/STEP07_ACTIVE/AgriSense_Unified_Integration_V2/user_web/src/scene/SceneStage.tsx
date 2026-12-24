@@ -1,9 +1,12 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import type { KeyboardEvent } from "react";
 import { useI18n } from "../i18n/I18nProvider";
 import { usePreferences } from "../state/Preferences";
 import { useTheme } from "../state/theme";
 import { Icons } from "../components/ui";
 import type { FarmScene, SceneState, SceneView, SceneWindow } from "./FarmScene";
+import type { Rect, Zoom } from "./SceneCamera";
+import { bindGestures } from "./sceneGestures";
 import farmDay from "../assets/scene/farm-day.webp";
 import farmDusk from "../assets/scene/farm-dusk.webp";
 import benchDay from "../assets/scene/bench-day.webp";
@@ -21,13 +24,14 @@ const POSTER: Record<SceneView, { day: string; dusk: string }> = {
 /**
  * Where the miniature farm lives on a page.
  *
- * The still picture is always there: it is what a reader sees first, and what stays when
- * motion is reduced, WebGL is missing, or the graphics context is lost. The live model is an
- * addition that loads after the page is usable, pauses when it is hidden or scrolled away,
- * and gives everything back when it leaves. Only one model is ever running.
+ * The still picture is always there: it is what a reader sees first, and what stays when WebGL is
+ * missing or the graphics context is lost. The live model is an addition that loads after the
+ * page is usable, pauses when it is hidden or scrolled away, and gives everything back when it
+ * leaves. Only one model is ever running. Where less motion is asked for it starts at rest, and
+ * can still be turned and zoomed by hand.
  */
 export type SceneMode = "still" | "loading" | "live";
-type StillReason = "reduced" | "unsupported" | "lost";
+type StillReason = "unsupported" | "lost";
 
 /** This device could not keep up once, so later models start at rest instead of trying again. */
 let tired = false;
@@ -62,11 +66,38 @@ export type SceneStageProps = {
   className?: string;
 };
 
+/** One press of a zoom button. */
+const STEP = 1.4;
+
+/**
+ * Fit the model into its own box. The buttons may lie in a row, in one column or in two; the
+ * arrangement that leaves the farm largest is used, and a row when it makes no difference.
+ */
+function arrange(model: FarmScene, box: HTMLElement): void {
+  const { clientWidth: width, clientHeight: height } = box;
+  if (width < 2 || height < 2) return;
+  const root = box.closest<HTMLElement>(".scene")!;
+  const edge = box.getBoundingClientRect();
+  const over = [...root.querySelectorAll(".scene-controls, .scene-controls ~ .scene-note"), ...(root.parentElement?.querySelectorAll("[data-over-scene]") ?? [])];
+  const covers = (): Rect[] => over.map((item) => item.getBoundingClientRect()).filter((item) => item.width > 0)
+    .map((item) => ({ left: item.left - edge.left, top: item.top - edge.top, right: item.right - edge.left, bottom: item.bottom - edge.top }));
+  let best = { way: "row", size: 0, covers: [] as Rect[] };
+  for (const way of ["row", "column", "columns"]) {
+    root.dataset.controls = way;
+    const now = covers();
+    if (way !== "row" && now[0] && (now[0].top < -1 || now[0].bottom > height + 1)) continue;
+    const size = model.sizeIn(width, height, now);
+    if (size > best.size * 1.03) best = { way, size, covers: now };
+  }
+  root.dataset.controls = best.way;
+  model.resize(width, height, best.covers);
+}
+
 const CLOSED = { a: "closed", b: "closed" } as const;
 
 export function SceneStage({ view, label, moisture = null, vents: told, water = false, facts,
                              wait = false, selected = false, onPickBed, className = "" }: SceneStageProps) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const vents = told ?? CLOSED;
   const { reducedMotion, systemPrefersReducedMotion } = usePreferences();
   const { resolved } = useTheme();
@@ -76,9 +107,17 @@ export function SceneStage({ view, label, moisture = null, vents: told, water = 
   const scene = useRef<FarmScene | null>(null);
   const [mode, setMode] = useState<SceneMode>("still");
   const [reason, setReason] = useState<StillReason | null>(null);
-  const [paused, setPaused] = useState(() => tired);
-  const pausedRef = useRef(paused);
+  // What the reader pressed last. Until then the device's wish for less motion, and its pace, decide.
+  const [asked, setAsked] = useState<"play" | "pause" | null>(null);
   const [resting, setResting] = useState(() => tired);
+  const paused = asked ? asked === "pause" : still || resting;
+  const pausedRef = useRef(paused);
+  const calm = useRef(still);
+  const [zoom, setZoom] = useState<Zoom | null>(null);
+  const [aimed, setAimed] = useState<{ x: number; y: number; id: number } | null>(null);
+  const fit = useRef<(() => void) | null>(null);
+  const pickBed = useRef(onPickBed);
+  pickBed.current = onPickBed;
   const visible = useRef(false);
   const waiting = useRef(wait);
   const start = useRef<(() => void) | null>(null);
@@ -96,8 +135,14 @@ export function SceneStage({ view, label, moisture = null, vents: told, water = 
 
   useEffect(() => { pausedRef.current = paused; settle(); }, [paused, settle]);
 
+  // Asking for less motion is the later wish, so it also ends an earlier "play".
   useEffect(() => {
-    if (still) { setMode("still"); setReason("reduced"); return undefined; }
+    calm.current = still;
+    if (scene.current) scene.current.calm = still;
+    if (still) setAsked((was) => (was === "play" ? null : was));
+  }, [still]);
+
+  useEffect(() => {
     if (!webglAvailable()) { setMode("still"); setReason("unsupported"); return undefined; }
     const node = canvas.current;
     const box = holder.current;
@@ -113,6 +158,7 @@ export function SceneStage({ view, label, moisture = null, vents: told, water = 
       if (active?.scene === current) active = null;
       window.clearInterval(sampler);
       resizer?.disconnect();
+      fit.current = null;
       current?.dispose();
     };
     const onLost = (event: Event) => {
@@ -123,6 +169,13 @@ export function SceneStage({ view, label, moisture = null, vents: told, water = 
       setReason("lost");
     };
     node.addEventListener("webglcontextlost", onLost);
+    const unbind = bindGestures(node, () => scene.current, ({ x, y }) => {
+      const model = scene.current;
+      if (!model) return;
+      const edge = box.getBoundingClientRect();
+      if (model.aim(x, y)) setAimed({ x: x - edge.left, y: y - edge.top, id: performance.now() });
+      if (pickBed.current && model.pick(x, y) === "bed") pickBed.current();
+    });
     document.addEventListener("visibilitychange", settle);
 
     const begin = async () => {
@@ -134,12 +187,15 @@ export function SceneStage({ view, label, moisture = null, vents: told, water = 
         const model = new Model(node, latest.current);
         scene.current = model;
         active = { scene: model, release };
-        model.onSlow = () => { tired = true; setResting(true); setPaused(true); };
+        model.calm = calm.current;
+        model.onSlow = () => { tired = true; setResting(true); setAsked(null); };
+        model.onZoom = setZoom;
         if (tired) model.lighten(2);
-        const fit = () => model.resize(box.clientWidth, box.clientHeight);
-        resizer = new ResizeObserver(fit);
+        const refit = () => arrange(model, box);
+        fit.current = refit;
+        resizer = new ResizeObserver(refit);
         resizer.observe(box);
-        fit();
+        refit();
         setMode("live");
         settle();
         // Frame timing is written on the element so a reviewer can read it; it goes nowhere.
@@ -180,73 +236,79 @@ export function SceneStage({ view, label, moisture = null, vents: told, water = 
       watcher.disconnect();
       node.removeEventListener("webglcontextlost", onLost);
       document.removeEventListener("visibilitychange", settle);
+      unbind();
       release();
     };
-  }, [still, settle]);
+  }, [settle]);
 
   useEffect(() => { waiting.current = wait; if (!wait) start.current?.(); }, [wait]);
 
   useEffect(() => { scene.current?.update(latest.current); },
     [view, resolved, moisture, vents.a, vents.b, water, selected, mode]);
 
-  // A sideways drag turns the model; a vertical one is left to the page (`touch-action: pan-y`),
-  // so the picture can never hold the scroll.
-  const drag = useRef<{ x: number; y: number; moved: number } | null>(null);
+  // The buttons, the note and a label beside them take room that the model must leave free.
+  useLayoutEffect(() => { fit.current?.(); }, [mode, view, locale, resting, paused]);
+
   const live = mode === "live";
   const poster = POSTER[view][resolved === "dark" ? "dusk" : "day"];
   const play = () => {
     // Starting it again is the reader's decision, so it is not stopped for being slow.
     if (paused) { tired = false; setResting(false); if (scene.current) scene.current.insisted = true; }
-    setPaused(!paused);
+    setAsked(paused ? "play" : "pause");
+  };
+  const keys = (event: KeyboardEvent) => {
+    if (event.ctrlKey || event.metaKey || event.altKey) return;
+    const model = scene.current;
+    const way = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[event.key];
+    if (!model) return;
+    if (way) { if (event.shiftKey) model.pan(-way[0]! * 60, -way[1]! * 40); else model.turn(way[0]! * 0.14, way[1]! * 0.07); }
+    else if (event.key === "+" || event.key === "=") model.zoom(STEP);
+    else if (event.key === "-") model.zoom(1 / STEP);
+    else if (event.key === "0") model.reset();
+    else return;
+    event.preventDefault();
   };
 
   return (
     <div className={`scene ${className}`.trim()} data-scene={mode} data-still-reason={reason ?? undefined}
          data-window-a={told?.a} data-window-b={told?.b} data-water={water ? "true" : undefined}
+         data-zoom={live ? (zoom?.level ?? 1).toFixed(2) : undefined}
          data-paused={paused ? "true" : undefined} data-resting={resting && paused ? "true" : undefined}>
       <div ref={holder} className="scene-box" role="img" aria-label={label}>
         <img className="scene-still" src={poster} alt="" aria-hidden="true" draggable={false} />
-        {/* A canvas whose context was given back cannot be reused, so a new attempt gets a new one. */}
-        <canvas ref={canvas} key={still ? "still" : "live"} className="scene-canvas" aria-hidden="true"
-                data-pickable={onPickBed ? "true" : undefined}
-                onPointerDown={(event) => { drag.current = { x: event.clientX, y: event.clientY, moved: 0 }; }}
-                onPointerMove={(event) => {
-                  const from = drag.current;
-                  if (!from || !live) return;
-                  const dx = event.clientX - from.x;
-                  const dy = event.clientY - from.y;
-                  from.moved += Math.abs(dx) + Math.abs(dy);
-                  from.x = event.clientX;
-                  from.y = event.clientY;
-                  scene.current?.turn(-dx * 0.006, event.pointerType === "mouse" ? -dy * 0.003 : 0);
-                }}
-                onPointerUp={(event) => {
-                  const from = drag.current;
-                  drag.current = null;
-                  if (from && from.moved < 6 && onPickBed && live
-                      && scene.current?.pick(event.clientX, event.clientY) === "bed") onPickBed();
-                }}
-                onPointerLeave={() => { drag.current = null; }}
-                onPointerCancel={() => { drag.current = null; }} />
+        <canvas ref={canvas} className="scene-canvas" aria-hidden="true" data-pickable={onPickBed ? "true" : undefined} />
+        {live && aimed ? <span key={aimed.id} className="scene-aim" style={{ left: aimed.x, top: aimed.y }} aria-hidden="true"
+                               onAnimationEnd={() => setAimed(null)} /> : null}
       </div>
       {live ? (
-        <div className="scene-tools" role="group" aria-label={t("scene.tools")}>
-          <button type="button" onClick={() => scene.current?.turn(-0.28)} aria-label={t("scene.turnBack")}
-                  title={t("scene.turnBack")}><Icons.chevronStart size={18} /></button>
-          <button type="button" onClick={play}
-                  aria-label={paused ? t("scene.play") : t("scene.pause")}
-                  title={paused ? t("scene.play") : t("scene.pause")}>
-            {paused ? <Icons.play size={18} /> : <Icons.pause size={18} />}
-          </button>
-          <button type="button" onClick={() => scene.current?.turn(0.28)} aria-label={t("scene.turnForward")}
-                  title={t("scene.turnForward")}><Icons.chevronEnd size={18} /></button>
+        <div className="scene-controls" onKeyDown={keys}>
+          <div className="scene-zoom" role="group" aria-label={t("scene.zoom")}>
+            <button type="button" data-action="zoom-in" onClick={() => scene.current?.zoom(STEP)} aria-disabled={zoom?.atMax ?? false}
+                    aria-label={t("scene.zoomIn")} title={t("scene.zoomIn.hint")}><Icons.zoomIn size={18} /></button>
+            <button type="button" data-action="zoom-out" onClick={() => scene.current?.zoom(1 / STEP)} aria-disabled={zoom?.atMin ?? true}
+                    aria-label={t("scene.zoomOut")} title={t("scene.zoomOut")}><Icons.zoomOut size={18} /></button>
+            <button type="button" data-action="zoom-reset" onClick={() => scene.current?.reset()}
+                    aria-label={t("scene.reset")} title={t("scene.reset")}><Icons.wholeView size={18} /></button>
+          </div>
+          <div className="scene-tools" role="group" aria-label={t("scene.tools")}>
+            <button type="button" onClick={() => scene.current?.turn(-0.28)} aria-label={t("scene.turnBack")}
+                    title={t("scene.turnBack")}><Icons.chevronStart size={18} /></button>
+            <button type="button" onClick={play}
+                    aria-label={paused ? t("scene.play") : t("scene.pause")}
+                    title={paused ? t("scene.play") : t("scene.pause")}>
+              {paused ? <Icons.play size={18} /> : <Icons.pause size={18} />}
+            </button>
+            <button type="button" onClick={() => scene.current?.turn(0.28)} aria-label={t("scene.turnForward")}
+                    title={t("scene.turnForward")}><Icons.chevronEnd size={18} /></button>
+          </div>
+          <span className="sr-only" role="status">{zoom ? t("scene.zoom.now", { value: Math.round(zoom.level * 100) }) : ""}</span>
         </div>
       ) : null}
       {live && paused && resting ? <p className="scene-note">{t("scene.resting")}</p> : null}
       {/* The fixed picture is one drawing for every state, so it may not stand for a window. */}
-      {mode === "still" && reason && (reason !== "reduced" || told) ? (
+      {mode === "still" && reason ? (
         <p className="scene-note">
-          {reason === "reduced" ? null : <>{t(reason === "lost" ? "scene.lost" : "scene.unsupported")}{" "}</>}
+          {t(reason === "lost" ? "scene.lost" : "scene.unsupported")}{" "}
           {told ? t("scene.stillWindows") : null}</p>
       ) : null}
       {facts?.length ? (

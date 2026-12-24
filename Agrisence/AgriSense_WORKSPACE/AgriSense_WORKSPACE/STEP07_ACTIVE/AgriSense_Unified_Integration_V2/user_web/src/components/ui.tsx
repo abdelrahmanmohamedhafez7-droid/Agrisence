@@ -43,6 +43,9 @@ export const Icons = {
   pause: svg(<path d="M9 5v14M15 5v14" />),
   /* Always "towards the start" and "towards the end" of the picture, which is not mirrored. */
   chevronStart: svg(<path d="m15 5-7 7 7 7" />),
+  zoomIn: svg(<path d="M12 5v14M5 12h14" />),
+  zoomOut: svg(<path d="M5 12h14" />),
+  wholeView: svg(<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" />),
   chevronEnd: svg(<path d="m9 5 7 7-7 7" />),
   field: svg(<><path d="M3 20h18" /><path d="M6 20c0-5 2-9 6-14 4 5 6 9 6 14" /><path d="M12 6v14" /></>),
   house: svg(<><path d="M3 20V11l9-7 9 7v9" /><path d="M3 20h18M12 4v16M7 8v12M17 8v12" /></>),

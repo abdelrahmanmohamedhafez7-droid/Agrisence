@@ -161,16 +161,32 @@ h1, h2, h3, h4 { font-weight: 600; text-wrap: balance; }
 .scene[data-scene="live"] .scene-canvas { opacity: 1; cursor: grab; }
 .scene[data-scene="live"] .scene-canvas:active { cursor: grabbing; }
 .scene[data-scene="live"] .scene-still { opacity: 0; }
-.scene-tools {
+/* The model leaves the room under these free, see `arrange` in SceneStage. */
+.scene-controls {
   position: absolute; inset-block-end: var(--space-3); inset-inline-end: var(--space-3);
-  display: flex; direction: ltr; border-radius: var(--radius-pill);
+  display: flex; direction: ltr; align-items: end; gap: var(--space-2); pointer-events: none;
+}
+.scene[data-controls="column"] .scene-controls { flex-direction: column; }
+.scene:is([data-controls="column"], [data-controls="columns"]) :is(.scene-tools, .scene-zoom) { flex-direction: column; }
+.scene-tools, .scene-zoom {
+  display: flex; border-radius: 22px; pointer-events: auto;
   background: var(--bg-elevated); color: var(--text); box-shadow: var(--shadow-1);
 }
-.scene-tools button {
+.scene-zoom [aria-disabled="true"] { opacity: 0.4; cursor: default; }
+.scene-aim {
+  position: absolute; inline-size: 36px; block-size: 36px; margin: -18px 0 0 -18px; border-radius: 50%; pointer-events: none;
+  border: 3px solid var(--bg-elevated); outline: 2px solid var(--accent); opacity: 0; animation: scene-aim 900ms var(--ease);
+}
+@keyframes scene-aim { from { opacity: 0; transform: scale(1.5); } 25% { opacity: 1; transform: none; } 60% { opacity: 1; } to { opacity: 0; } }
+/* A sentence under the fixed picture stands below it, never on it. */
+.scene[data-scene="still"]:has(.scene-note) { display: flex; flex-direction: column; }
+.scene[data-scene="still"] .scene-note { position: static; padding: var(--space-1) var(--space-4); }
+.scene[data-scene="still"]:has(.scene-note) .scene-box { flex: 1 1 0; min-block-size: 0; block-size: auto; }
+:is(.scene-tools, .scene-zoom) button {
   inline-size: 44px; block-size: 44px; display: grid; place-items: center;
   border: 0; background: none; cursor: pointer; border-radius: var(--radius-pill);
 }
-.scene-tools button:hover { background: var(--bg-inset); }
+:is(.scene-tools, .scene-zoom) button:not([aria-disabled="true"]):hover { background: var(--bg-inset); }
 .scene-note {
   position: absolute; inset-block-end: var(--space-2); inset-inline: var(--space-3);
   text-align: center; font-size: var(--text-xs); color: var(--text-muted);
@@ -219,7 +235,7 @@ h1, h2, h3, h4 { font-weight: 600; text-wrap: balance; }
   .welcome-copy { gap: var(--space-3); }
   .welcome-lede { font-size: var(--text-md); max-inline-size: none; }
   .welcome-form { padding: var(--space-4); border-radius: 22px; }
-  .welcome-form ~ .welcome-scene { block-size: clamp(120px, 18vh, 260px); }
+  .welcome-form ~ .welcome-scene { block-size: clamp(150px, 18vh, 260px); }
 }
 @media (max-width: 480px) { .welcome-actions .btn { flex: 1 1 100%; } .welcome-top .brand-name { font-size: var(--text-md); } }
 
@@ -349,7 +365,7 @@ h1, h2, h3, h4 { font-weight: 600; text-wrap: balance; }
   .today { grid-template-columns: minmax(0, 1fr); border-radius: 22px; }
   .today-copy { padding: var(--space-4) var(--space-4) 0; gap: var(--space-2); }
   .today-where { font-size: var(--text-md); }
-  .today-scene { min-block-size: 0; block-size: clamp(130px, 19vh, 280px); }
+  .today-scene { min-block-size: 0; block-size: clamp(150px, 21vh, 280px); }
   .next { padding: var(--space-4); flex-wrap: wrap; gap: var(--space-3); min-block-size: 0; }
   .next-icon { inline-size: 42px; block-size: 42px; }
   .next-text { flex: 1 1 12rem; }
@@ -368,7 +384,7 @@ h1, h2, h3, h4 { font-weight: 600; text-wrap: balance; }
   .welcome-top .inline { flex-wrap: nowrap; gap: var(--space-1); }
   .welcome-top .seg button { min-inline-size: 36px; padding-inline: 6px; }
   .welcome-top .brand { gap: var(--space-2); min-inline-size: 0; }
-  .scene-tools { inset-block-end: 0; inset-inline-end: var(--space-2); }
+  .scene-controls { inset-block-end: 0; inset-inline-end: var(--space-2); }
 }
 
 /* ------------------------------------------------------------------ guide */
@@ -443,7 +459,7 @@ h1, h2, h3, h4 { font-weight: 600; text-wrap: balance; }
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); }
 
 @media (max-width: 900px) {
-  .guide-first .first-scene { block-size: clamp(120px, 17vh, 220px); }
+  .guide-first .first-scene { block-size: clamp(150px, 20vh, 240px); }
   .crops { grid-template-columns: minmax(0, 1fr) minmax(7rem, auto); }
   .crop-why { grid-column: 1 / -1; }
   .crops .btn { grid-column: 1 / -1; justify-self: start; }
@@ -509,7 +525,7 @@ h1, h2, h3, h4 { font-weight: 600; text-wrap: balance; }
   .sample-scene { display: contents; }
   .sample-stage { grid-row: 1; border-radius: 22px; }
   .sample-scene figcaption { justify-content: start; margin: 0; }
-  .sample-scene .scene { block-size: clamp(112px, 14vh, 320px); }
+  .sample-scene .scene { block-size: clamp(176px, 23vh, 320px); }
   .sample-form { gap: var(--space-3); }
   .sample h1 { font-size: 1.5rem; }
   .sample .types button { min-block-size: 62px; }
@@ -582,15 +598,15 @@ button.welcome-aside { align-self: flex-start; color: var(--accent-strong); }
 .team-add h3, .team-add > .btn, .team-add > .panel { grid-column: 1 / -1; }
 .simbar { flex-wrap: wrap; row-gap: 0; }
 .simbar .link { min-block-size: 44px; margin-block: -10px; }
-.scene-tools ~ .scene-note { inset-block-end: calc(var(--space-4) + 44px); inset-inline: auto var(--space-3); max-inline-size: calc(100% - 2 * var(--space-3)); margin: 0; padding: var(--space-1) var(--space-3); border-radius: var(--radius-md); background: var(--bg-elevated); color: var(--text); text-align: start; }
-@media (max-width: 700px) { .scene-tools ~ .scene-note { display: none; } }
+.scene-controls ~ .scene-note { inset-block-end: calc(var(--space-4) + 44px); inset-inline: auto var(--space-3); max-inline-size: calc(100% - 2 * var(--space-3)); margin: 0; padding: var(--space-1) var(--space-3); border-radius: var(--radius-md); background: var(--bg-elevated); color: var(--text); text-align: start; }
+@media (max-width: 700px) { .scene-controls ~ .scene-note { display: none; } }
 :root[dir="rtl"] .with-toggle .input[dir="auto"] { padding-inline: 3.25rem; }
 
 /* ------------------------------------------------- UX-R3: facts, checks, history */
 /* The facts of the picture stand under it, so the still picture says as much as the moving one. */
 .scene:has(.scene-facts) { display: flex; flex-direction: column; }
 .scene:has(.scene-facts) .scene-box { flex: 1 1 0; min-block-size: 0; block-size: auto; }
-.scene:has(.scene-facts) .scene-tools { inset-block: var(--space-3) auto; }
+.scene:has(.scene-facts) .scene-controls { inset-block: var(--space-3) auto; }
 .scene-facts {
   list-style: none; margin: 0; padding: 0 var(--space-4) var(--space-3);
   display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); font-size: var(--text-sm);
