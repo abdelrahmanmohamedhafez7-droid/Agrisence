@@ -1,0 +1,901 @@
+{
+ "stage": "UX-R8 GUI closure 1",
+ "status": "not an acceptance",
+ "under_test": {
+  "commit": "53d06634fd0860be897c14fe3563615a55e1d603",
+  "tree": "ef76b2a424ea68982cdd654dfbef153d7bea4042"
+ },
+ "source_of_the_zone": "field timezone of the farm synthetic-lab in GET /farms, which the page already read. No new request, route or contract",
+ "page_tests": {
+  "npx vitest run": "453 of 453",
+  "node --test server": "227 of 227",
+  "npx tsc -b": "clean",
+  "npm run build": "clean",
+  "farm-time.test.tsx": "15 of 15",
+  "the same file on the code before (821d841f)": {
+   "passed": 2,
+   "failed": 13,
+   "rows": [
+    "pass: really runs on a device whose zone is not the farm's",
+    "FAIL: gives the time of the reading in the farm's zone and names it, in English",
+    "FAIL: gives the same moment in Arabic, right to left, with the zone in Arabic",
+    "FAIL: does not depend on the device: another device zone changes nothing",
+    "FAIL: follows the farm's summer time",
+    "FAIL: names UTC when the farm's record says UTC, also inside an Arabic sentence",
+    "FAIL: does not use the device's zone when the farm's is missing, and says so",
+    "FAIL: does not use the device's zone when the farm's is empty, and says so",
+    "FAIL: does not use the device's zone when the farm's is one that does not exist, and says so",
+    "FAIL: uses the same zone for every other time on the page",
+    "FAIL: says it in Arabic for every other time too",
+    "FAIL: keeps UTC and the reason for every other time when the farm has no zone",
+    "FAIL: gives the time of an alert in the same zone",
+    "FAIL: marks the time of an unanswered check as well",
+    "pass: changes what is shown and nothing that is sent"
+   ],
+   "note": "the two that pass are the check of the test itself and the check that nothing sent changes"
+  }
+ },
+ "browser": {
+  "passed": 45,
+  "total": 45,
+  "under_test": {
+   "commit": "53d06634fd0860be897c14fe3563615a55e1d603",
+   "tree": "ef76b2a424ea68982cdd654dfbef153d7bea4042",
+   "files_as_committed": true
+  },
+  "when": "2026-12-24T15:17:00.553Z",
+  "zone_after_setup": "UTC",
+  "seen": [
+   {
+    "name": "UTC, en, device Asia/Tokyo",
+    "read": "Read at 15:17:03, ⁨UTC⁩ time.",
+    "checked": "Checked at 24 Dec 2026, 15:17, ⁨UTC⁩ time."
+   },
+   {
+    "name": "UTC, ar, device America/New_York",
+    "read": "قُرئت الساعة ٣:١٧:٠٥ م بتوقيت ⁨UTC⁩.",
+    "checked": "فُحص في ٢٤‏/١٢‏/٢٠٢٦، ٣:١٧ م بتوقيت ⁨UTC⁩."
+   },
+   {
+    "name": "Africa/Cairo, en, device Asia/Tokyo",
+    "read": "Read at 17:17:07, ⁨Egypt⁩ time.",
+    "checked": "Checked at 24 Dec 2026, 17:17, ⁨Egypt⁩ time."
+   },
+   {
+    "name": "Africa/Cairo, ar, device America/New_York",
+    "read": "قُرئت الساعة ٥:١٧:٠٩ م بتوقيت ⁨مصر⁩.",
+    "checked": "فُحص في ٢٤‏/١٢‏/٢٠٢٦، ٥:١٧ م بتوقيت ⁨مصر⁩."
+   },
+   {
+    "name": "no zone, en, device Asia/Tokyo",
+    "read": "Read at 15:17:11 UTC (the practice farm's time zone is not known).",
+    "checked": "Checked at 24 Dec 2026, 15:17 UTC (the practice farm's time zone is not known)."
+   },
+   {
+    "name": "no zone, ar, device America/New_York",
+    "read": "قُرئت الساعة ٣:١٧:١٣ م بتوقيت ⁨UTC⁩ (المنطقة الزمنية للمزرعة التجريبية غير معروفة).",
+    "checked": "فُحص في ٢٤‏/١٢‏/٢٠٢٦، ٣:١٧ م بتوقيت ⁨UTC⁩ (المنطقة الزمنية للمزرعة التجريبية غير معروفة)."
+   },
+   {
+    "name": "Mars/Olympus, en, device Asia/Tokyo",
+    "read": "Read at 15:17:15 UTC (the practice farm's time zone is not known).",
+    "checked": "Checked at 24 Dec 2026, 15:17 UTC (the practice farm's time zone is not known)."
+   },
+   {
+    "name": "Mars/Olympus, ar, device America/New_York",
+    "read": "قُرئت الساعة ٣:١٧:١٧ م بتوقيت ⁨UTC⁩ (المنطقة الزمنية للمزرعة التجريبية غير معروفة).",
+    "checked": "فُحص في ٢٤‏/١٢‏/٢٠٢٦، ٣:١٧ م بتوقيت ⁨UTC⁩ (المنطقة الزمنية للمزرعة التجريبية غير معروفة)."
+   }
+  ],
+  "checks": [
+   {
+    "name": "the farm's own record of the practice farm names a zone",
+    "pass": true
+   },
+   {
+    "name": "a practice watering is open for the check line",
+    "pass": true
+   },
+   {
+    "name": "UTC, en, device Asia/Tokyo: the reading is given in the right zone and names it",
+    "pass": true
+   },
+   {
+    "name": "UTC, en, device Asia/Tokyo: \"Checked at\" uses the same zone",
+    "pass": true
+   },
+   {
+    "name": "UTC, en, device Asia/Tokyo: direction, words and widths are in order",
+    "pass": true
+   },
+   {
+    "name": "UTC, en, device Asia/Tokyo: the sentence ends on the right side",
+    "pass": true
+   },
+   {
+    "name": "UTC, en, device Asia/Tokyo: opening, reading and checking wrote nothing, and no page error",
+    "pass": true
+   },
+   {
+    "name": "UTC, ar, device America/New_York: the reading is given in the right zone and names it",
+    "pass": true
+   },
+   {
+    "name": "UTC, ar, device America/New_York: \"Checked at\" uses the same zone",
+    "pass": true
+   },
+   {
+    "name": "UTC, ar, device America/New_York: direction, words and widths are in order",
+    "pass": true
+   },
+   {
+    "name": "UTC, ar, device America/New_York: the sentence ends on the right side",
+    "pass": true
+   },
+   {
+    "name": "UTC, ar, device America/New_York: opening, reading and checking wrote nothing, and no page error",
+    "pass": true
+   },
+   {
+    "name": "the throwaway farm now holds Africa/Cairo",
+    "pass": true
+   },
+   {
+    "name": "Africa/Cairo, en, device Asia/Tokyo: the reading is given in the right zone and names it",
+    "pass": true
+   },
+   {
+    "name": "Africa/Cairo, en, device Asia/Tokyo: \"Checked at\" uses the same zone",
+    "pass": true
+   },
+   {
+    "name": "Africa/Cairo, en, device Asia/Tokyo: direction, words and widths are in order",
+    "pass": true
+   },
+   {
+    "name": "Africa/Cairo, en, device Asia/Tokyo: the sentence ends on the right side",
+    "pass": true
+   },
+   {
+    "name": "Africa/Cairo, en, device Asia/Tokyo: opening, reading and checking wrote nothing, and no page error",
+    "pass": true
+   },
+   {
+    "name": "Africa/Cairo, ar, device America/New_York: the reading is given in the right zone and names it",
+    "pass": true
+   },
+   {
+    "name": "Africa/Cairo, ar, device America/New_York: \"Checked at\" uses the same zone",
+    "pass": true
+   },
+   {
+    "name": "Africa/Cairo, ar, device America/New_York: direction, words and widths are in order",
+    "pass": true
+   },
+   {
+    "name": "Africa/Cairo, ar, device America/New_York: the sentence ends on the right side",
+    "pass": true
+   },
+   {
+    "name": "Africa/Cairo, ar, device America/New_York: opening, reading and checking wrote nothing, and no page error",
+    "pass": true
+   },
+   {
+    "name": "no zone, en, device Asia/Tokyo: the reading is given in the right zone and names it",
+    "pass": true
+   },
+   {
+    "name": "no zone, en, device Asia/Tokyo: \"Checked at\" uses the same zone",
+    "pass": true
+   },
+   {
+    "name": "no zone, en, device Asia/Tokyo: direction, words and widths are in order",
+    "pass": true
+   },
+   {
+    "name": "no zone, en, device Asia/Tokyo: the sentence ends on the right side",
+    "pass": true
+   },
+   {
+    "name": "no zone, en, device Asia/Tokyo: opening, reading and checking wrote nothing, and no page error",
+    "pass": true
+   },
+   {
+    "name": "no zone, ar, device America/New_York: the reading is given in the right zone and names it",
+    "pass": true
+   },
+   {
+    "name": "no zone, ar, device America/New_York: \"Checked at\" uses the same zone",
+    "pass": true
+   },
+   {
+    "name": "no zone, ar, device America/New_York: direction, words and widths are in order",
+    "pass": true
+   },
+   {
+    "name": "no zone, ar, device America/New_York: the sentence ends on the right side",
+    "pass": true
+   },
+   {
+    "name": "no zone, ar, device America/New_York: opening, reading and checking wrote nothing, and no page error",
+    "pass": true
+   },
+   {
+    "name": "the throwaway farm now holds Mars/Olympus",
+    "pass": true
+   },
+   {
+    "name": "Mars/Olympus, en, device Asia/Tokyo: the reading is given in the right zone and names it",
+    "pass": true
+   },
+   {
+    "name": "Mars/Olympus, en, device Asia/Tokyo: \"Checked at\" uses the same zone",
+    "pass": true
+   },
+   {
+    "name": "Mars/Olympus, en, device Asia/Tokyo: direction, words and widths are in order",
+    "pass": true
+   },
+   {
+    "name": "Mars/Olympus, en, device Asia/Tokyo: the sentence ends on the right side",
+    "pass": true
+   },
+   {
+    "name": "Mars/Olympus, en, device Asia/Tokyo: opening, reading and checking wrote nothing, and no page error",
+    "pass": true
+   },
+   {
+    "name": "Mars/Olympus, ar, device America/New_York: the reading is given in the right zone and names it",
+    "pass": true
+   },
+   {
+    "name": "Mars/Olympus, ar, device America/New_York: \"Checked at\" uses the same zone",
+    "pass": true
+   },
+   {
+    "name": "Mars/Olympus, ar, device America/New_York: direction, words and widths are in order",
+    "pass": true
+   },
+   {
+    "name": "Mars/Olympus, ar, device America/New_York: the sentence ends on the right side",
+    "pass": true
+   },
+   {
+    "name": "Mars/Olympus, ar, device America/New_York: opening, reading and checking wrote nothing, and no page error",
+    "pass": true
+   },
+   {
+    "name": "the farm's record of the watering is unchanged after all of this",
+    "pass": true
+   }
+  ]
+ },
+ "regression_in_the_browser": {
+  "pump_late_open late-en": {
+   "passed": 15,
+   "total": 15,
+   "under_test": {
+    "commit": "53d06634fd0860be897c14fe3563615a55e1d603",
+    "tree": "ef76b2a424ea68982cdd654dfbef153d7bea4042",
+    "files_as_committed": true
+   },
+   "when": "2026-12-24T15:17:30.648Z",
+   "late_request_status": 200,
+   "checks": [
+    {
+     "name": "after the lost reply and an empty reading the page says unknown, and not that nothing was opened",
+     "pass": true
+    },
+    {
+     "name": "the farm's record is really empty at this moment",
+     "pass": true
+    },
+    {
+     "name": "one press is one reading, and an empty one changes nothing",
+     "pass": true
+    },
+    {
+     "name": "the same after a second press",
+     "pass": true
+    },
+    {
+     "name": "the page reads nothing by itself",
+     "pass": true
+    },
+    {
+     "name": "a new practice opens no second watering beside it",
+     "pass": true
+    },
+    {
+     "name": "a reload does not turn it into \"off\" or \"nothing opened\"",
+     "pass": true
+    },
+    {
+     "name": "the held-up request now reaches the farm, which opens the watering",
+     "pass": true
+    },
+    {
+     "name": "the page does not notice by itself",
+     "pass": true
+    },
+    {
+     "name": "the next check is one reading, and it finds that very watering",
+     "pass": true
+    },
+    {
+     "name": "it carries the id of the page's own request",
+     "pass": true
+    },
+    {
+     "name": "no step was sent and nothing was opened twice",
+     "pass": true
+    },
+    {
+     "name": "the person can end it, once",
+     "pass": true
+    },
+    {
+     "name": "nothing is waited for any more",
+     "pass": true
+    },
+    {
+     "name": "no page error",
+     "pass": true
+    }
+   ]
+  },
+  "pump_late_open late-ar": {
+   "passed": 15,
+   "total": 15,
+   "under_test": {
+    "commit": "53d06634fd0860be897c14fe3563615a55e1d603",
+    "tree": "ef76b2a424ea68982cdd654dfbef153d7bea4042",
+    "files_as_committed": true
+   },
+   "when": "2026-12-24T15:18:01.347Z",
+   "late_request_status": 200,
+   "checks": [
+    {
+     "name": "after the lost reply and an empty reading the page says unknown, and not that nothing was opened",
+     "pass": true
+    },
+    {
+     "name": "the farm's record is really empty at this moment",
+     "pass": true
+    },
+    {
+     "name": "one press is one reading, and an empty one changes nothing",
+     "pass": true
+    },
+    {
+     "name": "the same after a second press",
+     "pass": true
+    },
+    {
+     "name": "the page reads nothing by itself",
+     "pass": true
+    },
+    {
+     "name": "a new practice opens no second watering beside it",
+     "pass": true
+    },
+    {
+     "name": "a reload does not turn it into \"off\" or \"nothing opened\"",
+     "pass": true
+    },
+    {
+     "name": "the held-up request now reaches the farm, which opens the watering",
+     "pass": true
+    },
+    {
+     "name": "the page does not notice by itself",
+     "pass": true
+    },
+    {
+     "name": "the next check is one reading, and it finds that very watering",
+     "pass": true
+    },
+    {
+     "name": "it carries the id of the page's own request",
+     "pass": true
+    },
+    {
+     "name": "no step was sent and nothing was opened twice",
+     "pass": true
+    },
+    {
+     "name": "the person can end it, once",
+     "pass": true
+    },
+    {
+     "name": "nothing is waited for any more",
+     "pass": true
+    },
+    {
+     "name": "no page error",
+     "pass": true
+    }
+   ]
+  },
+  "pump_late_open never-ar": {
+   "passed": 9,
+   "total": 9,
+   "under_test": {
+    "commit": "53d06634fd0860be897c14fe3563615a55e1d603",
+    "tree": "ef76b2a424ea68982cdd654dfbef153d7bea4042",
+    "files_as_committed": true
+   },
+   "when": "2026-12-24T15:18:25.969Z",
+   "checks": [
+    {
+     "name": "after the lost reply and an empty reading the page says unknown, and not that nothing was opened",
+     "pass": true
+    },
+    {
+     "name": "the farm's record is really empty at this moment",
+     "pass": true
+    },
+    {
+     "name": "one press is one reading, and an empty one changes nothing",
+     "pass": true
+    },
+    {
+     "name": "the same after a second press",
+     "pass": true
+    },
+    {
+     "name": "the page reads nothing by itself",
+     "pass": true
+    },
+    {
+     "name": "a new practice opens no second watering beside it",
+     "pass": true
+    },
+    {
+     "name": "a reload does not turn it into \"off\" or \"nothing opened\"",
+     "pass": true
+    },
+    {
+     "name": "without proof it stays unknown",
+     "pass": true
+    },
+    {
+     "name": "no page error",
+     "pass": true
+    }
+   ]
+  },
+  "pump_late_open accepted-en": {
+   "passed": 4,
+   "total": 4,
+   "under_test": {
+    "commit": "53d06634fd0860be897c14fe3563615a55e1d603",
+    "tree": "ef76b2a424ea68982cdd654dfbef153d7bea4042",
+    "files_as_committed": true
+   },
+   "when": "2026-12-24T15:18:52.023Z",
+   "farm_said": 200,
+   "checks": [
+    {
+     "name": "the page shows the farm's own watering, not a refusal",
+     "pass": true
+    },
+    {
+     "name": "the farm holds exactly one, and one request was made",
+     "pass": true
+    },
+    {
+     "name": "the page never said that nothing was opened",
+     "pass": true
+    },
+    {
+     "name": "no page error",
+     "pass": true
+    }
+   ]
+  },
+  "closure clock": {
+   "passed": 7,
+   "total": 7,
+   "under_test": {
+    "commit": "53d06634fd0860be897c14fe3563615a55e1d603",
+    "tree": "ef76b2a424ea68982cdd654dfbef153d7bea4042",
+    "files_as_committed": true
+   },
+   "when": "2026-12-24T15:19:04.214Z",
+   "allowed_seconds": 20,
+   "shown": {
+    "right": [
+     "Practice pump is running.",
+     "Practice pump: not known right now."
+    ],
+    "three hours fast": [
+     "Practice pump is running.",
+     "Practice pump: not known right now."
+    ],
+    "three hours slow": [
+     "Practice pump is running.",
+     "Practice pump: not known right now."
+    ]
+   },
+   "checks": [
+    {
+     "name": "device right: inside the allowed time the pump runs on the page (1 s after the start)",
+     "pass": true
+    },
+    {
+     "name": "device three hours fast: inside the allowed time the pump runs on the page (1 s after the start)",
+     "pass": true
+    },
+    {
+     "name": "device three hours slow: inside the allowed time the pump runs on the page (1 s after the start)",
+     "pass": true
+    },
+    {
+     "name": "device right: after the allowed time the page does not know, and still offers Stop",
+     "pass": true
+    },
+    {
+     "name": "device three hours fast: after the allowed time the page does not know, and still offers Stop",
+     "pass": true
+    },
+    {
+     "name": "device three hours slow: after the allowed time the page does not know, and still offers Stop",
+     "pass": true
+    },
+    {
+     "name": "no page sent anything by itself, and no page error",
+     "pass": true
+    }
+   ]
+  },
+  "closure five": {
+   "passed": 84,
+   "total": 84,
+   "under_test": {
+    "commit": "53d06634fd0860be897c14fe3563615a55e1d603",
+    "tree": "ef76b2a424ea68982cdd654dfbef153d7bea4042",
+    "files_as_committed": true
+   },
+   "when": "2026-12-24T15:19:36.427Z",
+   "checks": [
+    {
+     "name": "en light 1366 /settings: width, direction, names, sizes, no raw label, nothing cut or overlapping",
+     "pass": true
+    },
+    {
+     "name": "en light 1366 /settings: text stands out from what is behind it",
+     "pass": true
+    },
+    {
+     "name": "en light 1366 /settings: headings, ids, language, title and no motion",
+     "pass": true
+    },
+    {
+     "name": "en light 1366 /settings: the keyboard reaches named, visible, marked stops",
+     "pass": true
+    },
+    {
+     "name": "en light 1366 /reports: width, direction, names, sizes, no raw label, nothing cut or overlapping",
+     "pass": true
+    },
+    {
+     "name": "en light 1366 /reports: text stands out from what is behind it",
+     "pass": true
+    },
+    {
+     "name": "en light 1366 /reports: headings, ids, language, title and no motion",
+     "pass": true
+    },
+    {
+     "name": "en light 1366 /reports: the keyboard reaches named, visible, marked stops",
+     "pass": true
+    },
+    {
+     "name": "en light 1366 /history: width, direction, names, sizes, no raw label, nothing cut or overlapping",
+     "pass": true
+    },
+    {
+     "name": "en light 1366 /history: text stands out from what is behind it",
+     "pass": true
+    },
+    {
+     "name": "en light 1366 /history: headings, ids, language, title and no motion",
+     "pass": true
+    },
+    {
+     "name": "en light 1366 /history: the keyboard reaches named, visible, marked stops",
+     "pass": true
+    },
+    {
+     "name": "en light 1366 /simulation: width, direction, names, sizes, no raw label, nothing cut or overlapping",
+     "pass": true
+    },
+    {
+     "name": "en light 1366 /simulation: text stands out from what is behind it",
+     "pass": true
+    },
+    {
+     "name": "en light 1366 /simulation: headings, ids, language, title and no motion",
+     "pass": true
+    },
+    {
+     "name": "en light 1366 /simulation: the keyboard reaches named, visible, marked stops",
+     "pass": true
+    },
+    {
+     "name": "en light 1366 /irrigation: width, direction, names, sizes, no raw label, nothing cut or overlapping",
+     "pass": true
+    },
+    {
+     "name": "en light 1366 /irrigation: text stands out from what is behind it",
+     "pass": true
+    },
+    {
+     "name": "en light 1366 /irrigation: headings, ids, language, title and no motion",
+     "pass": true
+    },
+    {
+     "name": "en light 1366 /irrigation: the keyboard reaches named, visible, marked stops",
+     "pass": true
+    },
+    {
+     "name": "en light 1366: visiting wrote nothing and raised no error",
+     "pass": true
+    },
+    {
+     "name": "ar dark 390 /settings: width, direction, names, sizes, no raw label, nothing cut or overlapping",
+     "pass": true
+    },
+    {
+     "name": "ar dark 390 /settings: text stands out from what is behind it",
+     "pass": true
+    },
+    {
+     "name": "ar dark 390 /settings: headings, ids, language, title and no motion",
+     "pass": true
+    },
+    {
+     "name": "ar dark 390 /settings: the keyboard reaches named, visible, marked stops",
+     "pass": true
+    },
+    {
+     "name": "ar dark 390 /reports: width, direction, names, sizes, no raw label, nothing cut or overlapping",
+     "pass": true
+    },
+    {
+     "name": "ar dark 390 /reports: text stands out from what is behind it",
+     "pass": true
+    },
+    {
+     "name": "ar dark 390 /reports: headings, ids, language, title and no motion",
+     "pass": true
+    },
+    {
+     "name": "ar dark 390 /reports: the keyboard reaches named, visible, marked stops",
+     "pass": true
+    },
+    {
+     "name": "ar dark 390 /history: width, direction, names, sizes, no raw label, nothing cut or overlapping",
+     "pass": true
+    },
+    {
+     "name": "ar dark 390 /history: text stands out from what is behind it",
+     "pass": true
+    },
+    {
+     "name": "ar dark 390 /history: headings, ids, language, title and no motion",
+     "pass": true
+    },
+    {
+     "name": "ar dark 390 /history: the keyboard reaches named, visible, marked stops",
+     "pass": true
+    },
+    {
+     "name": "ar dark 390 /simulation: width, direction, names, sizes, no raw label, nothing cut or overlapping",
+     "pass": true
+    },
+    {
+     "name": "ar dark 390 /simulation: text stands out from what is behind it",
+     "pass": true
+    },
+    {
+     "name": "ar dark 390 /simulation: headings, ids, language, title and no motion",
+     "pass": true
+    },
+    {
+     "name": "ar dark 390 /simulation: the keyboard reaches named, visible, marked stops",
+     "pass": true
+    },
+    {
+     "name": "ar dark 390 /irrigation: width, direction, names, sizes, no raw label, nothing cut or overlapping",
+     "pass": true
+    },
+    {
+     "name": "ar dark 390 /irrigation: text stands out from what is behind it",
+     "pass": true
+    },
+    {
+     "name": "ar dark 390 /irrigation: headings, ids, language, title and no motion",
+     "pass": true
+    },
+    {
+     "name": "ar dark 390 /irrigation: the keyboard reaches named, visible, marked stops",
+     "pass": true
+    },
+    {
+     "name": "ar dark 390: visiting wrote nothing and raised no error",
+     "pass": true
+    },
+    {
+     "name": "en dark 390 /settings: width, direction, names, sizes, no raw label, nothing cut or overlapping",
+     "pass": true
+    },
+    {
+     "name": "en dark 390 /settings: text stands out from what is behind it",
+     "pass": true
+    },
+    {
+     "name": "en dark 390 /settings: headings, ids, language, title and no motion",
+     "pass": true
+    },
+    {
+     "name": "en dark 390 /settings: the keyboard reaches named, visible, marked stops",
+     "pass": true
+    },
+    {
+     "name": "en dark 390 /reports: width, direction, names, sizes, no raw label, nothing cut or overlapping",
+     "pass": true
+    },
+    {
+     "name": "en dark 390 /reports: text stands out from what is behind it",
+     "pass": true
+    },
+    {
+     "name": "en dark 390 /reports: headings, ids, language, title and no motion",
+     "pass": true
+    },
+    {
+     "name": "en dark 390 /reports: the keyboard reaches named, visible, marked stops",
+     "pass": true
+    },
+    {
+     "name": "en dark 390 /history: width, direction, names, sizes, no raw label, nothing cut or overlapping",
+     "pass": true
+    },
+    {
+     "name": "en dark 390 /history: text stands out from what is behind it",
+     "pass": true
+    },
+    {
+     "name": "en dark 390 /history: headings, ids, language, title and no motion",
+     "pass": true
+    },
+    {
+     "name": "en dark 390 /history: the keyboard reaches named, visible, marked stops",
+     "pass": true
+    },
+    {
+     "name": "en dark 390 /simulation: width, direction, names, sizes, no raw label, nothing cut or overlapping",
+     "pass": true
+    },
+    {
+     "name": "en dark 390 /simulation: text stands out from what is behind it",
+     "pass": true
+    },
+    {
+     "name": "en dark 390 /simulation: headings, ids, language, title and no motion",
+     "pass": true
+    },
+    {
+     "name": "en dark 390 /simulation: the keyboard reaches named, visible, marked stops",
+     "pass": true
+    },
+    {
+     "name": "en dark 390 /irrigation: width, direction, names, sizes, no raw label, nothing cut or overlapping",
+     "pass": true
+    },
+    {
+     "name": "en dark 390 /irrigation: text stands out from what is behind it",
+     "pass": true
+    },
+    {
+     "name": "en dark 390 /irrigation: headings, ids, language, title and no motion",
+     "pass": true
+    },
+    {
+     "name": "en dark 390 /irrigation: the keyboard reaches named, visible, marked stops",
+     "pass": true
+    },
+    {
+     "name": "en dark 390: visiting wrote nothing and raised no error",
+     "pass": true
+    },
+    {
+     "name": "ar light 1366 /settings: width, direction, names, sizes, no raw label, nothing cut or overlapping",
+     "pass": true
+    },
+    {
+     "name": "ar light 1366 /settings: text stands out from what is behind it",
+     "pass": true
+    },
+    {
+     "name": "ar light 1366 /settings: headings, ids, language, title and no motion",
+     "pass": true
+    },
+    {
+     "name": "ar light 1366 /settings: the keyboard reaches named, visible, marked stops",
+     "pass": true
+    },
+    {
+     "name": "ar light 1366 /reports: width, direction, names, sizes, no raw label, nothing cut or overlapping",
+     "pass": true
+    },
+    {
+     "name": "ar light 1366 /reports: text stands out from what is behind it",
+     "pass": true
+    },
+    {
+     "name": "ar light 1366 /reports: headings, ids, language, title and no motion",
+     "pass": true
+    },
+    {
+     "name": "ar light 1366 /reports: the keyboard reaches named, visible, marked stops",
+     "pass": true
+    },
+    {
+     "name": "ar light 1366 /history: width, direction, names, sizes, no raw label, nothing cut or overlapping",
+     "pass": true
+    },
+    {
+     "name": "ar light 1366 /history: text stands out from what is behind it",
+     "pass": true
+    },
+    {
+     "name": "ar light 1366 /history: headings, ids, language, title and no motion",
+     "pass": true
+    },
+    {
+     "name": "ar light 1366 /history: the keyboard reaches named, visible, marked stops",
+     "pass": true
+    },
+    {
+     "name": "ar light 1366 /simulation: width, direction, names, sizes, no raw label, nothing cut or overlapping",
+     "pass": true
+    },
+    {
+     "name": "ar light 1366 /simulation: text stands out from what is behind it",
+     "pass": true
+    },
+    {
+     "name": "ar light 1366 /simulation: headings, ids, language, title and no motion",
+     "pass": true
+    },
+    {
+     "name": "ar light 1366 /simulation: the keyboard reaches named, visible, marked stops",
+     "pass": true
+    },
+    {
+     "name": "ar light 1366 /irrigation: width, direction, names, sizes, no raw label, nothing cut or overlapping",
+     "pass": true
+    },
+    {
+     "name": "ar light 1366 /irrigation: text stands out from what is behind it",
+     "pass": true
+    },
+    {
+     "name": "ar light 1366 /irrigation: headings, ids, language, title and no motion",
+     "pass": true
+    },
+    {
+     "name": "ar light 1366 /irrigation: the keyboard reaches named, visible, marked stops",
+     "pass": true
+    },
+    {
+     "name": "ar light 1366: visiting wrote nothing and raised no error",
+     "pass": true
+    }
+   ]
+  }
+ }
+}

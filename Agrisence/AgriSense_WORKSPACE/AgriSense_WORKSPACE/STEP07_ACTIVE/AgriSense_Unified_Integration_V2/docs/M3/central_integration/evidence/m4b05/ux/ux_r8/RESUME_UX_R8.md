@@ -81,3 +81,5 @@ Written before any edit. Remote head at the start: `a8e5a6d955ed65e9b0a79222421d
 - Not touched: stored times, watering lengths, Rule 4, pump steps, the bridge, any Python file, the zone the page writes when it sets up the practice farm.
 
 **Next:** test first and see it fail, then the change, focused and full tests, `tsc -b`, build, browser check on a throwaway farm, code commit, evidence commit.
+
+**Done.** Code `53d06634fd0860be897c14fe3563615a55e1d603`, published and read back: **the last code commit now.** The new file is `src/state/farmZone.ts`, not `farmTime.ts`, because `farmClock.ts` already has a `farmTime()`. Results are in section 8 of the packet. Not part of this and left open: the times on other pages that still follow the device, see `OPEN_ITEMS.md`.

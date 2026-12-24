@@ -14,12 +14,15 @@ This record is not an acceptance. The R7 number is given where the item comes fr
 | new | Panels under a page title skipped a heading level | `e4343905` |
 | new | A report printed while the page still faded in came out as empty pages. Older than UX-R8 | `821d841f` |
 | follow-up | Two rows of the unchanged R7 case `open-never` fail on UX-R8 | **Explained, no code change.** Three runs on each commit: the page's reads are the same, 7 before the press and 8 after it, which is what the script asks for (`asked === two + 1`). Both rows fail only because they expect "nothing was opened" after one empty reading, the claim `5f00aa88` removed on purpose. They will keep failing on every later commit that keeps this rule; the script stays as published, and `pump_late_open.mjs` (`never`, `late`) asks the valid questions. Record: `results/open-never-reconciliation.json` |
+| GUI closure 1 | `/simulation` showed its read time in the device's time zone and named no zone | `53d06634`. All five times of the page are in the practice farm's zone and name it, in both languages. Without a usable zone they are given in UTC, marked so, with the words that the farm's zone is not known. Record: `results/farm-zone.json` |
 
 ## Can be closed in the GUI, not done here
 
 | Item | What it needs |
 |---|---|
-| `/simulation` shows its read time in the device's time zone and names no zone; other pages use the farm's zone | The farm's zone at that place, and one test |
+| Some other pages still write times in the device's zone and name none: Alerts, Camera, Journeys, the photo line of the overview, and the end of the session in Settings. **The earlier wording of this list, "other pages use the farm's zone", was too wide** | The formatter of `/simulation` (`src/state/farmZone.ts`) at those places, and tests. For the session's end a decision first: it belongs to no farm |
+| Irrigation, Ventilation and the overview use the farm's zone, but take the device's without saying so when the farm's is missing or misspelt | The strict helper `knownZone` there, and tests |
+| The practice farm's zone is UTC, because the page's own setup writes UTC. Nobody chose it, and a grower in Egypt reads UTC times there | An owner decision: which zone a practice farm gets. It changes a stored record, so it is no display matter |
 | The full-page screens "no place", "farm cannot be reached" and the first loading screen have a level 2 heading and no level 1 heading | A level choice in the shared panel, and one test. Read from the code |
 | The keyboard rows of the R7 browser script read the focus mark one frame too early on this machine | The R7 script stays as published; `closure.mjs five` asks the same with the right moment |
 

@@ -93,7 +93,7 @@ A leaf photo got "not available" (503) in all four views, and no disease was nam
 
 ## 6. Open
 
-See `OPEN_ITEMS.md`: three small GUI items, nine Central items (C1 to C9) with the evidence each needs, and what this environment cannot test. FRQ-SOAK-1 to 4 stay open. TERM1_ACCEPTED, GATE_SW_ACCEPTED, GATE_FULL_ACCEPTED and PHYSICAL_ENABLEMENT stay FALSE.
+See `OPEN_ITEMS.md`: five small GUI items, nine Central items (C1 to C9) with the evidence each needs, and what this environment cannot test. FRQ-SOAK-1 to 4 stay open. TERM1_ACCEPTED, GATE_SW_ACCEPTED, GATE_FULL_ACCEPTED and PHYSICAL_ENABLEMENT stay FALSE.
 
 ## 7. Follow-up: the two `open-never` rows
 
@@ -116,6 +116,27 @@ Full record: `results/open-never-reconciliation.json`. The published script (blo
 - Both rows therefore fail on R8 only, from one obsolete expectation. It is no regression, and no code was changed. One empty reading still proves nothing, and the lost request is still not sent again.
 - Run again on `821d841f`: `late` in both languages 15 of 15 each, `never` 9 of 9, `accepted` 4 of 4, and 60 of 60 page tests on the pump.
 
+## 8. GUI closure 1: times on `/simulation`
+
+Code `53d06634fd0860be897c14fe3563615a55e1d603`, tree `ef76b2a424ea68982cdd654dfbef153d7bea4042`; **this is now the last code commit.** Sections 1 to 7 describe `821d841f`. Record: `results/farm-zone.json`.
+
+- **Before:** the page wrote its times in the device's zone and named none. "Read at" was the one listed. The same held for "Checked at", the start of a watering that cannot be followed, the newest reading and the time of an alert. All five were changed, because one page must not mix two zones.
+- **Source:** the `timezone` of the practice farm's own record, from `GET /farms`, which the page already read. Everything on this page belongs to that farm, so the zone of a grower's own farm is not used.
+- **Now:** "Read at 17:17:07, Egypt time." and "قُرئت الساعة ٥:١٧:٠٩ م بتوقيت مصر."
+- **No usable zone** (missing, empty or misspelt): "Read at 15:17:11 UTC (the practice farm's time zone is not known)." The device's zone is never used.
+- **Display only.** Every request the page sends is the same whatever the zone, and the farm's record of the watering was the same before and after. No stored time, watering length, Rule 4, pump step, bridge or Python file was changed.
+
+| Check on `53d06634` | Result |
+|---|---|
+| `farm-time.test.tsx`: one moment, three device zones, both languages, summer time, missing zone | 15 of 15; on `821d841f` 13 of the 15 fail |
+| `npx vitest run`, bridge tests | 453 of 453, 227 of 227 |
+| `npx tsc -b`, `npm run build`, `git diff --check` | clean |
+| `farm_zone.mjs`: real farm service, devices in Tokyo and New York, both languages, right-to-left order, no write | 45 of 45 |
+| Pump: `late` in both languages, `never`, `accepted` | 15, 15, 9 and 4, all pass |
+| Device clock wrong by 3 hours; the five R7 pages | 7 of 7, 84 of 84 |
+
+**Limits.** The page's setup writes UTC to the practice farm, so today a practice farm shows UTC until someone changes that record. The farm service puts UTC where no zone was given, so the page cannot tell a chosen UTC from a filled-in one. The farm service gives every farm it describes a zone; the missing one was made on purpose for the check, while the misspelt one was really stored on the throwaway farm. The other scripts of section 2 were not run again.
+
 ## Files
 
-`RESUME_UX_R8.md`, `OPEN_ITEMS.md`, scripts `lib.mjs`, `pump_late_open.mjs`, `cross_tab_actor.mjs`, `closure.mjs`, `count_reads.mjs`, and `results/`: `open-never-reconciliation.json`, `checks.json`, `pump-late-open.json`, `cross-tab-actor.json`, `signout-no-place.json`, `six-journeys.json`, `pdf-final.json`, `localized-title.json`.
+`RESUME_UX_R8.md`, `OPEN_ITEMS.md`, scripts `lib.mjs`, `pump_late_open.mjs`, `cross_tab_actor.mjs`, `closure.mjs`, `count_reads.mjs`, `farm_zone.mjs`, and `results/`: `farm-zone.json`, `open-never-reconciliation.json`, `checks.json`, `pump-late-open.json`, `cross-tab-actor.json`, `signout-no-place.json`, `six-journeys.json`, `pdf-final.json`, `localized-title.json`.
