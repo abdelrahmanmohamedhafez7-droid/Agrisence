@@ -453,6 +453,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
 @media print {
   .no-print, .topbar, .shell-sidebar, .nav-item, .skip-link, .seg, .scope-selector { display: none !important; }
   .shell { display: block; }
+  /* A block that is still fading in when the print starts would be blank on the paper. */
+  .main-inner > * { animation: none !important; }
   .main, main, .main-inner { padding: 0 !important; margin: 0 !important; max-inline-size: none !important; animation: none !important; }
   html, body { background: #fff !important; font-size: 13px; }
   .report {
