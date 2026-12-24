@@ -9,14 +9,14 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { Dispatch, ReactNode, SetStateAction } from "react";
 import { api } from "../api/client";
 import type { Failure, Result } from "../api/client";
-import type { IrrigationAdviceView, PumpOperationView } from "../api/contract";
+import type { IrrigationAdviceView } from "../api/contract";
 import { useI18n } from "../i18n/I18nProvider";
 import type { MessageKey } from "../i18n/catalogue";
 import { readNumber } from "../i18n/number";
 import { SceneStage } from "../scene/SceneStage";
 import { BENCH, irrigationBody, MOISTURE, moistureOf, moveBench, readBench, reconcile, runCycle, unread as notRead } from "../state/bench";
 import type { BenchRecord, CycleEnd } from "../state/bench";
-import { STOP_GRACE_MS } from "../state/plotFacts";
+import { timeIsUp } from "../state/farmClock";
 import { Says } from "./JourneyReading";
 import { answerOf, Watering } from "./Watering";
 import type { Shown } from "./Watering";
@@ -35,11 +35,6 @@ export const startExamples = (): Examples => ({
 
 export type VentPicture = { state: string | null; trusted: boolean };
 const seenIn = ({ state, trusted }: VentPicture) => (trusted && (state === "open" || state === "closed") ? state : "unknown");
-/** When the farm's own time for a running watering is over. After that, an old "running" proves nothing. */
-const dueAt = (operation: PumpOperationView | null): number | null => {
-  const from = Date.parse(operation?.startedAtUtc ?? "");
-  return operation?.status === "simulated_running" && operation.authorizedRunS && from ? from + operation.authorizedRunS * 1000 + STOP_GRACE_MS : null;
-};
 /** The longest a reading of the plot may take. After that it counts as not answered. */
 const READ_MS = 20_000;
 /** A watering this page is moving now. How it ended is kept apart, because it outlives the page. */
@@ -118,17 +113,16 @@ export function SoilSample({ examples, setExamples, current, setCurrent, ready, 
   const started = running ? cycle.seconds : null;
   const open = end?.kind === "open" ? end.operation : null;
   // Said only from the farm's record: a request that failed does not say the pump is off.
-  const due = dueAt(open);
-  const overdue = due !== null && Date.now() >= due;
+  const up = timeIsUp(open), overdue = up !== "no";
   const pumpState = lost || pumping === "unknown" ? "unknown" : running || pumping || (open?.status === "simulated_running" && !overdue) ? "on"
     : end?.kind === "unknown" || record === null || overdue ? "unknown" : "off";
   // Nobody reads the plot by itself here, so the page has to notice that the time is up.
   const [, wake] = useState(0);
   useEffect(() => {
-    if (due === null || overdue) return undefined;
-    const timer = window.setTimeout(() => wake((value) => value + 1), due - Date.now());
-    return () => window.clearTimeout(timer);
-  }, [due, overdue]);
+    if (open?.status !== "simulated_running" || up === "yes") return undefined;
+    const timer = window.setInterval(() => { if (timeIsUp(open) !== up) wake((value) => value + 1); }, 250);
+    return () => window.clearInterval(timer);
+  }, [open, up]);
 
   useEffect(() => {
     if (started === null) return undefined;
@@ -318,7 +312,7 @@ export function SoilSample({ examples, setExamples, current, setCurrent, ready, 
         </figure>
       </section>
 
-      {end ? <Watering end={end} record={record} busy={busy} late={overdue ? t("today.water.overdue") : null} onMove={(step) => void move(step)} onCheck={() => void check(true)}
+      {end ? <Watering end={end} record={record} busy={busy} late={up === "yes" ? t("today.water.overdue") : up === "maybe" ? t("today.water.lost", { time: formatDateTime(open?.startedAtUtc) }) : null} onMove={(step) => void move(step)} onCheck={() => void check(true)}
                        look={{ may: !walking && !moving.current, reading, held: busy && !walking && !moving.current ? t("sim.open.held") : null,
                                note: tried ? t(tried.read ? "sim.check.at" : "sim.check.unread", { time: formatDateTime(new Date(tried.at).toISOString()) }) : null }} /> : null}
 

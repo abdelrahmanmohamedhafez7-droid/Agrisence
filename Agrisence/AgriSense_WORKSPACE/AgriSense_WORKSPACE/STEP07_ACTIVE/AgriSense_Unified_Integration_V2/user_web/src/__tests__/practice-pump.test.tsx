@@ -40,18 +40,18 @@ beforeEach(() => {
       opened += 1;
       op = { operationId: "op-1", status: "command_created", requestedMl: 150, doseMl: 35, reservedMl: 35, reservationMl: 35, estimatedRunS: 20, authorizedRunS: 20, flowMlPerMin: 105,
         mine: true, simulated: true, physicalPumpCommand: false, deliveredMl: 0, uncertainMl: 0, running: false, startedAtUtc: null, updatedAtUtc: now };
-      return reply({ operation: op });
+      return reply({ operation: op, readAtUtc: new Date().toISOString() });
     }
     if (path === "/irrigation/simulation/transition") {
       const event = String(body.eventType); sent.push(event);
       if (drop.includes(event)) { onLost(); return reply({ detail: "x" }, 504); }
       op = { ...op!, status: NEXT[event]!, running: event === "start", updatedAtUtc: now, ...(event === "start" ? { startedAtUtc: now } : {}), ...(event === "stop" ? { stoppedAtUtc: now } : {}), ...(event === "confirm" ? { deliveredMl: body.deliveredMl } : {}) };
       if (lose.includes(event)) { onLost(); return reply({ detail: "x" }, 504); }
-      return reply({ operation: op });
+      return reply({ operation: op, readAtUtc: new Date().toISOString() });
     }
     if (path === "/irrigation/status") {
       if (reads.gate) await reads.gate.wait;
-      return reply(reads.code === 200 ? { operationsRead: true, lastOperation: op, history: op ? [op] : [], accounting: null } : { detail: "x" }, reads.code);
+      return reply(reads.code === 200 ? { operationsRead: true, readAtUtc: new Date().toISOString(), lastOperation: op, history: op ? [op] : [], accounting: null } : { detail: "x" }, reads.code);
     }
     if (path === "/alerts/sync" && later) await later.wait;
     if (path.startsWith("/alerts")) return reply({ alerts: [] });

@@ -5,6 +5,7 @@
  * Both requests mean the same quantity: volumetric water content in %VWC, 0–100. Rule 1 reads it
  * as `soil_moisture`, Rule 4 as `moisturePct`. One typed value therefore goes to both.
  */
+import { asking, hearFarm } from "./farmClock";
 import { api } from "../api/client";
 import type { Failure, Result } from "../api/client";
 import type { IrrigationStatusView, PumpOperationView } from "../api/contract";
@@ -64,8 +65,10 @@ export type Plot = { farm: string; plot: string };
 /** What the farm holds for a plot now: its last watering and the day's totals. */
 export type BenchRecord = { last: PumpOperationView | null; /** The newest waterings the farm listed, newest first. */ recent?: PumpOperationView[]; totals: IrrigationStatusView["accounting"]; readAtUtc: string | null };
 export async function readBench(place: Plot = BENCH, signal?: AbortSignal): Promise<Result<BenchRecord>> {
+  const asked = asking();
   const result = await api.irrigationStatus(place, signal);
   if (result.state !== "ok") return result;
+  hearFarm(result.data.readAtUtc, asked);
   // The day's totals can be readable while the list is not; "no list" is not "no watering".
   if (result.data.operationsRead === false) return { state: "unavailable", detail: "" };
   return { state: "ok", data: { last: result.data.lastOperation ?? null, recent: result.data.history ?? [], totals: result.data.accounting ?? null,
@@ -160,10 +163,12 @@ export type PumpStep = "acknowledge" | "start" | "stop" | "confirm" | "cancel";
 /** One step on one plot's watering, then the record the farm answers with. */
 export async function movePump(place: Plot, operation: PumpOperationView, eventType: PumpStep,
                                evidence: { tankLevelPct?: number; deliveredMl?: number } = {}, lost?: () => void): Promise<CycleEnd> {
+  const asked = asking();
   const moved = await api.irrigationStep({ farm: place.farm, plot: place.plot, operationId: operation.operationId, eventType, ...evidence });
   // Until it is read back, nobody knows how far the watering got.
   const about = aboutOf(operation);
   if (moved.state !== "ok") { if (unsure(moved)) lost?.(); return settle(place, about, moved); }
+  hearFarm(moved.data.readAtUtc, asked);
   const now = moved.data.operation;
   if (!now) { lost?.(); return settle(place, about, null); }
   return { kind: isOpen(now) ? "open" : "ended", operation: now, failure: null };

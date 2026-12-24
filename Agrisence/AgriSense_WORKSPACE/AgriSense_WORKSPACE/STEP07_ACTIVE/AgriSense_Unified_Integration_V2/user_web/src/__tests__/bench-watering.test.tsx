@@ -41,16 +41,16 @@ beforeEach(() => {
       const now = new Date().toISOString();
       op = { ...op!, status: NEXT[eventType]!, updatedAtUtc: now, ...(eventType === "start" ? { startedAtUtc: now } : {}), ...(eventType === "stop" ? { stoppedAtUtc: now } : {}),
         ...(eventType === "confirm" ? { deliveredMl: body.deliveredMl } : {}), ...(eventType === "cancel" ? { uncertainMl: op!.reservedMl } : {}) };
-      return lose.includes(eventType) ? reply({ detail: "x" }, 504) : reply({ operation: op });
+      return lose.includes(eventType) ? reply({ detail: "x" }, 504) : reply({ operation: op, readAtUtc: new Date().toISOString() });
     }
     if (url.includes("/irrigation/simulation")) {
       opened += 1;
       if (refuse.includes("open")) return reply({ detail: "x" }, 422);
       op = { ...grant };
-      return lose.includes("open") ? reply({ detail: "x" }, 504) : reply({ operation: op });
+      return lose.includes("open") ? reply({ detail: "x" }, 504) : reply({ operation: op, readAtUtc: new Date().toISOString() });
     }
     if (url.includes("/irrigation/status") && gate) await gate;
-    if (url.includes("/irrigation/status")) return reply(statusCode === 200 ? { operationsRead: true, lastOperation: op, history: op ? [op] : [],
+    if (url.includes("/irrigation/status")) return reply(statusCode === 200 ? { operationsRead: true, readAtUtc: new Date().toISOString(), lastOperation: op, history: op ? [op] : [],
       accounting: { deliveredTodayMl: op?.status === "confirmed" ? op.deliveredMl : 0, uncertainTodayMl: op?.uncertainMl ?? 0 } } : { detail: "x" }, statusCode);
     if (url.includes("/ventilation/status")) return reply({ state: null, fault: null });
     if (url.includes("/crop-sessions")) return reply({ cropSessions: [{ farm: "synthetic-lab", plot: "bench-1", crop: "tomato", status: "ACTIVE" }] });

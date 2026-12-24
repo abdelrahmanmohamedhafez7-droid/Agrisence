@@ -6,6 +6,7 @@ import { SessionProvider } from "../state/Session";
 import { SimulationPage } from "../pages/Simulation";
 import { reconcile, unread } from "../state/bench";
 import type { About } from "../state/bench";
+import { resetFarmClock } from "../state/farmClock";
 import type { PumpOperationView } from "../api/contract";
 
 /**
@@ -32,17 +33,20 @@ type Frame = { water: string | null; pump: string; label: string; step: string |
 let arrive: () => void; let asks: string[]; let refuse: number;
 /** Requests refused because the page belongs to another account than the cookie. */
 let stale: number;
+/** How far this device's clock is ahead of the farm's, and whether the farm keeps its time to itself. */
+let ahead: number; let timeless: boolean;
+const farmNow = () => new Date(Date.now() - ahead).toISOString();
 let past: Op | null; let asked: number; let user: string; let cut: boolean;
 let frames: Frame[]; let watch: MutationObserver | null;
 
 beforeEach(() => {
   window.localStorage.clear(); window.sessionStorage.clear();
-  arrive = () => {}; stale = 0; asks = []; refuse = 0; past = null; asked = 0; user = "usr-1"; cut = false; op = null; sent = []; opened = 0; lose = []; drop = []; reads = { code: 200, gate: null }; later = null; onLost = () => {}; frames = []; watch = null;
+  arrive = () => {}; stale = 0; ahead = 0; timeless = false; asks = []; refuse = 0; past = null; asked = 0; user = "usr-1"; cut = false; op = null; sent = []; opened = 0; lose = []; drop = []; reads = { code: 200, gate: null }; later = null; onLost = () => {}; frames = []; watch = null;
   vi.stubGlobal("fetch", vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
     const url = new URL(String(input), "http://bff.invalid"), path = url.pathname.replace("/api/bff", "");
     const body = typeof init?.body === "string" ? JSON.parse(init.body) as Record<string, unknown> : {};
     const reply = (data: unknown, status = 200) => new Response(JSON.stringify(data), { status, headers: { "Content-Type": "application/json" } });
-    const now = new Date().toISOString();
+    const now = farmNow();
     const named = (init?.headers as Record<string, string>)["x-notebook-expected-actor"];
     if (init?.method && named !== user) { stale += 1; return new Response("{}", { status: 409, headers: { "Content-Type": "application/json", "x-notebook-actor": user } }); }
     if (path === "/irrigation/advice") return reply({ rule4: { decision: "irrigate_recommended", estimatedRunS: 20, reasons: [], missing: [], skipped: [], recommendation: { doseMl: 35 }, approval: {}, profile: {}, policy: {}, projection: {} } });
@@ -55,21 +59,21 @@ beforeEach(() => {
       if (drop.includes("open")) { if (cut) reads.code = 503; onLost(); return reply({ detail: "x" }, 504); }
       arrive();
       if (lose.includes("open")) { if (cut) reads.code = 503; onLost(); return reply({ detail: "x" }, 504); }
-      return reply({ operation: op });
+      return reply({ operation: op, readAtUtc: farmNow() });
     }
     if (path === "/irrigation/simulation/transition") {
       const event = String(body.eventType); sent.push(event);
       if (drop.includes(event)) { if (cut) reads.code = 503; onLost(); return reply({ detail: "x" }, 504); }
       op = { ...op!, status: NEXT[event]!, running: event === "start", updatedAtUtc: now, ...(event === "start" ? { startedAtUtc: now } : {}), ...(event === "stop" ? { stoppedAtUtc: now } : {}), ...(event === "confirm" ? { deliveredMl: body.deliveredMl } : {}) };
       if (lose.includes(event)) { if (cut) reads.code = 503; onLost(); return reply({ detail: "x" }, 504); }
-      return reply({ operation: op });
+      return reply({ operation: op, readAtUtc: farmNow() });
     }
     if (path === "/irrigation/status") {
       asked += 1;
       const code = reads.code, held = op, list = [held, past].filter(Boolean); // as the farm stood when it was asked
       if (reads.gate) await reads.gate.wait;
       if (init?.signal?.aborted) throw new DOMException("gone", "AbortError");
-      return reply(code === 200 ? { operationsRead: true, lastOperation: list[0] ?? null, history: list, accounting: null } : { detail: "x" }, code);
+      return reply(code === 200 ? { operationsRead: true, ...(timeless ? {} : { readAtUtc: farmNow() }), lastOperation: list[0] ?? null, history: list, accounting: null } : { detail: "x" }, code);
     }
     if (path === "/alerts/sync" && later) await later.wait;
     if (path.startsWith("/alerts")) return reply({ alerts: [] });
@@ -242,6 +246,43 @@ describe("whose record it is", () => {
     await check();
     expect(look().card).toBe("Practice watering finished");
     expect(card()).not.toMatch(/recorded 7 ml|\b7 ml/);
+  });
+});
+
+describe("a device whose clock is wrong (UX-R8)", () => {
+  /** A watering that the page did not start itself, met by a page that has only just been opened. */
+  const meet = async () => {
+    vi.useFakeTimers();
+    op = { operationId: "op-9", status: "simulated_running", requestedMl: 150, doseMl: 35, reservedMl: 35, reservationMl: 35, estimatedRunS: 20, authorizedRunS: 20, flowMlPerMin: 105, mine: true, simulated: true,
+      physicalPumpCommand: false, deliveredMl: 0, uncertainMl: 0, running: true, startedAtUtc: farmNow(), updatedAtUtc: farmNow() };
+    render(<PreferencesProvider><I18nProvider><SessionProvider><SimulationPage /></SessionProvider></I18nProvider></PreferencesProvider>);
+    await pass(500);
+  };
+  for (const [name, by] of [["three hours fast", 3 * 3.6e6], ["three hours slow", -3 * 3.6e6], ["right", 0]] as const) {
+    it(`${name}: running for as long as the farm allowed, and not known after that`, async () => {
+      ahead = by; await meet();
+      expect(look()).toMatchObject({ water: "true", pump: ON, stop: true });
+      await pass(20_500); expect(look()).toMatchObject({ pump: ON });     // 21 s of 20 s and the 2 s in which a stop is recorded
+      await pass(1_500); expect(look()).toMatchObject({ water: null, pump: UNKNOWN, stop: true });
+      expect(card()).toMatch(/should have stopped by now/); expect(sent).toEqual([]);
+    });
+  }
+  it("set right while the pump runs: a jump makes the page unsure at most, never sure of a run that is over", async () => {
+    await meet(); vi.setSystemTime(Date.now() + 3.6e6); ahead = 3.6e6; await pass(400);
+    expect(look()).toMatchObject({ pump: UNKNOWN }); expect(card()).toMatch(/cannot tell whether it still is/);
+    await check(); expect(look()).toMatchObject({ pump: ON }); // the farm's time was heard again
+    vi.setSystemTime(Date.now() - 3.6e6); ahead = 0; await pass(25_000);
+    expect(look()).toMatchObject({ water: null, pump: UNKNOWN }); expect(asked).toBeLessThan(5);
+  });
+  it("says that it does not know when the farm gives no time at all", async () => {
+    timeless = true; resetFarmClock(); await meet();
+    expect(look()).toMatchObject({ water: null, pump: UNKNOWN, stop: true });
+  });
+  it("counts a slow answer as that much older", async () => {
+    const slow = gate(); reads.gate = slow; await meet();
+    await pass(18_000); reads.gate = null; slow.open(); await pass(300); // the farm answered at the start or at the end of the 18 s: nobody can say
+    expect(look()).toMatchObject({ pump: UNKNOWN }); expect(card()).toMatch(/cannot tell whether it still is/);
+    await check(); expect(look()).toMatchObject({ pump: ON });
   });
 });
 
