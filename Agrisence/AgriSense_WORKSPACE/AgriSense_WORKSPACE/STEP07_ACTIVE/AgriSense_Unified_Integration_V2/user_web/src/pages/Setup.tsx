@@ -497,7 +497,7 @@ function Guide({ flow, records, load, go, farmStep, plotStep, cropStep, selected
     </details>
   );
 
-  if (lost) return <StatePanel kind="loading" />;
+  if (lost) return <StatePanel page kind="loading" />;
 
   if (flow.step === "farm") {
     return (

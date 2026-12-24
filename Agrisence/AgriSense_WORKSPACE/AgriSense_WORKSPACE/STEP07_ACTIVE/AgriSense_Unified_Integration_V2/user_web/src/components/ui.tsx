@@ -126,14 +126,17 @@ export function Steps({ label, names, at }: { label: string; names: string[]; at
   );
 }
 
-export function StatePanel({ kind, title, body, actions, tone }: {
+export function StatePanel({ kind, title, body, actions, tone, page = false }: {
   kind: PanelKind;
   title?: string;
   body?: string;
   actions?: ReactNode;
   tone?: "denied" | "unavailable" | "degraded" | "disconnected";
+  /** The panel is the whole page: its title is then the main heading. */
+  page?: boolean;
 }) {
   const { t } = useI18n();
+  const Heading = page ? "h1" : "h2";
   const keys = kind === "custom" ? null : PANEL_KEYS[kind];
   const IconComponent = Icons[PANEL_ICON[kind] ?? "info"];
   return (
@@ -144,8 +147,8 @@ export function StatePanel({ kind, title, body, actions, tone }: {
         {kind === "loading" ? <span className="spinner" aria-hidden="true" /> : <IconComponent size={22} />}
       </span>
       <div>
-        {/* Most panels stand right under the page title, so no level is skipped. */}
-        <h2>{title ?? (keys ? t(keys.title) : "")}</h2>
+        {/* Other panels stand right under the page title, so no level is skipped. */}
+        <Heading>{title ?? (keys ? t(keys.title) : "")}</Heading>
         <p>{body ?? (keys ? t(keys.body) : "")}</p>
         {actions ? <div className="panel-actions">{actions}</div> : null}
       </div>

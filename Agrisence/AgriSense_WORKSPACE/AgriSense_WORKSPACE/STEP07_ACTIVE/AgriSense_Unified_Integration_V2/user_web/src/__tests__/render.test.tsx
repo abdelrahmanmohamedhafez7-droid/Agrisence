@@ -5,6 +5,7 @@ import { I18nProvider } from "../i18n/I18nProvider";
 import { SessionProvider } from "../state/Session";
 import { App } from "../App";
 import { ROUTES } from "../app/router";
+import type { ObservationHistoryView } from "../api/contract";
 
 /**
  * The shell is rendered against a *stubbed transport that refuses*, on purpose: what a
@@ -55,6 +56,16 @@ describe("the notebook without a reachable service", () => {
  * application has is present in it.
  */
 describe("the phone's navigation (UX-CP04-D)", () => {
+  /** What the bridge answers for a plot that holds no reading yet: every field of the contract. */
+  const NO_READINGS: ObservationHistoryView = {
+    contract: "g0-observation-http/1", scope: { farm: "farm-a", plot: "plot-1" },
+    window: { startUtc: "2026-12-23T00:00:00Z", endUtc: "2026-12-24T00:00:00Z", limit: 500 },
+    state: "EMPTY", count: 0, cadence: { requiredReadings: 6, intervalMinutes: 5, toleranceSeconds: 6 },
+    freshness: { state: "MISSING", ageSeconds: null, expectedIntervalSeconds: null, ageReadings: null },
+    irregular: false, largestGapSeconds: null, points: [],
+    ledger: { count: 0, firstObservedAtUtc: null, lastObservedAtUtc: null }
+  };
+
   function stubSignedIn() {
     vi.stubGlobal("fetch", vi.fn(async (input: RequestInfo | URL) => {
       const url = String(input);
@@ -63,6 +74,7 @@ describe("the phone's navigation (UX-CP04-D)", () => {
             scope: { farm: "farm-a", plot: "plot-1", global: false },
             memberships: [{ farm: "farm-a", plot: "plot-1" }],
             expiresAtUtc: new Date(Date.now() + 3_600_000).toISOString() }
+        : url.includes("/api/bff/observations") ? NO_READINGS
         : { requests: [], alerts: [], crops: [], farms: [], counts: {}, cropSessions: [],
             captures: [], count: 0, scope: { farm: "farm-a", plot: "plot-1" } };
       return new Response(JSON.stringify(body), {

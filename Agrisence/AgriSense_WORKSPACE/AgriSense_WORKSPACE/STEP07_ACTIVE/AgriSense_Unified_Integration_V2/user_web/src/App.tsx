@@ -55,7 +55,7 @@ export function App() {
   if (status === "unknown") {
     return (
       <main className="main" id="main-content">
-        <div className="main-inner"><StatePanel kind="loading" /></div>
+        <div className="main-inner"><StatePanel page kind="loading" /></div>
       </main>
     );
   }
@@ -64,7 +64,7 @@ export function App() {
     return (
       <main className="main" id="main-content">
         <div className="main-inner">
-          <StatePanel kind="denied" title={t("state.noPlace.title")} body={t("state.noPlace.body")} actions={<>
+          <StatePanel page kind="denied" title={t("state.noPlace.title")} body={t("state.noPlace.body")} actions={<>
             <button type="button" className="btn btn--primary" onClick={() => { void refresh(); }}>{t("state.noPlace.again")}</button>
             <button type="button" className="btn" onClick={() => { void signOut(); }}>{t("common.signOut")}</button>
           </>} />
@@ -77,7 +77,7 @@ export function App() {
     return (
       <main className="main" id="main-content">
         <div className="main-inner">
-          <StatePanel kind="disconnected" title={t("state.disconnected.title")}
+          <StatePanel page kind="disconnected" title={t("state.disconnected.title")}
                       body={failure?.state === "disconnected" ? t("state.disconnected.body")
                         : t("state.unavailable.body")} />
         </div>

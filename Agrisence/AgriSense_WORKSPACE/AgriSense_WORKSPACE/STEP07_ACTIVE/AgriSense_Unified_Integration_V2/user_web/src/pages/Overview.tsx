@@ -571,7 +571,7 @@ export function ChoosePlace({ farm, onPick }: { farm: string | null; onPick?: ()
     return () => { gone = true; };
   }, [round]);
 
-  if (!farms) return <StatePanel kind="loading" />;
+  if (!farms) return <StatePanel page kind="loading" />;
   const listed = farms.state === "ok" ? farms.data.farms ?? [] : [];
   const places = listed.filter((entry) => (!farm || entry.farm === farm) && !isPractice(entry.farm))
     .flatMap((entry) => (entry.plots ?? []).map((plot) => ({

@@ -127,7 +127,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .panel--degraded { background: var(--warn-soft); border-color: color-mix(in oklab, var(--warn) 35%, transparent); }
 .panel--disconnected { background: var(--danger-soft); border-color: color-mix(in oklab, var(--danger) 30%, transparent); }
 .panel--disconnected .panel-icon { color: var(--danger); }
-.panel > div > h2 { font-size: var(--text-md); margin-block-end: var(--space-1); }
+.panel > div > :is(h1, h2) { font-size: var(--text-md); margin-block-end: var(--space-1); }
 .panel p { color: var(--text-muted); font-size: var(--text-sm); max-inline-size: 68ch; }
 .panel-actions { margin-block-start: var(--space-3); display: flex; gap: var(--space-2); flex-wrap: wrap; }
 
