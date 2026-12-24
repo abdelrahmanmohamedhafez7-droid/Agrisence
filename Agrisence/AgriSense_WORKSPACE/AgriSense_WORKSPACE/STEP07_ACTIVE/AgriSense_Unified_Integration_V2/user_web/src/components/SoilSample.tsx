@@ -17,6 +17,7 @@ import { SceneStage } from "../scene/SceneStage";
 import { BENCH, irrigationBody, MOISTURE, moistureOf, moveBench, readBench, reconcile, runCycle, unread as notRead } from "../state/bench";
 import type { BenchRecord, CycleEnd } from "../state/bench";
 import { timeIsUp } from "../state/farmClock";
+import type { useFarmZone } from "../state/farmZone";
 import { Says } from "./JourneyReading";
 import { answerOf, Watering } from "./Watering";
 import type { Shown } from "./Watering";
@@ -41,7 +42,7 @@ const READ_MS = 20_000;
 type Cycle = { phase: "opening" | "closing" } | { phase: "running"; seconds: number; passed: number };
 
 export function SoilSample({ examples, setExamples, current, setCurrent, ready, checking, setup, look = false, round = 0, pumping = false, walking = false, end, setEnd, onChecked,
-                             vents, vent, busy, setBusy }: {
+                             vents, vent, when, busy, setBusy }: {
   examples: Examples;
   setExamples: (update: (now: Examples) => Examples) => void;
   current: ExampleId;
@@ -66,10 +67,12 @@ export function SoilSample({ examples, setExamples, current, setCurrent, ready, 
   onChecked?: (record: BenchRecord) => void;
   vents: { a: VentPicture; b: VentPicture };
   vent: (picture: VentPicture) => string;
+  /** Writes a moment in the practice farm's time. */
+  when: ReturnType<typeof useFarmZone>;
   busy: boolean;
   setBusy: (busy: boolean) => void;
 }) {
-  const { t, locale, formatNumber, formatDateTime } = useI18n();
+  const { t, locale, formatNumber } = useI18n();
   const [asking, setAsking] = useState(false);
   const [failure, setFailure] = useState<Failure | null>(null);
   const [cycle, setCycle] = useState<Cycle | null>(null);
@@ -312,9 +315,9 @@ export function SoilSample({ examples, setExamples, current, setCurrent, ready, 
         </figure>
       </section>
 
-      {end ? <Watering end={end} record={record} busy={busy} late={up === "yes" ? t("today.water.overdue") : up === "maybe" ? t("today.water.lost", { time: formatDateTime(open?.startedAtUtc) }) : null} onMove={(step) => void move(step)} onCheck={() => void check(true)}
+      {end ? <Watering end={end} record={record} busy={busy} late={up === "yes" ? t("today.water.overdue") : up === "maybe" ? t("today.water.lost", { time: when(open?.startedAtUtc) }) : null} onMove={(step) => void move(step)} onCheck={() => void check(true)}
                        look={{ may: !walking && !moving.current, reading, held: busy && !walking && !moving.current ? t("sim.open.held") : null,
-                               note: tried ? t(tried.read ? "sim.check.at" : "sim.check.unread", { time: formatDateTime(new Date(tried.at).toISOString()) }) : null }} /> : null}
+                               note: tried ? t(tried.read ? "sim.check.at" : "sim.check.unread", { time: when(tried.at) }) : null }} /> : null}
 
       {advice ? (
         <section className="verdict" data-tone={answerOf(advice.view).tone}>

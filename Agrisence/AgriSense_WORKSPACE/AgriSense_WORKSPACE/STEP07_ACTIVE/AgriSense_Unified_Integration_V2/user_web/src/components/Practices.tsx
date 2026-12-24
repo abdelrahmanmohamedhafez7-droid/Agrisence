@@ -7,7 +7,6 @@ import type { Failure } from "../api/client";
 import type { VentilationStatusView } from "../api/contract";
 import { useI18n } from "../i18n/I18nProvider";
 import type { MessageKey } from "../i18n/catalogue";
-import { INTL_LOCALE } from "../i18n/catalogue";
 import { statusLabel } from "../i18n/status";
 import { STATUS_LABEL } from "./JourneyReading";
 import { AIR, inside, NumberInput, PERCENT } from "../pages/Controls";
@@ -15,6 +14,7 @@ import { PRACTICES, practiceOf, recordsOf } from "../state/practices";
 import type { Practice, PracticeId } from "../state/practices";
 import type { BenchRecord } from "../state/bench";
 import type { WindowFact } from "../state/plotFacts";
+import type { useFarmZone } from "../state/farmZone";
 import { Button, Icons, Pill, Steps } from "./ui";
 
 export type Step = {
@@ -42,10 +42,12 @@ const TONE = { ok: "ok", refused: "warn", unavailable: "warn", unknown: "warn", 
 const FAILED: Partial<Record<Step["state"], MessageKey>> = { running: "lab.state.running", refused: "lab.state.refused", skipped: "lab.state.skipped",
   unavailable: "lab.state.unavailable", unknown: "lab.state.unknown" };
 
-export function Practices({ chosen, choose, custom, setCustom, agreed, setAgreed, photo, setPhoto, ready, busy, phase, steps, held, onRun, onReset, onRead }: {
+export function Practices({ chosen, choose, custom, setCustom, agreed, setAgreed, photo, setPhoto, ready, busy, phase, steps, held, when, onRun, onReset, onRead }: {
   chosen: PracticeId; choose: (id: PracticeId) => void; custom: Custom; setCustom: (next: Custom) => void;
   agreed: boolean; setAgreed: (yes: boolean) => void; photo: File | null; setPhoto: (file: File | null) => void;
   ready: boolean; busy: boolean; phase: Phase; steps: Step[]; held: Held | null;
+  /** Writes a moment in the practice farm's time. */
+  when: ReturnType<typeof useFarmZone>;
   onRun: (practice: Practice) => void; onReset: () => void; onRead: () => void;
 }) {
   const { t, locale, formatNumber } = useI18n();
@@ -151,7 +153,7 @@ export function Practices({ chosen, choose, custom, setCustom, agreed, setAgreed
             <div><dt>{t("today.vents.a")}</dt><dd>{held.a.why === "unread" ? t("today.unread") : place(held.a)}</dd></div>
             <div><dt>{t("today.vents.b")}</dt><dd>{held.b.why === "unread" ? t("today.unread") : place(held.b)}</dd></div>
           </dl>
-          <p className="hint">{t("try.held.at", { time: new Intl.DateTimeFormat(INTL_LOCALE[locale], { timeStyle: "medium" }).format(held.at) })}</p>
+          <p className="hint">{t("try.held.at", { time: when(held.at, { timeStyle: "medium" }) })}</p>
         </div>
       ) : null}
     </section>

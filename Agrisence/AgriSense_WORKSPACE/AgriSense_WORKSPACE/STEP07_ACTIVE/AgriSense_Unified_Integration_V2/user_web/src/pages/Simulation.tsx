@@ -39,6 +39,7 @@ import { windowPosition } from "../state/windowPosition";
 import { BENCH, BENCH_FARM, BENCH_PLOT, irrigationBody, lostOpening, readBench, runCycle, unsure } from "../state/bench";
 import type { BenchRecord } from "../state/bench";
 import { windowFact } from "../state/plotFacts";
+import { useFarmZone } from "../state/farmZone";
 import { practiceSoil } from "../state/practices";
 import type { Practice, PracticeId, StepId } from "../state/practices";
 import { CUSTOM_START, Practices } from "../components/Practices";
@@ -60,11 +61,13 @@ type BenchCheck = {
   seasonPresent: boolean;
   operationalUntouched: boolean;
   problems: string[];
+  /** The time zone on the practice farm's own record, or null when it has none. */
+  zone: string | null;
 };
 
 const BLANK_CHECK: BenchCheck = {
   verified: false, farmPresent: false, plotPresent: false, authorityDeclared: false,
-  seasonPresent: false, operationalUntouched: true, problems: []
+  seasonPresent: false, operationalUntouched: true, problems: [], zone: null
 };
 
 const NO_VENT: VentPicture = { state: null, trusted: false };
@@ -100,10 +103,12 @@ export function SimulationPage() {
 }
 
 function Lab() {
-  const { t, locale, formatNumber, formatDateTime } = useI18n();
+  const { t, locale, formatNumber } = useI18n();
   const { session, refresh } = useSession();
   const [steps, setSteps] = useState<Step[]>([]);
   const [check, setCheck] = useState<BenchCheck>(BLANK_CHECK);
+  /** Every time on this page belongs to the practice farm, so all are in that farm's zone. */
+  const when = useFarmZone(check.zone);
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState<Failure | null>(null);
   /** The two soils a reader can change. Nothing here is sent until it is asked for. */
@@ -217,7 +222,8 @@ function Lab() {
       authorityDeclared: declared,
       seasonPresent: season !== null,
       operationalUntouched: moved.length === 0,
-      problems
+      problems,
+      zone: bench?.timezone ?? null
     };
     if (seq === verifySeq.current) setCheck(result);
     return result;
@@ -694,7 +700,7 @@ function Lab() {
                   ready={check.verified && !setupAgain && !settingUp} checking={!checked} setup={readable ? setup : <p className="notice notice--warn"><Icons.alert size={18} />{t("sim.unread")}</p>} vents={vents}
                   look={checked && readable && !check.verified && !barred && !settingUp} round={round} pumping={pumping} walking={walking} onChecked={(record) => { if (!busy) void readRecords(record); }} end={watering} setEnd={setWatering}
                   vent={({ state }) => state === null || state === "uninitialized" ? t("sim.vent.none") : statusLabel(t, state)}
-                  busy={busy} setBusy={setBusy} />
+                  when={when} busy={busy} setBusy={setBusy} />
       {failure ? <FailurePanel failure={failure} onRetry={busy ? undefined : () => void load()} /> : null}
 
       <details className="explain" open={checked && !check.verified && steps.length > 0 ? true : undefined}>
@@ -715,7 +721,7 @@ function Lab() {
       {barred ? null : (
         <Practices chosen={chosen} choose={(id) => { told.current = null; setChosen(id); setAgreed(false); setSteps([]); setPhase("choose"); }}
                    custom={custom} setCustom={(next) => { setCustom(next); setAgreed(false); }} agreed={agreed} setAgreed={setAgreed} photo={photo} setPhoto={setPhoto}
-                   ready={check.verified && !setupAgain && !settingUp} busy={busy} phase={phase} steps={steps} held={check.verified ? held : null}
+                   ready={check.verified && !setupAgain && !settingUp} busy={busy} phase={phase} steps={steps} held={check.verified ? held : null} when={when}
                    onRun={(practice) => void run(practice)} onReset={reset} onRead={() => { setRound((value) => value + 1); void readRecords(); }} />
       )}
 
@@ -745,7 +751,7 @@ function Lab() {
                   : t("lab.readings.recorded")}</dd></div>
               <div><dt>{t("lab.readings.newest")}</dt>
                 <dd>{observations.points?.length
-                  ? formatDateTime(observations.points[observations.points.length - 1]?.observedAtUtc ?? null)
+                  ? when(observations.points[observations.points.length - 1]?.observedAtUtc ?? null)
                   : "—"}</dd></div>
             </dl>
           ) : null}
@@ -786,7 +792,7 @@ function Lab() {
                   <td>{t(alertFactKey(alert.factKind))}</td>
                   <td>{statusLabel(t, alert.severity)}</td>
                   <td>{statusLabel(t, alert.state)}</td>
-                  <td>{alert.firstSeenUtc ? formatDateTime(alert.firstSeenUtc) : "—"}</td>
+                  <td>{when(alert.firstSeenUtc)}</td>
                 </tr>
               ))}
             </tbody>

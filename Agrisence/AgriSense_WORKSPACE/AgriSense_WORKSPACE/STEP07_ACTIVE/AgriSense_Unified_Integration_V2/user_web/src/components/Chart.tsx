@@ -73,11 +73,15 @@ export function useDuration(): (seconds: number | null) => string {
   };
 }
 
+/** The farm's zone if the browser knows it, and otherwise nothing. Nothing stands in for it here. */
+export function knownZone(zone: string | null | undefined): string | null {
+  if (!zone) return null;
+  try { new Intl.DateTimeFormat("en", { timeZone: zone }); return zone; } catch { return null; }
+}
+
 /** A zone the browser knows, or its own: a misspelt record must not blank the chart. */
 export function usableZone(zone: string | null | undefined): string {
-  const own = Intl.DateTimeFormat().resolvedOptions().timeZone;
-  if (!zone) return own;
-  try { new Intl.DateTimeFormat("en", { timeZone: zone }); return zone; } catch { return own; }
+  return knownZone(zone) ?? Intl.DateTimeFormat().resolvedOptions().timeZone;
 }
 
 /** Round steps an eye can count, never a stretched or padded claim about the data. */
