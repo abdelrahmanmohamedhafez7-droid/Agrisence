@@ -1,0 +1,49 @@
+{
+ "stage": "UX-R8",
+ "status": "not an acceptance",
+ "tested_code_commit": "821d841f8f4878597dc72102f3c2b5d9dfdbc6c7",
+ "tested_code_tree": "f0e92dfa56102a896bfb874af9f386076523f255",
+ "entry_commit": "edd3610fc00d2a3ea9c19d03d43afa03380b72e4",
+ "farm": "the real farm service with a throwaway farm and sample accounts; pump and windows are simulated; readings are labelled demonstration data",
+ "browser": {
+  "signout": {
+   "passed": 5,
+   "total": 5,
+   "under_test": {
+    "commit": "821d841f8f4878597dc72102f3c2b5d9dfdbc6c7",
+    "tree": "f0e92dfa56102a896bfb874af9f386076523f255",
+    "files_as_committed": true
+   },
+   "when": "2026-12-24T13:58:03.773Z",
+   "farm_answer_to_sign_out": [
+    "403"
+   ],
+   "meaning": "This closes the notebook's own session only. The farm's record of the key is not ended by it: that needs G01 to accept the sign-out of an account without a place.",
+   "checks": [
+    {
+     "name": "the owner takes the account's only place away",
+     "pass": true
+    },
+    {
+     "name": "the farm refuses to end the key (403), as G01 does for an account with no place",
+     "pass": true
+    },
+    {
+     "name": "the page is at the sign-in page and the cookie is gone",
+     "pass": true
+    },
+    {
+     "name": "the old cookie, put back, opens nothing",
+     "pass": true
+    },
+    {
+     "name": "another account can sign in in the same browser",
+     "pass": true
+    }
+   ]
+  }
+ },
+ "bridge_test": "user_web/server/__tests__/expected_actor.test.mjs, \"signing out of an account whose last place was taken away\"",
+ "closes": "the local trap only",
+ "does_not_close": "the farm does not end its own record of the key: G01 answers 403. That stays with Central/G01"
+}

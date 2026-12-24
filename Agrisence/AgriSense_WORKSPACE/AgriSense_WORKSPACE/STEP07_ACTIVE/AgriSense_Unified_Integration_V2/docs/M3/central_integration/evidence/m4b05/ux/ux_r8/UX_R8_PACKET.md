@@ -1,0 +1,100 @@
+# UX-R8 packet: closure pass
+
+**Ready for Central review. This is not an acceptance**, and not a claim that everything is done or fit for production. No acceptance flag, merge, pull request, deployment, hardware, Flutter, device action or media.
+
+| | Commit | Tree |
+|---|---|---|
+| Entry | `edd3610fc00d2a3ea9c19d03d43afa03380b72e4` | `10668b9c70941d39dd62e901ac8ca6c66e3d4c6e` |
+| Ledger before any edit | `48f9f219a74e0a5eb8bdd14ff7ba1ab0c2e01153` | |
+| A, late opening | `5f00aa88a376680b26fffee0631340029d35469f` | `29a99c548f42cb03cf6cb47f70d3462ffc603c83` |
+| B, stale tab | `18330a021512d6ae21c9d2240ee1e08f8157cc65` | `8160d45028d3af929bee0820a9b409806eb67c46` |
+| D, last-place sign-out, test only | `69d6abbe8d8eab203b42cb490cadf185041e20d5` | `a167a668c6f95e27c609cec3b07d8569deaea181` |
+| C, title | `85da06c32867b192958a1d8ac8cd972cd6a09e8d` | `0b76dceaefa4fb72543bc37c8f8fbf9fa0549b00` |
+| E, device clock | `8a64977489c4fc3cf24647d5b5ab8805d933d4ea` | `a0c33d79a81cc41f0e863ce5c26ea73da491c51e` |
+| B, address after a refused sign-out | `dd235c4e68035c5fca47e8f1e4055dc1664e579c` | `05d3a0022a4b123ba16c14d49339833d8752cd0c` |
+| F, heading level | `e4343905ce1b3a625b043d064ab09bb5025bc688` | `2ef5784b45010d8cfe27ecabae5e7218c7cac172` |
+| **G, blank paper; the last code commit and the one tested** | `821d841f8f4878597dc72102f3c2b5d9dfdbc6c7` | `f0e92dfa56102a896bfb874af9f386076523f255` |
+
+The evidence is the commit after it. A file cannot name its own commit; the report to the owner gives it. Code and evidence are in separate commits. Branch `arena/fd54290f-agrisence`, fast-forward pushes only, each read back.
+
+## 1. Defects fixed
+
+**A. A late opening was called "nothing was opened".** Shown first on the entry commit: the reply was held back, the first list was empty, and the page said that no watering was opened and offered a new one.
+- Every opening carries an id made by the page. It travels in the free `payload` the farm already stores and returns, so no farm contract changed.
+- A list without that id proves nothing: the page stays at "not known". When the watering appears, "Check again" recognises that very one.
+- Only a refusal by the farm, or a refused connection between bridge and farm, says that nothing was opened. A timeout does not.
+- While an opening is unresolved, no second one can be sent from that tab by that account, also after a page change or a reload. The memory is per account, farm and plot, and ends with sign-out. No repeat, timer or pump step was added; one press is one reading.
+
+**B. A page of one account could change something under another.** Shown on the entry commit: after tab B signed in, tab A's pump stop and window record went through under B, and A's typed setup text stayed.
+- Requests that change something name the account the page was drawn for (`x-notebook-expected-actor`). The bridge compares it with its own session and answers 409 before anything is sent to the farm.
+- **The header grants nothing.** G01 still decides every action by the session's key. A missing header is accepted as before, so this is a guard against a mix-up and no authorisation. The log line holds no account id.
+- The page also drops answers that arrive after a change of account, clears the first account's page and typed text, and does not end the second account's session.
+
+**C. Title.** `document.title` follows the language, also after a switch, a reload and a print.
+
+**D. Last-place sign-out.** No code was needed. The new test shows: the farm answers 403, the cookie is cleared, the session is dropped, and the old cookie opens nothing. **This closes the local trap only. The farm's own record of the key is not ended**; that stays with G01 (C6).
+
+**E. Device clock.** A trustworthy time existed already: `readAtUtc` in the farm's answers through the bridge, which runs on the farm's machine and takes the same clock as `startedAtUtc`. The device only measures how long ago that was, with a lower and an upper bound. Between the bounds, or without a farm time, the pump is "not known" and Stop stays offered. Run limits, `STOP_GRACE_MS` and Rule 4 are unchanged. If bridge and farm ever run on two machines, this must be looked at again.
+
+**F and G were found by the final checks.** F: panels under a page title skipped a heading level. G: a report printed while the page's blocks still faded in came out as **empty pages**. Shown by holding the fade at its first moment: 1,600 bytes against 135,486. The entry commit printed empty pages too. Both fixes are one or two lines.
+
+## 2. Evidence rerun on the last code commit
+
+New build, restarted servers, fresh throwaway farms. Each result file names commit and tree.
+
+| Check | Result |
+|---|---|
+| `npx vitest run` | 438 of 438 |
+| `node --test server/__tests__/*.test.mjs` | 227 of 227 |
+| `npx tsc -b`, `npm run build`, `git diff --check` | clean |
+| Late opening, 6 cases | 53 of 53. Entry commit: 1 of 3, stopped there |
+| Stale tab, pump, window (both languages), setup, sign-out, viewer | 16 of 16. Entry commit: 5 of 15 |
+| Last-place sign-out in the browser | 5 of 5 |
+| Titles | 13 of 13 |
+| Six journeys, 4 views (both languages, 1366 and 390 px, both themes) | 290 of 290 |
+| Overview, Journeys, Camera, Alerts, Setup, Ventilation, 4 views | 144 of 144 |
+| The five R7 pages, 4 views | 84 of 84 |
+| Device clock right, 3 h fast, 3 h slow | 7 of 7 |
+| Reports on paper: 7 days, partial, 90 rows; both languages | 20 of 20 in the browser; 15 of 15 PDFs have A4, tags, language, embedded fonts, text on every page, repeated table headings |
+| R6 script, unchanged: practice, live, scope, paper, windows | 64 of 64 |
+| R6.1 pump script, unchanged, 4 cases | 34 of 34 |
+| R7 script, unchanged: role, report, history, pages | 122 of 142 |
+| R7 pump script, unchanged, 7 cases | 81 of 83 |
+
+**The 22 failing rows are in published scripts and are not regressions.**
+- 20 keyboard rows of R7 `pages`: the script reads the focus mark before this machine draws it. The same 20 fail on the R7 build here. The same question two frames later passes on all five pages.
+- 2 rows of R7 `open-never`: they expect "nothing was opened" after one empty reading, the claim slice A removed.
+- The R6 group `report` was not run: it looks for a sentence R7 replaced.
+
+## 3. What the farm answered in the six journeys
+
+Inputs were typed and made up. Discovery sent no crop although one was growing.
+
+| | Discover | Select tomato | Monitor |
+|---|---|---|---|
+| Greenhouse | partial, 1 crop | partial | partial, waits for a leaf photo; irrigation advised |
+| Open field | evaluated, 5 crops | evaluated, suits | partial, waits for a leaf photo; target reached |
+
+A leaf photo got "not available" (503) in all four views, and no disease was named.
+
+## 4. Real, simulated, synthetic, unavailable
+
+- **Real:** the farm service, G01 and the bridge, on throwaway farms with sample accounts.
+- **Simulated:** pump and windows. **Synthetic:** sensor readings, labelled as demonstration data.
+- **Made on purpose:** lost, delayed and refused replies; the 90-row table; unread parts of a report; wrong device clocks; the picture sent to the leaf check.
+- **Unavailable:** leaf model runtime, a real graphics card, Firefox, Safari, a screen reader, any device.
+- **Not run:** Python suites. No Python, Rule, threshold, profile, schema, model, G01 or G04 file changed since the entry commit.
+
+## 5. Unknown
+
+- Text on gradients is left out of the contrast check, as in R7.
+- An opening whose request never arrives and leaves no proof stays "not known" in that tab until sign-out or until the tab is closed. That is on purpose: the page cannot tell it from a late one. Another tab or another account sees only what the farm's record shows.
+- The farm does not reject a second opening by the page's id, because it only stores that id. The guard against a double is the farm's own refusal of a second watering while one is active on the plot, together with the page's memory.
+
+## 6. Open
+
+See `OPEN_ITEMS.md`: three small GUI items, nine Central items (C1 to C9) with the evidence each needs, and what this environment cannot test. FRQ-SOAK-1 to 4 stay open. TERM1_ACCEPTED, GATE_SW_ACCEPTED, GATE_FULL_ACCEPTED and PHYSICAL_ENABLEMENT stay FALSE.
+
+## Files
+
+`RESUME_UX_R8.md`, `OPEN_ITEMS.md`, scripts `lib.mjs`, `pump_late_open.mjs`, `cross_tab_actor.mjs`, `closure.mjs`, and `results/`: `checks.json`, `pump-late-open.json`, `cross-tab-actor.json`, `signout-no-place.json`, `six-journeys.json`, `pdf-final.json`, `localized-title.json`.

@@ -39,3 +39,24 @@ Read before editing: `UX_R7_PACKET.md`, `RESUME_UX_R7.md`, the four R7 result fi
 
 No Python, Rule, threshold, profile, schema, model, G01 or G04 file is to be changed.
 Then: final regression on the exact last code commit, results, packet, open items.
+
+## Progress
+
+| Slice | Commit | State |
+|---|---|---|
+| A late opening | `5f00aa88` | published, read back |
+| B stale tab | `18330a02`, `dd235c4e` | published, read back |
+| D last-place sign-out, test only | `69d6abbe` | published, read back |
+| C title | `85da06c3` | published, read back |
+| E device clock | `8a649774` | published, read back |
+| F heading level in panels | `e4343905` | published, read back; found by the browser checks |
+| G blank paper during the fade | `821d841f8f4878597dc72102f3c2b5d9dfdbc6c7` | published, read back; **last code commit, the one tested** |
+| Evidence, packet, open items | the commit after it | see `UX_R8_PACKET.md` and `OPEN_ITEMS.md` |
+
+Differences from the plan above: `Watering.tsx` needed only its sentence; new files are `src/state/opening.ts` and `src/state/farmClock.ts`; B also touched `App.tsx` and `Setup.tsx`; F and G were not planned.
+
+A first full browser run on `e4343905` was stopped, because it led to the finding behind G. Everything was run again on `821d841f`; only the two runs on the entry commit are kept from it.
+
+To continue: a fresh clone in a new folder, compare the remote head, read the packet, then `OPEN_ITEMS.md`. While browser checks run, nothing may build `user_web`, because the build removes the page files for a moment.
+
+No acceptance, merge, pull request, deployment or device action was made.

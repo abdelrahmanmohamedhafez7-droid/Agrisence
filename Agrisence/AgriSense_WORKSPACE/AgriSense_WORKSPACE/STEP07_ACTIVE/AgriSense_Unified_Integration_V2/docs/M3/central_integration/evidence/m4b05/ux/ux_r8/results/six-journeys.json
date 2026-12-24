@@ -1,0 +1,1299 @@
+{
+ "stage": "UX-R8",
+ "status": "not an acceptance",
+ "tested_code_commit": "821d841f8f4878597dc72102f3c2b5d9dfdbc6c7",
+ "tested_code_tree": "f0e92dfa56102a896bfb874af9f386076523f255",
+ "entry_commit": "edd3610fc00d2a3ea9c19d03d43afa03380b72e4",
+ "farm": "the real farm service with a throwaway farm and sample accounts; pump and windows are simulated; readings are labelled demonstration data",
+ "journeys": {
+  "passed": 290,
+  "total": 290,
+  "under_test": {
+   "commit": "821d841f8f4878597dc72102f3c2b5d9dfdbc6c7",
+   "tree": "f0e92dfa56102a896bfb874af9f386076523f255",
+   "files_as_committed": true
+  },
+  "when": "2026-12-24T13:53:38.105Z",
+  "inputs": "typed, made up",
+  "journeys": {
+   "greenhouse:recommend_crop": {
+    "status": 200,
+    "decision": "partial_assessment",
+    "shown": "Here is a first look, from part of the checks",
+    "crop_sent": null,
+    "crops": 1,
+    "rules": [
+     "rule1_soil_analysis partial_assessment",
+     "rule2_crop_suitability partial_assessment",
+     "rule3_ventilation not_applicable"
+    ],
+    "irrigation": null,
+    "models": [
+     "nutrition not_applicable",
+     "soil_texture absent"
+    ],
+    "blocked": []
+   },
+   "greenhouse:plant_selected_crop": {
+    "status": 200,
+    "decision": "partial_assessment",
+    "shown": "Only part of the check for Tomato was possible, so this is not certain",
+    "crop_sent": "tomato",
+    "crops": 1,
+    "rules": [
+     "rule1_soil_analysis partial_assessment",
+     "rule2_crop_suitability partial_assessment",
+     "rule3_ventilation not_applicable"
+    ],
+    "irrigation": null,
+    "models": [
+     "nutrition not_applicable",
+     "soil_texture absent"
+    ],
+    "blocked": []
+   },
+   "greenhouse:monitor_existing_crop": {
+    "status": 200,
+    "decision": "monitoring_partial_without_image",
+    "shown": "A leaf photo is needed to finish this check",
+    "crop_sent": "tomato",
+    "crops": 0,
+    "rules": [
+     "rule4_irrigation irrigate_recommended",
+     "rule3_ventilation not_requested"
+    ],
+    "irrigation": "irrigate_recommended",
+    "models": [
+     "disease_model awaiting_leaf_image",
+     "soil_sensor awaiting_7in1_soil_sensor_data",
+     "climate_model climate_cycle_not_requested"
+    ],
+    "blocked": [
+     "disease_model awaiting_leaf_image",
+     "soil_sensor awaiting_7in1_soil_sensor_data",
+     "climate_model climate_cycle_not_requested"
+    ]
+   },
+   "open_field:recommend_crop": {
+    "status": 200,
+    "decision": "evaluated",
+    "shown": "These crops suit the readings you gave",
+    "crop_sent": null,
+    "crops": 5,
+    "rules": [
+     "rule1_soil_analysis partial_assessment",
+     "rule2_crop_suitability evaluated",
+     "rule3_ventilation not_applicable"
+    ],
+    "irrigation": null,
+    "models": [
+     "nutrition not_applicable",
+     "soil_texture absent"
+    ],
+    "blocked": []
+   },
+   "open_field:plant_selected_crop": {
+    "status": 200,
+    "decision": "evaluated",
+    "shown": "Tomato suits the readings you gave",
+    "crop_sent": "tomato",
+    "crops": 1,
+    "rules": [
+     "rule1_soil_analysis partial_assessment",
+     "rule2_crop_suitability evaluated",
+     "rule3_ventilation not_applicable"
+    ],
+    "irrigation": null,
+    "models": [
+     "nutrition not_applicable",
+     "soil_texture absent"
+    ],
+    "blocked": []
+   },
+   "open_field:monitor_existing_crop": {
+    "status": 200,
+    "decision": "monitoring_partial_without_image",
+    "shown": "A leaf photo is needed to finish this check",
+    "crop_sent": "tomato",
+    "crops": 0,
+    "rules": [
+     "rule4_irrigation target_reached",
+     "rule3_ventilation not_applicable"
+    ],
+    "irrigation": "target_reached",
+    "models": [
+     "disease_model awaiting_leaf_image",
+     "soil_sensor awaiting_7in1_soil_sensor_data",
+     "climate_model weather_context_only_not_scored"
+    ],
+    "blocked": [
+     "disease_model awaiting_leaf_image",
+     "soil_sensor awaiting_7in1_soil_sensor_data"
+    ]
+   }
+  },
+  "leaf_model": "answered 503: not installed on this machine",
+  "checks": [
+   {
+    "name": "en light 1366 greenhouse:recommend_crop, the questions: width, direction, names, sizes, no raw label, nothing cut or overlapping",
+    "pass": true
+   },
+   {
+    "name": "en light 1366 greenhouse:recommend_crop, the questions: text stands out from what is behind it",
+    "pass": true
+   },
+   {
+    "name": "en light 1366 greenhouse:recommend_crop, the questions: headings, ids, language, title and no motion",
+    "pass": true
+   },
+   {
+    "name": "en light 1366 greenhouse:recommend_crop: asked once, only at the end, and answered for this place and question",
+    "pass": true
+   },
+   {
+    "name": "en light 1366 greenhouse:recommend_crop: no crop is sent, though one is growing",
+    "pass": true
+   },
+   {
+    "name": "en light 1366 greenhouse:recommend_crop: no command flag is true, and no disease is named",
+    "pass": true
+   },
+   {
+    "name": "en light 1366 greenhouse:recommend_crop, the answer: width, direction, names, sizes, no raw label, nothing cut or overlapping",
+    "pass": true
+   },
+   {
+    "name": "en light 1366 greenhouse:recommend_crop, the answer: text stands out from what is behind it",
+    "pass": true
+   },
+   {
+    "name": "en light 1366 greenhouse:recommend_crop, the answer: headings, ids, language, title and no motion",
+    "pass": true
+   },
+   {
+    "name": "en light 1366 greenhouse:recommend_crop: the report is about this plot and carries this answer",
+    "pass": true
+   },
+   {
+    "name": "en light 1366 greenhouse:plant_selected_crop, the questions: width, direction, names, sizes, no raw label, nothing cut or overlapping",
+    "pass": true
+   },
+   {
+    "name": "en light 1366 greenhouse:plant_selected_crop, the questions: text stands out from what is behind it",
+    "pass": true
+   },
+   {
+    "name": "en light 1366 greenhouse:plant_selected_crop, the questions: headings, ids, language, title and no motion",
+    "pass": true
+   },
+   {
+    "name": "en light 1366 greenhouse:plant_selected_crop: asked once, only at the end, and answered for this place and question",
+    "pass": true
+   },
+   {
+    "name": "en light 1366 greenhouse:plant_selected_crop: the crop is sent",
+    "pass": true
+   },
+   {
+    "name": "en light 1366 greenhouse:plant_selected_crop: no command flag is true, and no disease is named",
+    "pass": true
+   },
+   {
+    "name": "en light 1366 greenhouse:plant_selected_crop, the answer: width, direction, names, sizes, no raw label, nothing cut or overlapping",
+    "pass": true
+   },
+   {
+    "name": "en light 1366 greenhouse:plant_selected_crop, the answer: text stands out from what is behind it",
+    "pass": true
+   },
+   {
+    "name": "en light 1366 greenhouse:plant_selected_crop, the answer: headings, ids, language, title and no motion",
+    "pass": true
+   },
+   {
+    "name": "en light 1366 greenhouse:plant_selected_crop: the report is about this plot and carries this answer",
+    "pass": true
+   },
+   {
+    "name": "en light 1366 greenhouse:monitor_existing_crop, the questions: width, direction, names, sizes, no raw label, nothing cut or overlapping",
+    "pass": true
+   },
+   {
+    "name": "en light 1366 greenhouse:monitor_existing_crop, the questions: text stands out from what is behind it",
+    "pass": true
+   },
+   {
+    "name": "en light 1366 greenhouse:monitor_existing_crop, the questions: headings, ids, language, title and no motion",
+    "pass": true
+   },
+   {
+    "name": "en light 1366 greenhouse:monitor_existing_crop: asked once, only at the end, and answered for this place and question",
+    "pass": true
+   },
+   {
+    "name": "en light 1366 greenhouse:monitor_existing_crop: the crop is sent",
+    "pass": true
+   },
+   {
+    "name": "en light 1366 greenhouse:monitor_existing_crop: no command flag is true, and no disease is named",
+    "pass": true
+   },
+   {
+    "name": "en light 1366 greenhouse:monitor_existing_crop, the answer: width, direction, names, sizes, no raw label, nothing cut or overlapping",
+    "pass": true
+   },
+   {
+    "name": "en light 1366 greenhouse:monitor_existing_crop, the answer: text stands out from what is behind it",
+    "pass": true
+   },
+   {
+    "name": "en light 1366 greenhouse:monitor_existing_crop, the answer: headings, ids, language, title and no motion",
+    "pass": true
+   },
+   {
+    "name": "en light 1366 greenhouse:monitor_existing_crop, the answer: the keyboard reaches named, visible, marked stops",
+    "pass": true
+   },
+   {
+    "name": "en light 1366 greenhouse:monitor_existing_crop: the report is about this plot and carries this answer",
+    "pass": true
+   },
+   {
+    "name": "en light 1366 open_field:recommend_crop, the questions: width, direction, names, sizes, no raw label, nothing cut or overlapping",
+    "pass": true
+   },
+   {
+    "name": "en light 1366 open_field:recommend_crop, the questions: text stands out from what is behind it",
+    "pass": true
+   },
+   {
+    "name": "en light 1366 open_field:recommend_crop, the questions: headings, ids, language, title and no motion",
+    "pass": true
+   },
+   {
+    "name": "en light 1366 open_field:recommend_crop: asked once, only at the end, and answered for this place and question",
+    "pass": true
+   },
+   {
+    "name": "en light 1366 open_field:recommend_crop: no crop is sent, though one is growing",
+    "pass": true
+   },
+   {
+    "name": "en light 1366 open_field:recommend_crop: no command flag is true, and no disease is named",
+    "pass": true
+   },
+   {
+    "name": "en light 1366 open_field:recommend_crop, the answer: width, direction, names, sizes, no raw label, nothing cut or overlapping",
+    "pass": true
+   },
+   {
+    "name": "en light 1366 open_field:recommend_crop, the answer: text stands out from what is behind it",
+    "pass": true
+   },
+   {
+    "name": "en light 1366 open_field:recommend_crop, the answer: headings, ids, language, title and no motion",
+    "pass": true
+   },
+   {
+    "name": "en light 1366 open_field:recommend_crop: the report is about this plot and carries this answer",
+    "pass": true
+   },
+   {
+    "name": "en light 1366 open_field:plant_selected_crop, the questions: width, direction, names, sizes, no raw label, nothing cut or overlapping",
+    "pass": true
+   },
+   {
+    "name": "en light 1366 open_field:plant_selected_crop, the questions: text stands out from what is behind it",
+    "pass": true
+   },
+   {
+    "name": "en light 1366 open_field:plant_selected_crop, the questions: headings, ids, language, title and no motion",
+    "pass": true
+   },
+   {
+    "name": "en light 1366 open_field:plant_selected_crop: asked once, only at the end, and answered for this place and question",
+    "pass": true
+   },
+   {
+    "name": "en light 1366 open_field:plant_selected_crop: the crop is sent",
+    "pass": true
+   },
+   {
+    "name": "en light 1366 open_field:plant_selected_crop: no command flag is true, and no disease is named",
+    "pass": true
+   },
+   {
+    "name": "en light 1366 open_field:plant_selected_crop, the answer: width, direction, names, sizes, no raw label, nothing cut or overlapping",
+    "pass": true
+   },
+   {
+    "name": "en light 1366 open_field:plant_selected_crop, the answer: text stands out from what is behind it",
+    "pass": true
+   },
+   {
+    "name": "en light 1366 open_field:plant_selected_crop, the answer: headings, ids, language, title and no motion",
+    "pass": true
+   },
+   {
+    "name": "en light 1366 open_field:plant_selected_crop: the report is about this plot and carries this answer",
+    "pass": true
+   },
+   {
+    "name": "en light 1366 open_field:monitor_existing_crop, the questions: width, direction, names, sizes, no raw label, nothing cut or overlapping",
+    "pass": true
+   },
+   {
+    "name": "en light 1366 open_field:monitor_existing_crop, the questions: text stands out from what is behind it",
+    "pass": true
+   },
+   {
+    "name": "en light 1366 open_field:monitor_existing_crop, the questions: headings, ids, language, title and no motion",
+    "pass": true
+   },
+   {
+    "name": "en light 1366 open_field:monitor_existing_crop: asked once, only at the end, and answered for this place and question",
+    "pass": true
+   },
+   {
+    "name": "en light 1366 open_field:monitor_existing_crop: the crop is sent",
+    "pass": true
+   },
+   {
+    "name": "en light 1366 open_field:monitor_existing_crop: no command flag is true, and no disease is named",
+    "pass": true
+   },
+   {
+    "name": "en light 1366 open_field:monitor_existing_crop, the answer: width, direction, names, sizes, no raw label, nothing cut or overlapping",
+    "pass": true
+   },
+   {
+    "name": "en light 1366 open_field:monitor_existing_crop, the answer: text stands out from what is behind it",
+    "pass": true
+   },
+   {
+    "name": "en light 1366 open_field:monitor_existing_crop, the answer: headings, ids, language, title and no motion",
+    "pass": true
+   },
+   {
+    "name": "en light 1366 open_field:monitor_existing_crop, the answer: the keyboard reaches named, visible, marked stops",
+    "pass": true
+   },
+   {
+    "name": "en light 1366 open_field:monitor_existing_crop: the report is about this plot and carries this answer",
+    "pass": true
+   },
+   {
+    "name": "en light 1366: after the six, seasons and waterings are as before",
+    "pass": true
+   },
+   {
+    "name": "en light 1366: six questions were the only requests that were not reads, and no page error",
+    "pass": true
+   },
+   {
+    "name": "en light 1366: a leaf photo without a model on this machine gets \"not available\", and no disease (made-up picture)",
+    "pass": true
+   },
+   {
+    "name": "ar dark 390 greenhouse:recommend_crop, the questions: width, direction, names, sizes, no raw label, nothing cut or overlapping",
+    "pass": true
+   },
+   {
+    "name": "ar dark 390 greenhouse:recommend_crop, the questions: text stands out from what is behind it",
+    "pass": true
+   },
+   {
+    "name": "ar dark 390 greenhouse:recommend_crop, the questions: headings, ids, language, title and no motion",
+    "pass": true
+   },
+   {
+    "name": "ar dark 390 greenhouse:recommend_crop: asked once, only at the end, and answered for this place and question",
+    "pass": true
+   },
+   {
+    "name": "ar dark 390 greenhouse:recommend_crop: no crop is sent, though one is growing",
+    "pass": true
+   },
+   {
+    "name": "ar dark 390 greenhouse:recommend_crop: no command flag is true, and no disease is named",
+    "pass": true
+   },
+   {
+    "name": "ar dark 390 greenhouse:recommend_crop: the answer is Arabic",
+    "pass": true
+   },
+   {
+    "name": "ar dark 390 greenhouse:recommend_crop, the answer: width, direction, names, sizes, no raw label, nothing cut or overlapping",
+    "pass": true
+   },
+   {
+    "name": "ar dark 390 greenhouse:recommend_crop, the answer: text stands out from what is behind it",
+    "pass": true
+   },
+   {
+    "name": "ar dark 390 greenhouse:recommend_crop, the answer: headings, ids, language, title and no motion",
+    "pass": true
+   },
+   {
+    "name": "ar dark 390 greenhouse:recommend_crop: the farm answers the same in this view",
+    "pass": true
+   },
+   {
+    "name": "ar dark 390 greenhouse:recommend_crop: the report is about this plot and carries this answer",
+    "pass": true
+   },
+   {
+    "name": "ar dark 390 greenhouse:plant_selected_crop, the questions: width, direction, names, sizes, no raw label, nothing cut or overlapping",
+    "pass": true
+   },
+   {
+    "name": "ar dark 390 greenhouse:plant_selected_crop, the questions: text stands out from what is behind it",
+    "pass": true
+   },
+   {
+    "name": "ar dark 390 greenhouse:plant_selected_crop, the questions: headings, ids, language, title and no motion",
+    "pass": true
+   },
+   {
+    "name": "ar dark 390 greenhouse:plant_selected_crop: asked once, only at the end, and answered for this place and question",
+    "pass": true
+   },
+   {
+    "name": "ar dark 390 greenhouse:plant_selected_crop: the crop is sent",
+    "pass": true
+   },
+   {
+    "name": "ar dark 390 greenhouse:plant_selected_crop: no command flag is true, and no disease is named",
+    "pass": true
+   },
+   {
+    "name": "ar dark 390 greenhouse:plant_selected_crop: the answer is Arabic",
+    "pass": true
+   },
+   {
+    "name": "ar dark 390 greenhouse:plant_selected_crop, the answer: width, direction, names, sizes, no raw label, nothing cut or overlapping",
+    "pass": true
+   },
+   {
+    "name": "ar dark 390 greenhouse:plant_selected_crop, the answer: text stands out from what is behind it",
+    "pass": true
+   },
+   {
+    "name": "ar dark 390 greenhouse:plant_selected_crop, the answer: headings, ids, language, title and no motion",
+    "pass": true
+   },
+   {
+    "name": "ar dark 390 greenhouse:plant_selected_crop: the farm answers the same in this view",
+    "pass": true
+   },
+   {
+    "name": "ar dark 390 greenhouse:plant_selected_crop: the report is about this plot and carries this answer",
+    "pass": true
+   },
+   {
+    "name": "ar dark 390 greenhouse:monitor_existing_crop, the questions: width, direction, names, sizes, no raw label, nothing cut or overlapping",
+    "pass": true
+   },
+   {
+    "name": "ar dark 390 greenhouse:monitor_existing_crop, the questions: text stands out from what is behind it",
+    "pass": true
+   },
+   {
+    "name": "ar dark 390 greenhouse:monitor_existing_crop, the questions: headings, ids, language, title and no motion",
+    "pass": true
+   },
+   {
+    "name": "ar dark 390 greenhouse:monitor_existing_crop: asked once, only at the end, and answered for this place and question",
+    "pass": true
+   },
+   {
+    "name": "ar dark 390 greenhouse:monitor_existing_crop: the crop is sent",
+    "pass": true
+   },
+   {
+    "name": "ar dark 390 greenhouse:monitor_existing_crop: no command flag is true, and no disease is named",
+    "pass": true
+   },
+   {
+    "name": "ar dark 390 greenhouse:monitor_existing_crop: the answer is Arabic",
+    "pass": true
+   },
+   {
+    "name": "ar dark 390 greenhouse:monitor_existing_crop, the answer: width, direction, names, sizes, no raw label, nothing cut or overlapping",
+    "pass": true
+   },
+   {
+    "name": "ar dark 390 greenhouse:monitor_existing_crop, the answer: text stands out from what is behind it",
+    "pass": true
+   },
+   {
+    "name": "ar dark 390 greenhouse:monitor_existing_crop, the answer: headings, ids, language, title and no motion",
+    "pass": true
+   },
+   {
+    "name": "ar dark 390 greenhouse:monitor_existing_crop, the answer: the keyboard reaches named, visible, marked stops",
+    "pass": true
+   },
+   {
+    "name": "ar dark 390 greenhouse:monitor_existing_crop: the farm answers the same in this view",
+    "pass": true
+   },
+   {
+    "name": "ar dark 390 greenhouse:monitor_existing_crop: the report is about this plot and carries this answer",
+    "pass": true
+   },
+   {
+    "name": "ar dark 390 open_field:recommend_crop, the questions: width, direction, names, sizes, no raw label, nothing cut or overlapping",
+    "pass": true
+   },
+   {
+    "name": "ar dark 390 open_field:recommend_crop, the questions: text stands out from what is behind it",
+    "pass": true
+   },
+   {
+    "name": "ar dark 390 open_field:recommend_crop, the questions: headings, ids, language, title and no motion",
+    "pass": true
+   },
+   {
+    "name": "ar dark 390 open_field:recommend_crop: asked once, only at the end, and answered for this place and question",
+    "pass": true
+   },
+   {
+    "name": "ar dark 390 open_field:recommend_crop: no crop is sent, though one is growing",
+    "pass": true
+   },
+   {
+    "name": "ar dark 390 open_field:recommend_crop: no command flag is true, and no disease is named",
+    "pass": true
+   },
+   {
+    "name": "ar dark 390 open_field:recommend_crop: the answer is Arabic",
+    "pass": true
+   },
+   {
+    "name": "ar dark 390 open_field:recommend_crop, the answer: width, direction, names, sizes, no raw label, nothing cut or overlapping",
+    "pass": true
+   },
+   {
+    "name": "ar dark 390 open_field:recommend_crop, the answer: text stands out from what is behind it",
+    "pass": true
+   },
+   {
+    "name": "ar dark 390 open_field:recommend_crop, the answer: headings, ids, language, title and no motion",
+    "pass": true
+   },
+   {
+    "name": "ar dark 390 open_field:recommend_crop: the farm answers the same in this view",
+    "pass": true
+   },
+   {
+    "name": "ar dark 390 open_field:recommend_crop: the report is about this plot and carries this answer",
+    "pass": true
+   },
+   {
+    "name": "ar dark 390 open_field:plant_selected_crop, the questions: width, direction, names, sizes, no raw label, nothing cut or overlapping",
+    "pass": true
+   },
+   {
+    "name": "ar dark 390 open_field:plant_selected_crop, the questions: text stands out from what is behind it",
+    "pass": true
+   },
+   {
+    "name": "ar dark 390 open_field:plant_selected_crop, the questions: headings, ids, language, title and no motion",
+    "pass": true
+   },
+   {
+    "name": "ar dark 390 open_field:plant_selected_crop: asked once, only at the end, and answered for this place and question",
+    "pass": true
+   },
+   {
+    "name": "ar dark 390 open_field:plant_selected_crop: the crop is sent",
+    "pass": true
+   },
+   {
+    "name": "ar dark 390 open_field:plant_selected_crop: no command flag is true, and no disease is named",
+    "pass": true
+   },
+   {
+    "name": "ar dark 390 open_field:plant_selected_crop: the answer is Arabic",
+    "pass": true
+   },
+   {
+    "name": "ar dark 390 open_field:plant_selected_crop, the answer: width, direction, names, sizes, no raw label, nothing cut or overlapping",
+    "pass": true
+   },
+   {
+    "name": "ar dark 390 open_field:plant_selected_crop, the answer: text stands out from what is behind it",
+    "pass": true
+   },
+   {
+    "name": "ar dark 390 open_field:plant_selected_crop, the answer: headings, ids, language, title and no motion",
+    "pass": true
+   },
+   {
+    "name": "ar dark 390 open_field:plant_selected_crop: the farm answers the same in this view",
+    "pass": true
+   },
+   {
+    "name": "ar dark 390 open_field:plant_selected_crop: the report is about this plot and carries this answer",
+    "pass": true
+   },
+   {
+    "name": "ar dark 390 open_field:monitor_existing_crop, the questions: width, direction, names, sizes, no raw label, nothing cut or overlapping",
+    "pass": true
+   },
+   {
+    "name": "ar dark 390 open_field:monitor_existing_crop, the questions: text stands out from what is behind it",
+    "pass": true
+   },
+   {
+    "name": "ar dark 390 open_field:monitor_existing_crop, the questions: headings, ids, language, title and no motion",
+    "pass": true
+   },
+   {
+    "name": "ar dark 390 open_field:monitor_existing_crop: asked once, only at the end, and answered for this place and question",
+    "pass": true
+   },
+   {
+    "name": "ar dark 390 open_field:monitor_existing_crop: the crop is sent",
+    "pass": true
+   },
+   {
+    "name": "ar dark 390 open_field:monitor_existing_crop: no command flag is true, and no disease is named",
+    "pass": true
+   },
+   {
+    "name": "ar dark 390 open_field:monitor_existing_crop: the answer is Arabic",
+    "pass": true
+   },
+   {
+    "name": "ar dark 390 open_field:monitor_existing_crop, the answer: width, direction, names, sizes, no raw label, nothing cut or overlapping",
+    "pass": true
+   },
+   {
+    "name": "ar dark 390 open_field:monitor_existing_crop, the answer: text stands out from what is behind it",
+    "pass": true
+   },
+   {
+    "name": "ar dark 390 open_field:monitor_existing_crop, the answer: headings, ids, language, title and no motion",
+    "pass": true
+   },
+   {
+    "name": "ar dark 390 open_field:monitor_existing_crop, the answer: the keyboard reaches named, visible, marked stops",
+    "pass": true
+   },
+   {
+    "name": "ar dark 390 open_field:monitor_existing_crop: the farm answers the same in this view",
+    "pass": true
+   },
+   {
+    "name": "ar dark 390 open_field:monitor_existing_crop: the report is about this plot and carries this answer",
+    "pass": true
+   },
+   {
+    "name": "ar dark 390: after the six, seasons and waterings are as before",
+    "pass": true
+   },
+   {
+    "name": "ar dark 390: six questions were the only requests that were not reads, and no page error",
+    "pass": true
+   },
+   {
+    "name": "ar dark 390: a leaf photo without a model on this machine gets \"not available\", and no disease (made-up picture)",
+    "pass": true
+   },
+   {
+    "name": "en dark 390 greenhouse:recommend_crop, the questions: width, direction, names, sizes, no raw label, nothing cut or overlapping",
+    "pass": true
+   },
+   {
+    "name": "en dark 390 greenhouse:recommend_crop, the questions: text stands out from what is behind it",
+    "pass": true
+   },
+   {
+    "name": "en dark 390 greenhouse:recommend_crop, the questions: headings, ids, language, title and no motion",
+    "pass": true
+   },
+   {
+    "name": "en dark 390 greenhouse:recommend_crop: asked once, only at the end, and answered for this place and question",
+    "pass": true
+   },
+   {
+    "name": "en dark 390 greenhouse:recommend_crop: no crop is sent, though one is growing",
+    "pass": true
+   },
+   {
+    "name": "en dark 390 greenhouse:recommend_crop: no command flag is true, and no disease is named",
+    "pass": true
+   },
+   {
+    "name": "en dark 390 greenhouse:recommend_crop, the answer: width, direction, names, sizes, no raw label, nothing cut or overlapping",
+    "pass": true
+   },
+   {
+    "name": "en dark 390 greenhouse:recommend_crop, the answer: text stands out from what is behind it",
+    "pass": true
+   },
+   {
+    "name": "en dark 390 greenhouse:recommend_crop, the answer: headings, ids, language, title and no motion",
+    "pass": true
+   },
+   {
+    "name": "en dark 390 greenhouse:recommend_crop: the farm answers the same in this view",
+    "pass": true
+   },
+   {
+    "name": "en dark 390 greenhouse:recommend_crop: the report is about this plot and carries this answer",
+    "pass": true
+   },
+   {
+    "name": "en dark 390 greenhouse:plant_selected_crop, the questions: width, direction, names, sizes, no raw label, nothing cut or overlapping",
+    "pass": true
+   },
+   {
+    "name": "en dark 390 greenhouse:plant_selected_crop, the questions: text stands out from what is behind it",
+    "pass": true
+   },
+   {
+    "name": "en dark 390 greenhouse:plant_selected_crop, the questions: headings, ids, language, title and no motion",
+    "pass": true
+   },
+   {
+    "name": "en dark 390 greenhouse:plant_selected_crop: asked once, only at the end, and answered for this place and question",
+    "pass": true
+   },
+   {
+    "name": "en dark 390 greenhouse:plant_selected_crop: the crop is sent",
+    "pass": true
+   },
+   {
+    "name": "en dark 390 greenhouse:plant_selected_crop: no command flag is true, and no disease is named",
+    "pass": true
+   },
+   {
+    "name": "en dark 390 greenhouse:plant_selected_crop, the answer: width, direction, names, sizes, no raw label, nothing cut or overlapping",
+    "pass": true
+   },
+   {
+    "name": "en dark 390 greenhouse:plant_selected_crop, the answer: text stands out from what is behind it",
+    "pass": true
+   },
+   {
+    "name": "en dark 390 greenhouse:plant_selected_crop, the answer: headings, ids, language, title and no motion",
+    "pass": true
+   },
+   {
+    "name": "en dark 390 greenhouse:plant_selected_crop: the farm answers the same in this view",
+    "pass": true
+   },
+   {
+    "name": "en dark 390 greenhouse:plant_selected_crop: the report is about this plot and carries this answer",
+    "pass": true
+   },
+   {
+    "name": "en dark 390 greenhouse:monitor_existing_crop, the questions: width, direction, names, sizes, no raw label, nothing cut or overlapping",
+    "pass": true
+   },
+   {
+    "name": "en dark 390 greenhouse:monitor_existing_crop, the questions: text stands out from what is behind it",
+    "pass": true
+   },
+   {
+    "name": "en dark 390 greenhouse:monitor_existing_crop, the questions: headings, ids, language, title and no motion",
+    "pass": true
+   },
+   {
+    "name": "en dark 390 greenhouse:monitor_existing_crop: asked once, only at the end, and answered for this place and question",
+    "pass": true
+   },
+   {
+    "name": "en dark 390 greenhouse:monitor_existing_crop: the crop is sent",
+    "pass": true
+   },
+   {
+    "name": "en dark 390 greenhouse:monitor_existing_crop: no command flag is true, and no disease is named",
+    "pass": true
+   },
+   {
+    "name": "en dark 390 greenhouse:monitor_existing_crop, the answer: width, direction, names, sizes, no raw label, nothing cut or overlapping",
+    "pass": true
+   },
+   {
+    "name": "en dark 390 greenhouse:monitor_existing_crop, the answer: text stands out from what is behind it",
+    "pass": true
+   },
+   {
+    "name": "en dark 390 greenhouse:monitor_existing_crop, the answer: headings, ids, language, title and no motion",
+    "pass": true
+   },
+   {
+    "name": "en dark 390 greenhouse:monitor_existing_crop, the answer: the keyboard reaches named, visible, marked stops",
+    "pass": true
+   },
+   {
+    "name": "en dark 390 greenhouse:monitor_existing_crop: the farm answers the same in this view",
+    "pass": true
+   },
+   {
+    "name": "en dark 390 greenhouse:monitor_existing_crop: the report is about this plot and carries this answer",
+    "pass": true
+   },
+   {
+    "name": "en dark 390 open_field:recommend_crop, the questions: width, direction, names, sizes, no raw label, nothing cut or overlapping",
+    "pass": true
+   },
+   {
+    "name": "en dark 390 open_field:recommend_crop, the questions: text stands out from what is behind it",
+    "pass": true
+   },
+   {
+    "name": "en dark 390 open_field:recommend_crop, the questions: headings, ids, language, title and no motion",
+    "pass": true
+   },
+   {
+    "name": "en dark 390 open_field:recommend_crop: asked once, only at the end, and answered for this place and question",
+    "pass": true
+   },
+   {
+    "name": "en dark 390 open_field:recommend_crop: no crop is sent, though one is growing",
+    "pass": true
+   },
+   {
+    "name": "en dark 390 open_field:recommend_crop: no command flag is true, and no disease is named",
+    "pass": true
+   },
+   {
+    "name": "en dark 390 open_field:recommend_crop, the answer: width, direction, names, sizes, no raw label, nothing cut or overlapping",
+    "pass": true
+   },
+   {
+    "name": "en dark 390 open_field:recommend_crop, the answer: text stands out from what is behind it",
+    "pass": true
+   },
+   {
+    "name": "en dark 390 open_field:recommend_crop, the answer: headings, ids, language, title and no motion",
+    "pass": true
+   },
+   {
+    "name": "en dark 390 open_field:recommend_crop: the farm answers the same in this view",
+    "pass": true
+   },
+   {
+    "name": "en dark 390 open_field:recommend_crop: the report is about this plot and carries this answer",
+    "pass": true
+   },
+   {
+    "name": "en dark 390 open_field:plant_selected_crop, the questions: width, direction, names, sizes, no raw label, nothing cut or overlapping",
+    "pass": true
+   },
+   {
+    "name": "en dark 390 open_field:plant_selected_crop, the questions: text stands out from what is behind it",
+    "pass": true
+   },
+   {
+    "name": "en dark 390 open_field:plant_selected_crop, the questions: headings, ids, language, title and no motion",
+    "pass": true
+   },
+   {
+    "name": "en dark 390 open_field:plant_selected_crop: asked once, only at the end, and answered for this place and question",
+    "pass": true
+   },
+   {
+    "name": "en dark 390 open_field:plant_selected_crop: the crop is sent",
+    "pass": true
+   },
+   {
+    "name": "en dark 390 open_field:plant_selected_crop: no command flag is true, and no disease is named",
+    "pass": true
+   },
+   {
+    "name": "en dark 390 open_field:plant_selected_crop, the answer: width, direction, names, sizes, no raw label, nothing cut or overlapping",
+    "pass": true
+   },
+   {
+    "name": "en dark 390 open_field:plant_selected_crop, the answer: text stands out from what is behind it",
+    "pass": true
+   },
+   {
+    "name": "en dark 390 open_field:plant_selected_crop, the answer: headings, ids, language, title and no motion",
+    "pass": true
+   },
+   {
+    "name": "en dark 390 open_field:plant_selected_crop: the farm answers the same in this view",
+    "pass": true
+   },
+   {
+    "name": "en dark 390 open_field:plant_selected_crop: the report is about this plot and carries this answer",
+    "pass": true
+   },
+   {
+    "name": "en dark 390 open_field:monitor_existing_crop, the questions: width, direction, names, sizes, no raw label, nothing cut or overlapping",
+    "pass": true
+   },
+   {
+    "name": "en dark 390 open_field:monitor_existing_crop, the questions: text stands out from what is behind it",
+    "pass": true
+   },
+   {
+    "name": "en dark 390 open_field:monitor_existing_crop, the questions: headings, ids, language, title and no motion",
+    "pass": true
+   },
+   {
+    "name": "en dark 390 open_field:monitor_existing_crop: asked once, only at the end, and answered for this place and question",
+    "pass": true
+   },
+   {
+    "name": "en dark 390 open_field:monitor_existing_crop: the crop is sent",
+    "pass": true
+   },
+   {
+    "name": "en dark 390 open_field:monitor_existing_crop: no command flag is true, and no disease is named",
+    "pass": true
+   },
+   {
+    "name": "en dark 390 open_field:monitor_existing_crop, the answer: width, direction, names, sizes, no raw label, nothing cut or overlapping",
+    "pass": true
+   },
+   {
+    "name": "en dark 390 open_field:monitor_existing_crop, the answer: text stands out from what is behind it",
+    "pass": true
+   },
+   {
+    "name": "en dark 390 open_field:monitor_existing_crop, the answer: headings, ids, language, title and no motion",
+    "pass": true
+   },
+   {
+    "name": "en dark 390 open_field:monitor_existing_crop, the answer: the keyboard reaches named, visible, marked stops",
+    "pass": true
+   },
+   {
+    "name": "en dark 390 open_field:monitor_existing_crop: the farm answers the same in this view",
+    "pass": true
+   },
+   {
+    "name": "en dark 390 open_field:monitor_existing_crop: the report is about this plot and carries this answer",
+    "pass": true
+   },
+   {
+    "name": "en dark 390: after the six, seasons and waterings are as before",
+    "pass": true
+   },
+   {
+    "name": "en dark 390: six questions were the only requests that were not reads, and no page error",
+    "pass": true
+   },
+   {
+    "name": "en dark 390: a leaf photo without a model on this machine gets \"not available\", and no disease (made-up picture)",
+    "pass": true
+   },
+   {
+    "name": "ar light 1366 greenhouse:recommend_crop, the questions: width, direction, names, sizes, no raw label, nothing cut or overlapping",
+    "pass": true
+   },
+   {
+    "name": "ar light 1366 greenhouse:recommend_crop, the questions: text stands out from what is behind it",
+    "pass": true
+   },
+   {
+    "name": "ar light 1366 greenhouse:recommend_crop, the questions: headings, ids, language, title and no motion",
+    "pass": true
+   },
+   {
+    "name": "ar light 1366 greenhouse:recommend_crop: asked once, only at the end, and answered for this place and question",
+    "pass": true
+   },
+   {
+    "name": "ar light 1366 greenhouse:recommend_crop: no crop is sent, though one is growing",
+    "pass": true
+   },
+   {
+    "name": "ar light 1366 greenhouse:recommend_crop: no command flag is true, and no disease is named",
+    "pass": true
+   },
+   {
+    "name": "ar light 1366 greenhouse:recommend_crop: the answer is Arabic",
+    "pass": true
+   },
+   {
+    "name": "ar light 1366 greenhouse:recommend_crop, the answer: width, direction, names, sizes, no raw label, nothing cut or overlapping",
+    "pass": true
+   },
+   {
+    "name": "ar light 1366 greenhouse:recommend_crop, the answer: text stands out from what is behind it",
+    "pass": true
+   },
+   {
+    "name": "ar light 1366 greenhouse:recommend_crop, the answer: headings, ids, language, title and no motion",
+    "pass": true
+   },
+   {
+    "name": "ar light 1366 greenhouse:recommend_crop: the farm answers the same in this view",
+    "pass": true
+   },
+   {
+    "name": "ar light 1366 greenhouse:recommend_crop: the report is about this plot and carries this answer",
+    "pass": true
+   },
+   {
+    "name": "ar light 1366 greenhouse:plant_selected_crop, the questions: width, direction, names, sizes, no raw label, nothing cut or overlapping",
+    "pass": true
+   },
+   {
+    "name": "ar light 1366 greenhouse:plant_selected_crop, the questions: text stands out from what is behind it",
+    "pass": true
+   },
+   {
+    "name": "ar light 1366 greenhouse:plant_selected_crop, the questions: headings, ids, language, title and no motion",
+    "pass": true
+   },
+   {
+    "name": "ar light 1366 greenhouse:plant_selected_crop: asked once, only at the end, and answered for this place and question",
+    "pass": true
+   },
+   {
+    "name": "ar light 1366 greenhouse:plant_selected_crop: the crop is sent",
+    "pass": true
+   },
+   {
+    "name": "ar light 1366 greenhouse:plant_selected_crop: no command flag is true, and no disease is named",
+    "pass": true
+   },
+   {
+    "name": "ar light 1366 greenhouse:plant_selected_crop: the answer is Arabic",
+    "pass": true
+   },
+   {
+    "name": "ar light 1366 greenhouse:plant_selected_crop, the answer: width, direction, names, sizes, no raw label, nothing cut or overlapping",
+    "pass": true
+   },
+   {
+    "name": "ar light 1366 greenhouse:plant_selected_crop, the answer: text stands out from what is behind it",
+    "pass": true
+   },
+   {
+    "name": "ar light 1366 greenhouse:plant_selected_crop, the answer: headings, ids, language, title and no motion",
+    "pass": true
+   },
+   {
+    "name": "ar light 1366 greenhouse:plant_selected_crop: the farm answers the same in this view",
+    "pass": true
+   },
+   {
+    "name": "ar light 1366 greenhouse:plant_selected_crop: the report is about this plot and carries this answer",
+    "pass": true
+   },
+   {
+    "name": "ar light 1366 greenhouse:monitor_existing_crop, the questions: width, direction, names, sizes, no raw label, nothing cut or overlapping",
+    "pass": true
+   },
+   {
+    "name": "ar light 1366 greenhouse:monitor_existing_crop, the questions: text stands out from what is behind it",
+    "pass": true
+   },
+   {
+    "name": "ar light 1366 greenhouse:monitor_existing_crop, the questions: headings, ids, language, title and no motion",
+    "pass": true
+   },
+   {
+    "name": "ar light 1366 greenhouse:monitor_existing_crop: asked once, only at the end, and answered for this place and question",
+    "pass": true
+   },
+   {
+    "name": "ar light 1366 greenhouse:monitor_existing_crop: the crop is sent",
+    "pass": true
+   },
+   {
+    "name": "ar light 1366 greenhouse:monitor_existing_crop: no command flag is true, and no disease is named",
+    "pass": true
+   },
+   {
+    "name": "ar light 1366 greenhouse:monitor_existing_crop: the answer is Arabic",
+    "pass": true
+   },
+   {
+    "name": "ar light 1366 greenhouse:monitor_existing_crop, the answer: width, direction, names, sizes, no raw label, nothing cut or overlapping",
+    "pass": true
+   },
+   {
+    "name": "ar light 1366 greenhouse:monitor_existing_crop, the answer: text stands out from what is behind it",
+    "pass": true
+   },
+   {
+    "name": "ar light 1366 greenhouse:monitor_existing_crop, the answer: headings, ids, language, title and no motion",
+    "pass": true
+   },
+   {
+    "name": "ar light 1366 greenhouse:monitor_existing_crop, the answer: the keyboard reaches named, visible, marked stops",
+    "pass": true
+   },
+   {
+    "name": "ar light 1366 greenhouse:monitor_existing_crop: the farm answers the same in this view",
+    "pass": true
+   },
+   {
+    "name": "ar light 1366 greenhouse:monitor_existing_crop: the report is about this plot and carries this answer",
+    "pass": true
+   },
+   {
+    "name": "ar light 1366 open_field:recommend_crop, the questions: width, direction, names, sizes, no raw label, nothing cut or overlapping",
+    "pass": true
+   },
+   {
+    "name": "ar light 1366 open_field:recommend_crop, the questions: text stands out from what is behind it",
+    "pass": true
+   },
+   {
+    "name": "ar light 1366 open_field:recommend_crop, the questions: headings, ids, language, title and no motion",
+    "pass": true
+   },
+   {
+    "name": "ar light 1366 open_field:recommend_crop: asked once, only at the end, and answered for this place and question",
+    "pass": true
+   },
+   {
+    "name": "ar light 1366 open_field:recommend_crop: no crop is sent, though one is growing",
+    "pass": true
+   },
+   {
+    "name": "ar light 1366 open_field:recommend_crop: no command flag is true, and no disease is named",
+    "pass": true
+   },
+   {
+    "name": "ar light 1366 open_field:recommend_crop: the answer is Arabic",
+    "pass": true
+   },
+   {
+    "name": "ar light 1366 open_field:recommend_crop, the answer: width, direction, names, sizes, no raw label, nothing cut or overlapping",
+    "pass": true
+   },
+   {
+    "name": "ar light 1366 open_field:recommend_crop, the answer: text stands out from what is behind it",
+    "pass": true
+   },
+   {
+    "name": "ar light 1366 open_field:recommend_crop, the answer: headings, ids, language, title and no motion",
+    "pass": true
+   },
+   {
+    "name": "ar light 1366 open_field:recommend_crop: the farm answers the same in this view",
+    "pass": true
+   },
+   {
+    "name": "ar light 1366 open_field:recommend_crop: the report is about this plot and carries this answer",
+    "pass": true
+   },
+   {
+    "name": "ar light 1366 open_field:plant_selected_crop, the questions: width, direction, names, sizes, no raw label, nothing cut or overlapping",
+    "pass": true
+   },
+   {
+    "name": "ar light 1366 open_field:plant_selected_crop, the questions: text stands out from what is behind it",
+    "pass": true
+   },
+   {
+    "name": "ar light 1366 open_field:plant_selected_crop, the questions: headings, ids, language, title and no motion",
+    "pass": true
+   },
+   {
+    "name": "ar light 1366 open_field:plant_selected_crop: asked once, only at the end, and answered for this place and question",
+    "pass": true
+   },
+   {
+    "name": "ar light 1366 open_field:plant_selected_crop: the crop is sent",
+    "pass": true
+   },
+   {
+    "name": "ar light 1366 open_field:plant_selected_crop: no command flag is true, and no disease is named",
+    "pass": true
+   },
+   {
+    "name": "ar light 1366 open_field:plant_selected_crop: the answer is Arabic",
+    "pass": true
+   },
+   {
+    "name": "ar light 1366 open_field:plant_selected_crop, the answer: width, direction, names, sizes, no raw label, nothing cut or overlapping",
+    "pass": true
+   },
+   {
+    "name": "ar light 1366 open_field:plant_selected_crop, the answer: text stands out from what is behind it",
+    "pass": true
+   },
+   {
+    "name": "ar light 1366 open_field:plant_selected_crop, the answer: headings, ids, language, title and no motion",
+    "pass": true
+   },
+   {
+    "name": "ar light 1366 open_field:plant_selected_crop: the farm answers the same in this view",
+    "pass": true
+   },
+   {
+    "name": "ar light 1366 open_field:plant_selected_crop: the report is about this plot and carries this answer",
+    "pass": true
+   },
+   {
+    "name": "ar light 1366 open_field:monitor_existing_crop, the questions: width, direction, names, sizes, no raw label, nothing cut or overlapping",
+    "pass": true
+   },
+   {
+    "name": "ar light 1366 open_field:monitor_existing_crop, the questions: text stands out from what is behind it",
+    "pass": true
+   },
+   {
+    "name": "ar light 1366 open_field:monitor_existing_crop, the questions: headings, ids, language, title and no motion",
+    "pass": true
+   },
+   {
+    "name": "ar light 1366 open_field:monitor_existing_crop: asked once, only at the end, and answered for this place and question",
+    "pass": true
+   },
+   {
+    "name": "ar light 1366 open_field:monitor_existing_crop: the crop is sent",
+    "pass": true
+   },
+   {
+    "name": "ar light 1366 open_field:monitor_existing_crop: no command flag is true, and no disease is named",
+    "pass": true
+   },
+   {
+    "name": "ar light 1366 open_field:monitor_existing_crop: the answer is Arabic",
+    "pass": true
+   },
+   {
+    "name": "ar light 1366 open_field:monitor_existing_crop, the answer: width, direction, names, sizes, no raw label, nothing cut or overlapping",
+    "pass": true
+   },
+   {
+    "name": "ar light 1366 open_field:monitor_existing_crop, the answer: text stands out from what is behind it",
+    "pass": true
+   },
+   {
+    "name": "ar light 1366 open_field:monitor_existing_crop, the answer: headings, ids, language, title and no motion",
+    "pass": true
+   },
+   {
+    "name": "ar light 1366 open_field:monitor_existing_crop, the answer: the keyboard reaches named, visible, marked stops",
+    "pass": true
+   },
+   {
+    "name": "ar light 1366 open_field:monitor_existing_crop: the farm answers the same in this view",
+    "pass": true
+   },
+   {
+    "name": "ar light 1366 open_field:monitor_existing_crop: the report is about this plot and carries this answer",
+    "pass": true
+   },
+   {
+    "name": "ar light 1366: after the six, seasons and waterings are as before",
+    "pass": true
+   },
+   {
+    "name": "ar light 1366: six questions were the only requests that were not reads, and no page error",
+    "pass": true
+   },
+   {
+    "name": "ar light 1366: a leaf photo without a model on this machine gets \"not available\", and no disease (made-up picture)",
+    "pass": true
+   }
+  ]
+ }
+}

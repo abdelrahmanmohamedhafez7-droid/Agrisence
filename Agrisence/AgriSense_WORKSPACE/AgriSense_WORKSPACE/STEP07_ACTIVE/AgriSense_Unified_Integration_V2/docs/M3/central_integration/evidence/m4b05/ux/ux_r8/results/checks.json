@@ -1,0 +1,1207 @@
+{
+ "stage": "UX-R8",
+ "status": "not an acceptance",
+ "tested_code_commit": "821d841f8f4878597dc72102f3c2b5d9dfdbc6c7",
+ "tested_code_tree": "f0e92dfa56102a896bfb874af9f386076523f255",
+ "entry_commit": "edd3610fc00d2a3ea9c19d03d43afa03380b72e4",
+ "farm": "the real farm service with a throwaway farm and sample accounts; pump and windows are simulated; readings are labelled demonstration data",
+ "commands": {
+  "npx vitest run": "438 of 438, 32 files",
+  "node --test server/__tests__/*.test.mjs": "227 of 227",
+  "npx tsc -b": "clean",
+  "npm run build": "clean",
+  "git diff --check": "clean"
+ },
+ "browser_r8": {
+  "titles": {
+   "passed": 13,
+   "total": 13
+  },
+  "journeys": {
+   "passed": 290,
+   "total": 290
+  },
+  "pages": {
+   "passed": 144,
+   "total": 144
+  },
+  "five": {
+   "passed": 84,
+   "total": 84
+  },
+  "paper": {
+   "passed": 20,
+   "total": 20
+  },
+  "signout": {
+   "passed": 5,
+   "total": 5
+  },
+  "clock": {
+   "passed": 7,
+   "total": 7
+  },
+  "late-en": {
+   "passed": 15,
+   "total": 15
+  },
+  "late-ar": {
+   "passed": 15,
+   "total": 15
+  },
+  "accepted-en": {
+   "passed": 4,
+   "total": 4
+  },
+  "never-ar": {
+   "passed": 9,
+   "total": 9
+  },
+  "down-en": {
+   "passed": 5,
+   "total": 5
+  },
+  "invalid-ar": {
+   "passed": 5,
+   "total": 5
+  },
+  "new": {
+   "passed": 16,
+   "total": 16
+  }
+ },
+ "browser_r7_unchanged_script": {
+  "role": {
+   "passed": 13,
+   "total": 13,
+   "failed": []
+  },
+  "report": {
+   "passed": 16,
+   "total": 16,
+   "failed": []
+  },
+  "history": {
+   "passed": 28,
+   "total": 28,
+   "failed": []
+  },
+  "pages": {
+   "passed": 65,
+   "total": 85,
+   "failed": [
+    "en dark 1366 /settings: the keyboard reaches named, visible, marked stops",
+    "en dark 1366 /reports: the keyboard reaches named, visible, marked stops",
+    "en dark 1366 /history: the keyboard reaches named, visible, marked stops",
+    "en dark 1366 /simulation: the keyboard reaches named, visible, marked stops",
+    "en dark 1366 /irrigation: the keyboard reaches named, visible, marked stops",
+    "en light 390 /settings: the keyboard reaches named, visible, marked stops",
+    "en light 390 /reports: the keyboard reaches named, visible, marked stops",
+    "en light 390 /history: the keyboard reaches named, visible, marked stops",
+    "en light 390 /simulation: the keyboard reaches named, visible, marked stops",
+    "en light 390 /irrigation: the keyboard reaches named, visible, marked stops",
+    "ar light 1366 /settings: the keyboard reaches named, visible, marked stops",
+    "ar light 1366 /reports: the keyboard reaches named, visible, marked stops",
+    "ar light 1366 /history: the keyboard reaches named, visible, marked stops",
+    "ar light 1366 /simulation: the keyboard reaches named, visible, marked stops",
+    "ar light 1366 /irrigation: the keyboard reaches named, visible, marked stops",
+    "ar dark 390 /settings: the keyboard reaches named, visible, marked stops",
+    "ar dark 390 /reports: the keyboard reaches named, visible, marked stops",
+    "ar dark 390 /history: the keyboard reaches named, visible, marked stops",
+    "ar dark 390 /simulation: the keyboard reaches named, visible, marked stops",
+    "ar dark 390 /irrigation: the keyboard reaches named, visible, marked stops"
+   ]
+  }
+ },
+ "browser_r6_unchanged_script": {
+  "practice": {
+   "passed": 24,
+   "total": 24,
+   "failed": []
+  },
+  "live": {
+   "passed": 13,
+   "total": 13,
+   "failed": []
+  },
+  "scope": {
+   "passed": 9,
+   "total": 9,
+   "failed": []
+  },
+  "paper": {
+   "passed": 5,
+   "total": 5,
+   "failed": []
+  },
+  "windows": {
+   "passed": 13,
+   "total": 13,
+   "failed": []
+  }
+ },
+ "pump_r7_unchanged_script": {
+  "account-changed": {
+   "passed": 6,
+   "total": 6,
+   "failed": []
+  },
+  "confirm-lost": {
+   "passed": 14,
+   "total": 14,
+   "failed": []
+  },
+  "open-never": {
+   "passed": 12,
+   "total": 14,
+   "failed": [
+    "one press is one read, however often it is pressed",
+    "nothing new is in the farm's list: the page says that nothing was opened"
+   ]
+  },
+  "session-over": {
+   "passed": 8,
+   "total": 8,
+   "failed": []
+  },
+  "start-lost": {
+   "passed": 13,
+   "total": 13,
+   "failed": []
+  },
+  "stop-lost": {
+   "passed": 15,
+   "total": 15,
+   "failed": []
+  },
+  "stop-never": {
+   "passed": 13,
+   "total": 13,
+   "failed": []
+  }
+ },
+ "pump_r6_1_unchanged_script": {
+  "confirm-read": {
+   "passed": 7,
+   "total": 7,
+   "failed": []
+  },
+  "start-read": {
+   "passed": 10,
+   "total": 10,
+   "failed": []
+  },
+  "stop-read": {
+   "passed": 7,
+   "total": 7,
+   "failed": []
+  },
+  "stop-unread": {
+   "passed": 10,
+   "total": 10,
+   "failed": []
+  }
+ },
+ "failing_rows_explained": {
+  "r7 pages, 20 keyboard rows": "the published script reads the focus mark in the same moment as the key press, before this machine draws it. The same 20 rows fail on the R7 build edd3610f here, so UX-R8 did not cause them. The group five asks the same on the same five pages two frames later and passes. In UX-R7 all 85 rows passed on another machine",
+  "r7 open-never, 2 rows": "both expect the page to stop saying \"not known\" and to say that nothing was opened after one empty reading. UX-R8 removed that claim on purpose. The number of readings in the first row was right: one press, one reading"
+ },
+ "mistakes_of_the_first_run": "a first full run on e4343905 was stopped and is not used here, apart from the two runs on the entry commit. One role row failed in it because a build was replacing the page files at that moment; it also led to the finding about blank paper",
+ "pages": {
+  "pages": {
+   "passed": 144,
+   "total": 144,
+   "under_test": {
+    "commit": "821d841f8f4878597dc72102f3c2b5d9dfdbc6c7",
+    "tree": "f0e92dfa56102a896bfb874af9f386076523f255",
+    "files_as_committed": true
+   },
+   "when": "2026-12-24T13:55:56.141Z",
+   "checks": [
+    {
+     "name": "en light 1366 /overview: width, direction, names, sizes, no raw label, nothing cut or overlapping",
+     "pass": true
+    },
+    {
+     "name": "en light 1366 /overview: text stands out from what is behind it",
+     "pass": true
+    },
+    {
+     "name": "en light 1366 /overview: headings, ids, language, title and no motion",
+     "pass": true
+    },
+    {
+     "name": "en light 1366 /overview: the keyboard reaches named, visible, marked stops",
+     "pass": true
+    },
+    {
+     "name": "en light 1366 /overview: the chosen plot is named",
+     "pass": true
+    },
+    {
+     "name": "en light 1366 /journeys: width, direction, names, sizes, no raw label, nothing cut or overlapping",
+     "pass": true
+    },
+    {
+     "name": "en light 1366 /journeys: text stands out from what is behind it",
+     "pass": true
+    },
+    {
+     "name": "en light 1366 /journeys: headings, ids, language, title and no motion",
+     "pass": true
+    },
+    {
+     "name": "en light 1366 /journeys: the keyboard reaches named, visible, marked stops",
+     "pass": true
+    },
+    {
+     "name": "en light 1366 /journeys: the chosen plot is named",
+     "pass": true
+    },
+    {
+     "name": "en light 1366 /camera: width, direction, names, sizes, no raw label, nothing cut or overlapping",
+     "pass": true
+    },
+    {
+     "name": "en light 1366 /camera: text stands out from what is behind it",
+     "pass": true
+    },
+    {
+     "name": "en light 1366 /camera: headings, ids, language, title and no motion",
+     "pass": true
+    },
+    {
+     "name": "en light 1366 /camera: the keyboard reaches named, visible, marked stops",
+     "pass": true
+    },
+    {
+     "name": "en light 1366 /camera: the chosen plot is named",
+     "pass": true
+    },
+    {
+     "name": "en light 1366 /alerts: width, direction, names, sizes, no raw label, nothing cut or overlapping",
+     "pass": true
+    },
+    {
+     "name": "en light 1366 /alerts: text stands out from what is behind it",
+     "pass": true
+    },
+    {
+     "name": "en light 1366 /alerts: headings, ids, language, title and no motion",
+     "pass": true
+    },
+    {
+     "name": "en light 1366 /alerts: the keyboard reaches named, visible, marked stops",
+     "pass": true
+    },
+    {
+     "name": "en light 1366 /alerts: the chosen plot is named",
+     "pass": true
+    },
+    {
+     "name": "en light 1366 /setup: width, direction, names, sizes, no raw label, nothing cut or overlapping",
+     "pass": true
+    },
+    {
+     "name": "en light 1366 /setup: text stands out from what is behind it",
+     "pass": true
+    },
+    {
+     "name": "en light 1366 /setup: headings, ids, language, title and no motion",
+     "pass": true
+    },
+    {
+     "name": "en light 1366 /setup: the keyboard reaches named, visible, marked stops",
+     "pass": true
+    },
+    {
+     "name": "en light 1366 /setup: the chosen plot is named",
+     "pass": true
+    },
+    {
+     "name": "en light 1366 /ventilation: width, direction, names, sizes, no raw label, nothing cut or overlapping",
+     "pass": true
+    },
+    {
+     "name": "en light 1366 /ventilation: text stands out from what is behind it",
+     "pass": true
+    },
+    {
+     "name": "en light 1366 /ventilation: headings, ids, language, title and no motion",
+     "pass": true
+    },
+    {
+     "name": "en light 1366 /ventilation: the keyboard reaches named, visible, marked stops",
+     "pass": true
+    },
+    {
+     "name": "en light 1366 /ventilation: the chosen plot is named",
+     "pass": true
+    },
+    {
+     "name": "en light 1366: a link and Back work, and the plot stays",
+     "pass": true
+    },
+    {
+     "name": "en light 1366: another plot is followed on the next page, and an open field has no roof window",
+     "pass": true
+    },
+    {
+     "name": "en light 1366: visiting wrote nothing and raised no error",
+     "pass": true
+    },
+    {
+     "name": "ar dark 390 /overview: width, direction, names, sizes, no raw label, nothing cut or overlapping",
+     "pass": true
+    },
+    {
+     "name": "ar dark 390 /overview: text stands out from what is behind it",
+     "pass": true
+    },
+    {
+     "name": "ar dark 390 /overview: headings, ids, language, title and no motion",
+     "pass": true
+    },
+    {
+     "name": "ar dark 390 /overview: the keyboard reaches named, visible, marked stops",
+     "pass": true
+    },
+    {
+     "name": "ar dark 390 /overview: the chosen plot is named",
+     "pass": true
+    },
+    {
+     "name": "ar dark 390 /overview: Arabic throughout",
+     "pass": true
+    },
+    {
+     "name": "ar dark 390 /journeys: width, direction, names, sizes, no raw label, nothing cut or overlapping",
+     "pass": true
+    },
+    {
+     "name": "ar dark 390 /journeys: text stands out from what is behind it",
+     "pass": true
+    },
+    {
+     "name": "ar dark 390 /journeys: headings, ids, language, title and no motion",
+     "pass": true
+    },
+    {
+     "name": "ar dark 390 /journeys: the keyboard reaches named, visible, marked stops",
+     "pass": true
+    },
+    {
+     "name": "ar dark 390 /journeys: the chosen plot is named",
+     "pass": true
+    },
+    {
+     "name": "ar dark 390 /journeys: Arabic throughout",
+     "pass": true
+    },
+    {
+     "name": "ar dark 390 /camera: width, direction, names, sizes, no raw label, nothing cut or overlapping",
+     "pass": true
+    },
+    {
+     "name": "ar dark 390 /camera: text stands out from what is behind it",
+     "pass": true
+    },
+    {
+     "name": "ar dark 390 /camera: headings, ids, language, title and no motion",
+     "pass": true
+    },
+    {
+     "name": "ar dark 390 /camera: the keyboard reaches named, visible, marked stops",
+     "pass": true
+    },
+    {
+     "name": "ar dark 390 /camera: the chosen plot is named",
+     "pass": true
+    },
+    {
+     "name": "ar dark 390 /camera: Arabic throughout",
+     "pass": true
+    },
+    {
+     "name": "ar dark 390 /alerts: width, direction, names, sizes, no raw label, nothing cut or overlapping",
+     "pass": true
+    },
+    {
+     "name": "ar dark 390 /alerts: text stands out from what is behind it",
+     "pass": true
+    },
+    {
+     "name": "ar dark 390 /alerts: headings, ids, language, title and no motion",
+     "pass": true
+    },
+    {
+     "name": "ar dark 390 /alerts: the keyboard reaches named, visible, marked stops",
+     "pass": true
+    },
+    {
+     "name": "ar dark 390 /alerts: the chosen plot is named",
+     "pass": true
+    },
+    {
+     "name": "ar dark 390 /alerts: Arabic throughout",
+     "pass": true
+    },
+    {
+     "name": "ar dark 390 /setup: width, direction, names, sizes, no raw label, nothing cut or overlapping",
+     "pass": true
+    },
+    {
+     "name": "ar dark 390 /setup: text stands out from what is behind it",
+     "pass": true
+    },
+    {
+     "name": "ar dark 390 /setup: headings, ids, language, title and no motion",
+     "pass": true
+    },
+    {
+     "name": "ar dark 390 /setup: the keyboard reaches named, visible, marked stops",
+     "pass": true
+    },
+    {
+     "name": "ar dark 390 /setup: the chosen plot is named",
+     "pass": true
+    },
+    {
+     "name": "ar dark 390 /setup: Arabic throughout",
+     "pass": true
+    },
+    {
+     "name": "ar dark 390 /ventilation: width, direction, names, sizes, no raw label, nothing cut or overlapping",
+     "pass": true
+    },
+    {
+     "name": "ar dark 390 /ventilation: text stands out from what is behind it",
+     "pass": true
+    },
+    {
+     "name": "ar dark 390 /ventilation: headings, ids, language, title and no motion",
+     "pass": true
+    },
+    {
+     "name": "ar dark 390 /ventilation: the keyboard reaches named, visible, marked stops",
+     "pass": true
+    },
+    {
+     "name": "ar dark 390 /ventilation: the chosen plot is named",
+     "pass": true
+    },
+    {
+     "name": "ar dark 390 /ventilation: Arabic throughout",
+     "pass": true
+    },
+    {
+     "name": "ar dark 390: a link and Back work, and the plot stays",
+     "pass": true
+    },
+    {
+     "name": "ar dark 390: another plot is followed on the next page, and an open field has no roof window",
+     "pass": true
+    },
+    {
+     "name": "ar dark 390: visiting wrote nothing and raised no error",
+     "pass": true
+    },
+    {
+     "name": "en dark 390 /overview: width, direction, names, sizes, no raw label, nothing cut or overlapping",
+     "pass": true
+    },
+    {
+     "name": "en dark 390 /overview: text stands out from what is behind it",
+     "pass": true
+    },
+    {
+     "name": "en dark 390 /overview: headings, ids, language, title and no motion",
+     "pass": true
+    },
+    {
+     "name": "en dark 390 /overview: the keyboard reaches named, visible, marked stops",
+     "pass": true
+    },
+    {
+     "name": "en dark 390 /overview: the chosen plot is named",
+     "pass": true
+    },
+    {
+     "name": "en dark 390 /journeys: width, direction, names, sizes, no raw label, nothing cut or overlapping",
+     "pass": true
+    },
+    {
+     "name": "en dark 390 /journeys: text stands out from what is behind it",
+     "pass": true
+    },
+    {
+     "name": "en dark 390 /journeys: headings, ids, language, title and no motion",
+     "pass": true
+    },
+    {
+     "name": "en dark 390 /journeys: the keyboard reaches named, visible, marked stops",
+     "pass": true
+    },
+    {
+     "name": "en dark 390 /journeys: the chosen plot is named",
+     "pass": true
+    },
+    {
+     "name": "en dark 390 /camera: width, direction, names, sizes, no raw label, nothing cut or overlapping",
+     "pass": true
+    },
+    {
+     "name": "en dark 390 /camera: text stands out from what is behind it",
+     "pass": true
+    },
+    {
+     "name": "en dark 390 /camera: headings, ids, language, title and no motion",
+     "pass": true
+    },
+    {
+     "name": "en dark 390 /camera: the keyboard reaches named, visible, marked stops",
+     "pass": true
+    },
+    {
+     "name": "en dark 390 /camera: the chosen plot is named",
+     "pass": true
+    },
+    {
+     "name": "en dark 390 /alerts: width, direction, names, sizes, no raw label, nothing cut or overlapping",
+     "pass": true
+    },
+    {
+     "name": "en dark 390 /alerts: text stands out from what is behind it",
+     "pass": true
+    },
+    {
+     "name": "en dark 390 /alerts: headings, ids, language, title and no motion",
+     "pass": true
+    },
+    {
+     "name": "en dark 390 /alerts: the keyboard reaches named, visible, marked stops",
+     "pass": true
+    },
+    {
+     "name": "en dark 390 /alerts: the chosen plot is named",
+     "pass": true
+    },
+    {
+     "name": "en dark 390 /setup: width, direction, names, sizes, no raw label, nothing cut or overlapping",
+     "pass": true
+    },
+    {
+     "name": "en dark 390 /setup: text stands out from what is behind it",
+     "pass": true
+    },
+    {
+     "name": "en dark 390 /setup: headings, ids, language, title and no motion",
+     "pass": true
+    },
+    {
+     "name": "en dark 390 /setup: the keyboard reaches named, visible, marked stops",
+     "pass": true
+    },
+    {
+     "name": "en dark 390 /setup: the chosen plot is named",
+     "pass": true
+    },
+    {
+     "name": "en dark 390 /ventilation: width, direction, names, sizes, no raw label, nothing cut or overlapping",
+     "pass": true
+    },
+    {
+     "name": "en dark 390 /ventilation: text stands out from what is behind it",
+     "pass": true
+    },
+    {
+     "name": "en dark 390 /ventilation: headings, ids, language, title and no motion",
+     "pass": true
+    },
+    {
+     "name": "en dark 390 /ventilation: the keyboard reaches named, visible, marked stops",
+     "pass": true
+    },
+    {
+     "name": "en dark 390 /ventilation: the chosen plot is named",
+     "pass": true
+    },
+    {
+     "name": "en dark 390: a link and Back work, and the plot stays",
+     "pass": true
+    },
+    {
+     "name": "en dark 390: another plot is followed on the next page, and an open field has no roof window",
+     "pass": true
+    },
+    {
+     "name": "en dark 390: visiting wrote nothing and raised no error",
+     "pass": true
+    },
+    {
+     "name": "ar light 1366 /overview: width, direction, names, sizes, no raw label, nothing cut or overlapping",
+     "pass": true
+    },
+    {
+     "name": "ar light 1366 /overview: text stands out from what is behind it",
+     "pass": true
+    },
+    {
+     "name": "ar light 1366 /overview: headings, ids, language, title and no motion",
+     "pass": true
+    },
+    {
+     "name": "ar light 1366 /overview: the keyboard reaches named, visible, marked stops",
+     "pass": true
+    },
+    {
+     "name": "ar light 1366 /overview: the chosen plot is named",
+     "pass": true
+    },
+    {
+     "name": "ar light 1366 /overview: Arabic throughout",
+     "pass": true
+    },
+    {
+     "name": "ar light 1366 /journeys: width, direction, names, sizes, no raw label, nothing cut or overlapping",
+     "pass": true
+    },
+    {
+     "name": "ar light 1366 /journeys: text stands out from what is behind it",
+     "pass": true
+    },
+    {
+     "name": "ar light 1366 /journeys: headings, ids, language, title and no motion",
+     "pass": true
+    },
+    {
+     "name": "ar light 1366 /journeys: the keyboard reaches named, visible, marked stops",
+     "pass": true
+    },
+    {
+     "name": "ar light 1366 /journeys: the chosen plot is named",
+     "pass": true
+    },
+    {
+     "name": "ar light 1366 /journeys: Arabic throughout",
+     "pass": true
+    },
+    {
+     "name": "ar light 1366 /camera: width, direction, names, sizes, no raw label, nothing cut or overlapping",
+     "pass": true
+    },
+    {
+     "name": "ar light 1366 /camera: text stands out from what is behind it",
+     "pass": true
+    },
+    {
+     "name": "ar light 1366 /camera: headings, ids, language, title and no motion",
+     "pass": true
+    },
+    {
+     "name": "ar light 1366 /camera: the keyboard reaches named, visible, marked stops",
+     "pass": true
+    },
+    {
+     "name": "ar light 1366 /camera: the chosen plot is named",
+     "pass": true
+    },
+    {
+     "name": "ar light 1366 /camera: Arabic throughout",
+     "pass": true
+    },
+    {
+     "name": "ar light 1366 /alerts: width, direction, names, sizes, no raw label, nothing cut or overlapping",
+     "pass": true
+    },
+    {
+     "name": "ar light 1366 /alerts: text stands out from what is behind it",
+     "pass": true
+    },
+    {
+     "name": "ar light 1366 /alerts: headings, ids, language, title and no motion",
+     "pass": true
+    },
+    {
+     "name": "ar light 1366 /alerts: the keyboard reaches named, visible, marked stops",
+     "pass": true
+    },
+    {
+     "name": "ar light 1366 /alerts: the chosen plot is named",
+     "pass": true
+    },
+    {
+     "name": "ar light 1366 /alerts: Arabic throughout",
+     "pass": true
+    },
+    {
+     "name": "ar light 1366 /setup: width, direction, names, sizes, no raw label, nothing cut or overlapping",
+     "pass": true
+    },
+    {
+     "name": "ar light 1366 /setup: text stands out from what is behind it",
+     "pass": true
+    },
+    {
+     "name": "ar light 1366 /setup: headings, ids, language, title and no motion",
+     "pass": true
+    },
+    {
+     "name": "ar light 1366 /setup: the keyboard reaches named, visible, marked stops",
+     "pass": true
+    },
+    {
+     "name": "ar light 1366 /setup: the chosen plot is named",
+     "pass": true
+    },
+    {
+     "name": "ar light 1366 /setup: Arabic throughout",
+     "pass": true
+    },
+    {
+     "name": "ar light 1366 /ventilation: width, direction, names, sizes, no raw label, nothing cut or overlapping",
+     "pass": true
+    },
+    {
+     "name": "ar light 1366 /ventilation: text stands out from what is behind it",
+     "pass": true
+    },
+    {
+     "name": "ar light 1366 /ventilation: headings, ids, language, title and no motion",
+     "pass": true
+    },
+    {
+     "name": "ar light 1366 /ventilation: the keyboard reaches named, visible, marked stops",
+     "pass": true
+    },
+    {
+     "name": "ar light 1366 /ventilation: the chosen plot is named",
+     "pass": true
+    },
+    {
+     "name": "ar light 1366 /ventilation: Arabic throughout",
+     "pass": true
+    },
+    {
+     "name": "ar light 1366: a link and Back work, and the plot stays",
+     "pass": true
+    },
+    {
+     "name": "ar light 1366: another plot is followed on the next page, and an open field has no roof window",
+     "pass": true
+    },
+    {
+     "name": "ar light 1366: visiting wrote nothing and raised no error",
+     "pass": true
+    }
+   ]
+  }
+ },
+ "five": {
+  "five": {
+   "passed": 84,
+   "total": 84,
+   "under_test": {
+    "commit": "821d841f8f4878597dc72102f3c2b5d9dfdbc6c7",
+    "tree": "f0e92dfa56102a896bfb874af9f386076523f255",
+    "files_as_committed": true
+   },
+   "when": "2026-12-24T14:16:40.732Z",
+   "checks": [
+    {
+     "name": "en light 1366 /settings: width, direction, names, sizes, no raw label, nothing cut or overlapping",
+     "pass": true
+    },
+    {
+     "name": "en light 1366 /settings: text stands out from what is behind it",
+     "pass": true
+    },
+    {
+     "name": "en light 1366 /settings: headings, ids, language, title and no motion",
+     "pass": true
+    },
+    {
+     "name": "en light 1366 /settings: the keyboard reaches named, visible, marked stops",
+     "pass": true
+    },
+    {
+     "name": "en light 1366 /reports: width, direction, names, sizes, no raw label, nothing cut or overlapping",
+     "pass": true
+    },
+    {
+     "name": "en light 1366 /reports: text stands out from what is behind it",
+     "pass": true
+    },
+    {
+     "name": "en light 1366 /reports: headings, ids, language, title and no motion",
+     "pass": true
+    },
+    {
+     "name": "en light 1366 /reports: the keyboard reaches named, visible, marked stops",
+     "pass": true
+    },
+    {
+     "name": "en light 1366 /history: width, direction, names, sizes, no raw label, nothing cut or overlapping",
+     "pass": true
+    },
+    {
+     "name": "en light 1366 /history: text stands out from what is behind it",
+     "pass": true
+    },
+    {
+     "name": "en light 1366 /history: headings, ids, language, title and no motion",
+     "pass": true
+    },
+    {
+     "name": "en light 1366 /history: the keyboard reaches named, visible, marked stops",
+     "pass": true
+    },
+    {
+     "name": "en light 1366 /simulation: width, direction, names, sizes, no raw label, nothing cut or overlapping",
+     "pass": true
+    },
+    {
+     "name": "en light 1366 /simulation: text stands out from what is behind it",
+     "pass": true
+    },
+    {
+     "name": "en light 1366 /simulation: headings, ids, language, title and no motion",
+     "pass": true
+    },
+    {
+     "name": "en light 1366 /simulation: the keyboard reaches named, visible, marked stops",
+     "pass": true
+    },
+    {
+     "name": "en light 1366 /irrigation: width, direction, names, sizes, no raw label, nothing cut or overlapping",
+     "pass": true
+    },
+    {
+     "name": "en light 1366 /irrigation: text stands out from what is behind it",
+     "pass": true
+    },
+    {
+     "name": "en light 1366 /irrigation: headings, ids, language, title and no motion",
+     "pass": true
+    },
+    {
+     "name": "en light 1366 /irrigation: the keyboard reaches named, visible, marked stops",
+     "pass": true
+    },
+    {
+     "name": "en light 1366: visiting wrote nothing and raised no error",
+     "pass": true
+    },
+    {
+     "name": "ar dark 390 /settings: width, direction, names, sizes, no raw label, nothing cut or overlapping",
+     "pass": true
+    },
+    {
+     "name": "ar dark 390 /settings: text stands out from what is behind it",
+     "pass": true
+    },
+    {
+     "name": "ar dark 390 /settings: headings, ids, language, title and no motion",
+     "pass": true
+    },
+    {
+     "name": "ar dark 390 /settings: the keyboard reaches named, visible, marked stops",
+     "pass": true
+    },
+    {
+     "name": "ar dark 390 /reports: width, direction, names, sizes, no raw label, nothing cut or overlapping",
+     "pass": true
+    },
+    {
+     "name": "ar dark 390 /reports: text stands out from what is behind it",
+     "pass": true
+    },
+    {
+     "name": "ar dark 390 /reports: headings, ids, language, title and no motion",
+     "pass": true
+    },
+    {
+     "name": "ar dark 390 /reports: the keyboard reaches named, visible, marked stops",
+     "pass": true
+    },
+    {
+     "name": "ar dark 390 /history: width, direction, names, sizes, no raw label, nothing cut or overlapping",
+     "pass": true
+    },
+    {
+     "name": "ar dark 390 /history: text stands out from what is behind it",
+     "pass": true
+    },
+    {
+     "name": "ar dark 390 /history: headings, ids, language, title and no motion",
+     "pass": true
+    },
+    {
+     "name": "ar dark 390 /history: the keyboard reaches named, visible, marked stops",
+     "pass": true
+    },
+    {
+     "name": "ar dark 390 /simulation: width, direction, names, sizes, no raw label, nothing cut or overlapping",
+     "pass": true
+    },
+    {
+     "name": "ar dark 390 /simulation: text stands out from what is behind it",
+     "pass": true
+    },
+    {
+     "name": "ar dark 390 /simulation: headings, ids, language, title and no motion",
+     "pass": true
+    },
+    {
+     "name": "ar dark 390 /simulation: the keyboard reaches named, visible, marked stops",
+     "pass": true
+    },
+    {
+     "name": "ar dark 390 /irrigation: width, direction, names, sizes, no raw label, nothing cut or overlapping",
+     "pass": true
+    },
+    {
+     "name": "ar dark 390 /irrigation: text stands out from what is behind it",
+     "pass": true
+    },
+    {
+     "name": "ar dark 390 /irrigation: headings, ids, language, title and no motion",
+     "pass": true
+    },
+    {
+     "name": "ar dark 390 /irrigation: the keyboard reaches named, visible, marked stops",
+     "pass": true
+    },
+    {
+     "name": "ar dark 390: visiting wrote nothing and raised no error",
+     "pass": true
+    },
+    {
+     "name": "en dark 390 /settings: width, direction, names, sizes, no raw label, nothing cut or overlapping",
+     "pass": true
+    },
+    {
+     "name": "en dark 390 /settings: text stands out from what is behind it",
+     "pass": true
+    },
+    {
+     "name": "en dark 390 /settings: headings, ids, language, title and no motion",
+     "pass": true
+    },
+    {
+     "name": "en dark 390 /settings: the keyboard reaches named, visible, marked stops",
+     "pass": true
+    },
+    {
+     "name": "en dark 390 /reports: width, direction, names, sizes, no raw label, nothing cut or overlapping",
+     "pass": true
+    },
+    {
+     "name": "en dark 390 /reports: text stands out from what is behind it",
+     "pass": true
+    },
+    {
+     "name": "en dark 390 /reports: headings, ids, language, title and no motion",
+     "pass": true
+    },
+    {
+     "name": "en dark 390 /reports: the keyboard reaches named, visible, marked stops",
+     "pass": true
+    },
+    {
+     "name": "en dark 390 /history: width, direction, names, sizes, no raw label, nothing cut or overlapping",
+     "pass": true
+    },
+    {
+     "name": "en dark 390 /history: text stands out from what is behind it",
+     "pass": true
+    },
+    {
+     "name": "en dark 390 /history: headings, ids, language, title and no motion",
+     "pass": true
+    },
+    {
+     "name": "en dark 390 /history: the keyboard reaches named, visible, marked stops",
+     "pass": true
+    },
+    {
+     "name": "en dark 390 /simulation: width, direction, names, sizes, no raw label, nothing cut or overlapping",
+     "pass": true
+    },
+    {
+     "name": "en dark 390 /simulation: text stands out from what is behind it",
+     "pass": true
+    },
+    {
+     "name": "en dark 390 /simulation: headings, ids, language, title and no motion",
+     "pass": true
+    },
+    {
+     "name": "en dark 390 /simulation: the keyboard reaches named, visible, marked stops",
+     "pass": true
+    },
+    {
+     "name": "en dark 390 /irrigation: width, direction, names, sizes, no raw label, nothing cut or overlapping",
+     "pass": true
+    },
+    {
+     "name": "en dark 390 /irrigation: text stands out from what is behind it",
+     "pass": true
+    },
+    {
+     "name": "en dark 390 /irrigation: headings, ids, language, title and no motion",
+     "pass": true
+    },
+    {
+     "name": "en dark 390 /irrigation: the keyboard reaches named, visible, marked stops",
+     "pass": true
+    },
+    {
+     "name": "en dark 390: visiting wrote nothing and raised no error",
+     "pass": true
+    },
+    {
+     "name": "ar light 1366 /settings: width, direction, names, sizes, no raw label, nothing cut or overlapping",
+     "pass": true
+    },
+    {
+     "name": "ar light 1366 /settings: text stands out from what is behind it",
+     "pass": true
+    },
+    {
+     "name": "ar light 1366 /settings: headings, ids, language, title and no motion",
+     "pass": true
+    },
+    {
+     "name": "ar light 1366 /settings: the keyboard reaches named, visible, marked stops",
+     "pass": true
+    },
+    {
+     "name": "ar light 1366 /reports: width, direction, names, sizes, no raw label, nothing cut or overlapping",
+     "pass": true
+    },
+    {
+     "name": "ar light 1366 /reports: text stands out from what is behind it",
+     "pass": true
+    },
+    {
+     "name": "ar light 1366 /reports: headings, ids, language, title and no motion",
+     "pass": true
+    },
+    {
+     "name": "ar light 1366 /reports: the keyboard reaches named, visible, marked stops",
+     "pass": true
+    },
+    {
+     "name": "ar light 1366 /history: width, direction, names, sizes, no raw label, nothing cut or overlapping",
+     "pass": true
+    },
+    {
+     "name": "ar light 1366 /history: text stands out from what is behind it",
+     "pass": true
+    },
+    {
+     "name": "ar light 1366 /history: headings, ids, language, title and no motion",
+     "pass": true
+    },
+    {
+     "name": "ar light 1366 /history: the keyboard reaches named, visible, marked stops",
+     "pass": true
+    },
+    {
+     "name": "ar light 1366 /simulation: width, direction, names, sizes, no raw label, nothing cut or overlapping",
+     "pass": true
+    },
+    {
+     "name": "ar light 1366 /simulation: text stands out from what is behind it",
+     "pass": true
+    },
+    {
+     "name": "ar light 1366 /simulation: headings, ids, language, title and no motion",
+     "pass": true
+    },
+    {
+     "name": "ar light 1366 /simulation: the keyboard reaches named, visible, marked stops",
+     "pass": true
+    },
+    {
+     "name": "ar light 1366 /irrigation: width, direction, names, sizes, no raw label, nothing cut or overlapping",
+     "pass": true
+    },
+    {
+     "name": "ar light 1366 /irrigation: text stands out from what is behind it",
+     "pass": true
+    },
+    {
+     "name": "ar light 1366 /irrigation: headings, ids, language, title and no motion",
+     "pass": true
+    },
+    {
+     "name": "ar light 1366 /irrigation: the keyboard reaches named, visible, marked stops",
+     "pass": true
+    },
+    {
+     "name": "ar light 1366: visiting wrote nothing and raised no error",
+     "pass": true
+    }
+   ]
+  }
+ },
+ "clock": {
+  "clock": {
+   "passed": 7,
+   "total": 7,
+   "under_test": {
+    "commit": "821d841f8f4878597dc72102f3c2b5d9dfdbc6c7",
+    "tree": "f0e92dfa56102a896bfb874af9f386076523f255",
+    "files_as_committed": true
+   },
+   "when": "2026-12-24T13:58:11.394Z",
+   "allowed_seconds": 20,
+   "shown": {
+    "right": [
+     "Practice pump is running.",
+     "Practice pump: not known right now."
+    ],
+    "three hours fast": [
+     "Practice pump is running.",
+     "Practice pump: not known right now."
+    ],
+    "three hours slow": [
+     "Practice pump is running.",
+     "Practice pump: not known right now."
+    ]
+   },
+   "checks": [
+    {
+     "name": "device right: inside the allowed time the pump runs on the page (1 s after the start)",
+     "pass": true
+    },
+    {
+     "name": "device three hours fast: inside the allowed time the pump runs on the page (1 s after the start)",
+     "pass": true
+    },
+    {
+     "name": "device three hours slow: inside the allowed time the pump runs on the page (1 s after the start)",
+     "pass": true
+    },
+    {
+     "name": "device right: after the allowed time the page does not know, and still offers Stop",
+     "pass": true
+    },
+    {
+     "name": "device three hours fast: after the allowed time the page does not know, and still offers Stop",
+     "pass": true
+    },
+    {
+     "name": "device three hours slow: after the allowed time the page does not know, and still offers Stop",
+     "pass": true
+    },
+    {
+     "name": "no page sent anything by itself, and no page error",
+     "pass": true
+    }
+   ]
+  }
+ }
+}

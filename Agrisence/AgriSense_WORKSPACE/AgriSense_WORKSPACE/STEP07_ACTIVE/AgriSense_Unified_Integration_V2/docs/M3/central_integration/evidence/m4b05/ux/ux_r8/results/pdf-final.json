@@ -1,0 +1,653 @@
+{
+ "stage": "UX-R8",
+ "status": "not an acceptance",
+ "tested_code_commit": "821d841f8f4878597dc72102f3c2b5d9dfdbc6c7",
+ "tested_code_tree": "f0e92dfa56102a896bfb874af9f386076523f255",
+ "entry_commit": "edd3610fc00d2a3ea9c19d03d43afa03380b72e4",
+ "farm": "the real farm service with a throwaway farm and sample accounts; pump and windows are simulated; readings are labelled demonstration data",
+ "method": "text, metadata and fonts only, read with pypdf; no picture was made and no PDF is kept",
+ "browser": {
+  "paper": {
+   "passed": 20,
+   "total": 20,
+   "under_test": {
+    "commit": "821d841f8f4878597dc72102f3c2b5d9dfdbc6c7",
+    "tree": "f0e92dfa56102a896bfb874af9f386076523f255",
+    "files_as_committed": true
+   },
+   "when": "2026-12-24T13:50:25.388Z",
+   "data": "long: the farm's one watering repeated ninety times, made up on purpose. partial: photos and alerts made to fail on purpose. 7d: as the farm answers.",
+   "checks": [
+    {
+     "name": "en 7d: printed while the page was still invisible, and the paper is not empty",
+     "pass": true
+    },
+    {
+     "name": "en 7d: missing parts are named exactly when there are some",
+     "pass": true
+    },
+    {
+     "name": "en 7d: no write and no page error",
+     "pass": true
+    },
+    {
+     "name": "en partial: printed while the page was still invisible, and the paper is not empty",
+     "pass": true
+    },
+    {
+     "name": "en partial: missing parts are named exactly when there are some",
+     "pass": true
+    },
+    {
+     "name": "en partial: no write and no page error",
+     "pass": true
+    },
+    {
+     "name": "en long: printed while the page was still invisible, and the paper is not empty",
+     "pass": true
+    },
+    {
+     "name": "en long: missing parts are named exactly when there are some",
+     "pass": true
+    },
+    {
+     "name": "en long: ninety waterings are in the table",
+     "pass": true
+    },
+    {
+     "name": "en long: no write and no page error",
+     "pass": true
+    },
+    {
+     "name": "ar 7d: printed while the page was still invisible, and the paper is not empty",
+     "pass": true
+    },
+    {
+     "name": "ar 7d: missing parts are named exactly when there are some",
+     "pass": true
+    },
+    {
+     "name": "ar 7d: no write and no page error",
+     "pass": true
+    },
+    {
+     "name": "ar partial: printed while the page was still invisible, and the paper is not empty",
+     "pass": true
+    },
+    {
+     "name": "ar partial: missing parts are named exactly when there are some",
+     "pass": true
+    },
+    {
+     "name": "ar partial: no write and no page error",
+     "pass": true
+    },
+    {
+     "name": "ar long: printed while the page was still invisible, and the paper is not empty",
+     "pass": true
+    },
+    {
+     "name": "ar long: missing parts are named exactly when there are some",
+     "pass": true
+    },
+    {
+     "name": "ar long: ninety waterings are in the table",
+     "pass": true
+    },
+    {
+     "name": "ar long: no write and no page error",
+     "pass": true
+    }
+   ]
+  }
+ },
+ "checks": [
+  {
+   "file": "printed_by_ux_r8/ar-7d",
+   "a4": true,
+   "tagged": true,
+   "language": true,
+   "fonts_embedded": true,
+   "text_on_every_page": true,
+   "arabic_letters": true,
+   "no_raw_words": true,
+   "pass": true
+  },
+  {
+   "file": "printed_by_ux_r8/ar-long",
+   "a4": true,
+   "tagged": true,
+   "language": true,
+   "fonts_embedded": true,
+   "text_on_every_page": true,
+   "arabic_letters": true,
+   "no_raw_words": true,
+   "headings_repeated_on_every_page_of_the_table": true,
+   "pass": true
+  },
+  {
+   "file": "printed_by_ux_r8/ar-partial",
+   "a4": true,
+   "tagged": true,
+   "language": true,
+   "fonts_embedded": true,
+   "text_on_every_page": true,
+   "arabic_letters": true,
+   "no_raw_words": true,
+   "pass": true
+  },
+  {
+   "file": "printed_by_ux_r8/en-7d",
+   "a4": true,
+   "tagged": true,
+   "language": true,
+   "fonts_embedded": true,
+   "text_on_every_page": true,
+   "arabic_letters": true,
+   "no_raw_words": true,
+   "pass": true
+  },
+  {
+   "file": "printed_by_ux_r8/en-long",
+   "a4": true,
+   "tagged": true,
+   "language": true,
+   "fonts_embedded": true,
+   "text_on_every_page": true,
+   "arabic_letters": true,
+   "no_raw_words": true,
+   "headings_repeated_on_every_page_of_the_table": true,
+   "pass": true
+  },
+  {
+   "file": "printed_by_ux_r8/en-partial",
+   "a4": true,
+   "tagged": true,
+   "language": true,
+   "fonts_embedded": true,
+   "text_on_every_page": true,
+   "arabic_letters": true,
+   "no_raw_words": true,
+   "pass": true
+  },
+  {
+   "file": "printed_by_the_unchanged_r7_script/ar-7d",
+   "a4": true,
+   "tagged": true,
+   "language": true,
+   "fonts_embedded": true,
+   "text_on_every_page": true,
+   "arabic_letters": true,
+   "no_raw_words": true,
+   "pass": true
+  },
+  {
+   "file": "printed_by_the_unchanged_r7_script/ar-partial",
+   "a4": true,
+   "tagged": true,
+   "language": true,
+   "fonts_embedded": true,
+   "text_on_every_page": true,
+   "arabic_letters": true,
+   "no_raw_words": true,
+   "pass": true
+  },
+  {
+   "file": "printed_by_the_unchanged_r7_script/en-7d",
+   "a4": true,
+   "tagged": true,
+   "language": true,
+   "fonts_embedded": true,
+   "text_on_every_page": true,
+   "arabic_letters": true,
+   "no_raw_words": true,
+   "pass": true
+  },
+  {
+   "file": "printed_by_the_unchanged_r7_script/en-partial",
+   "a4": true,
+   "tagged": true,
+   "language": true,
+   "fonts_embedded": true,
+   "text_on_every_page": true,
+   "arabic_letters": true,
+   "no_raw_words": true,
+   "pass": true
+  },
+  {
+   "file": "printed_by_the_unchanged_r6_script/ar-24h",
+   "a4": true,
+   "tagged": true,
+   "language": true,
+   "fonts_embedded": true,
+   "text_on_every_page": true,
+   "arabic_letters": true,
+   "no_raw_words": true,
+   "pass": true
+  },
+  {
+   "file": "printed_by_the_unchanged_r6_script/ar-7d",
+   "a4": true,
+   "tagged": true,
+   "language": true,
+   "fonts_embedded": true,
+   "text_on_every_page": true,
+   "arabic_letters": true,
+   "no_raw_words": true,
+   "pass": true
+  },
+  {
+   "file": "printed_by_the_unchanged_r6_script/en-24h",
+   "a4": true,
+   "tagged": true,
+   "language": true,
+   "fonts_embedded": true,
+   "text_on_every_page": true,
+   "arabic_letters": true,
+   "no_raw_words": true,
+   "pass": true
+  },
+  {
+   "file": "printed_by_the_unchanged_r6_script/en-7d",
+   "a4": true,
+   "tagged": true,
+   "language": true,
+   "fonts_embedded": true,
+   "text_on_every_page": true,
+   "arabic_letters": true,
+   "no_raw_words": true,
+   "pass": true
+  },
+  {
+   "file": "printed_by_the_unchanged_r6_script/long-table",
+   "a4": true,
+   "tagged": true,
+   "language": true,
+   "fonts_embedded": true,
+   "text_on_every_page": true,
+   "arabic_letters": true,
+   "no_raw_words": true,
+   "headings_repeated_on_every_page_of_the_table": true,
+   "pass": true
+  }
+ ],
+ "files": {
+  "printed_by_ux_r8": {
+   "ar-7d": {
+    "pages": 3,
+    "a4": true,
+    "title": "AgriSense - House 1 · North field - من 2026-12-17 إلى 2026-12-24",
+    "language": "ar",
+    "tagged": true,
+    "fonts_embedded": {
+     "None": true
+    },
+    "arabic_letters": 3215,
+    "characters": 4346,
+    "watering_headings_on_pages": [
+     2
+    ],
+    "characters_per_page": [
+     1604,
+     1385,
+     1355
+    ],
+    "raw_words": [],
+    "practice_or_example_named": true
+   },
+   "ar-long": {
+    "pages": 6,
+    "a4": true,
+    "title": "AgriSense - House 1 · North field - من 2026-12-23 إلى 2026-12-24",
+    "language": "ar",
+    "tagged": true,
+    "fonts_embedded": {
+     "None": true
+    },
+    "arabic_letters": 6756,
+    "characters": 9949,
+    "watering_headings_on_pages": [
+     2,
+     3,
+     4,
+     5
+    ],
+    "characters_per_page": [
+     1583,
+     1297,
+     2016,
+     2016,
+     1946,
+     1086
+    ],
+    "raw_words": [],
+    "practice_or_example_named": true
+   },
+   "ar-partial": {
+    "pages": 3,
+    "a4": true,
+    "title": "AgriSense - House 1 · North field - من 2026-12-23 إلى 2026-12-24",
+    "language": "ar",
+    "tagged": true,
+    "fonts_embedded": {
+     "None": true
+    },
+    "arabic_letters": 3208,
+    "characters": 4339,
+    "watering_headings_on_pages": [
+     2
+    ],
+    "characters_per_page": [
+     1659,
+     1382,
+     1296
+    ],
+    "raw_words": [],
+    "practice_or_example_named": true
+   },
+   "en-7d": {
+    "pages": 4,
+    "a4": true,
+    "title": "AgriSense - House 1 · North field - 2026-12-17 to 2026-12-24",
+    "language": "en",
+    "tagged": true,
+    "fonts_embedded": {
+     "None": true,
+     "/GAAAAA+DejaVuSans-Bold": true,
+     "/JAAAAA+DejaVuSans": true
+    },
+    "arabic_letters": 0,
+    "characters": 4954,
+    "watering_headings_on_pages": [
+     3
+    ],
+    "characters_per_page": [
+     1573,
+     1329,
+     1462,
+     587
+    ],
+    "raw_words": [],
+    "practice_or_example_named": true
+   },
+   "en-long": {
+    "pages": 7,
+    "a4": true,
+    "title": "AgriSense - House 1 · North field - 2026-12-23 to 2026-12-24",
+    "language": "en",
+    "tagged": true,
+    "fonts_embedded": {
+     "None": true,
+     "/GAAAAA+DejaVuSans-Bold": true,
+     "/JAAAAA+DejaVuSans": true
+    },
+    "arabic_letters": 0,
+    "characters": 11234,
+    "watering_headings_on_pages": [
+     3,
+     4,
+     5
+    ],
+    "characters_per_page": [
+     1552,
+     1326,
+     2158,
+     2287,
+     2245,
+     1185,
+     475
+    ],
+    "raw_words": [],
+    "practice_or_example_named": true
+   },
+   "en-partial": {
+    "pages": 4,
+    "a4": true,
+    "title": "AgriSense - House 1 · North field - 2026-12-23 to 2026-12-24",
+    "language": "en",
+    "tagged": true,
+    "fonts_embedded": {
+     "None": true,
+     "/HAAAAA+DejaVuSans-Bold": true,
+     "/JAAAAA+DejaVuSans": true
+    },
+    "arabic_letters": 0,
+    "characters": 4992,
+    "watering_headings_on_pages": [
+     3
+    ],
+    "characters_per_page": [
+     1462,
+     1447,
+     1192,
+     888
+    ],
+    "raw_words": [],
+    "practice_or_example_named": true
+   }
+  },
+  "printed_by_the_unchanged_r7_script": {
+   "ar-7d": {
+    "pages": 4,
+    "a4": true,
+    "title": "AgriSense - House 1 · North field - من 2026-12-17 إلى 2026-12-24",
+    "language": "ar",
+    "tagged": true,
+    "fonts_embedded": {
+     "None": true
+    },
+    "arabic_letters": 3438,
+    "characters": 4659,
+    "watering_headings_on_pages": [
+     2
+    ],
+    "characters_per_page": [
+     1604,
+     1385,
+     1476,
+     191
+    ],
+    "raw_words": [],
+    "practice_or_example_named": true
+   },
+   "ar-partial": {
+    "pages": 4,
+    "a4": true,
+    "title": "AgriSense - House 1 · North field - من 2026-12-23 إلى 2026-12-24",
+    "language": "ar",
+    "tagged": true,
+    "fonts_embedded": {
+     "None": true
+    },
+    "arabic_letters": 3431,
+    "characters": 4652,
+    "watering_headings_on_pages": [
+     2
+    ],
+    "characters_per_page": [
+     1659,
+     1382,
+     1417,
+     191
+    ],
+    "raw_words": [],
+    "practice_or_example_named": true
+   },
+   "en-7d": {
+    "pages": 4,
+    "a4": true,
+    "title": "AgriSense - House 1 · North field - 2026-12-17 to 2026-12-24",
+    "language": "en",
+    "tagged": true,
+    "fonts_embedded": {
+     "None": true,
+     "/GAAAAA+DejaVuSans-Bold": true,
+     "/JAAAAA+DejaVuSans": true
+    },
+    "arabic_letters": 0,
+    "characters": 5326,
+    "watering_headings_on_pages": [
+     3
+    ],
+    "characters_per_page": [
+     1573,
+     1329,
+     1416,
+     1005
+    ],
+    "raw_words": [],
+    "practice_or_example_named": true
+   },
+   "en-partial": {
+    "pages": 4,
+    "a4": true,
+    "title": "AgriSense - House 1 · North field - 2026-12-23 to 2026-12-24",
+    "language": "en",
+    "tagged": true,
+    "fonts_embedded": {
+     "None": true,
+     "/HAAAAA+DejaVuSans-Bold": true,
+     "/JAAAAA+DejaVuSans": true
+    },
+    "arabic_letters": 0,
+    "characters": 5364,
+    "watering_headings_on_pages": [
+     3
+    ],
+    "characters_per_page": [
+     1462,
+     1447,
+     1447,
+     1005
+    ],
+    "raw_words": [],
+    "practice_or_example_named": true
+   }
+  },
+  "printed_by_the_unchanged_r6_script": {
+   "ar-24h": {
+    "pages": 3,
+    "a4": true,
+    "title": "AgriSense - House 1 · North field - من 2026-12-23 إلى 2026-12-24",
+    "language": "ar",
+    "tagged": true,
+    "fonts_embedded": {
+     "None": true
+    },
+    "arabic_letters": 3191,
+    "characters": 4322,
+    "watering_headings_on_pages": [
+     2
+    ],
+    "characters_per_page": [
+     1583,
+     1382,
+     1355
+    ],
+    "raw_words": [],
+    "practice_or_example_named": true
+   },
+   "ar-7d": {
+    "pages": 3,
+    "a4": true,
+    "title": "AgriSense - House 1 · North field - من 2026-12-17 إلى 2026-12-24",
+    "language": "ar",
+    "tagged": true,
+    "fonts_embedded": {
+     "None": true
+    },
+    "arabic_letters": 3215,
+    "characters": 4346,
+    "watering_headings_on_pages": [
+     2
+    ],
+    "characters_per_page": [
+     1604,
+     1385,
+     1355
+    ],
+    "raw_words": [],
+    "practice_or_example_named": true
+   },
+   "en-24h": {
+    "pages": 4,
+    "a4": true,
+    "title": "AgriSense - House 1 · North field - 2026-12-23 to 2026-12-24",
+    "language": "en",
+    "tagged": true,
+    "fonts_embedded": {
+     "None": true,
+     "/GAAAAA+DejaVuSans-Bold": true,
+     "/JAAAAA+DejaVuSans": true
+    },
+    "arabic_letters": 0,
+    "characters": 4930,
+    "watering_headings_on_pages": [
+     3
+    ],
+    "characters_per_page": [
+     1552,
+     1326,
+     1462,
+     587
+    ],
+    "raw_words": [],
+    "practice_or_example_named": true
+   },
+   "en-7d": {
+    "pages": 4,
+    "a4": true,
+    "title": "AgriSense - House 1 · North field - 2026-12-17 to 2026-12-24",
+    "language": "en",
+    "tagged": true,
+    "fonts_embedded": {
+     "None": true,
+     "/GAAAAA+DejaVuSans-Bold": true,
+     "/JAAAAA+DejaVuSans": true
+    },
+    "arabic_letters": 0,
+    "characters": 4954,
+    "watering_headings_on_pages": [
+     3
+    ],
+    "characters_per_page": [
+     1573,
+     1329,
+     1462,
+     587
+    ],
+    "raw_words": [],
+    "practice_or_example_named": true
+   },
+   "long-table": {
+    "pages": 6,
+    "a4": true,
+    "title": "AgriSense - House 1 · North field - 2026-12-23 to 2026-12-24",
+    "language": "en",
+    "tagged": true,
+    "fonts_embedded": {
+     "None": true,
+     "/GAAAAA+DejaVuSans-Bold": true,
+     "/JAAAAA+DejaVuSans": true
+    },
+    "arabic_letters": 0,
+    "characters": 9084,
+    "watering_headings_on_pages": [
+     3,
+     4
+    ],
+    "characters_per_page": [
+     1552,
+     1326,
+     2158,
+     2218,
+     1616,
+     209
+    ],
+    "raw_words": [],
+    "practice_or_example_named": true
+   }
+  }
+ },
+ "defect_found_here": "a report printed while the blocks of the page still fade in came out as empty pages, on the entry commit too. Fixed in the last code commit; every report above printed by ux_r8 was printed at the first moment of that fade"
+}

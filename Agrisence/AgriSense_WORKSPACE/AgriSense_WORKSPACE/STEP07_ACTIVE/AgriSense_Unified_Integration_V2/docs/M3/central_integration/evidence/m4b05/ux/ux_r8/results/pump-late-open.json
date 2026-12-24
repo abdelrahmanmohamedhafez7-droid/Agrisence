@@ -1,0 +1,786 @@
+{
+ "stage": "UX-R8",
+ "status": "not an acceptance",
+ "tested_code_commit": "821d841f8f4878597dc72102f3c2b5d9dfdbc6c7",
+ "tested_code_tree": "f0e92dfa56102a896bfb874af9f386076523f255",
+ "entry_commit": "edd3610fc00d2a3ea9c19d03d43afa03380b72e4",
+ "farm": "the real farm service with a throwaway farm and sample accounts; pump and windows are simulated; readings are labelled demonstration data",
+ "question": "an opening whose reply is late or lost",
+ "cases": {
+  "late-en": {
+   "passed": 15,
+   "total": 15,
+   "under_test": {
+    "commit": "821d841f8f4878597dc72102f3c2b5d9dfdbc6c7",
+    "tree": "f0e92dfa56102a896bfb874af9f386076523f255",
+    "files_as_committed": true
+   },
+   "when": "2026-12-24T13:58:43.552Z",
+   "late_request_status": 200,
+   "checks": [
+    {
+     "name": "after the lost reply and an empty reading the page says unknown, and not that nothing was opened",
+     "pass": true
+    },
+    {
+     "name": "the farm's record is really empty at this moment",
+     "pass": true
+    },
+    {
+     "name": "one press is one reading, and an empty one changes nothing",
+     "pass": true
+    },
+    {
+     "name": "the same after a second press",
+     "pass": true
+    },
+    {
+     "name": "the page reads nothing by itself",
+     "pass": true
+    },
+    {
+     "name": "a new practice opens no second watering beside it",
+     "pass": true
+    },
+    {
+     "name": "a reload does not turn it into \"off\" or \"nothing opened\"",
+     "pass": true
+    },
+    {
+     "name": "the held-up request now reaches the farm, which opens the watering",
+     "pass": true
+    },
+    {
+     "name": "the page does not notice by itself",
+     "pass": true
+    },
+    {
+     "name": "the next check is one reading, and it finds that very watering",
+     "pass": true
+    },
+    {
+     "name": "it carries the id of the page's own request",
+     "pass": true
+    },
+    {
+     "name": "no step was sent and nothing was opened twice",
+     "pass": true
+    },
+    {
+     "name": "the person can end it, once",
+     "pass": true
+    },
+    {
+     "name": "nothing is waited for any more",
+     "pass": true
+    },
+    {
+     "name": "no page error",
+     "pass": true
+    }
+   ]
+  },
+  "late-ar": {
+   "passed": 15,
+   "total": 15,
+   "under_test": {
+    "commit": "821d841f8f4878597dc72102f3c2b5d9dfdbc6c7",
+    "tree": "f0e92dfa56102a896bfb874af9f386076523f255",
+    "files_as_committed": true
+   },
+   "when": "2026-12-24T13:59:13.186Z",
+   "late_request_status": 200,
+   "checks": [
+    {
+     "name": "after the lost reply and an empty reading the page says unknown, and not that nothing was opened",
+     "pass": true
+    },
+    {
+     "name": "the farm's record is really empty at this moment",
+     "pass": true
+    },
+    {
+     "name": "one press is one reading, and an empty one changes nothing",
+     "pass": true
+    },
+    {
+     "name": "the same after a second press",
+     "pass": true
+    },
+    {
+     "name": "the page reads nothing by itself",
+     "pass": true
+    },
+    {
+     "name": "a new practice opens no second watering beside it",
+     "pass": true
+    },
+    {
+     "name": "a reload does not turn it into \"off\" or \"nothing opened\"",
+     "pass": true
+    },
+    {
+     "name": "the held-up request now reaches the farm, which opens the watering",
+     "pass": true
+    },
+    {
+     "name": "the page does not notice by itself",
+     "pass": true
+    },
+    {
+     "name": "the next check is one reading, and it finds that very watering",
+     "pass": true
+    },
+    {
+     "name": "it carries the id of the page's own request",
+     "pass": true
+    },
+    {
+     "name": "no step was sent and nothing was opened twice",
+     "pass": true
+    },
+    {
+     "name": "the person can end it, once",
+     "pass": true
+    },
+    {
+     "name": "nothing is waited for any more",
+     "pass": true
+    },
+    {
+     "name": "no page error",
+     "pass": true
+    }
+   ]
+  },
+  "accepted-en": {
+   "passed": 4,
+   "total": 4,
+   "under_test": {
+    "commit": "821d841f8f4878597dc72102f3c2b5d9dfdbc6c7",
+    "tree": "f0e92dfa56102a896bfb874af9f386076523f255",
+    "files_as_committed": true
+   },
+   "when": "2026-12-24T13:59:36.745Z",
+   "farm_said": 200,
+   "checks": [
+    {
+     "name": "the page shows the farm's own watering, not a refusal",
+     "pass": true
+    },
+    {
+     "name": "the farm holds exactly one, and one request was made",
+     "pass": true
+    },
+    {
+     "name": "the page never said that nothing was opened",
+     "pass": true
+    },
+    {
+     "name": "no page error",
+     "pass": true
+    }
+   ]
+  },
+  "never-ar": {
+   "passed": 9,
+   "total": 9,
+   "under_test": {
+    "commit": "821d841f8f4878597dc72102f3c2b5d9dfdbc6c7",
+    "tree": "f0e92dfa56102a896bfb874af9f386076523f255",
+    "files_as_committed": true
+   },
+   "when": "2026-12-24T13:59:49.102Z",
+   "checks": [
+    {
+     "name": "after the lost reply and an empty reading the page says unknown, and not that nothing was opened",
+     "pass": true
+    },
+    {
+     "name": "the farm's record is really empty at this moment",
+     "pass": true
+    },
+    {
+     "name": "one press is one reading, and an empty one changes nothing",
+     "pass": true
+    },
+    {
+     "name": "the same after a second press",
+     "pass": true
+    },
+    {
+     "name": "the page reads nothing by itself",
+     "pass": true
+    },
+    {
+     "name": "a new practice opens no second watering beside it",
+     "pass": true
+    },
+    {
+     "name": "a reload does not turn it into \"off\" or \"nothing opened\"",
+     "pass": true
+    },
+    {
+     "name": "without proof it stays unknown",
+     "pass": true
+    },
+    {
+     "name": "no page error",
+     "pass": true
+    }
+   ]
+  },
+  "down-en": {
+   "passed": 5,
+   "total": 5,
+   "under_test": {
+    "commit": "821d841f8f4878597dc72102f3c2b5d9dfdbc6c7",
+    "tree": "f0e92dfa56102a896bfb874af9f386076523f255",
+    "files_as_committed": true
+   },
+   "when": "2026-12-24T14:00:13.826Z",
+   "checks": [
+    {
+     "name": "the farm certainly opened nothing (down), and the page says so",
+     "pass": true
+    },
+    {
+     "name": "the farm's own record holds no watering",
+     "pass": true
+    },
+    {
+     "name": "one request was made and none was repeated",
+     "pass": true
+    },
+    {
+     "name": "nothing is kept as waiting",
+     "pass": true
+    },
+    {
+     "name": "no page error",
+     "pass": true
+    }
+   ]
+  },
+  "invalid-ar": {
+   "passed": 5,
+   "total": 5,
+   "under_test": {
+    "commit": "821d841f8f4878597dc72102f3c2b5d9dfdbc6c7",
+    "tree": "f0e92dfa56102a896bfb874af9f386076523f255",
+    "files_as_committed": true
+   },
+   "when": "2026-12-24T14:00:32.850Z",
+   "checks": [
+    {
+     "name": "the farm certainly opened nothing (invalid), and the page says so",
+     "pass": true
+    },
+    {
+     "name": "the farm's own record holds no watering",
+     "pass": true
+    },
+    {
+     "name": "one request was made and none was repeated",
+     "pass": true
+    },
+    {
+     "name": "nothing is kept as waiting",
+     "pass": true
+    },
+    {
+     "name": "no page error",
+     "pass": true
+    }
+   ]
+  }
+ },
+ "same_script_on_the_entry_commit": {
+  "note": "the defect, shown before the fix. An untracked link to node_modules is why files_as_committed is false there",
+  "cases": {
+   "late-en": {
+    "passed": 1,
+    "total": 3,
+    "under_test": {
+     "commit": "edd3610fc00d2a3ea9c19d03d43afa03380b72e4",
+     "tree": "10668b9c70941d39dd62e901ac8ca6c66e3d4c6e",
+     "files_as_committed": false
+    },
+    "when": "2026-12-24T13:26:28.911Z",
+    "checks": [
+     {
+      "name": "after the lost reply and an empty reading the page says unknown, and not that nothing was opened",
+      "pass": false,
+      "detail": {
+       "pump": "Practice pump is off.",
+       "water": null,
+       "spoken": "Illustration of a practice greenhouse bed. The soil colour follows the number you chose, 22%. Practice pump is off. Window A: closed. Window B: closed.",
+       "card": "No practice watering was opened",
+       "said": "No practice watering was openedNothing was given. Ask for new advice before you try again.",
+       "line": "refused",
+       "done": true
+      }
+     },
+     {
+      "name": "the farm's record is really empty at this moment",
+      "pass": true
+     },
+     {
+      "name": "the case ran to its end",
+      "pass": false,
+      "detail": "TimeoutError: locator.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for getByRole('button', { name: 'Check again', exact: true })\n"
+     }
+    ]
+   }
+  }
+ },
+ "unchanged_r7_pump_cases": {
+  "account-changed": {
+   "account-changed": {
+    "passed": 6,
+    "total": 6,
+    "checks": [
+     {
+      "name": "the practice pump runs",
+      "pass": true
+     },
+     {
+      "name": "another account signed in, in another tab of the same browser",
+      "pass": true
+     },
+     {
+      "name": "the page sent no step of the first account's watering any more",
+      "pass": true
+     },
+     {
+      "name": "nothing of the first account's practice is left on the page",
+      "pass": true
+     },
+     {
+      "name": "the farm still has it, unfinished, for the account that opened it",
+      "pass": true
+     },
+     {
+      "name": "no page error",
+      "pass": true
+     }
+    ],
+    "pump_words_after_the_loss": []
+   }
+  },
+  "confirm-lost": {
+   "confirm-lost": {
+    "passed": 14,
+    "total": 14,
+    "checks": [
+     {
+      "name": "the reply to confirm was thrown away (the farm accepted it)",
+      "pass": true
+     },
+     {
+      "name": "the page says unknown, draws no water and offers no step, while the other checks go on",
+      "pass": true
+     },
+     {
+      "name": "\"Check again\" can be pressed during the practice, and the page says that it only reads",
+      "pass": true
+     },
+     {
+      "name": "a press while the farm cannot be read changes nothing, and says when it was tried",
+      "pass": true
+     },
+     {
+      "name": "the page does not read again by itself",
+      "pass": true
+     },
+     {
+      "name": "one press is one read, however often it is pressed",
+      "pass": true
+     },
+     {
+      "name": "the practice still runs",
+      "pass": true
+     },
+     {
+      "name": "the keyboard is on the answer, not lost",
+      "pass": true
+     },
+     {
+      "name": "the farm's confirmed result is taken, in the card and in the practice's own line",
+      "pass": true
+     },
+     {
+      "name": "the practice ran to its end",
+      "pass": true
+     },
+     {
+      "name": "no step was sent and no second watering was opened by any of this",
+      "pass": true
+     },
+     {
+      "name": "picture, spoken label and words agree in every change of the page",
+      "pass": true
+     },
+     {
+      "name": "the page fits its width and reads right to left",
+      "pass": true
+     },
+     {
+      "name": "no page error",
+      "pass": true
+     }
+    ],
+    "pump_words_after_the_loss": [
+     "المضخة التجريبية: حالتها غير معروفة الآن.",
+     "المضخة التجريبية متوقفة."
+    ]
+   }
+  },
+  "open-never": {
+   "open-never": {
+    "passed": 12,
+    "total": 14,
+    "checks": [
+     {
+      "name": "the reply to open was thrown away (it never reached the farm)",
+      "pass": true
+     },
+     {
+      "name": "the page says unknown, draws no water and offers no step, while the other checks go on",
+      "pass": true
+     },
+     {
+      "name": "\"Check again\" can be pressed during the practice, and the page says that it only reads",
+      "pass": true
+     },
+     {
+      "name": "a press while the farm cannot be read changes nothing, and says when it was tried",
+      "pass": true
+     },
+     {
+      "name": "the page does not read again by itself",
+      "pass": true
+     },
+     {
+      "name": "one press is one read, however often it is pressed",
+      "pass": false,
+      "detail": {
+       "asked": 8,
+       "two": 7,
+       "now": {
+        "pump": "Practice pump: not known right now.",
+        "water": null,
+        "spoken": "Illustration of a practice greenhouse bed. The soil colour follows the number you chose, 22%. Practice pump: not known right now. Window A: closed. Window B: closed.",
+        "card": "The farm did not answer, so this watering's state is not known",
+        "said": "The farm did not answer, so this watering's state is not knownNothing was sent again. “Check again” only reads the farm's record; it does not move the pump.It may still reach the farm. Until the farm's record shows it, no other watering can be opened here.Check againChecked at 24 Dec 2026, 14:07.",
+        "stop": false,
+        "confirm": false,
+        "stopOn": false,
+        "confirmOn": false,
+        "check": true,
+        "water_line": "unknown",
+        "done": false
+       }
+      }
+     },
+     {
+      "name": "the practice still runs",
+      "pass": true
+     },
+     {
+      "name": "the keyboard is on the answer, not lost",
+      "pass": true
+     },
+     {
+      "name": "nothing new is in the farm's list: the page says that nothing was opened",
+      "pass": false,
+      "detail": {
+       "held": null,
+       "now": {
+        "pump": "Practice pump: not known right now.",
+        "water": null,
+        "spoken": "Illustration of a practice greenhouse bed. The soil colour follows the number you chose, 22%. Practice pump: not known right now. Window A: closed. Window B: closed.",
+        "card": "The farm did not answer, so this watering's state is not known",
+        "said": "The farm did not answer, so this watering's state is not knownNothing was sent again. “Check again” only reads the farm's record; it does not move the pump.It may still reach the farm. Until the farm's record shows it, no other watering can be opened here.Check againChecked at 24 Dec 2026, 14:07.",
+        "stop": false,
+        "confirm": false,
+        "stopOn": false,
+        "confirmOn": false,
+        "check": true,
+        "water_line": "unknown",
+        "done": false
+       }
+      }
+     },
+     {
+      "name": "the practice ran to its end",
+      "pass": true
+     },
+     {
+      "name": "no step was sent and no second watering was opened by any of this",
+      "pass": true
+     },
+     {
+      "name": "picture, spoken label and words agree in every change of the page",
+      "pass": true
+     },
+     {
+      "name": "the page fits its width and reads left to right",
+      "pass": true
+     },
+     {
+      "name": "no page error",
+      "pass": true
+     }
+    ],
+    "pump_words_after_the_loss": [
+     "Practice pump: not known right now."
+    ]
+   }
+  },
+  "session-over": {
+   "session-over": {
+    "passed": 8,
+    "total": 8,
+    "checks": [
+     {
+      "name": "the reply to stop was thrown away (the farm accepted it)",
+      "pass": true
+     },
+     {
+      "name": "the page says unknown, draws no water and offers no step, while the other checks go on",
+      "pass": true
+     },
+     {
+      "name": "\"Check again\" can be pressed during the practice, and the page says that it only reads",
+      "pass": true
+     },
+     {
+      "name": "a press while the farm cannot be read changes nothing, and says when it was tried",
+      "pass": true
+     },
+     {
+      "name": "the page does not read again by itself",
+      "pass": true
+     },
+     {
+      "name": "a check after the session ended leads to sign-in and claims nothing",
+      "pass": true
+     },
+     {
+      "name": "no step was sent",
+      "pass": true
+     },
+     {
+      "name": "no page error",
+      "pass": true
+     }
+    ],
+    "pump_words_after_the_loss": []
+   }
+  },
+  "start-lost": {
+   "start-lost": {
+    "passed": 13,
+    "total": 13,
+    "checks": [
+     {
+      "name": "the reply to start was thrown away (the farm accepted it)",
+      "pass": true
+     },
+     {
+      "name": "the page says unknown, draws no water and offers no step, while the other checks go on",
+      "pass": true
+     },
+     {
+      "name": "\"Check again\" can be pressed during the practice, and the page says that it only reads",
+      "pass": true
+     },
+     {
+      "name": "one press is one read, however often it is pressed",
+      "pass": true
+     },
+     {
+      "name": "the practice still runs",
+      "pass": true
+     },
+     {
+      "name": "the keyboard is on the answer, not lost",
+      "pass": true
+     },
+     {
+      "name": "the farm says that it runs, inside its time: water is drawn and Stop is there",
+      "pass": true
+     },
+     {
+      "name": "the practice ran to its end",
+      "pass": true
+     },
+     {
+      "name": "no step was sent and no second watering was opened by any of this",
+      "pass": true
+     },
+     {
+      "name": "the person's one Stop is answered by the farm's record, and the page follows it",
+      "pass": true
+     },
+     {
+      "name": "picture, spoken label and words agree in every change of the page",
+      "pass": true
+     },
+     {
+      "name": "the page fits its width and reads left to right",
+      "pass": true
+     },
+     {
+      "name": "no page error",
+      "pass": true
+     }
+    ],
+    "pump_words_after_the_loss": [
+     "Practice pump: not known right now.",
+     "Practice pump is running.",
+     "Practice pump is off."
+    ]
+   }
+  },
+  "stop-lost": {
+   "stop-lost": {
+    "passed": 15,
+    "total": 15,
+    "checks": [
+     {
+      "name": "the reply to stop was thrown away (the farm accepted it)",
+      "pass": true
+     },
+     {
+      "name": "the page says unknown, draws no water and offers no step, while the other checks go on",
+      "pass": true
+     },
+     {
+      "name": "\"Check again\" can be pressed during the practice, and the page says that it only reads",
+      "pass": true
+     },
+     {
+      "name": "a press while the farm cannot be read changes nothing, and says when it was tried",
+      "pass": true
+     },
+     {
+      "name": "the page does not read again by itself",
+      "pass": true
+     },
+     {
+      "name": "one press is one read, however often it is pressed",
+      "pass": true
+     },
+     {
+      "name": "the practice still runs",
+      "pass": true
+     },
+     {
+      "name": "the keyboard is on the answer, not lost",
+      "pass": true
+     },
+     {
+      "name": "the farm's stopped watering is taken: off, still open, and its step waits for the practice",
+      "pass": true
+     },
+     {
+      "name": "the practice ran to its end",
+      "pass": true
+     },
+     {
+      "name": "no step was sent and no second watering was opened by any of this",
+      "pass": true
+     },
+     {
+      "name": "the person records the result, once, and the farm confirms it",
+      "pass": true
+     },
+     {
+      "name": "picture, spoken label and words agree in every change of the page",
+      "pass": true
+     },
+     {
+      "name": "the page fits its width and reads left to right",
+      "pass": true
+     },
+     {
+      "name": "no page error",
+      "pass": true
+     }
+    ],
+    "pump_words_after_the_loss": [
+     "Practice pump: not known right now.",
+     "Practice pump is off."
+    ]
+   }
+  },
+  "stop-never": {
+   "stop-never": {
+    "passed": 13,
+    "total": 13,
+    "checks": [
+     {
+      "name": "the reply to stop was thrown away (it never reached the farm)",
+      "pass": true
+     },
+     {
+      "name": "the page says unknown, draws no water and offers no step, while the other checks go on",
+      "pass": true
+     },
+     {
+      "name": "\"Check again\" can be pressed during the practice, and the page says that it only reads",
+      "pass": true
+     },
+     {
+      "name": "one press is one read, however often it is pressed",
+      "pass": true
+     },
+     {
+      "name": "the practice still runs",
+      "pass": true
+     },
+     {
+      "name": "the keyboard is on the answer, not lost",
+      "pass": true
+     },
+     {
+      "name": "the farm says that it runs, inside its time: water is drawn and Stop is there",
+      "pass": true
+     },
+     {
+      "name": "the practice ran to its end",
+      "pass": true
+     },
+     {
+      "name": "no step was sent and no second watering was opened by any of this",
+      "pass": true
+     },
+     {
+      "name": "the person's one Stop is answered by the farm's record, and the page follows it",
+      "pass": true
+     },
+     {
+      "name": "picture, spoken label and words agree in every change of the page",
+      "pass": true
+     },
+     {
+      "name": "the page fits its width and reads left to right",
+      "pass": true
+     },
+     {
+      "name": "no page error",
+      "pass": true
+     }
+    ],
+    "pump_words_after_the_loss": [
+     "Practice pump: not known right now.",
+     "Practice pump is running.",
+     "Practice pump is off."
+    ]
+   }
+  }
+ },
+ "r7_open_never": "this case expects the sentence \"nothing was opened\" after one empty reading. UX-R8 removed that claim on purpose, so its failing rows are historical text and not a regression"
+}

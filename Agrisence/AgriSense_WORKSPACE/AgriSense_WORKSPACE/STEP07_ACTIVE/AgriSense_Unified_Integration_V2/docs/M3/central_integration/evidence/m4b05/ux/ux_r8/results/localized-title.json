@@ -1,0 +1,76 @@
+{
+ "stage": "UX-R8",
+ "status": "not an acceptance",
+ "tested_code_commit": "821d841f8f4878597dc72102f3c2b5d9dfdbc6c7",
+ "tested_code_tree": "f0e92dfa56102a896bfb874af9f386076523f255",
+ "entry_commit": "edd3610fc00d2a3ea9c19d03d43afa03380b72e4",
+ "farm": "the real farm service with a throwaway farm and sample accounts; pump and windows are simulated; readings are labelled demonstration data",
+ "titles": {
+  "passed": 13,
+  "total": 13,
+  "under_test": {
+   "commit": "821d841f8f4878597dc72102f3c2b5d9dfdbc6c7",
+   "tree": "f0e92dfa56102a896bfb874af9f386076523f255",
+   "files_as_committed": true
+  },
+  "when": "2026-12-24T13:53:05.673Z",
+  "titles": {
+   "en": "AgriSense Field Notebook",
+   "ar": "دفتر الحقل من أجري‌سنس"
+  },
+  "checks": [
+   {
+    "name": "en: the sign-in page",
+    "pass": true
+   },
+   {
+    "name": "en: all eleven pages",
+    "pass": true
+   },
+   {
+    "name": "en to ar: the title follows at once, with language and direction",
+    "pass": true
+   },
+   {
+    "name": "ar: the same after a reload",
+    "pass": true
+   },
+   {
+    "name": "ar: while a report is printed the file has the plot's name, and then the title is back",
+    "pass": true
+   },
+   {
+    "name": "en: no write and no page error",
+    "pass": true
+   },
+   {
+    "name": "ar: the sign-in page",
+    "pass": true
+   },
+   {
+    "name": "ar: all eleven pages",
+    "pass": true
+   },
+   {
+    "name": "ar to en: the title follows at once, with language and direction",
+    "pass": true
+   },
+   {
+    "name": "en: the same after a reload",
+    "pass": true
+   },
+   {
+    "name": "en: while a report is printed the file has the plot's name, and then the title is back",
+    "pass": true
+   },
+   {
+    "name": "ar: no write and no page error",
+    "pass": true
+   },
+   {
+    "name": "the two titles are in their own languages, with one brand",
+    "pass": true
+   }
+  ]
+ }
+}

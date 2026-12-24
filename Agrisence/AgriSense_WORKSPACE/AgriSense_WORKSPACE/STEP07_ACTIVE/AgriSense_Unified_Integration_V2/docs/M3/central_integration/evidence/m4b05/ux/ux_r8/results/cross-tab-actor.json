@@ -1,0 +1,224 @@
+{
+ "stage": "UX-R8",
+ "status": "not an acceptance",
+ "tested_code_commit": "821d841f8f4878597dc72102f3c2b5d9dfdbc6c7",
+ "tested_code_tree": "f0e92dfa56102a896bfb874af9f386076523f255",
+ "entry_commit": "edd3610fc00d2a3ea9c19d03d43afa03380b72e4",
+ "farm": "the real farm service with a throwaway farm and sample accounts; pump and windows are simulated; readings are labelled demonstration data",
+ "question": "tab A keeps the page of account A while tab B signs in as account B",
+ "cases": {
+  "new": {
+   "passed": 16,
+   "total": 16,
+   "under_test": {
+    "commit": "821d841f8f4878597dc72102f3c2b5d9dfdbc6c7",
+    "tree": "f0e92dfa56102a896bfb874af9f386076523f255",
+    "files_as_committed": true
+   },
+   "when": "2026-12-24T14:00:48.931Z",
+   "pump_answer": [
+    "POST /irrigation/simulation/transition 409"
+   ],
+   "pump_reached_farm": [],
+   "window_en_answer": [
+    "POST /ventilation/initialize 409"
+   ],
+   "window_en_reached_farm": [],
+   "window_ar_answer": [
+    "POST /ventilation/initialize 409"
+   ],
+   "window_ar_reached_farm": [],
+   "checks": [
+    {
+     "name": "pump: tab A shows the first account's running watering, and the browser now holds another account",
+     "pass": true
+    },
+    {
+     "name": "pump: the stop is refused by the bridge itself",
+     "pass": true
+    },
+    {
+     "name": "pump: nothing reached the farm",
+     "pass": true
+    },
+    {
+     "name": "pump: the watering still stands where the first account left it",
+     "pass": true
+    },
+    {
+     "name": "pump: tab A belongs to the second account now, with no typed value of the first",
+     "pass": true
+    },
+    {
+     "name": "pump: the refused step is not sent again",
+     "pass": true
+    },
+    {
+     "name": "pump: no page error",
+     "pass": true
+    },
+    {
+     "name": "window en: refused by the bridge, and nothing reached the farm",
+     "pass": true
+    },
+    {
+     "name": "window en: no page error and nothing repeated",
+     "pass": true
+    },
+    {
+     "name": "window ar: refused by the bridge, and nothing reached the farm",
+     "pass": true
+    },
+    {
+     "name": "window ar: no page error and nothing repeated",
+     "pass": true
+    },
+    {
+     "name": "setup: what the first account typed is gone, from the page and from the tab's memory",
+     "pass": true
+    },
+    {
+     "name": "sign-out: the second account's session is not ended by the first account's page",
+     "pass": true
+    },
+    {
+     "name": "sign-out: the page does not say it is signed out while somebody is signed in",
+     "pass": true
+    },
+    {
+     "name": "sign-out: the same button then signs the second account out",
+     "pass": true
+    },
+    {
+     "name": "permission: a viewer who names himself correctly is still refused by the farm",
+     "pass": true
+    }
+   ]
+  }
+ },
+ "same_script_on_the_entry_commit": {
+  "old": {
+   "passed": 5,
+   "total": 15,
+   "under_test": {
+    "commit": "edd3610fc00d2a3ea9c19d03d43afa03380b72e4",
+    "tree": "10668b9c70941d39dd62e901ac8ca6c66e3d4c6e",
+    "files_as_committed": false
+   },
+   "when": "2026-12-24T13:29:09.673Z",
+   "pump_answer": [
+    "POST /irrigation/simulation/transition 200"
+   ],
+   "pump_reached_farm": [
+    "POST /api/v1/pump-simulation/operations/sim-notebook-sim-e0e90bdd5e94718c4501aec1/transitions 200"
+   ],
+   "window_en_answer": [
+    "POST /ventilation/initialize 200"
+   ],
+   "window_en_reached_farm": [
+    "POST /api/v1/vent-simulation/initialize 200"
+   ],
+   "window_ar_answer": [
+    "POST /ventilation/initialize 422"
+   ],
+   "window_ar_reached_farm": [
+    "POST /api/v1/vent-simulation/initialize 422"
+   ],
+   "checks": [
+    {
+     "name": "pump: tab A shows the first account's running watering, and the browser now holds another account",
+     "pass": true
+    },
+    {
+     "name": "pump: the stop is refused by the bridge itself",
+     "pass": false,
+     "detail": [
+      "POST /irrigation/simulation/transition 200"
+     ]
+    },
+    {
+     "name": "pump: nothing reached the farm",
+     "pass": false,
+     "detail": [
+      "POST /api/v1/pump-simulation/operations/sim-notebook-sim-e0e90bdd5e94718c4501aec1/transitions 200"
+     ]
+    },
+    {
+     "name": "pump: the watering still stands where the first account left it",
+     "pass": false,
+     "detail": "awaiting_confirmation"
+    },
+    {
+     "name": "pump: tab A belongs to the second account now, with no typed value of the first",
+     "pass": true
+    },
+    {
+     "name": "pump: the refused step is not sent again",
+     "pass": false,
+     "detail": [
+      "POST /irrigation/simulation/transition 200"
+     ]
+    },
+    {
+     "name": "pump: no page error",
+     "pass": true
+    },
+    {
+     "name": "window en: refused by the bridge, and nothing reached the farm",
+     "pass": false,
+     "detail": {
+      "answers": [
+       "POST /ventilation/initialize 200"
+      ],
+      "sent": [
+       "POST /api/v1/vent-simulation/initialize 200"
+      ]
+     }
+    },
+    {
+     "name": "window en: no page error and nothing repeated",
+     "pass": true
+    },
+    {
+     "name": "window ar: refused by the bridge, and nothing reached the farm",
+     "pass": false,
+     "detail": {
+      "answers": [
+       "POST /ventilation/initialize 422"
+      ],
+      "sent": [
+       "POST /api/v1/vent-simulation/initialize 422"
+      ]
+     }
+    },
+    {
+     "name": "window ar: no page error and nothing repeated",
+     "pass": true
+    },
+    {
+     "name": "setup: what the first account typed is gone, from the page and from the tab's memory",
+     "pass": false,
+     "detail": "Step 1 of 3\n\nName your farm\nFarm name\nWhere is the farm?\nChoose a place\nEgypt\nAlgeria\nBahrain\nIraq\nJordan\nKuwait\nLebanon\nLibya\nMorocco\nOman\nPalestine\nQatar\nSaudi Arabia\nSudan\nSyria\nTunisia\nUnited Arab Emirates\nYemen\nAfrica/Abidjan\nAfrica/Accra\nAfrica/Addis Ababa\nAfrica/Asmera\nAfrica/Bamako\nAfrica/Bangui\nAfrica/Banjul\nAfrica/Bissau\nAfrica/Blantyre\nAfrica/Brazzaville\nAfrica/Bujumbura\nAfrica/Ceuta\nAfrica/Conakry\nAfrica/Dakar\nAfrica/Dar es Salaam\nAfrica/Djibouti\nAfrica/Douala\nAfrica/El Aaiun\nAfrica/Freetown\nAfrica/Gaborone\nAfrica/Harare\nAfrica/Johannesburg\nAfrica/Juba\nAfrica/Kampala\nAfrica/Kigali\nAfrica/Kinshasa\nAfrica/Lagos\nAfrica/Libreville\nAfrica/Lome\nAfrica/Luanda\nAfrica/Lubumbashi\nAfrica/Lusaka\nAfrica/Malabo\nAfrica/Maputo\nAfrica/Maseru\nAfrica/Mbabane\nAfrica/Mogadishu\nAfrica/Monrovia\nAfrica/Nairobi\nAfrica/Ndjamena\nAfrica/Niamey\nAfrica/Nouakchott\nAfrica/Ouagadougou\nAfrica/Porto-Novo\nAfrica/Sao Tome\nAfrica/Windhoek\nAmerica/Adak\nAmerica/Anchorage\nAmerica/Anguilla\nAmerica/Antigua\nAmerica/Araguaina\nAmerica/Argentina/La Rioja\nAmerica/Argentina/Rio Gallegos\nAmerica/Argentina/Salta\nAmerica/Argentina/San Juan\nAmerica/Argentina/San Luis\nAmerica/Argentina/Tucuman\nAmerica/Argentina/Ushuaia\nAmerica/Aruba\nAmerica/Asuncion\nAmerica/Bahia\nAmerica/Bahia Banderas\nAmerica/Barbados\nAmerica/Belem\nAmerica/Belize\nAmerica/Blanc-Sablon\nAmerica/Boa Vista\nAmerica/Bogota\nAmerica/Boise\nAmerica/Buenos Aires\nAmerica/Cambridge Bay\nAmerica/Campo Grande\nAmerica/Cancun\nAmerica/Caracas\nAmerica/Catamarca\nAmerica/Cayenne\nAmerica/Cayman\nAmerica/Chicago\nAmerica/Chihuahua\nAmerica/Ciudad Juarez\nAmerica/Coral Harbour\nAmerica/Cordoba\nAmerica/Costa Rica\nAmerica/Coyhaique\nAmerica/Creston\nAmerica/Cuiaba\nAmerica/Curacao\nAmerica/Danmarkshavn\nAmerica/Dawson\nAmerica/Dawson Creek\nAmerica/Denver\nAmerica/Detroit\nAmerica/Dominica\nAmerica/Edmonton\nAmerica/Eirunepe\nAmerica/El Salvador\nAmerica/Fort Nelson\nAmerica/Fortaleza\nAmerica/Glace Bay\nAmerica/Godthab\nAmerica/Goose Bay\nAmerica/Grand Turk\nAmerica/Grenada\nAmerica/Guadeloupe\nAmerica/Guatemala\nAmerica/Guayaquil\nAmerica/Guyana\nAmerica/Halifax\nAmerica/Havana\nAmerica/Hermosillo\nAmerica/Indiana/Knox\nAmerica/Indiana/Marengo\nAmerica/Indiana/Petersburg\nAmerica/Indiana/Tell City\nAmerica/Indiana/Vevay\nAmerica/Indiana/Vincennes\nAmerica/Indiana/Winamac\nAmerica/Indianapolis\nAmerica/Inuvik\nAmerica/Iqaluit\nAmerica/Jamaica\nAmerica/Jujuy\nAmerica/Juneau\nAmerica/Kentucky/Monticello\nAmerica/Kralendijk\nAmerica/La Paz\nAmerica/Lima\nAmerica/Los Angeles\nAmerica/Louisville\nAmerica/Lower Princes\nAmerica/Maceio\nAmerica/Managua\nAmerica/Manaus\nAmerica/Marigot\nAmerica/Martinique\nAmerica/Matamoros\nAmerica/Mazatlan\nAmerica/Mendoza\nAmerica/Menominee\nAmerica/Merida\nAmerica/Metlakatla\nAmerica/Mexico City\nAmerica/Miquelon\nAmerica/Moncton\nAmerica/Monterrey\nAmerica/Montevideo\nAmerica/Montserrat\nAmerica/Nassau\nAmerica/New York\nAmerica/Nome\nAmerica/Noronha\nAmerica/North Dakota/Beulah\nAmerica/North Dakota/Center\nAmerica/North Dakota/New Salem\nAmerica/Ojinaga\nAmerica/Panama\nAmerica/Paramaribo\nAmerica/Phoenix\nAmerica/Port-au-Prince\nAmerica/Port of Spain\nAmerica/Porto Velho\nAmerica/Puerto Rico\nAmerica/Punta Arenas\nAmerica/Rankin Inlet\nAmerica/Recife\nAmerica/Regina\nAmerica/Resolute\nAmerica/Rio Branco\nAmerica/Santarem\nAmerica/Santiago\nAmerica/Santo Domingo\nAmerica/Sao Paulo\nAmerica/Scoresbysund\nAmerica/Sitka\nAmerica/St Barthelemy\nAmerica/St Johns\nAmerica/St Kitts\nAmerica/St Lucia\nAmerica/St Thomas\nAmerica/St Vincent\nAmerica/Swift Current\nAmerica/Tegucigalpa\nAmerica/Thule\nAmerica/Tijuana\nAmerica/Toronto\nAmerica/Tortola\nAmerica/Vancouver\nAmerica/Whitehorse\nAmerica/Winnipeg\nAmerica/Yakutat\nAntarctica/Casey\nAntarctica/Davis\nAntarctica/DumontDUrville\nAntarctica/Macquarie\nAntarctica/Mawson\nAntarctica/McMurdo\nAntarctica/Palmer\nAntarctica/Rothera\nAntarctica/Syowa\nAntarctica/Troll\nAntarctica/Vostok\nArctic/Longyearbyen\nAsia/Almaty\nAsia/Anadyr\nAsia/Aqtau\nAsia/Aqtobe\nAsia/Ashgabat\nAsia/Atyrau\nAsia/Baku\nAsia/Bangkok\nAsia/Barnaul\nAsia/Bishkek\nAsia/Brunei\nAsia/Calcutta\nAsia/Chita\nAsia/Colombo\nAsia/Dhaka\nAsia/Dili\nAsia/Dushanbe\nAsia/Famagusta\nAsia/Hebron\nAsia/Hong Kong\nAsia/Hovd\nAsia/Irkutsk\nAsia/Jakarta\nAsia/Jayapura\nAsia/Jerusalem\nAsia/Kabul\nAsia/Kamchatka\nAsia/Karachi\nAsia/Katmandu\nAsia/Khandyga\nAsia/Krasnoyarsk\nAsia/Kuala Lumpur\nAsia/Kuching\nAsia/Macau\nAsia/Magadan\nAsia/Makassar\nAsia/Manila\nAsia/Nicosia\nAsia/Novokuznetsk\nAsia/Novosibirsk\nAsia/Omsk\nAsia/Oral\nAsia/Phnom Penh\nAsia/Pontianak\nAsia/Pyongyang\nAsia/Qostanay\nAsia/Qyzylorda\nAsia/Rangoon\nAsia/Saigon\nAsia/Sakhalin\nAsia/Samarkand\nAsia/Seoul\nAsia/Shanghai\nAsia/Singapore\nAsia/Srednekolymsk\nAsia/Taipei\nAsia/Tashkent\nAsia/Tbilisi\nAsia/Tehran\nAsia/Thimphu\nAsia/Tokyo\nAsia/Tomsk\nAsia/Ulaanbaatar\nAsia/Urumqi\nAsia/Ust-Nera\nAsia/Vientiane\nAsia/Vladivostok\nAsia/Yakutsk\nAsia/Yekaterinburg\nAsia/Yerevan\nAtlantic/Azores\nAtlantic/Bermuda\nAtlantic/Canary\nAtlantic/Cape Verde\nAtlantic/Faeroe\nAtlantic/Madeira\nAtlantic/Reykjavik\nAtlantic/South Georgia\nAtlantic/St Helena\nAtlantic/Stanley\nAustralia/Adelaide\nAustralia/Brisbane\nAustralia/Broken Hill\nAustralia/Darwin\nAustralia/Eucla\nAustralia/Hobart\nAustralia/Lindeman\nAustralia/Lord Howe\nAustralia/Melbourne\nAustralia/Perth\nAustralia/Sydney\nEurope/Amsterdam\nEurope/Andorra\nEurope/Astrakhan\nEurope/Athens\nEurope/Belgrade\nEurope/Berlin\nEurope/Bratislava\nEurope/Brussels\nEurope/Bucharest\nEurope/Budapest\nEurope/Busingen\nEurope/Chisinau\nEurope/Copenhagen\nEurope/Dublin\nEurope/Gibraltar\nEurope/Guernsey\nEurope/Helsinki\nEurope/Isle of Man\nEurope/Istanbul\nEurope/Jersey\nEurope/Kaliningrad\nEurope/Kiev\nEurope/Kirov\nEurope/Lisbon\nEurope/Ljubljana\nEurope/London\nEurope/Luxembourg\nEurope/Madrid\nEurope/Malta\nEurope/Mariehamn\nEurope/Minsk\nEurope/Monaco\nEurope/Moscow\nEurope/Oslo\nEurope/Paris\nEurope/Podgorica\nEurope/Prague\nEurope/Riga\nEurope/Rome\nEurope/Samara\nEurope/San Marino\nEurope/Sarajevo\nEurope/Saratov\nEurope/Simferopol\nEurope/Skopje\nEurope/Sofia\nEurope/Stockholm\nEurope/Tallinn\nEurope/Tirane\nEurope/Ulyanovsk\nEurope/Vaduz\nEurope/Vatican\nEurope/Vienna\nEurope/Vilnius\nEurope/Volgograd\nEurope/Warsaw\nEurope/Zagreb\nEurope/Zurich\nIndian/Antananarivo\nIndian/Chagos\nIndian/Christmas\nIndian/Cocos\nIndian/Comoro\nIndian/Kerguelen\nIndian/Mahe\nIndian/Maldives\nIndian/Mauritius\nIndian/Mayotte\nIndian/Reunion\nPacific/Apia\nPacific/Auckland\nPacific/Bougainville\nPacific/Chatham\nPacific/Easter\nPacific/Efate\nPacific/Enderbury\nPacific/Fakaofo\nPacific/Fiji\nPacific/Funafuti\nPacific/Galapagos\nPacific/Gambier\nPacific/Guadalcanal\nPacific/Guam\nPacific/Honolulu\nPacific/Kiritimati\nPacific/Kosrae\nPacific/Kwajalein\nPacific/Majuro\nPacific/Marquesas\nPacific/Midway\nPacific/Nauru\nPacific/Niue\nPacific/Norfolk\nPacific/Noumea\nPacific/Pago Pago\nPacific/Palau\nPacific/Pitcairn\nPacific/Ponape\nPacific/Port Moresby\nPacific/Rarotonga\nPacific/Saipan\nPacific/Tahiti\nPacific/Tarawa\nPacific/Tongatapu\nPacific/Truk\nPacific/Wake\nPacific/Wallis\nUTC\n\nTimes and days are shown in the farm’s local time.\n\nSensors already use a code for this farm\nSave and continue\nCancel"
+    },
+    {
+     "name": "sign-out: the second account's session is not ended by the first account's page",
+     "pass": false,
+     "detail": {
+      "now": false,
+      "outs": 1
+     }
+    },
+    {
+     "name": "sign-out: the page does not say it is signed out while somebody is signed in",
+     "pass": false,
+     "detail": "http://127.0.0.1:8458/login"
+    },
+    {
+     "name": "the run came to its end",
+     "pass": false,
+     "detail": "TimeoutError: locator.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for getByRole('button', { name: 'Sign out' }).first()\n"
+    }
+   ]
+  }
+ }
+}
