@@ -128,3 +128,23 @@ Written before any edit. Remote head at the start: `9e8088f17e41482589613c384325
 - Not touched: Python sources, bridge, contracts, Rules, any farm record.
 
 **Done.** Code `e992f0d609d346efe21e62b0172ca8b6713b9786`, published and read back: **the last code commit now.** The pages that showed the farm list being read without a main heading were eight, not seven. The guess about the 1 ms transition was right. Results: section 10 of the packet and five new files in `results/`. Left: the owner's own practice farm, once the owner has a running notebook (`LOCAL_RUN.md`, section 6); Central items C1 to C9 as before. No further step is planned in this stage.
+
+## Global 3D farm scene: whole model in every place, visible motion, zoom
+
+Written before any edit of the application. Remote head at the start: `5caaaa181975749dc1ad5432eda7c2e7206a82b2`; both protected branches as before. Last code commit: `e992f0d6`.
+
+**What the code does now, seen in the browser on an unedited build** (19 of 20 places; the list is `scene3d/hosts.mjs`).
+- One model (`scene/FarmScene.ts`) and one host (`scene/SceneStage.tsx`). Every page uses them; there is no second scene to repair.
+- The camera is a fixed table with one distance per view. Nothing is measured from the model. Only the sign-in view shows all of it. My farm today, crop guide, place choice, irrigation, ventilation and simulation cut the palms, the ground or the beds.
+- The motion is a turn of about 3 degrees each way in 28 seconds. That is why it cannot be seen.
+- There is no zoom and no pan. With less motion asked for, there is only a fixed picture, so the model cannot be turned either.
+
+**Plan.**
+- A camera part of its own beside the model. It measures the real geometry, fits all of it into the free part of its own box for the whole width of the motion, and does so again on every resize. The buttons are part of what is kept free.
+- The model, its colours, materials and light are not changed.
+- Zoom moves the camera towards a point on the model. It never scales the canvas. The camera stays outside a hull around the model.
+- Wheel: towards the pointer. At the whole view, scrolling down still scrolls the page, and so does a scroll that began outside. Pinch and two-finger move on touch; one vertical finger still scrolls the page.
+- Motion: a wider, slow turn. It stands back while somebody uses the model, and goes on only if it was playing.
+- With less motion asked for: the live model at rest, with every control. This replaces the fixed picture there, because the request asks for manual use to stay possible. Published scripts R1 to R5 expected the fixed picture; that expectation is obsolete, not a regression.
+- The fixed pictures are renders of this model in the old frames. They are rendered again from the same model in the new frames.
+- Not touched: backend, bridge, contracts, Rules, any farm record.
