@@ -63,3 +63,12 @@ Files: `src/pages/Reports.tsx`, `src/i18n/report.ts`, `src/__tests__/reports-sco
 
 Farm records and answers of this tab told apart in words on the history; "no records", "may not read", "could not be read" and "not kept by the farm" as four different answers under a filter; the photo limit always named. No storage change.
 Files: `src/pages/History.tsx`, `src/pages/Reports.tsx` (photo limit line), `src/i18n/history.ts`, `src/i18n/report.ts`, `src/__tests__/timeline.test.tsx`, `src/__tests__/journeys*` only if needed.
+
+## Slice C: done
+
+- Reproduced: 12 of the first 14 new history tests failed on the old page. The two that passed (binding to account, farm, plot and period; answers gone with the session) were already right and now stay tested.
+- One more fault found by test: a report said "No photo was recorded" and "No watering was recorded" for days the farm's capped list never reached. It now says the list does not reach back. An older test expected the wrong sentence and was corrected.
+- An entry, the note under the list, the note under a new answer and the report section all say that an answer is only in this browser tab. The photo limit is always named.
+- Under a filter: refused, unread, cut short, not kept by the farm and "no records" are five different answers.
+- No storage, route or read changed. Extra files touched: `src/i18n/guide.ts` (`answer.reportNote`).
+- Checks: `tsc -b` clean; vitest 146 tests in 12 files (one expectation corrected, then `reports` 26 of 26 again); build ok; browser group `history` 28 of 28 in both languages.

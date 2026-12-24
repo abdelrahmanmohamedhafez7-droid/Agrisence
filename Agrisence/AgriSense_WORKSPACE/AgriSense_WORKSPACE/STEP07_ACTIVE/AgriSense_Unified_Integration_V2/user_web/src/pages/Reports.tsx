@@ -14,7 +14,7 @@ import type { AskedJourney, KeptJourney } from "../state/lastJourney";
 import { windowPosition } from "../state/windowPosition";
 import { isPractice } from "../state/places";
 import { dayOf, keepPeriod, periodIn, within } from "../state/period";
-import { alertsIn, answersIn, asInstant, gapsOf, photosIn, plotOf, readingsIn, scopeOf, seasonsIn, seasonsOf, useRecords, wateringsCut, wateringsIn } from "../state/records";
+import { MOST_PHOTOS, alertsIn, answersIn, asInstant, gapsOf, photosCut, photosIn, plotOf, readingsIn, scopeOf, seasonsIn, seasonsOf, useRecords, wateringsCut, wateringsIn } from "../state/records";
 import type { Gap, Records, Season } from "../state/records";
 import { movementStage } from "../state/timeline";
 import { useDuration } from "../components/Chart";
@@ -232,7 +232,7 @@ function Document({ records, scope, actor }: { records: Records; scope: ReturnTy
                     </table>
                     <p className="small">{t("reports.water.lab")} {t("reports.water.note")}</p>
                   </>
-                ) : <p>{t("reports.table.empty")}</p>}
+                ) : <p>{t(cut ? "history.cut.body" : "reports.table.empty")}</p>}
               </>
             );
           })}
@@ -308,7 +308,7 @@ function Document({ records, scope, actor }: { records: Records; scope: ReturnTy
                 </table>
                 {rows.some((row) => row.label) ? <p className="small">{t("leaf.result.scoreMeans")}</p> : null}
               </>
-            ) : <p>{t("reports.captures.empty")}</p>;
+            ) : <p>{t(photosCut(data, span) ? "history.cut.body" : "reports.captures.empty")}</p>;
           })}
         </section>
 
@@ -343,6 +343,7 @@ function Document({ records, scope, actor }: { records: Records; scope: ReturnTy
           <h2>{t("reports.doc.absent")}</h2>
           <ul className="report-limits">
             {plotRecord?.environment === "open_field" ? null : <li>{t("reports.absent.windows")}</li>}
+            <li>{t("history.absent.photos", { count: formatNumber(MOST_PHOTOS) })}</li>
             <li>{t("reports.absent.answers")}</li>
           </ul>
         </section>

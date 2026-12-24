@@ -6,8 +6,9 @@ import { SessionProvider, useSession } from "../state/Session";
 import { HistoryPage } from "../pages/History";
 import { pathOf, seriesOf } from "../components/Series";
 import { dayStart, periodIn, spanOf, wrongDates } from "../state/period";
+import { rememberJourney } from "../state/lastJourney";
 import { photoStage, stageOf } from "../state/timeline";
-import type { CaptureHistoryRow, FarmScope, ObservationPoint, PumpOperationView } from "../api/contract";
+import type { CaptureHistoryRow, FarmScope, ObservationPoint, JourneyAnswer, PumpOperationView } from "../api/contract";
 
 const NOW = Date.parse("2026-12-20T12:00:00Z");
 const row = (over: Partial<PumpOperationView>) => ({ operationId: "op-1", status: "confirmed", requestedMl: 150, doseMl: 35, reservedMl: 35, deliveredMl: 31,
@@ -172,3 +173,100 @@ describe("the history of a plot", () => {
     await waitFor(() => expect(count()).toBe(before + 1));
   });
 });
+
+/* ------------------------------------------------ UX-R7 C: whose record it is, and what "nothing" means */
+const answer = (scenario = "plant_selected_crop") => ({ decision: "evaluated", scenario, environment: "greenhouse", recommendations: [], rules: [], models: [] }) as unknown as JourneyAnswer;
+const bound = (over = {}) => ({ actorId: "usr-1", farm: "farm-a", plot: "plot-1", scenario: "plant_selected_crop", savedAt: "2026-12-20T11:00:00Z", ...over });
+const show = async (kind: string) => {
+  await waitFor(() => expect(items().length + document.querySelectorAll(".panel--empty, .panel--denied, .panel--unavailable").length).toBeGreaterThan(0));
+  fireEvent.click(screen.getByRole("button", { name: kind }));
+};
+const panel = () => document.querySelector(".panel")!;
+
+describe("whose record an entry is", () => {
+  it("calls an answer of this tab an answer of this tab, and says it does not last", async () => {
+    rememberJourney(answer(), bound());
+    rememberJourney(answer("best_crop"), bound({ scenario: "best_crop", example: true, savedAt: "2026-12-20T11:30:00Z" }));
+    open();
+    await waitFor(() => expect(items().length).toBeGreaterThan(0));
+    const answers = items().filter((item) => item.dataset.kind === "answers").map((item) => item.textContent!);
+    expect(answers).toHaveLength(2);
+    for (const text of answers) { expect(text).toMatch(/Only in this browser tab/); expect(text).not.toMatch(/Farm record|saved|complete/i); }
+    expect(answers[0]).toMatch(/example numbers/);
+    expect(items().filter((item) => item.dataset.kind !== "answers").some((item) => /browser tab/.test(item.textContent!))).toBe(false);
+    const note = document.querySelector("[data-tab-answers]")!.textContent!;
+    expect(note).toMatch(/not farm records/); expect(note).toMatch(/close the tab or sign out/); expect(note).toMatch(/newest answer to each question/);
+    expect(document.querySelector(".page-head")!.textContent).not.toMatch(/What was recorded on this plot/);
+  });
+
+  it("shows only the answers of this account, this plot and this period", async () => {
+    rememberJourney(answer("a"), bound({ scenario: "a", actorId: "usr-2" }));
+    rememberJourney(answer("b"), bound({ scenario: "b", farm: "farm-b" }));
+    rememberJourney(answer("c"), bound({ scenario: "c", plot: "plot-2" }));
+    rememberJourney(answer("d"), bound({ scenario: "d", savedAt: "2026-12-01T11:00:00Z" }));
+    rememberJourney(answer("e"), bound({ scenario: "e" }));
+    open(); await show("Crop answers");
+    expect(items()).toHaveLength(1);
+  });
+
+  it("keeps the newest answer to one question, and drops all of them with the session", async () => {
+    rememberJourney(answer(), bound({ savedAt: "2026-12-20T10:00:00Z" })); rememberJourney(answer(), bound());
+    open(); await show("Crop answers");
+    expect(items().map((item) => item.querySelector("time")!.dateTime)).toEqual(["2026-12-20T11:00:00Z"]);
+    fail = { "/bff/": 401 };
+    fireEvent.click(screen.getByRole("button", { name: "Refresh" }));
+    await waitFor(() => expect(document.querySelector(".history-list")).toBeNull());
+    expect(window.sessionStorage.length).toBe(0);
+  });
+});
+
+describe("what nothing means", () => {
+  it.each([["Alerts", "/alerts"], ["Photos", "/captures"], ["Watering", "/irrigation/status"], ["Sensor readings", "/observations"], ["Crop seasons", "/crop-sessions"], ["Roof windows", "/ventilation/status"]])(
+    "%s: refused and unread are not the same as nothing", async (kind, route) => {
+      fail = { [route]: 403 }; open(); await show(kind);
+      expect(panel().className).toMatch(/panel--denied/); expect(panel().textContent).toMatch(/may not read/); expect(panel().textContent).not.toMatch(/Nothing/);
+      cleanup(); fail = { [route]: 503 }; open(); await show(kind);
+      expect(panel().className).toMatch(/panel--unavailable/); expect(panel().textContent).toMatch(/could not be read/); expect(panel().textContent).not.toMatch(/Nothing/);
+    });
+
+  it("one window unread and the other with nothing is not nothing", async () => {
+    fail = { "window=b": 503 }; window.history.replaceState(null, "", "/history?from=2026-12-01&to=2026-12-02");
+    open(); await show("Roof windows");
+    expect(panel().className).toMatch(/panel--unavailable/);
+  });
+
+  it("no answers says the farm keeps none, not that nothing was ever asked", async () => {
+    open(); await show("Crop answers");
+    expect(panel().textContent).toMatch(/No answers in this tab/); expect(panel().textContent).toMatch(/farm gives no list of past/);
+  });
+
+  it("a part that was read and is empty is empty", async () => {
+    window.history.replaceState(null, "", "/history?from=2026-12-01&to=2026-12-02");
+    open(); await show("Alerts");
+    expect(panel().className).toMatch(/panel--empty/); expect(panel().textContent).toMatch(/No records/);
+  });
+
+  it("a list that was cut before it reached the period is not nothing", async () => {
+    const real = fetch;
+    vi.stubGlobal("fetch", vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => (String(input).includes("/captures")
+      ? new Response(JSON.stringify({ captures: Array.from({ length: 100 }, (_, index) => ({ captureId: `cap-${index}`, admittedAtUtc: "2026-12-19T09:00:00Z", jobState: null, crop: null, label: null })) }), { status: 200, headers: { "Content-Type": "application/json" } })
+      : real(input, init))));
+    window.history.replaceState(null, "", "/history?from=2026-12-01&to=2026-12-02");
+    open(); await show("Photos");
+    expect(panel().className).toMatch(/panel--unavailable/); expect(panel().textContent).toMatch(/does not reach back/);
+  });
+
+  it("everything empty with a part missing is not called nothing", async () => {
+    fail = { "/alerts": 503 }; window.history.replaceState(null, "", "/history?from=2026-12-02&to=2026-12-03");
+    open(); await waitFor(() => expect(document.querySelector(".panel")).not.toBeNull());
+    expect(panel().className).toMatch(/panel--unavailable/);
+  });
+
+  it("names the photo limit before anyone reaches it, and only where photos are listed", async () => {
+    open(); await show("Photos");
+    expect(document.body.textContent).toMatch(/newest 100 photos/); expect(document.body.textContent).toMatch(/they cannot be looked up by date/);
+    fireEvent.click(screen.getByRole("button", { name: "Alerts" }));
+    expect(document.body.textContent).not.toMatch(/newest 100 photos/);
+  });
+});
+

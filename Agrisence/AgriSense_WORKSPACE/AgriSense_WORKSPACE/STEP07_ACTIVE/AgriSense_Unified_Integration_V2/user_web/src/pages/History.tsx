@@ -10,8 +10,8 @@ import { useSession } from "../state/Session";
 import { readJourneysFor } from "../state/lastJourney";
 import { isPractice } from "../state/places";
 import { dayOf, keepPeriod, periodIn } from "../state/period";
-import { gapsOf, plotOf, useRecords } from "../state/records";
-import type { Records } from "../state/records";
+import { MOST_PHOTOS, gapsOf, plotOf, useRecords } from "../state/records";
+import type { Gap, Records } from "../state/records";
 import { CATEGORIES, timelineOf } from "../state/timeline";
 import type { Category, Entry, Stage } from "../state/timeline";
 import { FEATURES, SOURCE_LABEL, unitText } from "../components/Series";
@@ -27,6 +27,9 @@ import { GAP_NAME, JOBS } from "./Reports";
  * Everything recorded about one plot, in order. It is the same reading the report is written from,
  * arranged by time. Each entry says how far it got, where it came from and which season it is in;
  * a part that could not be read is named at the top and the rest stays.
+ *
+ * All of it comes from the farm except the crop answers, which only this browser tab holds. An
+ * entry says which, and "nothing" is only said of a part that was read and is empty.
  */
 
 const ICON: Record<Category, keyof typeof Icons> = {
@@ -35,6 +38,10 @@ const ICON: Record<Category, keyof typeof Icons> = {
 const TONE: Record<Stage, PillTone> = {
   noted: "muted", advice: "info", requested: "info", accepted: "info", running: "info", waiting: "warn", confirmed: "ok",
   uncertain: "warn", failed: "danger", cancelled: "muted", unknown: "warn", active: "danger", seen: "warn", solved: "ok"
+};
+/** What the farm was asked for to fill each kind. Answers were not asked of the farm. */
+const PARTS: Record<Category, Gap["part"][]> = {
+  readings: ["readings"], answers: [], seasons: ["seasons"], water: ["water"], windows: ["windowA", "windowB"], photos: ["photos"], alerts: ["alerts"]
 };
 const PAGE = 40;
 /** A list left open in another tab is read again when its reader comes back, not before. */
@@ -133,13 +140,27 @@ function Timeline({ records, kind, actor }: { records: Records; kind: Category |
           ))}
           {list.length > shown ? <Button onClick={() => setShown((value) => value + PAGE)}>{t("history.more")}</Button> : null}
         </>
-      ) : <StatePanel kind="empty" title={t("history.empty.title")} body={t("history.empty.body")} />}
+      ) : <Nothing kind={kind} gaps={gaps} />}
       <ul className="small history-absent">
         {windows ? <li>{t("history.absent.windows")}</li> : null}
-        {kind === null || kind === "answers" ? <li>{t("reports.absent.answers")}</li> : null}
+        {kind === null || kind === "photos" ? <li>{t("history.absent.photos", { count: formatNumber(MOST_PHOTOS) })}</li> : null}
+        {kind === null || kind === "answers" ? <li data-tab-answers>{t("history.tab.note")}</li> : null}
       </ul>
     </>
   );
+}
+
+/** Why a list has no entries. A part that was refused, lost or cut short is never called empty. */
+function Nothing({ kind, gaps }: { kind: Category | null; gaps: Gap[] }) {
+  const { t } = useI18n();
+  if (kind === "answers") return <StatePanel kind="empty" title={t("history.tab.empty.title")} body={t("history.tab.empty.body")} />;
+  const why = gaps.filter((gap) => !kind || PARTS[kind].includes(gap.part)).map((gap) => gap.why);
+  if (!why.length) return <StatePanel kind="empty" title={t("history.empty.title")} body={t("history.empty.body")} />;
+  if (!kind) return <StatePanel kind="unavailable" title={t("history.partial.title")} body={t("history.partial.body")} />;
+  const title = t(`history.kind.${kind}`);
+  if (why.includes("unread")) return <StatePanel kind="unavailable" title={title} body={t("reports.unread")} />;
+  if (why.includes("denied")) return <StatePanel kind="denied" title={title} body={t("reports.denied")} />;
+  return <StatePanel kind="unavailable" title={title} body={t("history.cut.body")} />;
 }
 
 function Row({ entry, records, time }: { entry: Entry; records: Records; time: (at: string) => string }) {

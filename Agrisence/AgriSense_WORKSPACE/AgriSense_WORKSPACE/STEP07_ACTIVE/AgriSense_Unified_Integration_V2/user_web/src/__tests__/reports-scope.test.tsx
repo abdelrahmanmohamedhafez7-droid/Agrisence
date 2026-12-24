@@ -185,7 +185,8 @@ describe("a report belongs to one place, one account and one reading", () => {
     await waitFor(() => expect(asked("/observations").pop()).toMatch(/start=2026-12-17T22:00:00Z&end=2026-12-19T21:59:59Z/));
     await waitFor(() => expect(text()).toMatch(/Period: 18 Dec 2026/));
     // The waterings of the 20th are not in it, and neither is what stands now.
-    expect(text()).toMatch(/No watering was recorded for this plot in this period/);
+    // The farm lists six of its nine waterings, all of them later: the days before are not known to be empty.
+    expect(text()).toMatch(/does not reach back to this period/);
     expect(text()).not.toMatch(/Practice water on/);
     expect(text()).not.toMatch(/This is where the windows stood/);
     expect(window.location.search).toBe("?from=2026-12-18&to=2026-12-19");
@@ -271,5 +272,21 @@ describe("a report belongs to one place, one account and one reading", () => {
     expect(whole()).toMatch(/farm records/i);
     const guide = [...document.querySelectorAll(".report-section")].find((section) => section.querySelector("h2")?.textContent === "Answers from the crop guide")!;
     expect(guide.textContent).toMatch(/not farm records.*browser tab/i);
+  });
+
+  it("does not say nothing was recorded when a capped list never reached the period", async () => {
+    const real = fetch;
+    vi.stubGlobal("fetch", vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+      const json = (body: unknown) => new Response(JSON.stringify(body), { status: 200, headers: { "Content-Type": "application/json" } });
+      if (String(input).includes("/captures")) return json({ captures: Array.from({ length: 100 }, (_, index) => ({ captureId: `cap-${index}`, admittedAtUtc: "2026-12-19T09:00:00Z", jobState: null, crop: null, label: null })) });
+      if (String(input).includes("/irrigation/status")) return json({ ...water("plot-1"), operationCount: 300 });
+      return real(input, init);
+    }));
+    window.history.replaceState(null, "", "/reports?from=2026-12-01&to=2026-12-02");
+    open();
+    await waitFor(() => expect(text()).toMatch(/Leaf photos: only the newest/));
+    expect(text()).not.toMatch(/No photo is recorded|No photo was recorded|No watering was recorded/);
+    expect(text().match(/does not reach back to this period/g)).toHaveLength(2);
+    expect(text()).toMatch(/newest 100 photos/);
   });
 });

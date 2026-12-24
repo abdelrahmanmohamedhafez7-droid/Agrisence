@@ -146,6 +146,41 @@ const GROUPS = {
       await page.pdf({ path: path.join(PDFS, `${lang}-partial.pdf`), preferCSSPageSize: true, printBackground: true, tagged: true });
       ok("real", `${lang}: no write and no page error`, !s.seen.writes.length && !s.seen.errors.length, s.seen); await s.context.close();
     }
+  },
+  /** Whose record an entry is, and what an empty list means. The answer is asked through the crop guide of the page. */
+  async history(browser) {
+    for (const [lang, size, theme] of [["en", [1280, 900], "light"], ["ar", [390, 844], "dark"]]) {
+      const ar = lang === "ar", s = await open(browser, { lang, size, theme }), { page } = s;
+      const kind = async (index) => { await page.locator(".history-kinds button").nth(index).click(); await wait(200); };
+      await s.go("/overview"); const actor = (await s.get("/session")).actor.id;
+      await page.evaluate((actor) => sessionStorage.setItem("agrisense.lastJourney.v3", JSON.stringify([["plant_selected_crop", "plot-1"], ["other", "plot-2"]].map(([scenario, plot]) => ({ answer: { decision: "evaluated", scenario, environment: "greenhouse", recommendations: [], rules: [], models: [] },
+        binding: { actorId: actor, farm: "farm-a", plot, scenario, savedAt: new Date().toISOString() } })))), actor);
+      await s.go("/history"); await settled(s);
+      const answers = page.locator('.history-item[data-kind="answers"]');
+      ok("failure", `${lang}: one answer, of this plot, and it is said to be only in this tab (made-up answer)`, await answers.count() === 1 && (ar ? /في تبويب المتصفح هذا فقط/ : /Only in this browser tab/).test(await answers.innerText()), await answers.allInnerTexts());
+      ok("real", `${lang}: no farm record is said to be in this tab`, await page.locator('.history-item:not([data-kind="answers"])').evaluateAll((all) => all.length > 0 && !all.some((e) => /browser tab|تبويب/.test(e.textContent))));
+      ok("real", `${lang}: the note says tab answers are not farm records and do not last`, (ar ? /ليست من سجلات المزرعة.*حتى تغلق التبويب/ : /not farm records.*until you close the tab/).test(await page.locator("[data-tab-answers]").innerText()));
+      ok("real", `${lang}: the photo limit is named`, /100|١٠٠/.test(await page.locator(".history-absent").innerText()), await page.locator(".history-absent").innerText());
+      ok("real", `${lang}: the page keeps its layout`, fine(await inspect(s), ar ? "rtl" : "ltr"), await inspect(s));
+      await page.reload(); await settled(s);
+      ok("real", `${lang}: a refresh of the tab keeps the answer`, await answers.count() === 1);
+      const other = await s.context.newPage(); await other.goto(`${ORIGIN}/history`);
+      await s.until(async () => await other.locator(".history-item, .panel").count() > 0 && await other.locator(".history-kinds").count() > 0); await wait(1500);
+      ok("real", `${lang}: another tab of the same account does not have it`, await other.locator('.history-item[data-kind="answers"]').count() === 0 && await other.locator(".history-item").count() > 0);
+      await other.close();
+      await page.route("**/api/bff/alerts?**", (route) => route.fulfill({ status: 403, body: "{}" })); await page.route("**/api/bff/captures**", (route) => route.abort());
+      await page.goto(`${ORIGIN}/history?from=2026-11-02&to=2026-11-03`); await settled(s);
+      ok("failure", `${lang}: nothing found with parts missing is not called empty`, await page.locator(".panel--unavailable").count() === 1 && await page.locator(".panel--empty").count() === 0);
+      await kind(7); ok("failure", `${lang}: alerts that may not be read say so`, await page.locator(".panel--denied").count() === 1);
+      await kind(6); ok("failure", `${lang}: photos that could not be read say so`, await page.locator(".panel--unavailable").count() === 1);
+      await kind(4); ok("real", `${lang}: waterings that were read and are none say no records`, await page.locator(".panel--empty").count() === 1);
+      await kind(2); ok("real", `${lang}: no answer says the farm keeps no list of them`, (ar ? /لا تقدّم المزرعة قائمة/ : /farm gives no list of past answers/).test(await page.locator(".panel--empty").innerText()));
+      ok("real", `${lang}: no write and no page error`, !s.seen.writes.length && !s.seen.errors.length, s.seen);
+      await s.go("/overview"); await page.evaluate(() => fetch("/api/bff/session", { method: "DELETE", headers: { "x-notebook-request": "1" } }));
+      await page.goto(`${ORIGIN}/history`); await s.until(async () => await page.locator(".history-kinds").count() === 0); await wait(800);
+      ok("real", `${lang}: when the session is over the tab holds no answer`, await page.evaluate(() => sessionStorage.getItem("agrisense.lastJourney.v3")) === null);
+      await s.context.close();
+    }
   }
 };
 
