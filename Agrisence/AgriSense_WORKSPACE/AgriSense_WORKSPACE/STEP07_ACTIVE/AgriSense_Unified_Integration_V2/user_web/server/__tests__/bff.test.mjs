@@ -20,6 +20,8 @@ let upstreamServer;
 let upstreamOrigin;
 let calls = [];
 let revoked = new Set();
+/** Another set of places for the same account, or null for the usual ones. */
+let places = null;
 let bff;
 let appServer;
 let appOrigin;
@@ -64,8 +66,8 @@ before(async () => {
 
     if (req.method === "GET" && req.url === "/api/v1/g01/me") {
       return json(res, 200, {
-        user_id: "usr-operator-b", session_id: "s-1", roles: ["OPERATOR"],
-        memberships: [{ farm: "farm-a", plot: "plot-1", role: "OPERATOR" },
+        user_id: "usr-operator-b", session_id: "s-1", roles: [...new Set((places ?? [{ role: "OPERATOR" }]).map((row) => row.role))].sort(),
+        memberships: places ?? [{ farm: "farm-a", plot: "plot-1", role: "OPERATOR" },
                       { farm: "farm-b", plot: "plot-9", role: "OPERATOR" }]
       });
     }
@@ -486,6 +488,47 @@ describe("the session view", () => {
     assert.equal(body.scope.farm, "farm-a");
     assert.equal(body.scope.global, false);
     assert.ok(body.expiresAtUtc);
+  });
+
+  // UX-R7. The bridge used to take the first name of the farm's sorted list of roles.
+  for (const [what, rows, role] of [
+    ["an owner of everything", [{ farm: "*", plot: null, role: "OWNER" }], "OWNER"],
+    ["the same owner after joining the practice plot", [{ farm: "*", plot: null, role: "OWNER" }, { farm: "synthetic-lab", plot: "bench-1", role: "OPERATOR" }], null],
+    ["a viewer of one farm who works on another", [{ farm: "farm-a", plot: null, role: "VIEWER" }, { farm: "farm-b", plot: "plot-9", role: "OPERATOR" }], null],
+    ["one role in two places", [{ farm: "farm-a", plot: null, role: "VIEWER" }, { farm: "farm-b", plot: null, role: "VIEWER" }], "VIEWER"],
+    ["a place without a role", [{ farm: "farm-a", plot: null, role: null }], null],
+    ["no place at all", [], null]
+  ]) {
+    it(`names one role only when there is one: ${what}`, async () => {
+      places = rows;
+      try {
+        const login = await fetch(`${appOrigin}/api/bff/session`, { method: "POST",
+          headers: { "Content-Type": "application/json", "x-notebook-request": "1" }, body: JSON.stringify({ username: "operator-b", password: PASSWORD }) });
+        assert.equal(login.status, 200);
+        const signedIn = await login.json();
+        assert.equal(signedIn.actor.role, role);
+        assert.deepEqual(signedIn.memberships, rows.map(({ farm, plot }) => ({ farm, plot })));
+        assert.equal(signedIn.scope.global, rows.some((row) => row.farm === "*"));
+        const cookie = login.headers.get("set-cookie").split(";")[0];
+        const again = await (await fetch(`${appOrigin}/api/bff/session`, { headers: { cookie } })).json();
+        assert.equal(again.actor.role, role);
+        // What the account may do is still the farm's own list, word for word.
+        const account = await (await fetch(`${appOrigin}/api/bff/account`, { headers: { cookie } })).json();
+        assert.deepEqual(account.scopes.map((row) => row.permissions), [["workflow:evaluate", "alerts:act"], ["workflow:evaluate"]]);
+      } finally { places = null; }
+    });
+  }
+
+  it("follows a role that changed while the session was open", async () => {
+    places = [{ farm: "farm-a", plot: null, role: "OWNER" }];
+    try {
+      const login = await fetch(`${appOrigin}/api/bff/session`, { method: "POST",
+        headers: { "Content-Type": "application/json", "x-notebook-request": "1" }, body: JSON.stringify({ username: "operator-b", password: PASSWORD }) });
+      const cookie = login.headers.get("set-cookie").split(";")[0];
+      places = [{ farm: "farm-a", plot: null, role: "VIEWER" }];
+      const now = await (await fetch(`${appOrigin}/api/bff/session`, { headers: { cookie } })).json();
+      assert.equal(now.actor.role, "VIEWER");
+    } finally { places = null; }
   });
 
   it("refuses a request with no cookie", async () => {

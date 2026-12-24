@@ -13,6 +13,19 @@ export function mayDo(account: AccountView | null, permission: string, farm = "*
     && (scope.farm === "*" ? !scope.plot : scope.farm === farm && (!scope.plot || scope.plot === plot)));
 }
 
+/**
+ * The role the farm gives this account in one place, for a label only. The farm works out each of
+ * its rows from every membership that covers it, so the row closest to the place is its answer and
+ * nothing is ranked here. Null when no row covers the place, or when the closest rows disagree.
+ */
+export function roleAt(account: AccountView | null, farm: string, plot: string | null): string | null {
+  for (const [atFarm, atPlot] of [[farm, plot], [farm, null], ["*", null]] as const) {
+    const roles = new Set((account?.scopes ?? []).filter((scope) => scope.farm === atFarm && (scope.plot ?? null) === atPlot).map((scope) => scope.role));
+    if (roles.size) return roles.size === 1 ? [...roles][0]! : null;
+  }
+  return null;
+}
+
 /** A crop can only be recorded where at least one account is a member of the farm or the plot. */
 export const hasMember = (team: TeamMemberView[], farm: string, plot: string): boolean =>
   team.some((row) => !row.revokedAt && row.farm === farm && (!row.plot || row.plot === plot));

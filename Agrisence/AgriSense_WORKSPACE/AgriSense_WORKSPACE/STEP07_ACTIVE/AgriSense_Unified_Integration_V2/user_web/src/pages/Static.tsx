@@ -8,7 +8,7 @@ import type { Failure } from "../api/client";
 import type { AccountView, FarmRecordView, TeamMemberView } from "../api/contract";
 import { teamRoleKey } from "../i18n/catalogue";
 import type { MessageKey } from "../i18n/catalogue";
-import { isPractice, mayDo } from "../state/places";
+import { isPractice, mayDo, roleAt } from "../state/places";
 import { Button, Card, FailurePanel, Field, PageHead, Pill, StatePanel } from "../components/ui";
 
 export function SettingsPage() {
@@ -98,7 +98,8 @@ export function SettingsPage() {
 
         <Card>
           <div className="card-head"><h2>{t("settings.permissions")}</h2></div>
-          <PermissionsCard />
+          {/* Another account starts with nothing of this one. */}
+          <PermissionsCard key={session?.actor.id ?? "none"} />
         </Card>
 
         <Card>
@@ -320,8 +321,14 @@ function PasswordCard() {
 /** What this account may do, as the authority reported it — never guessed by the page. */
 function PermissionsCard() {
   const { t } = useI18n();
-  const [farms, setFarms] = useState<FarmRecordView[]>([]);
-  useEffect(() => { void api.farms().then((result) => { if (result.state === "ok") setFarms(result.data.farms ?? []); }); }, []);
+  const { scope: here } = useSession();
+  const [read, setFarms] = useState<FarmRecordView[] | null>(null);
+  const farms = read ?? [];
+  useEffect(() => {
+    let gone = false;
+    void api.farms().then((result) => { if (!gone) setFarms(result.state === "ok" ? result.data.farms ?? [] : []); });
+    return () => { gone = true; };
+  }, []);
   const [account, setAccount] = useState<AccountView | null>(null);
   const [failure, setFailure] = useState<Failure | null>(null);
 
@@ -338,8 +345,13 @@ function PermissionsCard() {
   if (!account.scopes.length) {
     return <StatePanel kind="custom" title={t("settings.permissions.empty")} body="" />;
   }
+  const role = here ? accountRoleKey(roleAt(account, here.farm, here.plot) ?? "") ?? "role.member" : null;
   return (
     <div className="stack">
+      {here && role && read ? (
+        <p data-role-here={role}><strong>{here.farm === "*" ? t("settings.role.everywhere", { role: t(role) })
+          : t("settings.role.here", { place: placeName(farms, here.farm, here.plot, t("practice.name")), role: t(role) })}</strong></p>
+      ) : null}
       <p className="card-sub">{t("settings.permissions.body")}</p>
       <ul className="list">
         {account.scopes.map((scope) => (

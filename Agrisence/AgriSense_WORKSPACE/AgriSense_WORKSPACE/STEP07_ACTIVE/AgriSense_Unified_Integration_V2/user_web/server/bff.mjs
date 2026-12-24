@@ -102,6 +102,16 @@ async function upstream(origin, path, { method = "GET", token, body, contentType
 //     capture was diagnosed, or that a model ran.
 
 
+/**
+ * The one role this account holds in every place it belongs to, or null. A name taken from the
+ * list of its roles would be a guess as soon as there are two: an owner who joined the practice
+ * plot was called an operator. It is a word for a label; the farm decides every action.
+ */
+function singleRole(me) {
+  const roles = new Set((me?.memberships ?? []).map((row) => String(row.role ?? "")));
+  return roles.size === 1 ? [...roles][0] || null : null;
+}
+
 function sessionView(session, me) {
   const memberships = (me?.memberships ?? []).map((row) => ({
     farm: row.farm, plot: row.plot ?? null, role: row.role
@@ -109,7 +119,7 @@ function sessionView(session, me) {
   const global = memberships.some((row) => row.farm === "*" && !row.plot);
   const first = memberships.find((row) => row.farm !== "*") ?? memberships[0] ?? null;
   return {
-    actor: { id: me?.user_id ?? session.userId, role: session.role },
+    actor: { id: me?.user_id ?? session.userId, role: singleRole(me) },
     scope: {
       farm: first?.farm ?? "*", plot: first?.plot ?? null, global
     },
@@ -974,8 +984,7 @@ export function createBff({
     if (me.status !== 200 || !me.json) {
       return send(res, 503, { detail: "the farm answered a token it cannot verify" });
     }
-    const role = Array.isArray(me.json.roles) && me.json.roles.length
-      ? String(me.json.roles[0]) : "VIEWER";
+    const role = singleRole(me.json);
     const id = randomBytes(SESSION_BYTES).toString("base64url");
     const ttl = Number(sessionTtlSeconds);
     const session = { token, userId: String(me.json.user_id ?? ""), role,

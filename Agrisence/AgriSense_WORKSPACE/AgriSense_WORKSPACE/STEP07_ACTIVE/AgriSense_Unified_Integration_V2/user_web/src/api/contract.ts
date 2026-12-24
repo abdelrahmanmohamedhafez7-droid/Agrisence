@@ -13,7 +13,8 @@
 export type FarmScope = { farm: string; plot: string | null };
 
 export type SessionView = {
-  actor: { id: string; role: string };
+  /** `role` is null when the account holds different roles in different places. `roleAt` answers for one place. */
+  actor: { id: string; role: string | null };
   scope: { farm: string; plot: string | null; global: boolean };
   memberships: FarmScope[];
   expiresAtUtc: string;

@@ -469,6 +469,9 @@ const en = {
   "role.owner": "Owner",
   "role.operator": "Operator",
   "role.viewer": "Viewer",
+  "role.member": "Member",
+  "settings.role.everywhere": "Your role on all farms: {role}",
+  "settings.role.here": "Your role on {place}: {role}",
   "settings.about": "About",
   "settings.about.body": "Field Notebook, part of AgriSense. Built to show what the farm recorded and to say plainly when it cannot.",
 
@@ -1039,6 +1042,9 @@ const ar: Record<MessageKey, string> = {
   "role.owner": "مالك",
   "role.operator": "مشغّل",
   "role.viewer": "مشاهد",
+  "role.member": "عضو",
+  "settings.role.everywhere": "دورك في كل المزارع: {role}",
+  "settings.role.here": "دورك في {place}: {role}",
   "settings.about": "عن الدفتر",
   "settings.about.body": "دفتر الحقل، جزء من أجري‌سنس. بُني ليعرض ما سجّلته المزرعة، وليقول بصراحة حين لا يستطيع.",
 

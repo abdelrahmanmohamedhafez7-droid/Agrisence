@@ -1,0 +1,134 @@
+/**
+ * UX-R7: one browser pass over the role label, the print control, the history and the practice pump,
+ * on the built app, the bridge and the real farm service with a throwaway farm. Not an acceptance.
+ * No recording, no screenshots. The helpers are the ones of ux_r6/acceptance.mjs.
+ *
+ *   real      the farm service's own answer
+ *   failure   a request made to fail, held back or thrown away on purpose
+ *
+ *   ORIGIN UX_OWNER UX_PASSWORD UX_CHROMIUM UX_LIBS UX_FONTS   (never printed)
+ *   PDFS      a scratch folder for the printed reports, which ux_r6/inspect_pdf.py reads and nobody commits
+ *   node acceptance.mjs <result folder> [group,group]
+ */
+import { createRequire } from "node:module";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+const { chromium } = createRequire(path.resolve(HERE, "../../../../../../../user_web/package.json"))("playwright");
+const { ORIGIN = "http://127.0.0.1:8098", UX_OWNER, UX_PASSWORD, UX_CHROMIUM, UX_LIBS, UX_FONTS, LEAF, PDFS } = process.env;
+const OUT = path.resolve(process.argv[2] ?? path.join(HERE, "results")), ONLY = process.argv[3]?.split(",");
+mkdirSync(OUT, { recursive: true });
+const FILE = path.join(OUT, "browser.json");
+const report = ONLY && existsSync(FILE) ? JSON.parse(readFileSync(FILE, "utf8")) : { groups: {} };
+let rows = [];
+const ok = (from, name, pass, detail) => { rows.push({ from, name, pass: Boolean(pass), ...(pass || detail === undefined ? {} : { detail }) }); console.log(pass ? "  ok  " : "  FAIL", `[${from}]`, name, pass ? "" : JSON.stringify(detail)?.slice(0, 900)); };
+const wait = (ms) => new Promise((done) => setTimeout(done, ms));
+const launch = (webgl = false) => chromium.launch({ executablePath: UX_CHROMIUM,
+  env: { ...process.env, LD_LIBRARY_PATH: UX_LIBS, FONTCONFIG_PATH: UX_FONTS, FONTCONFIG_FILE: `${UX_FONTS}/fonts.conf` },
+  args: ["--no-sandbox", "--disable-dev-shm-usage", ...(webgl ? ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] : ["--disable-gpu", "--disable-3d-apis"])] });
+
+async function open(browser, { lang = "en", theme = "light", size = [1366, 900], plot = "plot-1", user = UX_OWNER, reduced = false } = {}) {
+  const context = await browser.newContext({ viewport: { width: size[0], height: size[1] }, reducedMotion: reduced ? "reduce" : "no-preference" });
+  await context.addInitScript(([l, t, s]) => { if (localStorage.getItem("agrisense.notebook.locale")) return;
+    localStorage.setItem("agrisense.notebook.locale", l); localStorage.setItem("agrisense.notebook.theme", t); localStorage.setItem("agrisense.notebook.scope", JSON.stringify(s)); },
+  [lang, theme, { farm: "farm-a", plot }]);
+  const head = { "x-notebook-request": "1", origin: ORIGIN };
+  const r = await context.request.post(`${ORIGIN}/api/bff/session`, { data: { username: user, password: UX_PASSWORD }, headers: head });
+  if (r.status() !== 200) throw new Error(`sign-in answered ${r.status()}`);
+  const page = await context.newPage(), seen = { errors: [], writes: [] };
+  page.on("pageerror", (e) => seen.errors.push(String(e).slice(0, 200)));
+  page.on("console", (m) => { if (m.type() === "error" && !/Failed to load resource/.test(m.text())) seen.errors.push(m.text().slice(0, 200)); });
+  page.on("request", (q) => { const p = q.url().split("/api/bff")[1]; if (p && q.method() !== "GET") seen.writes.push(p); });
+  const s = { context, page, seen,
+    go: async (to) => { await page.goto(ORIGIN + to); await page.waitForSelector("main h1"); await wait(900); },
+    text: () => page.locator("main").innerText(),
+    press: async (action) => { await page.locator(`[data-action="${action}"]`).click(); await wait(500); },
+    has: (action) => page.locator(`[data-action="${action}"]`).count().then((n) => n > 0),
+    scene: (name) => page.locator(".scene").first().getAttribute(`data-${name}`),
+    get: (p) => context.request.get(`${ORIGIN}/api/bff${p}`, { headers: head }).then((a) => a.json()),
+    until: async (test, ms = 15000) => { const end = Date.now() + ms; while (Date.now() < end) { if (await test()) return true; await wait(200); } return false; } };
+  return s;
+}
+const inspect = (s) => s.page.evaluate(() => {
+  const main = document.querySelector("main"), text = main.innerText;
+  return { over: document.documentElement.scrollWidth - innerWidth, dir: document.documentElement.dir, canvases: document.querySelectorAll("canvas").length,
+    small: [...main.querySelectorAll("button, select, input:not([type=file]):not([type=checkbox])")].filter((e) => e.offsetParent && e.offsetHeight < 32).map((e) => (e.textContent || e.id).slice(0, 30)),
+    unnamed: [...main.querySelectorAll("button, select, input:not([type=file])")].filter((e) => e.offsetParent && !(e.textContent.trim() || e.getAttribute("aria-label") || e.labels?.length)).length,
+    raw: [...new Set(text.match(/\b[a-z0-9]+_[a-z0-9_]+\b|\b[A-Z]{2,}_[A-Z_]+\b|\/api\/\S*|\bplot-\d\b|\bfarm-a\b|\bG0[1-4]\b|undefined|\bNaN\b|\[object/g) ?? [])] };
+});
+/** Text that is cut off, runs out of its box, or lies on other text. A picture is not needed to see that. */
+const layout = (s) => s.page.evaluate(() => {
+  const main = document.querySelector("main"), out = [];
+  const shown = (e) => e.offsetParent && !e.closest(".sr-only") && getComputedStyle(e).visibility !== "hidden";
+  for (const e of main.querySelectorAll("h1,h2,h3,p,dt,dd,button,label,.track li,.pill,.scene-facts li,summary")) {
+    if (!shown(e)) continue;
+    if (e.scrollWidth > e.clientWidth + 2 && getComputedStyle(e).display !== "inline") out.push(["wide", e.textContent.trim().slice(0, 40), e.scrollWidth - e.clientWidth]);
+    const box = e.getBoundingClientRect(); if (box.width && (box.left < -1 || box.right > innerWidth + 1)) out.push(["off screen", e.textContent.trim().slice(0, 40)]);
+  }
+  const blocks = [...main.querySelectorAll(".scene, .card, .verdict, .alert, .alert-counts, .notice, .place-facts, .seg, .leaf-stage, .leaf-side")].filter(shown);
+  for (const [i, x] of blocks.entries()) for (const y of blocks.slice(i + 1)) {
+    if (x.contains(y) || y.contains(x)) continue;
+    const p = x.getBoundingClientRect(), q = y.getBoundingClientRect();
+    if (Math.min(p.right, q.right) - Math.max(p.left, q.left) > 2 && Math.min(p.bottom, q.bottom) - Math.max(p.top, q.top) > 2) out.push(["overlap", x.className, y.className]);
+  }
+  return out;
+});
+const fine = (seen, dir = "ltr") => seen.over <= 0 && !seen.raw.length && !seen.small.length && !seen.unnamed && seen.dir === dir && seen.canvases <= 1;
+const head = { "x-notebook-request": "1", origin: ORIGIN };
+const settled = (s) => s.until(async () => await s.page.locator("article.report, .history-item, .panel--empty, .panel--unavailable, .panel--denied").count() > 0, 25000);
+
+const GROUPS = {
+  /** An owner before and after joining the practice plot, and accounts with less. */
+  async role(browser) {
+    const s = await open(browser), line = async (of) => { await of.go("/settings"); await of.until(async () => await of.page.locator("[data-role-here]").count() > 0); return of.page.locator("[data-role-here]").innerText(); };
+    const may = async (of) => (await of.get("/account")).scopes.filter((row) => row.farm === "*").map((row) => row.permissions.join());
+    // A farm where practice is already set up has no "before".
+    const fresh = (await s.get("/session")).memberships.length === 1;
+    ok("real", "an owner reads Owner for the chosen plot", /^Your role on House 1 · North field: Owner$/.test(await line(s)), await line(s));
+    const before = await may(s), first = (await s.get("/session")).actor.role;
+    ok("real", "with one role everywhere the bridge names it", first === (fresh ? "OWNER" : null), first);
+    await s.go("/simulation");
+    const setUp = s.page.getByRole("button", { name: "Set it up", exact: true });
+    if (await setUp.count()) await setUp.click();
+    ok("real", "practice setup was done from the page", await s.until(async () => /Practice plot is ready/.test(await s.text()), 30000), (await s.text()).slice(0, 300));
+    await s.page.getByRole("button", { name: "Sign out" }).first().click(); await s.page.waitForURL("**/login");
+    if (await s.page.locator('[data-intent="return"]').count()) await s.page.locator('[data-intent="return"]').click();
+    await s.page.locator("#login-username").fill(UX_OWNER); await s.page.locator("#login-password").fill(UX_PASSWORD); await s.page.keyboard.press("Enter");
+    await s.until(async () => !s.page.url().endsWith("/login"));
+    const session = await s.get("/session");
+    ok("real", "after setup and a new sign-in the account holds two places, and the bridge does not guess one role", session.memberships.length === 2 && session.actor.role === null, session);
+    ok("real", "the page still says Owner for the chosen plot", /: Owner$/.test(await line(s)), await line(s));
+    await s.page.evaluate(() => { const kept = JSON.parse(localStorage.getItem("agrisense.notebook.scope")); localStorage.setItem("agrisense.notebook.scope", JSON.stringify({ ...kept, farm: "synthetic-lab", plot: "bench-1" })); });
+    ok("real", "and Owner on the practice plot", /^Your role on Practice plot: Owner$/.test(await line(s)), await line(s));
+    ok("real", "what the owner may do is the same list as before", JSON.stringify(await may(s)) === JSON.stringify(before) && before.length === 1, await may(s));
+    ok("real", "no page error", !s.seen.errors.length, s.seen.errors); await s.context.close();
+    for (const [user, plot, word] of [["viewer.house1", "plot-1", "Viewer"], ["manager.farm", "plot-2", "Operator"], ["grower.house1", "plot-1", "Operator"]]) {
+      const other = await open(browser, { user, plot });
+      ok("real", `${user} reads ${word}`, new RegExp(`: ${word}$`).test(await line(other)), await line(other));
+      if (user === "viewer.house1") {
+        await other.go("/irrigation"); await wait(1500);
+        const answer = await other.context.request.post(`${ORIGIN}/api/bff/irrigation/simulation`, { headers: head, data: { farm: "farm-a", plot: "plot-1", stage: "vegetative", medium: "mineral_soil", moistureMethod: "capacitive_calibrated", moisturePct: 25, doseMl: 150, tankLevelPct: 80, maxDailyMl: 400, maxCycleMl: 300, maxRunS: 20, flowMlPerMin: 105 } });
+        ok("real", "a viewer is offered no watering, and the farm refuses one sent by hand", /can read this plot's water record, but not ask for advice/.test(await other.text()) && answer.status() === 403, answer.status());
+      }
+      await other.context.close();
+    }
+    const arabic = await open(browser, { lang: "ar", size: [390, 844] });
+    ok("real", "the same line in Arabic on a phone", /دورك في .*House 1.*: مالك$/.test(await line(arabic)) && fine(await inspect(arabic), "rtl"), { line: await line(arabic), seen: await inspect(arabic) });
+    await arabic.context.close();
+  }
+};
+
+const browser = await launch();
+try {
+  for (const [name, run] of Object.entries(GROUPS)) {
+    if (ONLY && !ONLY.includes(name)) continue;
+    rows = []; console.log(name);
+    try { await run(browser); } catch (error) { ok("real", `${name} ran to its end`, false, String(error).slice(0, 500)); }
+    report.groups[name] = rows;
+  }
+} finally { await browser.close(); }
+const all = Object.values(report.groups).flat();
+report.summary = { passed: all.filter((row) => row.pass).length, total: all.length, real: all.filter((row) => row.from === "real").length, failure: all.filter((row) => row.from === "failure").length };
+writeFileSync(FILE, `${JSON.stringify(report, null, 1)}\n`);
+console.log(JSON.stringify(report.summary));
