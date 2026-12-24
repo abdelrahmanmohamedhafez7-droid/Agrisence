@@ -74,8 +74,8 @@ function Report({ actor, farm, plot }: { actor: string | null; farm: string; plo
       <div className="no-print">
         <PageHead title={t("reports.title")} lede={t("reports.lede")} actions={
           <div className="inline">
-            <Button variant="primary" onClick={() => window.print()} disabled={!records || reading}>{t("reports.pdf")}</Button>
-            <Button onClick={() => window.print()} disabled={!records || reading}>{t("reports.print")}</Button>
+            {/* The browser's print window is the only way onto paper or into a file: one control, named for both. */}
+            <Button variant="primary" onClick={() => window.print()} disabled={!records || reading}>{t("reports.print")}</Button>
             <Button onClick={again} disabled={!records || reading}>{t("common.refresh")}</Button>
           </div>} />
         <p className="small">{t("reports.print.hint")}</p>
@@ -273,7 +273,7 @@ function Document({ records, scope, actor }: { records: Records; scope: ReturnTy
           <h2>{t("reports.doc.journey")}</h2>
           {answers.length ? (
             <>
-              {answers.length > 1 ? <p>{t("journeys.kept.many")}</p> : null}
+              <p>{t("reports.journey.tab")}{answers.length > 1 ? ` ${t("journeys.kept.many")}` : ""}</p>
               {answers.map((entry) => <Guide key={`${entry.answer.environment}:${entry.binding.scenario}`} kept={entry} place={place} when={when} season={season} />)}
             </>
           ) : <p>{t("reports.journey.none")}</p>}

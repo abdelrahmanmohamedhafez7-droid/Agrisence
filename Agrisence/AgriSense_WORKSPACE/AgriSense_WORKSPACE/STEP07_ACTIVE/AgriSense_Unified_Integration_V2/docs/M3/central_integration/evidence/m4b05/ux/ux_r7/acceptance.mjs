@@ -116,6 +116,36 @@ const GROUPS = {
     const arabic = await open(browser, { lang: "ar", size: [390, 844] });
     ok("real", "the same line in Arabic on a phone", /دورك في .*House 1.*: مالك$/.test(await line(arabic)) && fine(await inspect(arabic), "rtl"), { line: await line(arabic), seen: await inspect(arabic) });
     await arabic.context.close();
+  },
+  /** The print control, the words on the paper and the browser's own PDF. A practice answer is asked first, so that there is one. */
+  async report(browser) {
+    for (const [lang, name, size] of [["en", "Save as PDF or print", [1280, 900]], ["ar", "احفظ PDF أو اطبع", [390, 844]]]) {
+      const s = await open(browser, { lang, size, theme: "dark" }), { page } = s, paper = () => page.locator("article.report").innerText();
+      await page.addInitScript(() => { window.printed = 0; window.print = () => { window.printed += 1; }; });
+      await s.go("/reports"); await settled(s);
+      const names = await page.getByRole("button").allInnerTexts();
+      ok("real", `${lang}: one control opens the print window, and none claims a download`, names.filter((n) => /pdf/i.test(n)).length === 1 && !names.some((n) => /download|نزّل|تنزيل/i.test(n)), names);
+      const button = page.getByRole("button", { name, exact: true });
+      await button.focus(); await page.keyboard.press("Enter");
+      ok("real", `${lang}: it works from the keyboard and asks the browser once`, await page.evaluate(() => window.printed) === 1);
+      ok("real", `${lang}: a report with all its farm records says so, and only about farm records`, /farm records this report asked for were read|كل سجلات المزرعة التي طلبها/.test(await paper()) && await page.locator(".report-gaps").count() === 0, (await paper()).slice(0, 700));
+      ok("real", `${lang}: the page keeps its layout`, fine(await inspect(s), lang === "ar" ? "rtl" : "ltr"), await inspect(s));
+      // One answer of this tab, written the way the crop guide writes it, for this account and plot.
+      const actor = (await s.get("/session")).actor.id;
+      await page.evaluate((actor) => sessionStorage.setItem("agrisense.lastJourney.v3", JSON.stringify([{ answer: { decision: "evaluated", scenario: "plant_selected_crop", environment: "greenhouse", provenance: null, recommendations: [], skipped: [], refusals: [], climate: null, scope: { farm: "farm-a", plot: "plot-1" }, rulePlan: [], rules: [], models: [], missing: { groups: [], blocked: [] }, limits: [], irrigation: null, ventilation: null, safety: null },
+        binding: { actorId: actor, farm: "farm-a", plot: "plot-1", scenario: "plant_selected_crop", savedAt: new Date().toISOString() } }])), actor);
+      await page.goto(`${ORIGIN}/reports?period=7d`); await settled(s);
+      ok("failure", `${lang}: an answer of this tab is not called a farm record on the paper (made-up answer)`, /These answers are not farm records|هذه الإجابات ليست من سجلات المزرعة/.test(await paper()));
+      await page.evaluate(() => dispatchEvent(new Event("beforeprint"))); const title = await page.title();
+      await page.pdf({ path: path.join(PDFS, `${lang}-7d.pdf`), preferCSSPageSize: true, printBackground: true, tagged: true });
+      await page.evaluate(() => dispatchEvent(new Event("afterprint")));
+      ok("real", `${lang}: the file takes its name from the plot and its days`, /House 1.*\d{4}-\d{2}-\d{2}/.test(title) && title !== await page.title(), title);
+      await page.route("**/api/bff/captures**", (route) => route.fulfill({ status: 503, body: "{}" })); await page.route("**/api/bff/alerts?**", (route) => route.fulfill({ status: 403, body: "{}" }));
+      await page.goto(`${ORIGIN}/reports?period=24h`); await settled(s);
+      ok("failure", `${lang}: a report with parts missing names them and is not called whole`, await page.locator(".report-gaps li").count() === 2 && await page.locator(".report-whole").count() === 0, await paper().then((t) => t.slice(0, 700)));
+      await page.pdf({ path: path.join(PDFS, `${lang}-partial.pdf`), preferCSSPageSize: true, printBackground: true, tagged: true });
+      ok("real", `${lang}: no write and no page error`, !s.seen.writes.length && !s.seen.errors.length, s.seen); await s.context.close();
+    }
   }
 };
 

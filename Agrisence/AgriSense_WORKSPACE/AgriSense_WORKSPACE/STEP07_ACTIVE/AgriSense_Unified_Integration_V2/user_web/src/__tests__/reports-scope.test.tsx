@@ -83,7 +83,7 @@ describe("a report belongs to one place, one account and one reading", () => {
     act(() => choose({ farm: "farm-a", plot: "plot-2" }));
     await waitFor(() => expect(held).toHaveLength(1));
     expect(document.body.textContent).not.toMatch(/111 ml/);
-    expect((screen.getByRole("button", { name: /Print/ }) as HTMLButtonElement).disabled).toBe(true);
+    expect((screen.getByRole("button", { name: "Save as PDF or print" }) as HTMLButtonElement).disabled).toBe(true);
   });
 
   it("asks for a plot when none is chosen, and reads none", async () => {
@@ -236,5 +236,40 @@ describe("a report belongs to one place, one account and one reading", () => {
     expect(document.title).toBe("AgriSense - House 1 · North - 2026-12-13 to 2026-12-20");
     act(() => { window.dispatchEvent(new Event("afterprint")); });
     expect(document.title).toBe(before);
+  });
+
+  it("offers one honest way onto paper: no control claims to download a file", async () => {
+    const print = vi.fn(); vi.stubGlobal("print", print);
+    for (const [locale, name] of [["en", "Save as PDF or print"], ["ar", "احفظ PDF أو اطبع"]] as const) {
+      window.localStorage.setItem("agrisense.notebook.locale", locale);
+      open();
+      await waitFor(() => expect(text()).toMatch(/111|١١١/));
+      const names = screen.getAllByRole("button").map((button) => button.textContent ?? "");
+      expect(names.filter((label) => /download|نزّل|تنزيل/i.test(label))).toEqual([]);
+      print.mockClear();
+      for (const button of screen.getAllByRole("button", { name: /pdf|print|اطبع/i })) fireEvent.click(button);
+      expect(print).toHaveBeenCalledTimes(1); // two controls that do one thing are one control too many
+      expect(screen.getByRole("button", { name })).toBeTruthy();
+      cleanup();
+    }
+  });
+
+  it("does not say an answer kept only in this tab was read from the farm", async () => {
+    open();
+    await waitFor(() => expect(text()).toMatch(/111 ml/));
+    fail = {}; const whole = () => document.querySelector(".report-whole")?.textContent ?? "";
+    accounting = null;
+    cleanup();
+    rememberJourney(answer, bound());
+    vi.stubGlobal("fetch", ((real) => vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+      if (String(input).includes("/irrigation/status")) return new Response(JSON.stringify({ operationsRead: true, operationCount: 0, accounting: null, history: [] }), { status: 200, headers: { "Content-Type": "application/json" } });
+      return real(input, init);
+    }))(fetch));
+    open();
+    await waitFor(() => expect(whole()).not.toBe(""));
+    expect(whole()).not.toMatch(/Every part of this report/);
+    expect(whole()).toMatch(/farm records/i);
+    const guide = [...document.querySelectorAll(".report-section")].find((section) => section.querySelector("h2")?.textContent === "Answers from the crop guide")!;
+    expect(guide.textContent).toMatch(/not farm records.*browser tab/i);
   });
 });

@@ -45,3 +45,21 @@ Slice D will be a button, not a timer: one read per press, never a write.
 - Page: Settings says "Your role on {place}: ...", from G01's own row for that place (`roleAt`). Without one clear role it says "Member". The card starts empty for another account.
 - `Journeys.tsx` needed no change; its key still accepts a missing role.
 - Checks: `tsc -b` clean; vitest 117 of 117 in 11 files (role, settings, setup, guide, journeys, catalogue, render); Node 190 of 190; with the old bridge 5 of the 7 new Node tests fail; build ok; browser group `role` 13 of 13 on a fresh throwaway farm, with a real practice setup and a second sign-in.
+
+## Slice B: intended
+
+One control that opens the browser's print window, called "Save as PDF or print"; the second button did the same thing under another name. The line "every part was read from the farm" must not cover answers that are only in this tab.
+Files: `src/pages/Reports.tsx`, `src/i18n/report.ts`, `src/__tests__/reports-scope.test.tsx`.
+
+## Slice B: done
+
+- Reproduced by two new tests that failed on the old page: "Download PDF" opened the print window, two buttons did one thing, and an answer of this tab stood under "every part was read from the farm".
+- Now one button, "Save as PDF or print", and a hint that names the browser's print window. The completeness line speaks of farm records only; the guide section says its answers are not farm records.
+- The app has no PDF writer of its own, so the browser's print engine stays. No package and no route were added.
+- Checks: `tsc -b` clean; vitest 46 of 46 in 5 files; build ok; browser group `report` 16 of 16 in both languages; the PDFs are A4 with embedded fonts, the right page language, no raw words, and the table headings again on the second page of a long table (the unchanged R6 `paper` group, 5 of 5).
+- The published R6 group `report` looks for the old completeness sentence and would now fail two checks. That script is a record of R6 and stays as it is.
+
+## Slice C: intended
+
+Farm records and answers of this tab told apart in words on the history; "no records", "may not read", "could not be read" and "not kept by the farm" as four different answers under a filter; the photo limit always named. No storage change.
+Files: `src/pages/History.tsx`, `src/pages/Reports.tsx` (photo limit line), `src/i18n/history.ts`, `src/i18n/report.ts`, `src/__tests__/timeline.test.tsx`, `src/__tests__/journeys*` only if needed.
