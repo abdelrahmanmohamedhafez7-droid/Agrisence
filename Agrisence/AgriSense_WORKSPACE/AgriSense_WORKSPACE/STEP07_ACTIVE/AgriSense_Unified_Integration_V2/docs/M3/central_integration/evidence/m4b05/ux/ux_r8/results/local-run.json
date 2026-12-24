@@ -1,0 +1,479 @@
+{
+ "stage": "UX-R8 GUI closure 3, local run",
+ "status": "not an acceptance",
+ "under_test": {
+  "commit": "e992f0d609d346efe21e62b0172ca8b6713b9786",
+  "tree": "07b420b5af82c7776fbb4074950cda54160f5b80"
+ },
+ "when": "2026-12-24T17:25:44Z",
+ "method": "every command block of LOCAL_RUN.md, taken from the file and run as written, each in a terminal of its own and with an empty home folder; Ctrl+C is the real key",
+ "system": {
+  "kernel": "Linux 6.1.158+",
+  "python": "Python 3.11.2",
+  "node": "v22.22.3",
+  "npm": "10.9.8"
+ },
+ "addresses": {
+  "3a": "http://127.0.0.1:8198",
+  "3b": "http://127.0.0.1:5198"
+ },
+ "seconds_here": {
+  "get": 15,
+  "install": 96,
+  "preview": 30,
+  "empty": 20,
+  "notebook, own": 20,
+  "notebook, again": 1
+ },
+ "synthetic": "throwaway accounts and farms; every reading of the preview is synthetic; the older practice farm on UTC was made for this check",
+ "not_checked": [
+  "Windows, WSL and macOS",
+  "Python 3.12 and 3.13",
+  "a browser other than Chromium 141"
+ ],
+ "passed": 23,
+ "total": 23,
+ "checks": [
+  {
+   "name": "block 'get' ends without an error",
+   "pass": true
+  },
+  {
+   "name": "block 'install' ends without an error",
+   "pass": true
+  },
+  {
+   "name": "3a, preview: the script prints the address of the guide",
+   "pass": true
+  },
+  {
+   "name": "3a, preview: the user name is owner.preview",
+   "pass": true
+  },
+  {
+   "name": "in the browser, preview: every check",
+   "pass": true
+  },
+  {
+   "name": "a second start says that the port is in use",
+   "pass": true
+  },
+  {
+   "name": "3a, preview: Ctrl+C stops both services and removes the throwaway farm",
+   "pass": true
+  },
+  {
+   "name": "3a, empty: the script prints the address of the guide",
+   "pass": true
+  },
+  {
+   "name": "3a, empty: the user name is owner.preview",
+   "pass": true
+  },
+  {
+   "name": "in the browser, empty: every check",
+   "pass": true
+  },
+  {
+   "name": "3a, empty: Ctrl+C stops both services and removes the throwaway farm",
+   "pass": true
+  },
+  {
+   "name": "3b step 1 makes the account and shows it",
+   "pass": true
+  },
+  {
+   "name": "the account file and its folder are private",
+   "pass": true
+  },
+  {
+   "name": "3b step 2, own: the farm service says that it runs",
+   "pass": true
+  },
+  {
+   "name": "3b step 3, own: the notebook answers at the address of the guide",
+   "pass": true
+  },
+  {
+   "name": "in the browser, own: every check",
+   "pass": true
+  },
+  {
+   "name": "3b, own: Ctrl+C in both terminals stops both, and the farm's folder stays",
+   "pass": true
+  },
+  {
+   "name": "3b step 2, again: the farm service says that it runs",
+   "pass": true
+  },
+  {
+   "name": "3b step 3, again: the notebook answers at the address of the guide",
+   "pass": true
+  },
+  {
+   "name": "in the browser, again: every check",
+   "pass": true
+  },
+  {
+   "name": "3b, again: Ctrl+C in both terminals stops both, and the farm's folder stays",
+   "pass": true
+  },
+  {
+   "name": "without NOTEBOOK_UPSTREAM the notebook says what is missing",
+   "pass": true
+  },
+  {
+   "name": "the copy of the repository is unchanged by all of it",
+   "pass": true
+  }
+ ],
+ "in_the_browser": {
+  "preview": {
+   "passed": 18,
+   "total": 18,
+   "under_test": {
+    "commit": "e992f0d609d346efe21e62b0172ca8b6713b9786",
+    "tree": "07b420b5af82c7776fbb4074950cda54160f5b80",
+    "files_as_committed": true
+   },
+   "when": "2026-12-24T17:23:53.785Z",
+   "address": "http://127.0.0.1:8198",
+   "checks": [
+    {
+     "name": "a wrong password is refused and the page stays",
+     "pass": true
+    },
+    {
+     "name": "the address opens, and the account in the guide signs in through the page",
+     "pass": true
+    },
+    {
+     "name": "/overview opens",
+     "pass": true
+    },
+    {
+     "name": "/journeys opens",
+     "pass": true
+    },
+    {
+     "name": "/camera opens",
+     "pass": true
+    },
+    {
+     "name": "/irrigation opens",
+     "pass": true
+    },
+    {
+     "name": "/ventilation opens",
+     "pass": true
+    },
+    {
+     "name": "/simulation opens",
+     "pass": true
+    },
+    {
+     "name": "/alerts opens",
+     "pass": true
+    },
+    {
+     "name": "/history opens",
+     "pass": true
+    },
+    {
+     "name": "/reports opens",
+     "pass": true
+    },
+    {
+     "name": "/settings opens",
+     "pass": true
+    },
+    {
+     "name": "/setup opens",
+     "pass": true
+    },
+    {
+     "name": "looking around sent nothing, and nothing was asked from another address",
+     "pass": true
+    },
+    {
+     "name": "viewer.house1 signs in with the same password",
+     "pass": true
+    },
+    {
+     "name": "manager.farm signs in with the same password",
+     "pass": true
+    },
+    {
+     "name": "the practice farm of the preview is on Egypt time already",
+     "pass": true
+    },
+    {
+     "name": "no page error",
+     "pass": true
+    }
+   ]
+  },
+  "empty": {
+   "passed": 18,
+   "total": 18,
+   "under_test": {
+    "commit": "e992f0d609d346efe21e62b0172ca8b6713b9786",
+    "tree": "07b420b5af82c7776fbb4074950cda54160f5b80",
+    "files_as_committed": true
+   },
+   "when": "2026-12-24T17:24:27.943Z",
+   "address": "http://127.0.0.1:8198",
+   "checks": [
+    {
+     "name": "a wrong password is refused and the page stays",
+     "pass": true
+    },
+    {
+     "name": "the address opens, and the account in the guide signs in through the page",
+     "pass": true
+    },
+    {
+     "name": "/overview opens",
+     "pass": true
+    },
+    {
+     "name": "/journeys opens",
+     "pass": true
+    },
+    {
+     "name": "/camera opens",
+     "pass": true
+    },
+    {
+     "name": "/irrigation opens",
+     "pass": true
+    },
+    {
+     "name": "/ventilation opens",
+     "pass": true
+    },
+    {
+     "name": "/simulation opens",
+     "pass": true
+    },
+    {
+     "name": "/alerts opens",
+     "pass": true
+    },
+    {
+     "name": "/history opens",
+     "pass": true
+    },
+    {
+     "name": "/reports opens",
+     "pass": true
+    },
+    {
+     "name": "/settings opens",
+     "pass": true
+    },
+    {
+     "name": "/setup opens",
+     "pass": true
+    },
+    {
+     "name": "looking around sent nothing, and nothing was asked from another address",
+     "pass": true
+    },
+    {
+     "name": "there is no farm yet",
+     "pass": true
+    },
+    {
+     "name": "/simulation: opening the setup sends nothing; one press makes a new practice farm on Egypt time",
+     "pass": true
+    },
+    {
+     "name": "only the practice farm was made",
+     "pass": true
+    },
+    {
+     "name": "no page error",
+     "pass": true
+    }
+   ]
+  },
+  "own": {
+   "passed": 20,
+   "total": 20,
+   "under_test": {
+    "commit": "e992f0d609d346efe21e62b0172ca8b6713b9786",
+    "tree": "07b420b5af82c7776fbb4074950cda54160f5b80",
+    "files_as_committed": true
+   },
+   "when": "2026-12-24T17:25:06.691Z",
+   "address": "http://127.0.0.1:5198",
+   "practice_farm": {
+    "revision": 3,
+    "timezone": "Africa/Cairo"
+   },
+   "checks": [
+    {
+     "name": "a wrong password is refused and the page stays",
+     "pass": true
+    },
+    {
+     "name": "the address opens, and the account in the guide signs in through the page",
+     "pass": true
+    },
+    {
+     "name": "/overview opens",
+     "pass": true
+    },
+    {
+     "name": "/journeys opens",
+     "pass": true
+    },
+    {
+     "name": "/camera opens",
+     "pass": true
+    },
+    {
+     "name": "/irrigation opens",
+     "pass": true
+    },
+    {
+     "name": "/ventilation opens",
+     "pass": true
+    },
+    {
+     "name": "/simulation opens",
+     "pass": true
+    },
+    {
+     "name": "/alerts opens",
+     "pass": true
+    },
+    {
+     "name": "/history opens",
+     "pass": true
+    },
+    {
+     "name": "/reports opens",
+     "pass": true
+    },
+    {
+     "name": "/settings opens",
+     "pass": true
+    },
+    {
+     "name": "/setup opens",
+     "pass": true
+    },
+    {
+     "name": "looking around sent nothing, and nothing was asked from another address",
+     "pass": true
+    },
+    {
+     "name": "there is no farm yet",
+     "pass": true
+    },
+    {
+     "name": "/simulation: opening the setup sends nothing; one press makes a new practice farm on Egypt time",
+     "pass": true
+    },
+    {
+     "name": "only the practice farm was made",
+     "pass": true
+    },
+    {
+     "name": "an older practice farm on UTC stays on UTC when the page is only opened",
+     "pass": true
+    },
+    {
+     "name": "section 6 of the guide: the check sends nothing, one press gives it Egypt time",
+     "pass": true
+    },
+    {
+     "name": "no page error",
+     "pass": true
+    }
+   ]
+  },
+  "again": {
+   "passed": 16,
+   "total": 16,
+   "under_test": {
+    "commit": "e992f0d609d346efe21e62b0172ca8b6713b9786",
+    "tree": "07b420b5af82c7776fbb4074950cda54160f5b80",
+    "files_as_committed": true
+   },
+   "when": "2026-12-24T17:25:32.000Z",
+   "address": "http://127.0.0.1:5198",
+   "checks": [
+    {
+     "name": "a wrong password is refused and the page stays",
+     "pass": true
+    },
+    {
+     "name": "the address opens, and the account in the guide signs in through the page",
+     "pass": true
+    },
+    {
+     "name": "/overview opens",
+     "pass": true
+    },
+    {
+     "name": "/journeys opens",
+     "pass": true
+    },
+    {
+     "name": "/camera opens",
+     "pass": true
+    },
+    {
+     "name": "/irrigation opens",
+     "pass": true
+    },
+    {
+     "name": "/ventilation opens",
+     "pass": true
+    },
+    {
+     "name": "/simulation opens",
+     "pass": true
+    },
+    {
+     "name": "/alerts opens",
+     "pass": true
+    },
+    {
+     "name": "/history opens",
+     "pass": true
+    },
+    {
+     "name": "/reports opens",
+     "pass": true
+    },
+    {
+     "name": "/settings opens",
+     "pass": true
+    },
+    {
+     "name": "/setup opens",
+     "pass": true
+    },
+    {
+     "name": "looking around sent nothing, and nothing was asked from another address",
+     "pass": true
+    },
+    {
+     "name": "after a stop and a new start the farm is as it was",
+     "pass": true
+    },
+    {
+     "name": "no page error",
+     "pass": true
+    }
+   ]
+  }
+ },
+ "guide": "LOCAL_RUN.md",
+ "ports_changed": "WEB_PORT=8298 FARM_PORT=8299 with `empty`: the address was printed and answered, and Ctrl+C removed the farm. Run apart from local_run.py",
+ "left_out": "a first run stopped answering in the middle of section 3b. The fault was in local_run.py: it did not read the terminals while the browser worked, so the farm service stood still at its next log line. 2,192 reads of the farm list during 180 writes, with up to 12 readers at once, then gave no refusal; the script now always reads"
+}

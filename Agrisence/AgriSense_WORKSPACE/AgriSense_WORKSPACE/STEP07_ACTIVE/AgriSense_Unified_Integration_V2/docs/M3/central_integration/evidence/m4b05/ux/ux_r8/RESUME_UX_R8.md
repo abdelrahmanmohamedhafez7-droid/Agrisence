@@ -126,3 +126,5 @@ Written before any edit. Remote head at the start: `9e8088f17e41482589613c384325
 - History and Reports keep the device's zone, named, for a farm without a usable one. The owner confirmed it: that zone also fixes the chosen days.
 - A local-run guide for the owner, from the existing scripts, tried from a new clone with a new Python environment.
 - Not touched: Python sources, bridge, contracts, Rules, any farm record.
+
+**Done.** Code `e992f0d609d346efe21e62b0172ca8b6713b9786`, published and read back: **the last code commit now.** The pages that showed the farm list being read without a main heading were eight, not seven. The guess about the 1 ms transition was right. Results: section 10 of the packet and five new files in `results/`. Left: the owner's own practice farm, once the owner has a running notebook (`LOCAL_RUN.md`, section 6); Central items C1 to C9 as before. No further step is planned in this stage.

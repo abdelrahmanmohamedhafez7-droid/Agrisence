@@ -1,0 +1,527 @@
+{
+ "stage": "UX-R8 GUI closure 3",
+ "status": "not an acceptance",
+ "under_test": {
+  "commit": "e992f0d609d346efe21e62b0172ca8b6713b9786",
+  "tree": "07b420b5af82c7776fbb4074950cda54160f5b80"
+ },
+ "compared_with": {
+  "commit": "ee2424f38e700b37acab3acffc6e70d98f86d12d",
+  "tree": "14590b62ecaa81f62a6b8542832e957dee49a9eb"
+ },
+ "change": "StatePanel has one new property, `page`: the title of a panel that is the whole page is the level 1 heading. Set at first loading, no farm open to this account, service cannot be reached, the farm list being read before a plot is chosen, and one passing moment of Setup. A panel under a page title keeps level 2",
+ "page_tests": {
+  "file": "user_web/src/__tests__/headings.test.tsx",
+  "passed": 43,
+  "total": 43,
+  "on_the_old_code": "26 of 43 fail"
+ },
+ "browser": {
+  "script": "full_page_headings.mjs",
+  "passed": 116,
+  "total": 116,
+  "when": "2026-12-24T17:06:54.943Z",
+  "on_the_old_code": {
+   "passed": 74,
+   "total": 116,
+   "failed": 42,
+   "failed_rows": "heading rows only"
+  },
+  "checks": [
+   {
+    "name": "loading, en 1366: the title is the one main heading and the first",
+    "pass": true
+   },
+   {
+    "name": "loading, en 1366: a screen reader's list of headings starts at level 1 with it",
+    "pass": true
+   },
+   {
+    "name": "loading, en 1366: direction, language, width, names and sizes; nothing cut",
+    "pass": true
+   },
+   {
+    "name": "loading, en 1366: text stands out from what is behind it",
+    "pass": true
+   },
+   {
+    "name": "loading, en 1366: the keyboard reaches 0 named, visible, marked stop(s)",
+    "pass": true
+   },
+   {
+    "name": "loading, en 1366: it is announced as a status",
+    "pass": true
+   },
+   {
+    "name": "loading, en 1366: nothing was sent and no page error",
+    "pass": true
+   },
+   {
+    "name": "loading, en 1366: the page that follows has its own one main heading",
+    "pass": true
+   },
+   {
+    "name": "loading, ar 1366: the title is the one main heading and the first",
+    "pass": true
+   },
+   {
+    "name": "loading, ar 1366: a screen reader's list of headings starts at level 1 with it",
+    "pass": true
+   },
+   {
+    "name": "loading, ar 1366: direction, language, width, names and sizes; nothing cut",
+    "pass": true
+   },
+   {
+    "name": "loading, ar 1366: text stands out from what is behind it",
+    "pass": true
+   },
+   {
+    "name": "loading, ar 1366: the keyboard reaches 0 named, visible, marked stop(s)",
+    "pass": true
+   },
+   {
+    "name": "loading, ar 1366: it is announced as a status",
+    "pass": true
+   },
+   {
+    "name": "loading, ar 1366: nothing was sent and no page error",
+    "pass": true
+   },
+   {
+    "name": "loading, ar 1366: the page that follows has its own one main heading",
+    "pass": true
+   },
+   {
+    "name": "loading, en 390: the title is the one main heading and the first",
+    "pass": true
+   },
+   {
+    "name": "loading, en 390: a screen reader's list of headings starts at level 1 with it",
+    "pass": true
+   },
+   {
+    "name": "loading, en 390: direction, language, width, names and sizes; nothing cut",
+    "pass": true
+   },
+   {
+    "name": "loading, en 390: text stands out from what is behind it",
+    "pass": true
+   },
+   {
+    "name": "loading, en 390: the keyboard reaches 0 named, visible, marked stop(s)",
+    "pass": true
+   },
+   {
+    "name": "loading, en 390: it is announced as a status",
+    "pass": true
+   },
+   {
+    "name": "loading, en 390: nothing was sent and no page error",
+    "pass": true
+   },
+   {
+    "name": "loading, en 390: the page that follows has its own one main heading",
+    "pass": true
+   },
+   {
+    "name": "loading, ar 390: the title is the one main heading and the first",
+    "pass": true
+   },
+   {
+    "name": "loading, ar 390: a screen reader's list of headings starts at level 1 with it",
+    "pass": true
+   },
+   {
+    "name": "loading, ar 390: direction, language, width, names and sizes; nothing cut",
+    "pass": true
+   },
+   {
+    "name": "loading, ar 390: text stands out from what is behind it",
+    "pass": true
+   },
+   {
+    "name": "loading, ar 390: the keyboard reaches 0 named, visible, marked stop(s)",
+    "pass": true
+   },
+   {
+    "name": "loading, ar 390: it is announced as a status",
+    "pass": true
+   },
+   {
+    "name": "loading, ar 390: nothing was sent and no page error",
+    "pass": true
+   },
+   {
+    "name": "loading, ar 390: the page that follows has its own one main heading",
+    "pass": true
+   },
+   {
+    "name": "choosing, en /overview: one main heading while the farms are read, and one after",
+    "pass": true
+   },
+   {
+    "name": "choosing, en /journeys: one main heading while the farms are read, and one after",
+    "pass": true
+   },
+   {
+    "name": "choosing, en /camera: one main heading while the farms are read, and one after",
+    "pass": true
+   },
+   {
+    "name": "choosing, en /irrigation: one main heading while the farms are read, and one after",
+    "pass": true
+   },
+   {
+    "name": "choosing, en /ventilation: one main heading while the farms are read, and one after",
+    "pass": true
+   },
+   {
+    "name": "choosing, en /alerts: one main heading while the farms are read, and one after",
+    "pass": true
+   },
+   {
+    "name": "choosing, en /history: one main heading while the farms are read, and one after",
+    "pass": true
+   },
+   {
+    "name": "choosing, en /reports: one main heading while the farms are read, and one after",
+    "pass": true
+   },
+   {
+    "name": "choosing, ar /overview: one main heading while the farms are read, and one after",
+    "pass": true
+   },
+   {
+    "name": "choosing, ar /journeys: one main heading while the farms are read, and one after",
+    "pass": true
+   },
+   {
+    "name": "choosing, ar /camera: one main heading while the farms are read, and one after",
+    "pass": true
+   },
+   {
+    "name": "choosing, ar /irrigation: one main heading while the farms are read, and one after",
+    "pass": true
+   },
+   {
+    "name": "choosing, ar /ventilation: one main heading while the farms are read, and one after",
+    "pass": true
+   },
+   {
+    "name": "choosing, ar /alerts: one main heading while the farms are read, and one after",
+    "pass": true
+   },
+   {
+    "name": "choosing, ar /history: one main heading while the farms are read, and one after",
+    "pass": true
+   },
+   {
+    "name": "choosing, ar /reports: one main heading while the farms are read, and one after",
+    "pass": true
+   },
+   {
+    "name": "no place: the owner takes the account's only place away",
+    "pass": true
+   },
+   {
+    "name": "no place, en 1366: the title is the one main heading and the first",
+    "pass": true
+   },
+   {
+    "name": "no place, en 1366: a screen reader's list of headings starts at level 1 with it",
+    "pass": true
+   },
+   {
+    "name": "no place, en 1366: direction, language, width, names and sizes; nothing cut",
+    "pass": true
+   },
+   {
+    "name": "no place, en 1366: text stands out from what is behind it",
+    "pass": true
+   },
+   {
+    "name": "no place, en 1366: the keyboard reaches 2 named, visible, marked stop(s)",
+    "pass": true
+   },
+   {
+    "name": "no place, en 1366: nothing was sent and no page error",
+    "pass": true
+   },
+   {
+    "name": "no place, en 1366: Enter on the first button asks once more and the page stays",
+    "pass": true
+   },
+   {
+    "name": "no place, en 1366: Enter on the second signs out",
+    "pass": true
+   },
+   {
+    "name": "no place, ar 1366: the title is the one main heading and the first",
+    "pass": true
+   },
+   {
+    "name": "no place, ar 1366: a screen reader's list of headings starts at level 1 with it",
+    "pass": true
+   },
+   {
+    "name": "no place, ar 1366: direction, language, width, names and sizes; nothing cut",
+    "pass": true
+   },
+   {
+    "name": "no place, ar 1366: text stands out from what is behind it",
+    "pass": true
+   },
+   {
+    "name": "no place, ar 1366: the keyboard reaches 2 named, visible, marked stop(s)",
+    "pass": true
+   },
+   {
+    "name": "no place, ar 1366: nothing was sent and no page error",
+    "pass": true
+   },
+   {
+    "name": "no place, ar 1366: Enter on the first button asks once more and the page stays",
+    "pass": true
+   },
+   {
+    "name": "no place, ar 1366: Enter on the second signs out",
+    "pass": true
+   },
+   {
+    "name": "no place, en 390: the title is the one main heading and the first",
+    "pass": true
+   },
+   {
+    "name": "no place, en 390: a screen reader's list of headings starts at level 1 with it",
+    "pass": true
+   },
+   {
+    "name": "no place, en 390: direction, language, width, names and sizes; nothing cut",
+    "pass": true
+   },
+   {
+    "name": "no place, en 390: text stands out from what is behind it",
+    "pass": true
+   },
+   {
+    "name": "no place, en 390: the keyboard reaches 2 named, visible, marked stop(s)",
+    "pass": true
+   },
+   {
+    "name": "no place, en 390: nothing was sent and no page error",
+    "pass": true
+   },
+   {
+    "name": "no place, en 390: Enter on the first button asks once more and the page stays",
+    "pass": true
+   },
+   {
+    "name": "no place, en 390: Enter on the second signs out",
+    "pass": true
+   },
+   {
+    "name": "no place, ar 390: the title is the one main heading and the first",
+    "pass": true
+   },
+   {
+    "name": "no place, ar 390: a screen reader's list of headings starts at level 1 with it",
+    "pass": true
+   },
+   {
+    "name": "no place, ar 390: direction, language, width, names and sizes; nothing cut",
+    "pass": true
+   },
+   {
+    "name": "no place, ar 390: text stands out from what is behind it",
+    "pass": true
+   },
+   {
+    "name": "no place, ar 390: the keyboard reaches 2 named, visible, marked stop(s)",
+    "pass": true
+   },
+   {
+    "name": "no place, ar 390: nothing was sent and no page error",
+    "pass": true
+   },
+   {
+    "name": "no place, ar 390: Enter on the first button asks once more and the page stays",
+    "pass": true
+   },
+   {
+    "name": "no place, ar 390: Enter on the second signs out",
+    "pass": true
+   },
+   {
+    "name": "unreachable, en 1366, the request fails in the browser: the title is the one main heading and the first",
+    "pass": true
+   },
+   {
+    "name": "unreachable, en 1366, the request fails in the browser: a screen reader's list of headings starts at level 1 with it",
+    "pass": true
+   },
+   {
+    "name": "unreachable, en 1366, the request fails in the browser: direction, language, width, names and sizes; nothing cut",
+    "pass": true
+   },
+   {
+    "name": "unreachable, en 1366, the request fails in the browser: text stands out from what is behind it",
+    "pass": true
+   },
+   {
+    "name": "unreachable, en 1366, the request fails in the browser: the keyboard reaches 0 named, visible, marked stop(s)",
+    "pass": true
+   },
+   {
+    "name": "unreachable, en 1366, the request fails in the browser: nothing was sent and no page error",
+    "pass": true
+   },
+   {
+    "name": "unreachable: the farm service is stopped",
+    "pass": true
+   },
+   {
+    "name": "unreachable, en 1366: the title is the one main heading and the first",
+    "pass": true
+   },
+   {
+    "name": "unreachable, en 1366: a screen reader's list of headings starts at level 1 with it",
+    "pass": true
+   },
+   {
+    "name": "unreachable, en 1366: direction, language, width, names and sizes; nothing cut",
+    "pass": true
+   },
+   {
+    "name": "unreachable, en 1366: text stands out from what is behind it",
+    "pass": true
+   },
+   {
+    "name": "unreachable, en 1366: the keyboard reaches 0 named, visible, marked stop(s)",
+    "pass": true
+   },
+   {
+    "name": "unreachable, en 1366: nothing was sent and no page error",
+    "pass": true
+   },
+   {
+    "name": "unreachable, en 1366: the screen has no button and does not ask by itself; a reload asks once more",
+    "pass": true
+   },
+   {
+    "name": "unreachable, ar 1366: the title is the one main heading and the first",
+    "pass": true
+   },
+   {
+    "name": "unreachable, ar 1366: a screen reader's list of headings starts at level 1 with it",
+    "pass": true
+   },
+   {
+    "name": "unreachable, ar 1366: direction, language, width, names and sizes; nothing cut",
+    "pass": true
+   },
+   {
+    "name": "unreachable, ar 1366: text stands out from what is behind it",
+    "pass": true
+   },
+   {
+    "name": "unreachable, ar 1366: the keyboard reaches 0 named, visible, marked stop(s)",
+    "pass": true
+   },
+   {
+    "name": "unreachable, ar 1366: nothing was sent and no page error",
+    "pass": true
+   },
+   {
+    "name": "unreachable, ar 1366: the screen has no button and does not ask by itself; a reload asks once more",
+    "pass": true
+   },
+   {
+    "name": "unreachable, en 390: the title is the one main heading and the first",
+    "pass": true
+   },
+   {
+    "name": "unreachable, en 390: a screen reader's list of headings starts at level 1 with it",
+    "pass": true
+   },
+   {
+    "name": "unreachable, en 390: direction, language, width, names and sizes; nothing cut",
+    "pass": true
+   },
+   {
+    "name": "unreachable, en 390: text stands out from what is behind it",
+    "pass": true
+   },
+   {
+    "name": "unreachable, en 390: the keyboard reaches 0 named, visible, marked stop(s)",
+    "pass": true
+   },
+   {
+    "name": "unreachable, en 390: nothing was sent and no page error",
+    "pass": true
+   },
+   {
+    "name": "unreachable, en 390: the screen has no button and does not ask by itself; a reload asks once more",
+    "pass": true
+   },
+   {
+    "name": "unreachable, ar 390: the title is the one main heading and the first",
+    "pass": true
+   },
+   {
+    "name": "unreachable, ar 390: a screen reader's list of headings starts at level 1 with it",
+    "pass": true
+   },
+   {
+    "name": "unreachable, ar 390: direction, language, width, names and sizes; nothing cut",
+    "pass": true
+   },
+   {
+    "name": "unreachable, ar 390: text stands out from what is behind it",
+    "pass": true
+   },
+   {
+    "name": "unreachable, ar 390: the keyboard reaches 0 named, visible, marked stop(s)",
+    "pass": true
+   },
+   {
+    "name": "unreachable, ar 390: nothing was sent and no page error",
+    "pass": true
+   },
+   {
+    "name": "unreachable, ar 390: the screen has no button and does not ask by itself; a reload asks once more",
+    "pass": true
+   }
+  ]
+ },
+ "look": {
+  "same_before_and_after": true,
+  "what": "font size, weight, line height, letter spacing, lower margin, colour, x, y, width, height of the title",
+  "values": {
+   "loading, en 1366": "17px 600 21.25px -0.17px 4px rgb(26, 42, 32) 148.5 49 377 21.3",
+   "loading, ar 1366": "17px 600 24.65px normal 4px rgb(26, 42, 32) 932.5 49 285 24.6",
+   "loading, en 390": "17px 600 21.25px -0.17px 4px rgb(240, 240, 230) 61 41 288 21.3",
+   "loading, ar 390": "17px 600 24.65px normal 4px rgb(240, 240, 230) 44 41 285 24.6",
+   "no place, en 1366": "17px 600 21.25px -0.17px 4px rgb(26, 42, 32) 166.5 49 612 21.3",
+   "no place, ar 1366": "17px 600 24.65px normal 4px rgb(26, 42, 32) 639.5 49 560 24.6",
+   "no place, en 390": "17px 600 21.25px -0.17px 4px rgb(240, 240, 230) 79 41 270 42.5",
+   "no place, ar 390": "17px 600 24.65px normal 4px rgb(240, 240, 230) 41 41 270 49.3",
+   "unreachable, en 1366, the request fails in the browser": "17px 600 21.25px -0.17px 4px rgb(26, 42, 32) 166.5 49 612 21.3",
+   "unreachable, en 1366": "17px 600 21.25px -0.17px 4px rgb(26, 42, 32) 166.5 49 612 21.3",
+   "unreachable, ar 1366": "17px 600 24.65px normal 4px rgb(26, 42, 32) 590.5 49 609 24.6",
+   "unreachable, en 390": "17px 600 21.25px -0.17px 4px rgb(240, 240, 230) 79 41 270 42.5",
+   "unreachable, ar 390": "17px 600 24.65px normal 4px rgb(240, 240, 230) 41 41 270 49.3"
+  }
+ },
+ "how_each_screen_was_reached": {
+  "first loading": "the answer about the session held back in the browser",
+  "no farm": "the only place of a throwaway account really revoked by the owner: the farm answers 403",
+  "cannot be reached": "the farm service really stopped, in four views; one more case where the request fails in the browser"
+ },
+ "exception": "/reports has two level 1 headings: the page and the printable report, which is a document with its own title. Published in R7 and expected by its script; not changed",
+ "seen_and_not_changed": "the \"cannot reach\" text says \"try again\", and the screen has no button: a reload asks again. It was so before; the wording and behaviour were to stay",
+ "not_run": [
+  "a screen reader: the accessibility tree of Chromium was read instead",
+  "a physical phone, Firefox, Safari"
+ ]
+}

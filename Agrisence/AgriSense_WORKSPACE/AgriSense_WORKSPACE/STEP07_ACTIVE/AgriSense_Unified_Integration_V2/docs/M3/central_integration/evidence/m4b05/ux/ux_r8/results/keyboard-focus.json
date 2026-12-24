@@ -1,0 +1,380 @@
+{
+ "stage": "UX-R8 GUI closure 3",
+ "status": "not an acceptance",
+ "question": "20 keyboard rows of the published R7 browser script say that stops have no focus mark. A defect, or read too early?",
+ "under_test": {
+  "commit": "e992f0d609d346efe21e62b0172ca8b6713b9786",
+  "tree": "07b420b5af82c7776fbb4074950cda54160f5b80"
+ },
+ "compared_with": {
+  "commit": "6e9a46cdc39424c3adedcac52bcea240cdf9a978",
+  "tree": "3975144935e583f97bb7fb90bf7ee4abf87932fd"
+ },
+ "answer": "Read too early. No product defect was reproduced and no product code was changed. The published R7 script is unchanged and its 20 rows will keep failing",
+ "cause": "with less motion asked for, ux.css gives every element a 1 ms transition of all properties, so the outline grows from 0 to its width within 1 ms. The R7 script asks for less motion and reads in the same moment as the key press. For a person the mark is there in the next frame. Without that setting, or with transitions switched off, it is there at once",
+ "proof": [
+  "the stops without a mark at once are exactly those whose outline was in that transition, on both commits",
+  "one frame later every stop of the kept run has its mark, and it is still there after 250 ms",
+  "with transitions switched off by the test, every stop has its mark at once"
+ ],
+ "correctly_timed_check (closure.mjs five, two frames after Tab)": {
+  "r7": {
+   "keyboard_rows": {
+    "passed": 20,
+    "total": 20
+   },
+   "all_rows": {
+    "passed": 74,
+    "total": 84,
+    "failed": [
+     "ar dark 390 /settings: headings, ids, language, title and no motion",
+     "ar dark 390 /reports: headings, ids, language, title and no motion",
+     "ar dark 390 /history: headings, ids, language, title and no motion",
+     "ar dark 390 /simulation: headings, ids, language, title and no motion",
+     "ar dark 390 /irrigation: headings, ids, language, title and no motion",
+     "ar light 1366 /settings: headings, ids, language, title and no motion",
+     "ar light 1366 /reports: headings, ids, language, title and no motion",
+     "ar light 1366 /history: headings, ids, language, title and no motion",
+     "ar light 1366 /simulation: headings, ids, language, title and no motion",
+     "ar light 1366 /irrigation: headings, ids, language, title and no motion"
+    ]
+   },
+   "under_test": {
+    "commit": "6e9a46cdc39424c3adedcac52bcea240cdf9a978",
+    "tree": "3975144935e583f97bb7fb90bf7ee4abf87932fd",
+    "files_as_committed": true
+   },
+   "when": "2026-12-24T16:43:28.218Z",
+   "other_failed_rows": "10 rows about the Arabic page title, which UX-R8 85da06c3 added later"
+  },
+  "now": {
+   "keyboard_rows": {
+    "passed": 20,
+    "total": 20
+   },
+   "all_rows": {
+    "passed": 84,
+    "total": 84,
+    "failed": []
+   },
+   "under_test": {
+    "commit": "e992f0d609d346efe21e62b0172ca8b6713b9786",
+    "tree": "07b420b5af82c7776fbb4074950cda54160f5b80",
+    "files_as_committed": true
+   },
+   "when": "2026-12-24T16:47:51.738Z"
+  }
+ },
+ "published_r7_script_unchanged (pages)": {
+  "r7": {
+   "passed": 65,
+   "total": 85,
+   "failed": [
+    "en dark 1366 /settings: the keyboard reaches named, visible, marked stops",
+    "en dark 1366 /reports: the keyboard reaches named, visible, marked stops",
+    "en dark 1366 /history: the keyboard reaches named, visible, marked stops",
+    "en dark 1366 /simulation: the keyboard reaches named, visible, marked stops",
+    "en dark 1366 /irrigation: the keyboard reaches named, visible, marked stops",
+    "en light 390 /settings: the keyboard reaches named, visible, marked stops",
+    "en light 390 /reports: the keyboard reaches named, visible, marked stops",
+    "en light 390 /history: the keyboard reaches named, visible, marked stops",
+    "en light 390 /simulation: the keyboard reaches named, visible, marked stops",
+    "en light 390 /irrigation: the keyboard reaches named, visible, marked stops",
+    "ar light 1366 /settings: the keyboard reaches named, visible, marked stops",
+    "ar light 1366 /reports: the keyboard reaches named, visible, marked stops",
+    "ar light 1366 /history: the keyboard reaches named, visible, marked stops",
+    "ar light 1366 /simulation: the keyboard reaches named, visible, marked stops",
+    "ar light 1366 /irrigation: the keyboard reaches named, visible, marked stops",
+    "ar dark 390 /settings: the keyboard reaches named, visible, marked stops",
+    "ar dark 390 /reports: the keyboard reaches named, visible, marked stops",
+    "ar dark 390 /history: the keyboard reaches named, visible, marked stops",
+    "ar dark 390 /simulation: the keyboard reaches named, visible, marked stops",
+    "ar dark 390 /irrigation: the keyboard reaches named, visible, marked stops"
+   ]
+  },
+  "now": {
+   "passed": 65,
+   "total": 85,
+   "failed": [
+    "en dark 1366 /settings: the keyboard reaches named, visible, marked stops",
+    "en dark 1366 /reports: the keyboard reaches named, visible, marked stops",
+    "en dark 1366 /history: the keyboard reaches named, visible, marked stops",
+    "en dark 1366 /simulation: the keyboard reaches named, visible, marked stops",
+    "en dark 1366 /irrigation: the keyboard reaches named, visible, marked stops",
+    "en light 390 /settings: the keyboard reaches named, visible, marked stops",
+    "en light 390 /reports: the keyboard reaches named, visible, marked stops",
+    "en light 390 /history: the keyboard reaches named, visible, marked stops",
+    "en light 390 /simulation: the keyboard reaches named, visible, marked stops",
+    "en light 390 /irrigation: the keyboard reaches named, visible, marked stops",
+    "ar light 1366 /settings: the keyboard reaches named, visible, marked stops",
+    "ar light 1366 /reports: the keyboard reaches named, visible, marked stops",
+    "ar light 1366 /history: the keyboard reaches named, visible, marked stops",
+    "ar light 1366 /simulation: the keyboard reaches named, visible, marked stops",
+    "ar light 1366 /irrigation: the keyboard reaches named, visible, marked stops",
+    "ar dark 390 /settings: the keyboard reaches named, visible, marked stops",
+    "ar dark 390 /reports: the keyboard reaches named, visible, marked stops",
+    "ar dark 390 /history: the keyboard reaches named, visible, marked stops",
+    "ar dark 390 /simulation: the keyboard reaches named, visible, marked stops",
+    "ar dark 390 /irrigation: the keyboard reaches named, visible, marked stops"
+   ],
+   "same_rows_as_r7": true
+  }
+ },
+ "when_the_mark_appears (focus_timing.mjs)": {
+  "r7": {
+   "passed": 6,
+   "total": 6,
+   "under_test": {
+    "commit": "6e9a46cdc39424c3adedcac52bcea240cdf9a978",
+    "tree": "3975144935e583f97bb7fb90bf7ee4abf87932fd",
+    "files_as_committed": true
+   },
+   "when": "2026-12-24T16:54:50.065Z",
+   "counts": {
+    "en 1366, less motion": {
+     "stops": 148,
+     "at_once": 120,
+     "after_one_frame": 148,
+     "after_two_frames": 148,
+     "after_250_ms": 148,
+     "outline_in_transition_when_read_at_once": 28,
+     "transition": {
+      "inset-block-start 0.001s": 7,
+      "all 0.001s": 28,
+      "background, color 0.001s": 100,
+      "background, border-color, transform 0.001s": 11,
+      "none 0.001s": 2
+     },
+     "never": []
+    },
+    "en 1366, normal motion": {
+     "stops": 149,
+     "at_once": 149,
+     "after_one_frame": 149,
+     "after_two_frames": 149,
+     "after_250_ms": 149,
+     "outline_in_transition_when_read_at_once": 0,
+     "transition": {
+      "inset-block-start 0.12s": 6,
+      "all 0s": 32,
+      "background, color 0.12s, 0.12s": 100,
+      "background, border-color, transform 0.12s, 0.12s, 0.12s": 11
+     },
+     "never": []
+    },
+    "en 1366, less motion, transitions off": {
+     "stops": 148,
+     "at_once": 148,
+     "after_one_frame": 148,
+     "after_two_frames": 148,
+     "after_250_ms": 148,
+     "outline_in_transition_when_read_at_once": 0,
+     "transition": {
+      "none 0s": 148
+     },
+     "never": []
+    },
+    "ar 390, less motion": {
+     "stops": 145,
+     "at_once": 74,
+     "after_one_frame": 145,
+     "after_two_frames": 145,
+     "after_250_ms": 145,
+     "outline_in_transition_when_read_at_once": 71,
+     "transition": {
+      "inset-block-start 0.001s": 10,
+      "all 0.001s": 71,
+      "background, color 0.001s": 43,
+      "background, border-color, transform 0.001s": 12,
+      "none 0.001s": 9
+     },
+     "never": []
+    },
+    "ar 390, normal motion": {
+     "stops": 146,
+     "at_once": 146,
+     "after_one_frame": 146,
+     "after_two_frames": 146,
+     "after_250_ms": 146,
+     "outline_in_transition_when_read_at_once": 0,
+     "transition": {
+      "inset-block-start 0.12s": 9,
+      "all 0s": 73,
+      "background, color 0.12s, 0.12s": 43,
+      "background, border-color, transform 0.12s, 0.12s, 0.12s": 12,
+      "border-color, background-color 0.16s, 0.16s": 9
+     },
+     "never": []
+    },
+    "ar 390, less motion, transitions off": {
+     "stops": 145,
+     "at_once": 145,
+     "after_one_frame": 145,
+     "after_two_frames": 145,
+     "after_250_ms": 145,
+     "outline_in_transition_when_read_at_once": 0,
+     "transition": {
+      "none 0s": 145
+     },
+     "never": []
+    }
+   },
+   "checks": [
+    {
+     "name": "en 1366, less motion: every stop has a focus mark two frames after Tab, and keeps it",
+     "pass": true
+    },
+    {
+     "name": "en 1366, normal motion: every stop has a focus mark two frames after Tab, and keeps it",
+     "pass": true
+    },
+    {
+     "name": "en 1366, less motion, transitions off: every stop has a focus mark two frames after Tab, and keeps it",
+     "pass": true
+    },
+    {
+     "name": "ar 390, less motion: every stop has a focus mark two frames after Tab, and keeps it",
+     "pass": true
+    },
+    {
+     "name": "ar 390, normal motion: every stop has a focus mark two frames after Tab, and keeps it",
+     "pass": true
+    },
+    {
+     "name": "ar 390, less motion, transitions off: every stop has a focus mark two frames after Tab, and keeps it",
+     "pass": true
+    }
+   ]
+  },
+  "now": {
+   "passed": 6,
+   "total": 6,
+   "under_test": {
+    "commit": "e992f0d609d346efe21e62b0172ca8b6713b9786",
+    "tree": "07b420b5af82c7776fbb4074950cda54160f5b80",
+    "files_as_committed": true
+   },
+   "when": "2026-12-24T17:00:29.410Z",
+   "counts": {
+    "en 1366, less motion": {
+     "stops": 148,
+     "at_once": 120,
+     "after_one_frame": 148,
+     "after_two_frames": 148,
+     "after_250_ms": 148,
+     "outline_in_transition_when_read_at_once": 28,
+     "transition": {
+      "inset-block-start 0.001s": 7,
+      "all 0.001s": 28,
+      "background, color 0.001s": 100,
+      "background, border-color, transform 0.001s": 11,
+      "none 0.001s": 2
+     },
+     "never": []
+    },
+    "en 1366, normal motion": {
+     "stops": 149,
+     "at_once": 149,
+     "after_one_frame": 149,
+     "after_two_frames": 149,
+     "after_250_ms": 149,
+     "outline_in_transition_when_read_at_once": 0,
+     "transition": {
+      "inset-block-start 0.12s": 6,
+      "all 0s": 32,
+      "background, color 0.12s, 0.12s": 100,
+      "background, border-color, transform 0.12s, 0.12s, 0.12s": 11
+     },
+     "never": []
+    },
+    "en 1366, less motion, transitions off": {
+     "stops": 148,
+     "at_once": 148,
+     "after_one_frame": 148,
+     "after_two_frames": 148,
+     "after_250_ms": 148,
+     "outline_in_transition_when_read_at_once": 0,
+     "transition": {
+      "none 0s": 148
+     },
+     "never": []
+    },
+    "ar 390, less motion": {
+     "stops": 145,
+     "at_once": 74,
+     "after_one_frame": 145,
+     "after_two_frames": 145,
+     "after_250_ms": 145,
+     "outline_in_transition_when_read_at_once": 71,
+     "transition": {
+      "inset-block-start 0.001s": 10,
+      "all 0.001s": 71,
+      "background, color 0.001s": 43,
+      "background, border-color, transform 0.001s": 12,
+      "none 0.001s": 9
+     },
+     "never": []
+    },
+    "ar 390, normal motion": {
+     "stops": 146,
+     "at_once": 146,
+     "after_one_frame": 146,
+     "after_two_frames": 146,
+     "after_250_ms": 146,
+     "outline_in_transition_when_read_at_once": 0,
+     "transition": {
+      "inset-block-start 0.12s": 9,
+      "all 0s": 73,
+      "background, color 0.12s, 0.12s": 43,
+      "background, border-color, transform 0.12s, 0.12s, 0.12s": 12,
+      "border-color, background-color 0.16s, 0.16s": 9
+     },
+     "never": []
+    },
+    "ar 390, less motion, transitions off": {
+     "stops": 145,
+     "at_once": 145,
+     "after_one_frame": 145,
+     "after_two_frames": 145,
+     "after_250_ms": 145,
+     "outline_in_transition_when_read_at_once": 0,
+     "transition": {
+      "none 0s": 145
+     },
+     "never": []
+    }
+   },
+   "checks": [
+    {
+     "name": "en 1366, less motion: every stop has a focus mark two frames after Tab, and keeps it",
+     "pass": true
+    },
+    {
+     "name": "en 1366, normal motion: every stop has a focus mark two frames after Tab, and keeps it",
+     "pass": true
+    },
+    {
+     "name": "en 1366, less motion, transitions off: every stop has a focus mark two frames after Tab, and keeps it",
+     "pass": true
+    },
+    {
+     "name": "ar 390, less motion: every stop has a focus mark two frames after Tab, and keeps it",
+     "pass": true
+    },
+    {
+     "name": "ar 390, normal motion: every stop has a focus mark two frames after Tab, and keeps it",
+     "pass": true
+    },
+    {
+     "name": "ar 390, less motion, transitions off: every stop has a focus mark two frames after Tab, and keeps it",
+     "pass": true
+    }
+   ]
+  }
+ },
+ "left_out": "the first run of focus_timing.mjs on each commit stopped half way, because the page refuses style tags (its content security policy). The script now uses a style sheet object. In that first R7 run one stop had its mark only in the second frame",
+ "not_run": [
+  "Firefox, Safari",
+  "a person looking at the screen"
+ ]
+}

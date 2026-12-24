@@ -1,0 +1,38 @@
+{
+ "stage": "UX-R8 GUI closure 3",
+ "status": "not an acceptance",
+ "under_test": {
+  "commit": "e992f0d609d346efe21e62b0172ca8b6713b9786",
+  "tree": "07b420b5af82c7776fbb4074950cda54160f5b80"
+ },
+ "command": "npx vitest run",
+ "tests": {
+  "passed": 545,
+  "total": 545,
+  "files": 35
+ },
+ "exit_code": 0,
+ "unhandled_errors": 0,
+ "before": {
+  "commit": "ee2424f38e700b37acab3acffc6e70d98f86d12d",
+  "tree": "14590b62ecaa81f62a6b8542832e957dee49a9eb",
+  "tests": {
+   "passed": 502,
+   "total": 502,
+   "files": 34
+  },
+  "exit_code": 1,
+  "unhandled_errors": 2
+ },
+ "cause": "two tests of render.test.tsx open the signed-in app on the overview. Their stub answered every read with one body that has no `freshness`; the overview read `freshness.ageSeconds` after the assertions had passed",
+ "fix": "the stub answers /observations with a complete empty history: every field of ObservationHistoryView, type-checked, with the values the farm service and the bridge send for a plot without readings. No assertion, no test setting and no product code was changed for it",
+ "other_commands": {
+  "npx tsc -b": 0,
+  "npm run build": 0,
+  "node --test server/__tests__/*.test.mjs": {
+   "exit_code": 0,
+   "passed": 227,
+   "total": 227
+  }
+ }
+}

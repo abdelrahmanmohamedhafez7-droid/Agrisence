@@ -1,0 +1,143 @@
+{
+ "stage": "UX-R8 GUI closure 3",
+ "status": "not an acceptance",
+ "under_test": {
+  "commit": "e992f0d609d346efe21e62b0172ca8b6713b9786",
+  "tree": "07b420b5af82c7776fbb4074950cda54160f5b80"
+ },
+ "farms": "a fresh throwaway farm for each line",
+ "ux_r8": {
+  "late-en": {
+   "passed": 15,
+   "total": 15
+  },
+  "late-ar": {
+   "passed": 15,
+   "total": 15
+  },
+  "never-ar": {
+   "passed": 9,
+   "total": 9
+  },
+  "accepted-en": {
+   "passed": 4,
+   "total": 4
+  },
+  "clock": {
+   "passed": 7,
+   "total": 7
+  },
+  "pages": {
+   "passed": 144,
+   "total": 144
+  },
+  "farm-zones": {
+   "passed": 236,
+   "total": 236
+  },
+  "five": {
+   "passed": 84,
+   "total": 84
+  }
+ },
+ "r6_script_unchanged": {
+  "practice": {
+   "passed": 24,
+   "total": 24
+  },
+  "scope": {
+   "passed": 9,
+   "total": 9
+  },
+  "live": {
+   "passed": 13,
+   "total": 13
+  },
+  "paper": {
+   "passed": 5,
+   "total": 5
+  },
+  "windows": {
+   "passed": 13,
+   "total": 13
+  }
+ },
+ "r6_1_pump_script_unchanged": {
+  "stop-unread": {
+   "passed": 10,
+   "total": 10
+  },
+  "stop-read": {
+   "passed": 7,
+   "total": 7
+  },
+  "confirm-read": {
+   "passed": 7,
+   "total": 7
+  },
+  "start-read": {
+   "passed": 10,
+   "total": 10
+  }
+ },
+ "r7_script_unchanged": {
+  "role": {
+   "passed": 13,
+   "total": 13
+  },
+  "report": {
+   "passed": 16,
+   "total": 16
+  },
+  "history": {
+   "passed": 28,
+   "total": 28
+  },
+  "pages": {
+   "passed": 65,
+   "total": 85,
+   "failed": "the 20 keyboard rows, see keyboard-focus.json"
+  }
+ },
+ "r7_pump_script_unchanged": {
+  "stop-lost": {
+   "passed": 15,
+   "total": 15
+  },
+  "confirm-lost": {
+   "passed": 14,
+   "total": 14
+  },
+  "start-lost": {
+   "passed": 13,
+   "total": 13
+  },
+  "stop-never": {
+   "passed": 13,
+   "total": 13
+  },
+  "open-never": {
+   "passed": 12,
+   "total": 14,
+   "failed": "the two rows that expect a claim UX-R8 removed on purpose, see open-never-reconciliation.json"
+  },
+  "session-over": {
+   "passed": 8,
+   "total": 8
+  },
+  "account-changed": {
+   "passed": 6,
+   "total": 6
+  }
+ },
+ "runs_repeated": [
+  "R6 windows: started before the farm lets a window move, five minutes after its position is recorded (6 of 7), then run again after that time",
+  "R6 scope and two rows of practice: skipped without UX_VIEWER, then run with it",
+  "R6 paper: its long table needs one watering on the farm (4 of 5), then run after `live`"
+ ],
+ "not_run": [
+  "R6 `report`: it looks for a sentence R7 replaced",
+  "Python suites: no Python source changed; the new Python file only runs the guide",
+  "Firefox, Safari, a screen reader, a physical phone, a real graphics card"
+ ]
+}

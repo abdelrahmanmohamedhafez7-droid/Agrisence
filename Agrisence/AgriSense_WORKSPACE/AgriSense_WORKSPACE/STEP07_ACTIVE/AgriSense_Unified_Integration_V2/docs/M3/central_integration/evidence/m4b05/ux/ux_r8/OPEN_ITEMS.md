@@ -16,16 +16,29 @@ This record is not an acceptance. The R7 number is given where the item comes fr
 | follow-up | Two rows of the unchanged R7 case `open-never` fail on UX-R8 | **Explained, no code change.** Three runs on each commit: the page's reads are the same, 7 before the press and 8 after it, which is what the script asks for (`asked === two + 1`). Both rows fail only because they expect "nothing was opened" after one empty reading, the claim `5f00aa88` removed on purpose. They will keep failing on every later commit that keeps this rule; the script stays as published, and `pump_late_open.mjs` (`never`, `late`) asks the valid questions. Record: `results/open-never-reconciliation.json` |
 | GUI closure 1 | `/simulation` showed its read time in the device's time zone and named no zone | `53d06634`. All five times of the page are in the practice farm's zone and name it, in both languages. Without a usable zone they are given in UTC, marked so, with the words that the farm's zone is not known. Record: `results/farm-zone.json` |
 | GUI closure 2 | Alerts, Camera, Journeys, the photo line of the overview and the session's end used the device's zone and named none; Irrigation, Ventilation, the overview, its chart and Setup fell back to it silently; the practice farm was set to UTC | `ee2424f3`. Farm times are in the farm's zone and name it; without a usable one they are in UTC and say why. The session's end is in the device's zone and says so. The practice farm gets `Africa/Cairo` by the owner's decision. Record: `results/farm-zones.json` |
+| GUI closure 3 | The full-page screens "no place", "cannot be reached" and first loading had no level 1 heading. Also found: the same on eight pages while the farm list is read before a plot is chosen | `e992f0d6`, one property of the shared panel. Same words, size and place. Record: `results/heading-hierarchy.json` |
+| GUI closure 3 | Two unhandled errors in `render.test.tsx` made `npx vitest run` end with code 1 | `e992f0d6`: a complete stubbed answer in that test. 545 of 545, exit code 0. Record: `results/vitest-exit.json` |
+| GUI closure 3 | 20 keyboard rows of the R7 browser script find no focus mark | **Explained, no code change.** The script reads during a 1 ms transition that exists only when less motion is asked for; one frame later every mark is there, on `6e9a46cd` and now. The script stays as published, so the rows keep failing; `closure.mjs five` asks the same at the right moment, 20 of 20 on both. Record: `results/keyboard-focus.json` |
 
-## Can be closed in the GUI, not done here
+## Decided, not a defect
+
+| Item | Decision |
+|---|---|
+| History and Reports use the device's zone, and name it, for a farm without a usable zone. The other pages use UTC there | **Kept on purpose, confirmed by the owner.** On these two pages the zone also fixes where a chosen day begins and ends, and so what the farm is asked for. UTC would change the records shown. A farm with a usable zone gets its own zone here too. `Reports.tsx`, `History.tsx`, tests in `farm-zones.test.tsx` |
+| `/reports` has two level 1 headings | The page, and the printable report, which is a document with its own title. Published in R7; its script expects both |
+
+## Waiting for the owner
 
 | Item | What it needs |
 |---|---|
-| History and Reports use the device's zone for a farm without a usable one, and say so. The other pages use UTC there | A decision: the zone also fixes where the chosen days begin, so UTC would change what these two pages ask the farm for |
-| A practice farm that was set up earlier stays on UTC until its owner opens `/simulation`, "Check the practice plot setup", and presses "Set it up" once | That one press by an owner account, on each installation. A visit writes nothing on purpose |
-| Two unhandled errors in `render.test.tsx` make `npx vitest run` end with code 1 although every test passes. Older than this stage; the earlier reports did not name them | A complete stubbed answer in that test: `freshness` is missing |
-| The full-page screens "no place", "farm cannot be reached" and the first loading screen have a level 2 heading and no level 1 heading | A level choice in the shared panel, and one test. Read from the code |
-| The keyboard rows of the R7 browser script read the focus mark one frame too early on this machine | The R7 script stays as published; `closure.mjs five` asks the same with the right moment |
+| A practice farm that was set up earlier stays on UTC | The owner has no running notebook yet. `LOCAL_RUN.md` gives a checked way to start one; its section 6 is the one press, "Check the practice plot setup" and "Set it up" on `/simulation`, where the record qualifies. No existing record was changed from here |
+
+## Seen, not changed
+
+| Item | Why it is written down |
+|---|---|
+| The screen "The notebook cannot reach the service" says "try again" and has no button; a reload asks again | Older than UX-R8. The task was to keep its wording and behaviour |
+| `run_api.bat` and `LOCAL_SETUP_AND_RUNBOOK.md` suggest Windows without WSL | The farm service needs `fcntl` and file owners, which Windows does not have. Read from the code, not tried. Both files are outside the page code |
 
 ## Owned by Central
 

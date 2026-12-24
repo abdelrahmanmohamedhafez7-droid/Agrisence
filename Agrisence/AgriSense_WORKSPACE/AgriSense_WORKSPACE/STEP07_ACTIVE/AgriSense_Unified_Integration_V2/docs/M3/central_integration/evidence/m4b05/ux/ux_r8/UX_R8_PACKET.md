@@ -139,7 +139,7 @@ Code `53d06634fd0860be897c14fe3563615a55e1d603`, tree `ef76b2a424ea68982cdd654df
 
 ## 9. GUI closure 2: the farm's time on every grower page
 
-Code `ee2424f38e700b37acab3acffc6e70d98f86d12d`, tree `14590b62ecaa81f62a6b8542832e957dee49a9eb`; **this is now the last code commit.** Record: `results/farm-zones.json`.
+Code `ee2424f38e700b37acab3acffc6e70d98f86d12d`, tree `14590b62ecaa81f62a6b8542832e957dee49a9eb`; the last code commit until section 10. Record: `results/farm-zones.json`.
 
 **Practice farm.** The owner decided `Africa/Cairo` for the demonstration farm, and for no other. The page's setup wrote a fixed UTC; it now writes Egypt time, through the same existing route.
 - An existing record is changed only when it has the demonstration's code and exact name and its zone is UTC, missing or unusable. Another zone that somebody chose stays. The farm refuses the change if the record moved since it was read.
@@ -165,6 +165,43 @@ Code `ee2424f38e700b37acab3acffc6e70d98f86d12d`, tree `14590b62ecaa81f62a6b85428
 
 **Limits.** A brand-new practice farm was checked in the page tests only; the browser farm already had the record. History and Reports keep the device's zone for a farm without one, and say so: there it also fixes where the chosen days begin. `farm_zone.mjs` of section 8 expects UTC from the setup and was not run again. All farms were throwaway farms; readings, photo and alert were made for the check.
 
+## 10. GUI closure 3: headings, focus evidence, test exit code, local run
+
+Code `e992f0d609d346efe21e62b0172ca8b6713b9786`, tree `07b420b5af82c7776fbb4074950cda54160f5b80`; **this is now the last code commit.** Everything in this section was run on it.
+
+**Changed in the code.** The shared panel can say that it is the whole page; its title is then the level 1 heading. Used for first loading, "no farm open to this account", "cannot reach the service", and the moment in which eight pages read the farm list because no plot is chosen. Panels under a page title keep level 2. Words, size, colour and place of the titles are the same as before, measured.
+
+**Changed in a test only.** `render.test.tsx` now answers `/observations` with a complete empty history. No assertion, setting or product code was changed for it.
+
+**Evidence only, no code change.**
+- Focus marks: the 20 failing R7 rows are early readings, on `6e9a46cd` and now alike. With less motion asked for, `ux.css` lets every property change within 1 ms, and the R7 script reads inside that millisecond.
+- History and Reports keep the device's zone, named, for a farm without a usable one: a deliberate exception, confirmed by the owner, because that zone sets the borders of the chosen days.
+
+**Local run.** `LOCAL_RUN.md` is a guide for the owner made only from scripts the repository already has. Every command in it was run as written from a fresh copy. Addresses: `http://127.0.0.1:8198` for the throwaway preview, `http://127.0.0.1:5198` for a farm that stays. No hosted preview, no deployment.
+
+| Check | Result |
+|---|---|
+| `npx vitest run` | 545 of 545 tests; **exit code 0**, no unhandled error. Before: 502 of 502, exit code 1 |
+| of these, `headings.test.tsx` | 43 of 43; on the old code 26 fail |
+| Bridge tests | 227 of 227, exit code 0 |
+| `npx tsc -b`, `npm run build`, `git diff --check` | clean |
+| `full_page_headings.mjs`: both languages, 1366 and 390 px, direction, contrast, names, keyboard | 116 of 116; on `ee2424f3` 74, and only heading rows fail |
+| Keyboard rows of `closure.mjs five`, on `6e9a46cd` and now | 20 of 20 on each |
+| R7 script `pages`, unchanged, on `6e9a46cd` and now | 65 of 85 on each, the same 20 rows |
+| `local_run.py` | 23 of 23 steps, 72 of 72 checks in the browser |
+| Pump `late` (both languages), `never`, `accepted`; device clock | 15, 15, 9, 4; 7 of 7 |
+| Six pages, five pages, farm times | 144 of 144, 84 of 84, 236 of 236 |
+| R6 script, unchanged: practice, live, scope, paper, windows | 24, 13, 9, 5, 13, all pass |
+| R6.1 pump script, unchanged, 4 cases | 34 of 34 |
+| R7 script, unchanged: role, report, history | 57 of 57 |
+| R7 pump script, unchanged, 7 cases | 81 of 83; the two known rows of `open-never`, section 7 |
+
+Three R6 groups were run twice, because the first run lacked what the script asks for; `results/gui-closure-3-regression.json` says what.
+
+The setup of a brand-new practice farm, which section 9 left to the page tests, was now done in the browser, on a farm without any record: Egypt time after one press.
+
+**Limits.** No Windows, WSL, macOS, Firefox, Safari, screen reader or physical phone. Python 3.11.2 only. The owner's own practice farm was not touched. All farms were throwaway farms.
+
 ## Files
 
-`RESUME_UX_R8.md`, `OPEN_ITEMS.md`, scripts `lib.mjs`, `pump_late_open.mjs`, `cross_tab_actor.mjs`, `closure.mjs`, `count_reads.mjs`, `farm_zone.mjs`, `farm_zones.mjs`, `farm_zones_seed.py`, and `results/`: `farm-zones.json`, `farm-zone.json`, `open-never-reconciliation.json`, `checks.json`, `pump-late-open.json`, `cross-tab-actor.json`, `signout-no-place.json`, `six-journeys.json`, `pdf-final.json`, `localized-title.json`.
+`RESUME_UX_R8.md`, `OPEN_ITEMS.md`, scripts `lib.mjs`, `pump_late_open.mjs`, `cross_tab_actor.mjs`, `closure.mjs`, `count_reads.mjs`, `farm_zone.mjs`, `farm_zones.mjs`, `farm_zones_seed.py`, `full_page_headings.mjs`, `focus_timing.mjs`, `local_run.py`, `local_run_check.mjs`, the guide `LOCAL_RUN.md`, and `results/`: `heading-hierarchy.json`, `keyboard-focus.json`, `vitest-exit.json`, `local-run.json`, `gui-closure-3-regression.json`, `farm-zones.json`, `farm-zone.json`, `open-never-reconciliation.json`, `checks.json`, `pump-late-open.json`, `cross-tab-actor.json`, `signout-no-place.json`, `six-journeys.json`, `pdf-final.json`, `localized-title.json`.
