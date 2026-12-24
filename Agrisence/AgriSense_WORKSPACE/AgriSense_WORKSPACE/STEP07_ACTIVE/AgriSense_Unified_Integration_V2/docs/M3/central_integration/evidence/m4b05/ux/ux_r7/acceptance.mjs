@@ -74,6 +74,22 @@ const layout = (s) => s.page.evaluate(() => {
   }
   return out;
 });
+/** Text whose colour is too close to the plain colour behind it (WCAG AA). Text on a gradient or a picture is left out and counted. */
+const contrast = (s) => s.page.evaluate(() => {
+  const parse = (c) => { const n = c.match(/[\d.]+/g)?.map(Number); return n && !/color\(|oklch|lab/.test(c) ? [n[0], n[1], n[2], n[3] ?? 1] : null; };
+  const lum = ([r, g, b]) => [r, g, b].map((v) => v / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)).reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0);
+  const over = (a, b) => [0, 1, 2].map((i) => a[i] * a[3] + b[i] * (1 - a[3])).concat(1), low = []; let read = 0, skipped = 0;
+  for (const e of document.querySelector("main").querySelectorAll("*")) {
+    if (![...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()) || !e.offsetParent || e.closest(".sr-only, [disabled], [aria-disabled=true]")) continue;
+    const layers = []; let solid = false, odd = false;
+    for (let at = e; at && !solid; at = at.parentElement) { const style = getComputedStyle(at); if (style.backgroundImage !== "none") { odd = true; break; } const c = parse(style.backgroundColor); if (!c) { odd = true; break; } if (c[3] > 0) layers.push(c); solid = c[3] === 1; }
+    const style = getComputedStyle(e), ink = parse(style.color);
+    if (odd || !solid || !ink) { skipped += 1; continue; }
+    const back = layers.reverse().reduce((under, c) => over(c, under)), a = lum(over(ink, back)), b = lum(back), ratio = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05), px = parseFloat(style.fontSize);
+    read += 1; if (ratio < (px >= 24 || (px >= 18.66 && Number(style.fontWeight) >= 700) ? 3 : 4.5)) low.push([e.textContent.trim().slice(0, 40), Number(ratio.toFixed(2))]);
+  }
+  return { read, skipped, low };
+});
 const fine = (seen, dir = "ltr") => seen.over <= 0 && !seen.raw.length && !seen.small.length && !seen.unnamed && seen.dir === dir && seen.canvases <= 1;
 const head = { "x-notebook-request": "1", origin: ORIGIN };
 const settled = (s) => s.until(async () => await s.page.locator("article.report, .history-item, .panel--empty, .panel--unavailable, .panel--denied").count() > 0, 25000);
@@ -181,6 +197,40 @@ const GROUPS = {
       ok("real", `${lang}: when the session is over the tab holds no answer`, await page.evaluate(() => sessionStorage.getItem("agrisense.lastJourney.v3")) === null);
       await s.context.close();
     }
+  },
+  /** The five pages R7 touched, in both languages, both themes and two widths. This browser has no WebGL, so the fallback is what is read. */
+  async pages(browser) {
+    const PATHS = ["/settings", "/reports", "/history", "/simulation", "/irrigation"];
+    for (const [lang, size, theme] of [["en", [1366, 900], "dark"], ["en", [390, 844], "light"], ["ar", [1366, 900], "light"], ["ar", [390, 844], "dark"]]) {
+      const dir = lang === "ar" ? "rtl" : "ltr", tag = `${lang} ${theme} ${size[0]}`, s = await open(browser, { lang, size, theme, reduced: true }), { page } = s;
+      for (const to of PATHS) {
+        await s.go(to); if (/reports|history/.test(to)) await settled(s); else await wait(1800);
+        const seen = await inspect(s), broken = await layout(s), ink = await contrast(s);
+        ok("real", `${tag} ${to}: width, direction, names, sizes and words`, fine(seen, dir) && !broken.length, { seen, broken });
+        ok("real", `${tag} ${to}: text stands out from what is behind it`, ink.read > 5 && !ink.low.length, ink);
+        // The report is a document of its own inside the page: on paper its heading is the only one.
+        const page1 = await page.evaluate(() => { const ids = [...document.querySelectorAll("[id]")].map((e) => e.id), main = document.querySelector("main");
+          return { h1: main.querySelectorAll("h1").length, twice: ids.filter((id, i) => ids.indexOf(id) !== i), jump: [...main.querySelectorAll("h1,h2,h3,h4")].filter((e) => e.offsetParent).map((e) => Number(e.tagName[1])).filter((n, i, all) => i && n > all[i - 1] + 1).length, lang: document.documentElement.lang, title: document.title,
+            moving: document.getAnimations().filter((a) => a.playState === "running" && a.effect.getComputedTiming().duration > 50).length }; });
+        ok("real", `${tag} ${to}: one main heading (and the report's own), no jump in headings, no id twice, the page names its language, and nothing moves when less motion is asked for`, page1.h1 === (to === "/reports" ? 2 : 1) && !page1.twice.length && !page1.jump && page1.lang.startsWith(lang) && page1.title && !page1.moving, page1);
+        // By keyboard: every stop is in view, has a name and shows a focus mark.
+        await page.evaluate(() => { document.activeElement?.blur(); scrollTo(0, 0); }); const stops = [];
+        for (let i = 0; i < 45; i += 1) { await page.keyboard.press("Tab"); stops.push(await page.evaluate(() => { const e = document.activeElement; if (!e || e === document.body) return null; const c = getComputedStyle(e), b = e.getBoundingClientRect();
+          return { name: (e.getAttribute("aria-label") || e.labels?.[0]?.textContent || e.textContent || e.title || "").trim().slice(0, 40), tag: e.tagName, mark: (c.outlineStyle !== "none" && parseFloat(c.outlineWidth) > 0) || c.boxShadow !== "none", seen: b.width > 0 && b.right > 0 && b.left < innerWidth }; })); }
+        const bad = stops.filter((stop) => stop && !(stop.name && stop.mark && stop.seen));
+        ok("real", `${tag} ${to}: the keyboard reaches named, visible, marked stops`, stops.filter(Boolean).length > 5 && !bad.length, bad.slice(0, 5));
+        if (process.env.WORDS) writeFileSync(path.join(process.env.WORDS, `${lang}-${size[0]}${to.replace("/", "-")}.txt`), await s.text());
+      }
+      ok("real", `${tag}: opening these pages wrote nothing and raised no error`, !s.seen.writes.length && !s.seen.errors.length, s.seen);
+      await s.context.close();
+    }
+    // The language chosen on one page is the language of the next, and of the page after a reload.
+    const s = await open(browser), { page } = s; await s.go("/reports"); await settled(s);
+    await page.getByRole("button", { name: "ع", exact: true }).first().click(); await wait(500);
+    const dirs = [await page.evaluate(() => document.documentElement.dir)];
+    for (const to of ["/history", "/settings"]) { await s.go(to); dirs.push(await page.evaluate(() => document.documentElement.dir)); }
+    await page.reload(); await page.waitForSelector("main h1"); dirs.push(await page.evaluate(() => document.documentElement.dir));
+    ok("real", "a chosen language stays on the next pages and after a reload", dirs.every((d) => d === "rtl"), dirs); await s.context.close();
   }
 };
 

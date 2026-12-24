@@ -72,3 +72,24 @@ Files: `src/pages/History.tsx`, `src/pages/Reports.tsx` (photo limit line), `src
 - Under a filter: refused, unread, cut short, not kept by the farm and "no records" are five different answers.
 - No storage, route or read changed. Extra files touched: `src/i18n/guide.ts` (`answer.reportNote`).
 - Checks: `tsc -b` clean; vitest 146 tests in 12 files (one expectation corrected, then `reports` 26 of 26 again); build ok; browser group `history` 28 of 28 in both languages.
+
+## Slice D: intended
+
+A person can read the farm's record again as soon as the walk of a practice watering is over, while the other checks still run. One press is one read of `GET /irrigation/status`; no timer reads and nothing is ever sent again. A read is bound to the watering it is about; one that was overtaken is dropped. The page belongs to one account.
+Files: `src/state/bench.ts`, `src/components/SoilSample.tsx`, `src/components/Watering.tsx`, `src/pages/Simulation.tsx`, `src/pages/Controls.tsx` (same rule for whose record it is), `src/i18n/sim.ts`, `src/__tests__/pump-recheck.test.tsx` (new).
+
+## Slice D: done
+
+- Code commit `50d3c37584c1b4229d8af820917a798e4e4777f9`, tree `0ba8df40996272cd29c06c37ba750ddc2a0e84f5`, read back.
+- Reproduced: 9 of the first 12 new tests failed on the old page, and both tests in which an earlier watering stood for a lost one. One more test failed on the old Irrigation page.
+- New browser script `pump_recheck.mjs`, 7 cases, a new farm for each.
+
+## Slice E: done
+
+- Found by reading the text of the five touched pages in both languages: two Arabic names for the practice plot, and one number in other digits on Settings. Fixed in `src/i18n/setup.ts`, `src/i18n/ux.ts`, `src/pages/Static.tsx`, with a test that failed before.
+- Last code commit `6e9a46cdc39424c3adedcac52bcea240cdf9a978`, tree `3975144935e583f97bb7fb90bf7ee4abf87932fd`, read back.
+- All final checks ran on that commit: see `UX_R7_PACKET.md` and `results/`.
+
+## State
+
+UX-R7 is finished and waits for Central review. UX-R8 was not started. Next safe command for a reader: `git log --oneline d0542e32..HEAD` on the branch.

@@ -1,0 +1,993 @@
+{
+ "stage": "UX-R7",
+ "status": "not an acceptance",
+ "tested_code_commit": "6e9a46cdc39424c3adedcac52bcea240cdf9a978",
+ "tested_code_tree": "3975144935e583f97bb7fb90bf7ee4abf87932fd",
+ "entry_commit": "d0542e320c33a37e6a9b9615c8ea51e207bdc325",
+ "kinds_of_evidence": {
+  "real": "the real farm service on a throwaway farm, with sample accounts",
+  "simulated": "practice pump and practice windows: farm records of a software simulation, no device",
+  "synthetic": "sensor readings fed by scripts/ux_cp03/demo_feed.py, shown on the pages as demonstration data",
+  "made_up": "journey answers written into sessionStorage by the script, because the crop guide was not walked",
+  "deliberate_failure": "requests refused, held back or thrown away by the script",
+  "unavailable": "leaf model runtime, WebGL on a real graphics card, a real sensor, a real pump"
+ },
+ "on_the_tested_commit": {
+  "vitest": {
+   "command": "npx vitest run",
+   "files": 31,
+   "passed": 406,
+   "failed": 0,
+   "kind": "page tests with a made-up farm"
+  },
+  "bff": {
+   "command": "node --test server/__tests__/*.test.mjs",
+   "passed": 190,
+   "failed": 0,
+   "kind": "bridge tests with a made-up farm"
+  },
+  "types": {
+   "command": "npx tsc -b",
+   "errors": 0
+  },
+  "build": {
+   "command": "npm run build",
+   "ok": true
+  },
+  "browser_r7": {
+   "command": "node acceptance.mjs <folder> role|report,history,pages",
+   "groups": {
+    "role": {
+     "passed": 13,
+     "total": 13,
+     "real": 13,
+     "failure": 0
+    },
+    "report": {
+     "passed": 16,
+     "total": 16,
+     "real": 12,
+     "failure": 4
+    },
+    "history": {
+     "passed": 28,
+     "total": 28,
+     "real": 20,
+     "failure": 8
+    },
+    "pages": {
+     "passed": 85,
+     "total": 85,
+     "real": 85,
+     "failure": 0
+    }
+   }
+  },
+  "browser_r7_pump": {
+   "command": "node pump_recheck.mjs <file> <case>",
+   "cases": {
+    "account-changed": {
+     "passed": 6,
+     "total": 6
+    },
+    "confirm-lost": {
+     "passed": 14,
+     "total": 14
+    },
+    "open-never": {
+     "passed": 14,
+     "total": 14
+    },
+    "session-over": {
+     "passed": 8,
+     "total": 8
+    },
+    "start-lost": {
+     "passed": 13,
+     "total": 13
+    },
+    "stop-lost": {
+     "passed": 15,
+     "total": 15
+    },
+    "stop-never": {
+     "passed": 13,
+     "total": 13
+    }
+   }
+  },
+  "browser_r6_unchanged_script": {
+   "command": "node ../ux_r6/acceptance.mjs <folder> live,practice,windows,scope",
+   "groups": {
+    "live": {
+     "passed": 13,
+     "total": 13,
+     "real": 12,
+     "failure": 1
+    },
+    "windows": {
+     "passed": 13,
+     "total": 13,
+     "real": 11,
+     "failure": 2
+    },
+    "practice": {
+     "passed": 24,
+     "total": 24,
+     "real": 23,
+     "failure": 1
+    },
+    "scope": {
+     "passed": 9,
+     "total": 9,
+     "real": 9,
+     "failure": 0
+    }
+   },
+   "note": "In the first run the group windows stopped at 1 of 2: the farm refuses window movements for 300 s after a position was recorded, and the farm was younger. The same group ran again on the same farm later, 13 of 13. Nothing was changed in between."
+  },
+  "browser_r6_1_unchanged_script": {
+   "command": "node ../ux_r6/pump_reply.mjs <file> <case>",
+   "cases": {
+    "stop-unread": {
+     "passed": 10,
+     "total": 10
+    },
+    "stop-read": {
+     "passed": 7,
+     "total": 7
+    },
+    "confirm-read": {
+     "passed": 7,
+     "total": 7
+    },
+    "start-read": {
+     "passed": 10,
+     "total": 10
+    }
+   }
+  },
+  "pdf": {
+   "command": "python ../ux_r6/inspect_pdf.py <folder> <file>",
+   "facts": {
+    "ar-7d": {
+     "pages": 4,
+     "a4": true,
+     "title": "AgriSense - House 1 · North field - من 2026-12-17 إلى 2026-12-24",
+     "language": "ar",
+     "tagged": true,
+     "fonts_embedded": {
+      "None": true
+     },
+     "arabic_letters": 3887,
+     "characters": 5297,
+     "watering_headings_on_pages": [
+      2,
+      3
+     ],
+     "characters_per_page": [
+      1622,
+      1318,
+      1593,
+      761
+     ],
+     "raw_words": [],
+     "practice_or_example_named": true
+    },
+    "ar-partial": {
+     "pages": 4,
+     "a4": true,
+     "title": "AgriSense - House 1 · North field - من 2026-12-23 إلى 2026-12-24",
+     "language": "ar",
+     "tagged": true,
+     "fonts_embedded": {
+      "None": true
+     },
+     "arabic_letters": 3862,
+     "characters": 5266,
+     "watering_headings_on_pages": [
+      2,
+      3
+     ],
+     "characters_per_page": [
+      1677,
+      1315,
+      1534,
+      737
+     ],
+     "raw_words": [],
+     "practice_or_example_named": true
+    },
+    "en-7d": {
+     "pages": 4,
+     "a4": true,
+     "title": "AgriSense - House 1 · North field - 2026-12-17 to 2026-12-24",
+     "language": "en",
+     "tagged": true,
+     "fonts_embedded": {
+      "None": true,
+      "/GAAAAA+DejaVuSans-Bold": true,
+      "/IAAAAA+DejaVuSans-Bold": true,
+      "/KAAAAA+DejaVuMathTeXGyre-Regular": true
+     },
+     "arabic_letters": 0,
+     "characters": 5879,
+     "watering_headings_on_pages": [
+      3
+     ],
+     "characters_per_page": [
+      1573,
+      1330,
+      1776,
+      1197
+     ],
+     "raw_words": [],
+     "practice_or_example_named": true
+    },
+    "en-partial": {
+     "pages": 4,
+     "a4": true,
+     "title": "AgriSense - House 1 · North field - 2026-12-23 to 2026-12-24",
+     "language": "en",
+     "tagged": true,
+     "fonts_embedded": {
+      "None": true,
+      "/HAAAAA+DejaVuSans-Bold": true,
+      "/IAAAAA+DejaVuSans-Bold": true,
+      "/KAAAAA+DejaVuMathTeXGyre-Regular": true
+     },
+     "arabic_letters": 0,
+     "characters": 5984,
+     "watering_headings_on_pages": [
+      3
+     ],
+     "characters_per_page": [
+      1462,
+      1445,
+      1676,
+      1398
+     ],
+     "raw_words": [],
+     "practice_or_example_named": true
+    }
+   }
+  }
+ },
+ "failed_on_the_old_code_first": {
+  "A": "5 of 7 new bridge tests, with the old bridge",
+  "B": "2 of 2 new report tests",
+  "C": "12 of the first 14 new history tests, and 1 of 2 for cut lists",
+  "D": "9 of the first 12 new tests; both tests in which an earlier watering stood for a lost one; 1 on the Irrigation page",
+  "E": "1 of 1 (Arabic name and digits)"
+ },
+ "not_run": {
+  "python suites": "no Python file was touched",
+  "six journeys in the browser": "no journey file and no journey route changed; their page tests are in the full vitest run",
+  "leaf model": "no approved runtime or leaf sample",
+  "engines other than Chromium": "not installed here",
+  "screen reader": "none here; names, labels, roles, focus and contrast were read from the page instead",
+  "real graphics card": "none here",
+  "long tables in the PDF": "ran for slice B only, on commit d6680041 (R6 group paper, 5 of 5)",
+  "published R6 groups report, history, look": "replaced by the R7 groups; the R6 group report looks for a sentence that slice B replaced and would fail two checks"
+ },
+ "browser_r7_rows": {
+  "role": [
+   {
+    "from": "real",
+    "name": "an owner reads Owner for the chosen plot",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "with one role everywhere the bridge names it",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "practice setup was done from the page",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "after setup and a new sign-in the account holds two places, and the bridge does not guess one role",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "the page still says Owner for the chosen plot",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "and Owner on the practice plot",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "what the owner may do is the same list as before",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "no page error",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "viewer.house1 reads Viewer",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "a viewer is offered no watering, and the farm refuses one sent by hand",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "manager.farm reads Operator",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "grower.house1 reads Operator",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "the same line in Arabic on a phone",
+    "pass": true
+   }
+  ],
+  "report": [
+   {
+    "from": "real",
+    "name": "en: one control opens the print window, and none claims a download",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "en: it works from the keyboard and asks the browser once",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "en: a report with all its farm records says so, and only about farm records",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "en: the page keeps its layout",
+    "pass": true
+   },
+   {
+    "from": "failure",
+    "name": "en: an answer of this tab is not called a farm record on the paper (made-up answer)",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "en: the file takes its name from the plot and its days",
+    "pass": true
+   },
+   {
+    "from": "failure",
+    "name": "en: a report with parts missing names them and is not called whole",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "en: no write and no page error",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "ar: one control opens the print window, and none claims a download",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "ar: it works from the keyboard and asks the browser once",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "ar: a report with all its farm records says so, and only about farm records",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "ar: the page keeps its layout",
+    "pass": true
+   },
+   {
+    "from": "failure",
+    "name": "ar: an answer of this tab is not called a farm record on the paper (made-up answer)",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "ar: the file takes its name from the plot and its days",
+    "pass": true
+   },
+   {
+    "from": "failure",
+    "name": "ar: a report with parts missing names them and is not called whole",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "ar: no write and no page error",
+    "pass": true
+   }
+  ],
+  "history": [
+   {
+    "from": "failure",
+    "name": "en: one answer, of this plot, and it is said to be only in this tab (made-up answer)",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "en: no farm record is said to be in this tab",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "en: the note says tab answers are not farm records and do not last",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "en: the photo limit is named",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "en: the page keeps its layout",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "en: a refresh of the tab keeps the answer",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "en: another tab of the same account does not have it",
+    "pass": true
+   },
+   {
+    "from": "failure",
+    "name": "en: nothing found with parts missing is not called empty",
+    "pass": true
+   },
+   {
+    "from": "failure",
+    "name": "en: alerts that may not be read say so",
+    "pass": true
+   },
+   {
+    "from": "failure",
+    "name": "en: photos that could not be read say so",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "en: waterings that were read and are none say no records",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "en: no answer says the farm keeps no list of them",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "en: no write and no page error",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "en: when the session is over the tab holds no answer",
+    "pass": true
+   },
+   {
+    "from": "failure",
+    "name": "ar: one answer, of this plot, and it is said to be only in this tab (made-up answer)",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "ar: no farm record is said to be in this tab",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "ar: the note says tab answers are not farm records and do not last",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "ar: the photo limit is named",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "ar: the page keeps its layout",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "ar: a refresh of the tab keeps the answer",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "ar: another tab of the same account does not have it",
+    "pass": true
+   },
+   {
+    "from": "failure",
+    "name": "ar: nothing found with parts missing is not called empty",
+    "pass": true
+   },
+   {
+    "from": "failure",
+    "name": "ar: alerts that may not be read say so",
+    "pass": true
+   },
+   {
+    "from": "failure",
+    "name": "ar: photos that could not be read say so",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "ar: waterings that were read and are none say no records",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "ar: no answer says the farm keeps no list of them",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "ar: no write and no page error",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "ar: when the session is over the tab holds no answer",
+    "pass": true
+   }
+  ],
+  "pages": [
+   {
+    "from": "real",
+    "name": "en dark 1366 /settings: width, direction, names, sizes and words",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "en dark 1366 /settings: text stands out from what is behind it",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "en dark 1366 /settings: one main heading (and the report's own), no jump in headings, no id twice, the page names its language, and nothing moves when less motion is asked for",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "en dark 1366 /settings: the keyboard reaches named, visible, marked stops",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "en dark 1366 /reports: width, direction, names, sizes and words",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "en dark 1366 /reports: text stands out from what is behind it",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "en dark 1366 /reports: one main heading (and the report's own), no jump in headings, no id twice, the page names its language, and nothing moves when less motion is asked for",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "en dark 1366 /reports: the keyboard reaches named, visible, marked stops",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "en dark 1366 /history: width, direction, names, sizes and words",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "en dark 1366 /history: text stands out from what is behind it",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "en dark 1366 /history: one main heading (and the report's own), no jump in headings, no id twice, the page names its language, and nothing moves when less motion is asked for",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "en dark 1366 /history: the keyboard reaches named, visible, marked stops",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "en dark 1366 /simulation: width, direction, names, sizes and words",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "en dark 1366 /simulation: text stands out from what is behind it",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "en dark 1366 /simulation: one main heading (and the report's own), no jump in headings, no id twice, the page names its language, and nothing moves when less motion is asked for",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "en dark 1366 /simulation: the keyboard reaches named, visible, marked stops",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "en dark 1366 /irrigation: width, direction, names, sizes and words",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "en dark 1366 /irrigation: text stands out from what is behind it",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "en dark 1366 /irrigation: one main heading (and the report's own), no jump in headings, no id twice, the page names its language, and nothing moves when less motion is asked for",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "en dark 1366 /irrigation: the keyboard reaches named, visible, marked stops",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "en dark 1366: opening these pages wrote nothing and raised no error",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "en light 390 /settings: width, direction, names, sizes and words",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "en light 390 /settings: text stands out from what is behind it",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "en light 390 /settings: one main heading (and the report's own), no jump in headings, no id twice, the page names its language, and nothing moves when less motion is asked for",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "en light 390 /settings: the keyboard reaches named, visible, marked stops",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "en light 390 /reports: width, direction, names, sizes and words",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "en light 390 /reports: text stands out from what is behind it",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "en light 390 /reports: one main heading (and the report's own), no jump in headings, no id twice, the page names its language, and nothing moves when less motion is asked for",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "en light 390 /reports: the keyboard reaches named, visible, marked stops",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "en light 390 /history: width, direction, names, sizes and words",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "en light 390 /history: text stands out from what is behind it",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "en light 390 /history: one main heading (and the report's own), no jump in headings, no id twice, the page names its language, and nothing moves when less motion is asked for",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "en light 390 /history: the keyboard reaches named, visible, marked stops",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "en light 390 /simulation: width, direction, names, sizes and words",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "en light 390 /simulation: text stands out from what is behind it",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "en light 390 /simulation: one main heading (and the report's own), no jump in headings, no id twice, the page names its language, and nothing moves when less motion is asked for",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "en light 390 /simulation: the keyboard reaches named, visible, marked stops",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "en light 390 /irrigation: width, direction, names, sizes and words",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "en light 390 /irrigation: text stands out from what is behind it",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "en light 390 /irrigation: one main heading (and the report's own), no jump in headings, no id twice, the page names its language, and nothing moves when less motion is asked for",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "en light 390 /irrigation: the keyboard reaches named, visible, marked stops",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "en light 390: opening these pages wrote nothing and raised no error",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "ar light 1366 /settings: width, direction, names, sizes and words",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "ar light 1366 /settings: text stands out from what is behind it",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "ar light 1366 /settings: one main heading (and the report's own), no jump in headings, no id twice, the page names its language, and nothing moves when less motion is asked for",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "ar light 1366 /settings: the keyboard reaches named, visible, marked stops",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "ar light 1366 /reports: width, direction, names, sizes and words",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "ar light 1366 /reports: text stands out from what is behind it",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "ar light 1366 /reports: one main heading (and the report's own), no jump in headings, no id twice, the page names its language, and nothing moves when less motion is asked for",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "ar light 1366 /reports: the keyboard reaches named, visible, marked stops",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "ar light 1366 /history: width, direction, names, sizes and words",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "ar light 1366 /history: text stands out from what is behind it",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "ar light 1366 /history: one main heading (and the report's own), no jump in headings, no id twice, the page names its language, and nothing moves when less motion is asked for",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "ar light 1366 /history: the keyboard reaches named, visible, marked stops",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "ar light 1366 /simulation: width, direction, names, sizes and words",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "ar light 1366 /simulation: text stands out from what is behind it",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "ar light 1366 /simulation: one main heading (and the report's own), no jump in headings, no id twice, the page names its language, and nothing moves when less motion is asked for",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "ar light 1366 /simulation: the keyboard reaches named, visible, marked stops",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "ar light 1366 /irrigation: width, direction, names, sizes and words",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "ar light 1366 /irrigation: text stands out from what is behind it",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "ar light 1366 /irrigation: one main heading (and the report's own), no jump in headings, no id twice, the page names its language, and nothing moves when less motion is asked for",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "ar light 1366 /irrigation: the keyboard reaches named, visible, marked stops",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "ar light 1366: opening these pages wrote nothing and raised no error",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "ar dark 390 /settings: width, direction, names, sizes and words",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "ar dark 390 /settings: text stands out from what is behind it",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "ar dark 390 /settings: one main heading (and the report's own), no jump in headings, no id twice, the page names its language, and nothing moves when less motion is asked for",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "ar dark 390 /settings: the keyboard reaches named, visible, marked stops",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "ar dark 390 /reports: width, direction, names, sizes and words",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "ar dark 390 /reports: text stands out from what is behind it",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "ar dark 390 /reports: one main heading (and the report's own), no jump in headings, no id twice, the page names its language, and nothing moves when less motion is asked for",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "ar dark 390 /reports: the keyboard reaches named, visible, marked stops",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "ar dark 390 /history: width, direction, names, sizes and words",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "ar dark 390 /history: text stands out from what is behind it",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "ar dark 390 /history: one main heading (and the report's own), no jump in headings, no id twice, the page names its language, and nothing moves when less motion is asked for",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "ar dark 390 /history: the keyboard reaches named, visible, marked stops",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "ar dark 390 /simulation: width, direction, names, sizes and words",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "ar dark 390 /simulation: text stands out from what is behind it",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "ar dark 390 /simulation: one main heading (and the report's own), no jump in headings, no id twice, the page names its language, and nothing moves when less motion is asked for",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "ar dark 390 /simulation: the keyboard reaches named, visible, marked stops",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "ar dark 390 /irrigation: width, direction, names, sizes and words",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "ar dark 390 /irrigation: text stands out from what is behind it",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "ar dark 390 /irrigation: one main heading (and the report's own), no jump in headings, no id twice, the page names its language, and nothing moves when less motion is asked for",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "ar dark 390 /irrigation: the keyboard reaches named, visible, marked stops",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "ar dark 390: opening these pages wrote nothing and raised no error",
+    "pass": true
+   },
+   {
+    "from": "real",
+    "name": "a chosen language stays on the next pages and after a reload",
+    "pass": true
+   }
+  ]
+ }
+}

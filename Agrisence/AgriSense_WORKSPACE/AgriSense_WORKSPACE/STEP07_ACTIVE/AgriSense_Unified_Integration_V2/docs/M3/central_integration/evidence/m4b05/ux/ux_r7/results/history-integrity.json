@@ -1,0 +1,364 @@
+{
+ "stage": "UX-R7",
+ "status": "not an acceptance",
+ "tested_code_commit": "6e9a46cdc39424c3adedcac52bcea240cdf9a978",
+ "tested_code_tree": "3975144935e583f97bb7fb90bf7ee4abf87932fd",
+ "entry_commit": "d0542e320c33a37e6a9b9615c8ea51e207bdc325",
+ "reproduced": "12 of the first 14 new tests failed on the old page",
+ "answers_kept_in": {
+  "where": "sessionStorage of one browser tab",
+  "bound_to": [
+   "account",
+   "farm",
+   "plot",
+   "scenario",
+   "time"
+  ],
+  "ends": [
+   "the tab is closed",
+   "sign-out",
+   "session over",
+   "another account"
+  ],
+  "changed_in_R7": false
+ },
+ "states_told_apart": [
+  "no records in this period",
+  "your account may not read it",
+  "could not be read",
+  "only the newest are here",
+  "the farm keeps no list of it"
+ ],
+ "photo_limit": "newest 100, no date search; always named where photos are listed",
+ "gaps_kept_open": [
+  "past window movements",
+  "stored forecasts",
+  "stored crop assessments"
+ ],
+ "browser": [
+  {
+   "from": "failure",
+   "name": "en: one answer, of this plot, and it is said to be only in this tab (made-up answer)",
+   "pass": true
+  },
+  {
+   "from": "real",
+   "name": "en: no farm record is said to be in this tab",
+   "pass": true
+  },
+  {
+   "from": "real",
+   "name": "en: the note says tab answers are not farm records and do not last",
+   "pass": true
+  },
+  {
+   "from": "real",
+   "name": "en: the photo limit is named",
+   "pass": true
+  },
+  {
+   "from": "real",
+   "name": "en: the page keeps its layout",
+   "pass": true
+  },
+  {
+   "from": "real",
+   "name": "en: a refresh of the tab keeps the answer",
+   "pass": true
+  },
+  {
+   "from": "real",
+   "name": "en: another tab of the same account does not have it",
+   "pass": true
+  },
+  {
+   "from": "failure",
+   "name": "en: nothing found with parts missing is not called empty",
+   "pass": true
+  },
+  {
+   "from": "failure",
+   "name": "en: alerts that may not be read say so",
+   "pass": true
+  },
+  {
+   "from": "failure",
+   "name": "en: photos that could not be read say so",
+   "pass": true
+  },
+  {
+   "from": "real",
+   "name": "en: waterings that were read and are none say no records",
+   "pass": true
+  },
+  {
+   "from": "real",
+   "name": "en: no answer says the farm keeps no list of them",
+   "pass": true
+  },
+  {
+   "from": "real",
+   "name": "en: no write and no page error",
+   "pass": true
+  },
+  {
+   "from": "real",
+   "name": "en: when the session is over the tab holds no answer",
+   "pass": true
+  },
+  {
+   "from": "failure",
+   "name": "ar: one answer, of this plot, and it is said to be only in this tab (made-up answer)",
+   "pass": true
+  },
+  {
+   "from": "real",
+   "name": "ar: no farm record is said to be in this tab",
+   "pass": true
+  },
+  {
+   "from": "real",
+   "name": "ar: the note says tab answers are not farm records and do not last",
+   "pass": true
+  },
+  {
+   "from": "real",
+   "name": "ar: the photo limit is named",
+   "pass": true
+  },
+  {
+   "from": "real",
+   "name": "ar: the page keeps its layout",
+   "pass": true
+  },
+  {
+   "from": "real",
+   "name": "ar: a refresh of the tab keeps the answer",
+   "pass": true
+  },
+  {
+   "from": "real",
+   "name": "ar: another tab of the same account does not have it",
+   "pass": true
+  },
+  {
+   "from": "failure",
+   "name": "ar: nothing found with parts missing is not called empty",
+   "pass": true
+  },
+  {
+   "from": "failure",
+   "name": "ar: alerts that may not be read say so",
+   "pass": true
+  },
+  {
+   "from": "failure",
+   "name": "ar: photos that could not be read say so",
+   "pass": true
+  },
+  {
+   "from": "real",
+   "name": "ar: waterings that were read and are none say no records",
+   "pass": true
+  },
+  {
+   "from": "real",
+   "name": "ar: no answer says the farm keeps no list of them",
+   "pass": true
+  },
+  {
+   "from": "real",
+   "name": "ar: no write and no page error",
+   "pass": true
+  },
+  {
+   "from": "real",
+   "name": "ar: when the session is over the tab holds no answer",
+   "pass": true
+  }
+ ],
+ "print": [
+  {
+   "from": "real",
+   "name": "en: one control opens the print window, and none claims a download",
+   "pass": true
+  },
+  {
+   "from": "real",
+   "name": "en: it works from the keyboard and asks the browser once",
+   "pass": true
+  },
+  {
+   "from": "real",
+   "name": "en: a report with all its farm records says so, and only about farm records",
+   "pass": true
+  },
+  {
+   "from": "real",
+   "name": "en: the page keeps its layout",
+   "pass": true
+  },
+  {
+   "from": "failure",
+   "name": "en: an answer of this tab is not called a farm record on the paper (made-up answer)",
+   "pass": true
+  },
+  {
+   "from": "real",
+   "name": "en: the file takes its name from the plot and its days",
+   "pass": true
+  },
+  {
+   "from": "failure",
+   "name": "en: a report with parts missing names them and is not called whole",
+   "pass": true
+  },
+  {
+   "from": "real",
+   "name": "en: no write and no page error",
+   "pass": true
+  },
+  {
+   "from": "real",
+   "name": "ar: one control opens the print window, and none claims a download",
+   "pass": true
+  },
+  {
+   "from": "real",
+   "name": "ar: it works from the keyboard and asks the browser once",
+   "pass": true
+  },
+  {
+   "from": "real",
+   "name": "ar: a report with all its farm records says so, and only about farm records",
+   "pass": true
+  },
+  {
+   "from": "real",
+   "name": "ar: the page keeps its layout",
+   "pass": true
+  },
+  {
+   "from": "failure",
+   "name": "ar: an answer of this tab is not called a farm record on the paper (made-up answer)",
+   "pass": true
+  },
+  {
+   "from": "real",
+   "name": "ar: the file takes its name from the plot and its days",
+   "pass": true
+  },
+  {
+   "from": "failure",
+   "name": "ar: a report with parts missing names them and is not called whole",
+   "pass": true
+  },
+  {
+   "from": "real",
+   "name": "ar: no write and no page error",
+   "pass": true
+  }
+ ],
+ "pdf": {
+  "ar-7d": {
+   "pages": 4,
+   "a4": true,
+   "title": "AgriSense - House 1 · North field - من 2026-12-17 إلى 2026-12-24",
+   "language": "ar",
+   "tagged": true,
+   "fonts_embedded": {
+    "None": true
+   },
+   "arabic_letters": 3887,
+   "characters": 5297,
+   "watering_headings_on_pages": [
+    2,
+    3
+   ],
+   "characters_per_page": [
+    1622,
+    1318,
+    1593,
+    761
+   ],
+   "raw_words": [],
+   "practice_or_example_named": true
+  },
+  "ar-partial": {
+   "pages": 4,
+   "a4": true,
+   "title": "AgriSense - House 1 · North field - من 2026-12-23 إلى 2026-12-24",
+   "language": "ar",
+   "tagged": true,
+   "fonts_embedded": {
+    "None": true
+   },
+   "arabic_letters": 3862,
+   "characters": 5266,
+   "watering_headings_on_pages": [
+    2,
+    3
+   ],
+   "characters_per_page": [
+    1677,
+    1315,
+    1534,
+    737
+   ],
+   "raw_words": [],
+   "practice_or_example_named": true
+  },
+  "en-7d": {
+   "pages": 4,
+   "a4": true,
+   "title": "AgriSense - House 1 · North field - 2026-12-17 to 2026-12-24",
+   "language": "en",
+   "tagged": true,
+   "fonts_embedded": {
+    "None": true,
+    "/GAAAAA+DejaVuSans-Bold": true,
+    "/IAAAAA+DejaVuSans-Bold": true,
+    "/KAAAAA+DejaVuMathTeXGyre-Regular": true
+   },
+   "arabic_letters": 0,
+   "characters": 5879,
+   "watering_headings_on_pages": [
+    3
+   ],
+   "characters_per_page": [
+    1573,
+    1330,
+    1776,
+    1197
+   ],
+   "raw_words": [],
+   "practice_or_example_named": true
+  },
+  "en-partial": {
+   "pages": 4,
+   "a4": true,
+   "title": "AgriSense - House 1 · North field - 2026-12-23 to 2026-12-24",
+   "language": "en",
+   "tagged": true,
+   "fonts_embedded": {
+    "None": true,
+    "/HAAAAA+DejaVuSans-Bold": true,
+    "/IAAAAA+DejaVuSans-Bold": true,
+    "/KAAAAA+DejaVuMathTeXGyre-Regular": true
+   },
+   "arabic_letters": 0,
+   "characters": 5984,
+   "watering_headings_on_pages": [
+    3
+   ],
+   "characters_per_page": [
+    1462,
+    1445,
+    1676,
+    1398
+   ],
+   "raw_words": [],
+   "practice_or_example_named": true
+  }
+ }
+}

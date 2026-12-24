@@ -1,0 +1,134 @@
+{
+ "stage": "UX-R7",
+ "status": "not an acceptance",
+ "tested_code_commit": "6e9a46cdc39424c3adedcac52bcea240cdf9a978",
+ "tested_code_tree": "3975144935e583f97bb7fb90bf7ee4abf87932fd",
+ "entry_commit": "d0542e320c33a37e6a9b9615c8ea51e207bdc325",
+ "reproduced": "The bridge named the first role in the alphabet, so an owner who joined the practice plot became OPERATOR in its session answer. No page printed that field.",
+ "rule": {
+  "bridge": "actor.role is the one role held in every place, or null",
+  "page": "the role of the chosen plot, else of its farm, else of all farms, from the farm's own capabilities answer; no single role: Member",
+  "rights": "unchanged: mayDo reads permissions and never the label"
+ },
+ "browser": [
+  {
+   "from": "real",
+   "name": "an owner reads Owner for the chosen plot",
+   "pass": true
+  },
+  {
+   "from": "real",
+   "name": "with one role everywhere the bridge names it",
+   "pass": true
+  },
+  {
+   "from": "real",
+   "name": "practice setup was done from the page",
+   "pass": true
+  },
+  {
+   "from": "real",
+   "name": "after setup and a new sign-in the account holds two places, and the bridge does not guess one role",
+   "pass": true
+  },
+  {
+   "from": "real",
+   "name": "the page still says Owner for the chosen plot",
+   "pass": true
+  },
+  {
+   "from": "real",
+   "name": "and Owner on the practice plot",
+   "pass": true
+  },
+  {
+   "from": "real",
+   "name": "what the owner may do is the same list as before",
+   "pass": true
+  },
+  {
+   "from": "real",
+   "name": "no page error",
+   "pass": true
+  },
+  {
+   "from": "real",
+   "name": "viewer.house1 reads Viewer",
+   "pass": true
+  },
+  {
+   "from": "real",
+   "name": "a viewer is offered no watering, and the farm refuses one sent by hand",
+   "pass": true
+  },
+  {
+   "from": "real",
+   "name": "manager.farm reads Operator",
+   "pass": true
+  },
+  {
+   "from": "real",
+   "name": "grower.house1 reads Operator",
+   "pass": true
+  },
+  {
+   "from": "real",
+   "name": "the same line in Arabic on a phone",
+   "pass": true
+  }
+ ],
+ "regression_scope_group_r6": [
+  {
+   "from": "real",
+   "name": "/irrigation/status of a plot this account does not hold gives no record",
+   "pass": true
+  },
+  {
+   "from": "real",
+   "name": "/captures of a plot this account does not hold gives no record",
+   "pass": true
+  },
+  {
+   "from": "real",
+   "name": "/alerts of a plot this account does not hold gives no record",
+   "pass": true
+  },
+  {
+   "from": "real",
+   "name": "/observations of a plot this account does not hold gives no record",
+   "pass": true
+  },
+  {
+   "from": "real",
+   "name": "/crop-sessions of a plot this account does not hold gives no record",
+   "pass": true
+  },
+  {
+   "from": "real",
+   "name": "/reports: a stored choice of that plot does not open it",
+   "pass": true
+  },
+  {
+   "from": "real",
+   "name": "/history: a stored choice of that plot does not open it",
+   "pass": true
+  },
+  {
+   "from": "real",
+   "name": "/irrigation: a stored choice of that plot does not open it",
+   "pass": true
+  },
+  {
+   "from": "real",
+   "name": "no write was made",
+   "pass": true
+  }
+ ],
+ "unchanged": [
+  "identity records",
+  "memberships",
+  "permissions",
+  "policy",
+  "routes"
+ ]
+}
