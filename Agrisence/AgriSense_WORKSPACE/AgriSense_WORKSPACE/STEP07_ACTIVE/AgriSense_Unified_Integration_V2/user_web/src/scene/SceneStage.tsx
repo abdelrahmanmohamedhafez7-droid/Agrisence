@@ -72,24 +72,36 @@ const STEP = 1.4;
 /**
  * Fit the model into its own box. The buttons may lie in a row, in one column or in two; the
  * arrangement that leaves the farm largest is used, and a row when it makes no difference.
+ *
+ * The note about resting comes and goes, so it may not make the farm smaller. Where there is no room
+ * beside the farm it is not shown; the play button says the same.
  */
 function arrange(model: FarmScene, box: HTMLElement): void {
   const { clientWidth: width, clientHeight: height } = box;
   if (width < 2 || height < 2) return;
   const root = box.closest<HTMLElement>(".scene")!;
   const edge = box.getBoundingClientRect();
-  const over = [...root.querySelectorAll(".scene-controls, .scene-controls ~ .scene-note"), ...(root.parentElement?.querySelectorAll("[data-over-scene]") ?? [])];
-  const covers = (): Rect[] => over.map((item) => item.getBoundingClientRect()).filter((item) => item.width > 0)
+  const over = [...root.querySelectorAll(".scene-controls"), ...(root.parentElement?.querySelectorAll("[data-over-scene]") ?? [])];
+  const covers = (more: Element[] = []): Rect[] => [...over, ...more].map((item) => item.getBoundingClientRect()).filter((item) => item.width > 0)
     .map((item) => ({ left: item.left - edge.left, top: item.top - edge.top, right: item.right - edge.left, bottom: item.bottom - edge.top }));
+  // Buttons somebody may be about to press do not change places for a small gain.
+  const was = root.dataset.controls;
+  const gain = was ? 1.12 : 1.03;
   let best = { way: "row", size: 0, covers: [] as Rect[] };
-  for (const way of ["row", "column", "columns"]) {
+  for (const way of [...new Set([was ?? "row", "row", "column", "columns"])]) {
     root.dataset.controls = way;
     const now = covers();
     if (way !== "row" && now[0] && (now[0].top < -1 || now[0].bottom > height + 1)) continue;
     const size = model.sizeIn(width, height, now);
-    if (size > best.size * 1.03) best = { way, size, covers: now };
+    if (size > best.size * gain) best = { way, size, covers: now };
   }
-  root.dataset.controls = best.way;
+  // Before the buttons are there, there is no place they keep.
+  if (root.querySelector(".scene-controls")) root.dataset.controls = best.way;
+  else delete root.dataset.controls;
+  delete root.dataset.note;
+  const note = root.querySelector(".scene-controls ~ .scene-note");
+  if (note && model.sizeIn(width, height, covers([note])) < best.size * 0.97) root.dataset.note = "tight";
+  else if (note) best.covers = covers([note]);
   model.resize(width, height, best.covers);
 }
 
@@ -295,7 +307,7 @@ export function SceneStage({ view, label, moisture = null, vents: told, water = 
                     title={t("scene.turnBack")}><Icons.chevronStart size={18} /></button>
             <button type="button" onClick={play}
                     aria-label={paused ? t("scene.play") : t("scene.pause")}
-                    title={paused ? t("scene.play") : t("scene.pause")}>
+                    title={paused ? resting ? t("scene.resting") : t("scene.play") : t("scene.pause")}>
               {paused ? <Icons.play size={18} /> : <Icons.pause size={18} />}
             </button>
             <button type="button" onClick={() => scene.current?.turn(0.28)} aria-label={t("scene.turnForward")}

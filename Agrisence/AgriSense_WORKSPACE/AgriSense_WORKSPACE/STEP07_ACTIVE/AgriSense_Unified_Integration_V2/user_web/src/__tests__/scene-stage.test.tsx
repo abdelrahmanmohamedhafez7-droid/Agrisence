@@ -104,6 +104,19 @@ describe("motion", () => {
     expect(model.start).toHaveBeenCalledTimes(1);
   });
 
+  it("a slow device rests it, the play button says why, and a press starts it for good", async () => {
+    const { model, root } = await show();
+    act(() => (model.onSlow as unknown as () => void)());
+    expect(root.dataset.resting).toBe("true");
+    const play = screen.getByRole("button", { name: "Play the motion" });
+    expect(play.getAttribute("title")).toMatch(/resting/);
+    model.start!.mockClear();
+    fireEvent.click(play);
+    expect(model.start).toHaveBeenCalledTimes(1);
+    expect(model.insisted).toBe(true);
+    expect(root.dataset.resting).toBeUndefined();
+  });
+
   it("with less motion asked for, it is at rest and can still be used by hand", async () => {
     less = true;
     const { model, root } = await show();

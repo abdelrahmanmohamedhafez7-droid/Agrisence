@@ -600,6 +600,7 @@ button.welcome-aside { align-self: flex-start; color: var(--accent-strong); }
 .simbar .link { min-block-size: 44px; margin-block: -10px; }
 .scene-controls ~ .scene-note { inset-block-end: calc(var(--space-4) + 44px); inset-inline: auto var(--space-3); max-inline-size: calc(100% - 2 * var(--space-3)); margin: 0; padding: var(--space-1) var(--space-3); border-radius: var(--radius-md); background: var(--bg-elevated); color: var(--text); text-align: start; }
 @media (max-width: 700px) { .scene-controls ~ .scene-note { display: none; } }
+.scene[data-note="tight"] .scene-controls ~ .scene-note { visibility: hidden; }
 :root[dir="rtl"] .with-toggle .input[dir="auto"] { padding-inline: 3.25rem; }
 
 /* ------------------------------------------------- UX-R3: facts, checks, history */
