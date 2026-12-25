@@ -148,3 +148,9 @@ Written before any edit of the application. Remote head at the start: `5caaaa181
 - With less motion asked for: the live model at rest, with every control. This replaces the fixed picture there, because the request asks for manual use to stay possible. Published scripts R1 to R5 expected the fixed picture; that expectation is obsolete, not a regression.
 - The fixed pictures are renders of this model in the old frames. They are rendered again from the same model in the new frames.
 - Not touched: backend, bridge, contracts, Rules, any farm record.
+
+**Done.** Code `66bb0ce7e359b2162822a9cb2c9f138f63aa8595` and `f1667f11463c02d7109c9aeee84a2e73e7db8847`, published and read back: **the second is the last code commit now.** Results: section 11 of the packet, `results/scene3d.json`, `results/scene3d-final.json`, and the pictures in `scene3d/`.
+- The commit that holds this plan, `cce4ad7a`, has the message "x". It was published by a trial call of a helper script. Its content is the plan and two scripts, as meant. Published history is not rewritten, so the message stays.
+- Found on the way and corrected before publishing: closing two fingers all the way left the farm pushed aside; a half pixel hid the better button arrangement on phones; the note about resting made the farm smaller.
+- The rule "no media" at the top does not hold for this step: the owner asked for screenshots from before and after. They are in `scene3d/` only.
+- Left: section 11, "Limits". No further step is planned in this stage.

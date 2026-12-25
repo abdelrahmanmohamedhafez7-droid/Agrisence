@@ -205,3 +205,52 @@ The setup of a brand-new practice farm, which section 9 left to the page tests, 
 ## Files
 
 `RESUME_UX_R8.md`, `OPEN_ITEMS.md`, scripts `lib.mjs`, `pump_late_open.mjs`, `cross_tab_actor.mjs`, `closure.mjs`, `count_reads.mjs`, `farm_zone.mjs`, `farm_zones.mjs`, `farm_zones_seed.py`, `full_page_headings.mjs`, `focus_timing.mjs`, `local_run.py`, `local_run_check.mjs`, the guide `LOCAL_RUN.md`, and `results/`: `heading-hierarchy.json`, `keyboard-focus.json`, `vitest-exit.json`, `local-run.json`, `gui-closure-3-regression.json`, `farm-zones.json`, `farm-zone.json`, `open-never-reconciliation.json`, `checks.json`, `pump-late-open.json`, `cross-tab-actor.json`, `signout-no-place.json`, `six-journeys.json`, `pdf-final.json`, `localized-title.json`.
+
+## 11. Global 3D farm scene
+
+Request: the whole farm in every place, motion that is seen, zoom to a chosen point. Tested code: `f1667f11463c02d7109c9aeee84a2e73e7db8847`. Not an acceptance.
+
+**Cause.** One fixed distance per view and nothing measured from the model, so only the sign-in view showed all of it. The motion was a turn of 3 degrees each way in 28 seconds. There was no zoom.
+
+**What was built.** Still one model and one host for all pages; no new library.
+
+| File in `user_web/src/` | Part |
+|---|---|
+| `scene/SceneCamera.ts` (new) | Measures the real geometry; fits it into the free part of the box for the whole motion; zoom, focus, move, motion, limits |
+| `scene/sceneGestures.ts` (new) | Mouse, wheel, trackpad, fingers |
+| `scene/FarmScene.ts` | Uses that camera. Geometry, colours, materials and light: no line changed |
+| `scene/SceneStage.tsx` | Buttons, keys, chosen point, less motion, arrangement of the buttons |
+| `styles/ux.css` | Scene rules; more height for four phone boxes |
+| `components/SoilSample.tsx`, `components/ui.tsx`, `i18n/ux.ts` | The soil label is kept free; three icons; words in both languages |
+| `assets/scene/*.webp` (8) | The fixed pictures, rendered again from the same model in the new frames (`scene3d/stills.mjs`) |
+
+**How it behaves.**
+- Whole view: the distance is calculated from the outermost points of the model, the box, and the rectangles of the buttons. Near and far planes follow the model.
+- Motion: 18 degrees to each side, one sway in 15 seconds. It stops while somebody uses the model and moves off again 2.5 seconds after the last touch, only if it was playing.
+- Zoom: 1 to 6 times. The camera stops at least half a unit outside a hull around the model. A press chooses the point; the buttons go there. A wheel or two fingers keep the point under them in place.
+- Move: right button or Shift with a drag; two fingers; Shift and arrows. Keys on the buttons: `+`, `-`, `0`, arrows.
+- The page keeps its scroll: one finger up or down, a wheel down at the whole view, and a scroll that began outside.
+- Less motion asked for: the live model at rest, everything by hand, changes at once.
+
+**Results.**
+
+| Check | Result |
+|---|---|
+| Vitest | 585 of 585 in 37 files, exit 0 (40 new tests) |
+| Bridge tests | 227 of 227 |
+| `tsc -b`, build | clean |
+| 20 places, English light and Arabic dark at 1366, English dark and Arabic light at 390 (on `66bb0ce7`) | 1040 of 1040, `results/scene3d.json` |
+| The nine distinct layouts again on `f1667f11` | 468 of 468, `results/scene3d-final.json` |
+| Rest, tired device, hands, touch, resize, on `f1667f11` | 10, 28, 65, 40, 70: all |
+| Earlier stages on `f1667f11` | R8 pages 144/144, five 84/84, headings 116/116; R7 role 13/13, report 16/16, history 28/28; R6 practice 24/24, live 13/13, scope 9/9, windows 13/13; R5 picture 6/6 |
+
+The size check reads the drawn canvas. It takes every pixel of the farm and compares it with the edges of the box and with the buttons.
+
+Pictures from the running application: `scene3d/before_after/` (20 places, before above after, four variants each; before is `5caaaa18`) and `scene3d/zoom/` (whole, chosen point, nearest, Reset). They show throwaway farms.
+
+**Limits.**
+- Software rendering only. Whether it runs smoothly on a graphics card, on a real phone or in Firefox and Safari is not tested. Touch was sent by the browser's own test interface.
+- A device that draws fewer than about 11 pictures a second still stops the motion by itself. The play button starts it again and says why. This now needs 24 slow pictures, not 8, so a page that is still loading does not cause it.
+- On a phone the farm takes the room that six buttons of 44 px leave. In the four low boxes it is about 130 to 170 px high.
+- At 320 px the bar over the sign-in page is wider than the screen. It was so before this change and is not touched.
+- With less motion asked for, the scene is now live at rest and not a fixed picture. Older published scripts that expect the fixed picture on a browser with WebGL describe the former behaviour.

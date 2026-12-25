@@ -1,0 +1,7449 @@
+{
+ "rest": {
+  "passed": 10,
+  "total": 10,
+  "under_test": {
+   "commit": "f1667f11463c02d7109c9aeee84a2e73e7db8847",
+   "tree": "0fe846c199b29058696f6b00cb716dbe65cd1fcf",
+   "files_as_committed": true
+  },
+  "when": "2026-12-25T01:33:08.810Z",
+  "note": "software rendering, throwaway farms",
+  "checks": [
+   {
+    "host": "today-greenhouse",
+    "name": "less motion: live, whole and at rest",
+    "pass": true,
+    "detail": [
+     131.4,
+     18.5,
+     462.3,
+     246.7
+    ]
+   },
+   {
+    "host": "today-greenhouse",
+    "name": "less motion: zoom, turn and Reset work, at once",
+    "pass": true
+   },
+   {
+    "host": "today-greenhouse",
+    "name": "less motion: nothing is drawn after that",
+    "pass": true,
+    "detail": "0"
+   },
+   {
+    "host": "today-greenhouse",
+    "name": "a pause holds after any use",
+    "pass": true
+   },
+   {
+    "host": "today-greenhouse",
+    "name": "while it plays, it goes on after it was used",
+    "pass": true
+   },
+   {
+    "host": "sign-in",
+    "name": "less motion: live, whole and at rest",
+    "pass": true,
+    "detail": [
+     32.5,
+     52.5,
+     745.5,
+     549.5
+    ]
+   },
+   {
+    "host": "sign-in",
+    "name": "less motion: zoom, turn and Reset work, at once",
+    "pass": true
+   },
+   {
+    "host": "sign-in",
+    "name": "less motion: nothing is drawn after that",
+    "pass": true,
+    "detail": "0"
+   },
+   {
+    "host": "sign-in",
+    "name": "a pause holds after any use",
+    "pass": true
+   },
+   {
+    "host": "sign-in",
+    "name": "while it plays, it goes on after it was used",
+    "pass": true
+   }
+  ]
+ },
+ "tired": {
+  "passed": 28,
+  "total": 28,
+  "under_test": {
+   "commit": "f1667f11463c02d7109c9aeee84a2e73e7db8847",
+   "tree": "0fe846c199b29058696f6b00cb716dbe65cd1fcf",
+   "files_as_committed": true
+  },
+  "when": "2026-12-25T01:41:08.207Z",
+  "note": "software rendering, throwaway farms",
+  "checks": [
+   {
+    "host": "sign-in en 1366 light",
+    "name": "resting: the farm is whole, not smaller, the buttons stay where they are, and no words lie on it",
+    "pass": true,
+    "detail": {
+     "from": [
+      35.5,
+      50.5,
+      746.5,
+      554.5
+     ],
+     "now": [
+      65.7,
+      30.7,
+      755.1,
+      560.2
+     ],
+     "note": [
+      325,
+      579,
+      770,
+      606
+     ],
+     "way": "row"
+    }
+   },
+   {
+    "host": "sign-in en 1366 light",
+    "name": "the play button says why",
+    "pass": true
+   },
+   {
+    "host": "sign-in en 1366 light",
+    "name": "play starts it again",
+    "pass": true
+   },
+   {
+    "host": "sign-in ar 390 dark",
+    "name": "did not get tired within a minute: not tested",
+    "pass": true
+   },
+   {
+    "host": "today-choose en 1366 light",
+    "name": "resting: the farm is whole, not smaller, the buttons stay where they are, and no words lie on it",
+    "pass": true,
+    "detail": {
+     "from": [
+      53.5,
+      28.5,
+      522.5,
+      444.5
+     ],
+     "now": [
+      99.4,
+      20.6,
+      485.8,
+      418.1
+     ],
+     "note": [
+      102,
+      433,
+      547,
+      460
+     ],
+     "way": "row"
+    }
+   },
+   {
+    "host": "today-choose en 1366 light",
+    "name": "the play button says why",
+    "pass": true
+   },
+   {
+    "host": "today-choose en 1366 light",
+    "name": "play starts it again",
+    "pass": true
+   },
+   {
+    "host": "today-choose ar 390 dark",
+    "name": "did not get tired within a minute: not tested",
+    "pass": true
+   },
+   {
+    "host": "today-field en 1366 light",
+    "name": "resting: the farm is whole, not smaller, the buttons stay where they are, and no words lie on it",
+    "pass": true,
+    "detail": {
+     "from": [
+      144.4,
+      13.5,
+      456.3,
+      298.3
+     ],
+     "now": [
+      172.1,
+      14.4,
+      438.6,
+      294.1
+     ],
+     "note": null,
+     "way": "column"
+    }
+   },
+   {
+    "host": "today-field en 1366 light",
+    "name": "the play button says why",
+    "pass": true
+   },
+   {
+    "host": "today-field en 1366 light",
+    "name": "play starts it again",
+    "pass": true
+   },
+   {
+    "host": "today-field ar 390 dark",
+    "name": "resting: the farm is whole, not smaller, the buttons stay where they are, and no words lie on it",
+    "pass": true,
+    "detail": {
+     "from": [
+      66.5,
+      7.5,
+      237.5,
+      170.7
+     ],
+     "now": [
+      50.7,
+      8.2,
+      242.2,
+      165.3
+     ],
+     "note": null,
+     "way": "columns"
+    }
+   },
+   {
+    "host": "today-field ar 390 dark",
+    "name": "the play button says why",
+    "pass": true
+   },
+   {
+    "host": "today-field ar 390 dark",
+    "name": "play starts it again",
+    "pass": true
+   },
+   {
+    "host": "today-greenhouse en 1366 light",
+    "name": "resting: the farm is whole, not smaller, the buttons stay where they are, and no words lie on it",
+    "pass": true,
+    "detail": {
+     "from": [
+      132.4,
+      16.5,
+      464.3,
+      247.7
+     ],
+     "now": [
+      157,
+      9.4,
+      458.6,
+      241.1
+     ],
+     "note": [
+      0,
+      252,
+      611,
+      275
+     ],
+     "way": "columns"
+    }
+   },
+   {
+    "host": "today-greenhouse en 1366 light",
+    "name": "the play button says why",
+    "pass": true
+   },
+   {
+    "host": "today-greenhouse en 1366 light",
+    "name": "play starts it again",
+    "pass": true
+   },
+   {
+    "host": "today-greenhouse ar 390 dark",
+    "name": "did not get tired within a minute: not tested",
+    "pass": true
+   },
+   {
+    "host": "irrigation-field en 1366 light",
+    "name": "resting: the farm is whole, not smaller, the buttons stay where they are, and no words lie on it",
+    "pass": true,
+    "detail": {
+     "from": [
+      358.5,
+      12.5,
+      661.5,
+      292.5
+     ],
+     "now": [
+      324.7,
+      13.1,
+      557.4,
+      289.6
+     ],
+     "note": [
+      604,
+      217,
+      1049,
+      244
+     ],
+     "way": "row"
+    }
+   },
+   {
+    "host": "irrigation-field en 1366 light",
+    "name": "the play button says why",
+    "pass": true
+   },
+   {
+    "host": "irrigation-field en 1366 light",
+    "name": "play starts it again",
+    "pass": true
+   },
+   {
+    "host": "irrigation-field ar 390 dark",
+    "name": "did not get tired within a minute: not tested",
+    "pass": true
+   },
+   {
+    "host": "simulation en 1366 light",
+    "name": "resting: the farm is whole, not smaller, the buttons stay where they are, and no words lie on it",
+    "pass": true,
+    "detail": {
+     "from": [
+      36.5,
+      73.5,
+      512.5,
+      382.5
+     ],
+     "now": [
+      50.7,
+      66.9,
+      528.8,
+      402.3
+     ],
+     "note": null,
+     "way": "row"
+    }
+   },
+   {
+    "host": "simulation en 1366 light",
+    "name": "the play button says why",
+    "pass": true
+   },
+   {
+    "host": "simulation en 1366 light",
+    "name": "play starts it again",
+    "pass": true
+   },
+   {
+    "host": "simulation ar 390 dark",
+    "name": "resting: the farm is whole, not smaller, the buttons stay where they are, and no words lie on it",
+    "pass": true,
+    "detail": {
+     "from": [
+      81.5,
+      68.5,
+      241.5,
+      179.6
+     ],
+     "now": [
+      84.5,
+      65.7,
+      244.7,
+      184.7
+     ],
+     "note": null,
+     "way": "columns"
+    }
+   },
+   {
+    "host": "simulation ar 390 dark",
+    "name": "the play button says why",
+    "pass": true
+   },
+   {
+    "host": "simulation ar 390 dark",
+    "name": "play starts it again",
+    "pass": true
+   }
+  ]
+ },
+ "hands": {
+  "passed": 65,
+  "total": 65,
+  "under_test": {
+   "commit": "f1667f11463c02d7109c9aeee84a2e73e7db8847",
+   "tree": "0fe846c199b29058696f6b00cb716dbe65cd1fcf",
+   "files_as_committed": true
+  },
+  "when": "2026-12-25T01:53:12.713Z",
+  "note": "software rendering, throwaway farms",
+  "checks": [
+   {
+    "host": "sign-in",
+    "name": "the wheel goes to the pointer: tank",
+    "pass": true,
+    "detail": {
+     "from": [
+      453.1,
+      235.2,
+      1650
+     ],
+     "to": [
+      451.7,
+      232.3,
+      27948
+     ],
+     "zoom": "4.22"
+    }
+   },
+   {
+    "host": "sign-in",
+    "name": "a press on the tank, then +, goes there",
+    "pass": true,
+    "detail": {
+     "ring": 1,
+     "from": [
+      453.3,
+      234.9,
+      1665
+     ],
+     "to": [
+      451.9,
+      232.3,
+      23351
+     ],
+     "zoom": "3.85"
+    }
+   },
+   {
+    "host": "sign-in",
+    "name": "the wheel goes to the pointer: grain",
+    "pass": true,
+    "detail": {
+     "from": [
+      527.8,
+      299.6,
+      4257
+     ],
+     "to": [
+      489.9,
+      296.8,
+      49998
+     ],
+     "zoom": "4.23"
+    }
+   },
+   {
+    "host": "sign-in",
+    "name": "a press on the grain, then +, goes there",
+    "pass": true,
+    "detail": {
+     "ring": 1,
+     "from": [
+      527.7,
+      299.8,
+      4286
+     ],
+     "to": [
+      498.2,
+      295.1,
+      43126
+     ],
+     "zoom": "3.85"
+    }
+   },
+   {
+    "host": "sign-in",
+    "name": "another point can be chosen while near",
+    "pass": true,
+    "detail": [
+     282.8,
+     79.9,
+     20421
+    ]
+   },
+   {
+    "host": "sign-in",
+    "name": "a drag turns it",
+    "pass": true
+   },
+   {
+    "host": "sign-in",
+    "name": "Shift and a drag moves it",
+    "pass": true
+   },
+   {
+    "host": "sign-in",
+    "name": "the right button moves it",
+    "pass": true
+   },
+   {
+    "host": "sign-in",
+    "name": "Reset by keyboard: whole",
+    "pass": true,
+    "detail": [
+     33.5,
+     50.5,
+     746.5,
+     552.5
+    ]
+   },
+   {
+    "host": "sign-in",
+    "name": "keys: +, Shift and arrow, arrow",
+    "pass": true,
+    "detail": "1.96"
+   },
+   {
+    "host": "sign-in",
+    "name": "key 0: whole",
+    "pass": true
+   },
+   {
+    "host": "sign-in",
+    "name": "scrolling down over the whole view scrolls the page",
+    "pass": true,
+    "detail": {
+     "room": 85
+    }
+   },
+   {
+    "host": "sign-in",
+    "name": "no error, nothing sent",
+    "pass": true,
+    "detail": [
+     [],
+     []
+    ]
+   },
+   {
+    "host": "today-greenhouse",
+    "name": "the wheel goes to the pointer: tank",
+    "pass": true,
+    "detail": {
+     "from": [
+      325.8,
+      98.2,
+      334
+     ],
+     "to": [
+      324,
+      97.3,
+      5594
+     ],
+     "zoom": "4.22"
+    }
+   },
+   {
+    "host": "today-greenhouse",
+    "name": "a press on the tank, then +, goes there",
+    "pass": true,
+    "detail": {
+     "ring": 1,
+     "from": [
+      325.8,
+      98.2,
+      336
+     ],
+     "to": [
+      324.9,
+      96.8,
+      4675
+     ],
+     "zoom": "3.85"
+    }
+   },
+   {
+    "host": "today-greenhouse",
+    "name": "the wheel goes to the pointer: grain",
+    "pass": true,
+    "detail": {
+     "from": [
+      369.8,
+      124.2,
+      809
+     ],
+     "to": [
+      361.5,
+      138.1,
+      21236
+     ],
+     "zoom": "4.23"
+    }
+   },
+   {
+    "host": "today-greenhouse",
+    "name": "a press on the grain, then +, goes there",
+    "pass": true,
+    "detail": {
+     "ring": 1,
+     "from": [
+      370.4,
+      124.3,
+      807
+     ],
+     "to": [
+      379,
+      137.3,
+      17760
+     ],
+     "zoom": "3.85"
+    }
+   },
+   {
+    "host": "today-greenhouse",
+    "name": "another point can be chosen while near",
+    "pass": true,
+    "detail": [
+     194.1,
+     29.1,
+     4469
+    ]
+   },
+   {
+    "host": "today-greenhouse",
+    "name": "a drag turns it",
+    "pass": true
+   },
+   {
+    "host": "today-greenhouse",
+    "name": "Shift and a drag moves it",
+    "pass": true
+   },
+   {
+    "host": "today-greenhouse",
+    "name": "the right button moves it",
+    "pass": true
+   },
+   {
+    "host": "today-greenhouse",
+    "name": "Reset by keyboard: whole",
+    "pass": true,
+    "detail": [
+     131.4,
+     17.5,
+     463.3,
+     247.7
+    ]
+   },
+   {
+    "host": "today-greenhouse",
+    "name": "keys: +, Shift and arrow, arrow",
+    "pass": true,
+    "detail": "1.96"
+   },
+   {
+    "host": "today-greenhouse",
+    "name": "key 0: whole",
+    "pass": true
+   },
+   {
+    "host": "today-greenhouse",
+    "name": "scrolling down over the whole view scrolls the page",
+    "pass": true,
+    "detail": {
+     "room": 984
+    }
+   },
+   {
+    "host": "today-greenhouse",
+    "name": "no error, nothing sent",
+    "pass": true,
+    "detail": [
+     [],
+     []
+    ]
+   },
+   {
+    "host": "irrigation-field",
+    "name": "the wheel goes to the pointer: tank",
+    "pass": true,
+    "detail": {
+     "from": [
+      546.4,
+      122.4,
+      399
+     ],
+     "to": [
+      548.2,
+      123.7,
+      6885
+     ],
+     "zoom": "4.22"
+    }
+   },
+   {
+    "host": "irrigation-field",
+    "name": "a press on the tank, then +, goes there",
+    "pass": true,
+    "detail": {
+     "ring": 1,
+     "from": [
+      546.5,
+      122.1,
+      408
+     ],
+     "to": [
+      546.8,
+      121.2,
+      5801
+     ],
+     "zoom": "3.85"
+    }
+   },
+   {
+    "host": "irrigation-field",
+    "name": "the wheel goes to the pointer: grain",
+    "pass": true,
+    "detail": {
+     "from": [
+      558.3,
+      166.4,
+      916
+     ],
+     "to": [
+      612.4,
+      182.5,
+      26542
+     ],
+     "zoom": "4.23"
+    }
+   },
+   {
+    "host": "irrigation-field",
+    "name": "a press on the grain, then +, goes there",
+    "pass": true,
+    "detail": {
+     "ring": 1,
+     "from": [
+      559,
+      166.9,
+      917
+     ],
+     "to": [
+      599.5,
+      181.1,
+      21953
+     ],
+     "zoom": "3.85"
+    }
+   },
+   {
+    "host": "irrigation-field",
+    "name": "another point can be chosen while near",
+    "pass": true,
+    "detail": [
+     516.3,
+     22.8,
+     3294
+    ]
+   },
+   {
+    "host": "irrigation-field",
+    "name": "a drag turns it",
+    "pass": true
+   },
+   {
+    "host": "irrigation-field",
+    "name": "Shift and a drag moves it",
+    "pass": true
+   },
+   {
+    "host": "irrigation-field",
+    "name": "the right button moves it",
+    "pass": true
+   },
+   {
+    "host": "irrigation-field",
+    "name": "Reset by keyboard: whole",
+    "pass": true,
+    "detail": [
+     357.5,
+     12.5,
+     661.5,
+     292.5
+    ]
+   },
+   {
+    "host": "irrigation-field",
+    "name": "keys: +, Shift and arrow, arrow",
+    "pass": true,
+    "detail": "1.96"
+   },
+   {
+    "host": "irrigation-field",
+    "name": "key 0: whole",
+    "pass": true
+   },
+   {
+    "host": "irrigation-field",
+    "name": "scrolling down over the whole view scrolls the page",
+    "pass": true,
+    "detail": {
+     "room": 345
+    }
+   },
+   {
+    "host": "irrigation-field",
+    "name": "no error, nothing sent",
+    "pass": true,
+    "detail": [
+     [],
+     []
+    ]
+   },
+   {
+    "host": "today-choose",
+    "name": "the wheel goes to the pointer: tank",
+    "pass": true,
+    "detail": {
+     "from": [
+      344.6,
+      196.3,
+      968
+     ],
+     "to": [
+      347.5,
+      194.9,
+      16425
+     ],
+     "zoom": "4.22"
+    }
+   },
+   {
+    "host": "today-choose",
+    "name": "a press on the tank, then +, goes there",
+    "pass": true,
+    "detail": {
+     "ring": 1,
+     "from": [
+      344.7,
+      195.9,
+      974
+     ],
+     "to": [
+      345.2,
+      194.4,
+      13765
+     ],
+     "zoom": "3.85"
+    }
+   },
+   {
+    "host": "today-choose",
+    "name": "the wheel goes to the pointer: grain",
+    "pass": true,
+    "detail": {
+     "from": [
+      363.7,
+      261.3,
+      2330
+     ],
+     "to": [
+      364.9,
+      280.4,
+      33486
+     ],
+     "zoom": "4.23"
+    }
+   },
+   {
+    "host": "today-choose",
+    "name": "a press on the grain, then +, goes there",
+    "pass": true,
+    "detail": {
+     "ring": 1,
+     "from": [
+      362.8,
+      261.3,
+      2355
+     ],
+     "to": [
+      373.2,
+      281.6,
+      29607
+     ],
+     "zoom": "3.85"
+    }
+   },
+   {
+    "host": "today-choose",
+    "name": "another point can be chosen while near",
+    "pass": true,
+    "detail": [
+     307.1,
+     52.2,
+     10477
+    ]
+   },
+   {
+    "host": "today-choose",
+    "name": "a drag turns it",
+    "pass": true
+   },
+   {
+    "host": "today-choose",
+    "name": "Shift and a drag moves it",
+    "pass": true
+   },
+   {
+    "host": "today-choose",
+    "name": "the right button moves it",
+    "pass": true
+   },
+   {
+    "host": "today-choose",
+    "name": "Reset by keyboard: whole",
+    "pass": true,
+    "detail": [
+     51.5,
+     28.5,
+     524.5,
+     444.5
+    ]
+   },
+   {
+    "host": "today-choose",
+    "name": "keys: +, Shift and arrow, arrow",
+    "pass": true,
+    "detail": "1.96"
+   },
+   {
+    "host": "today-choose",
+    "name": "key 0: whole",
+    "pass": true
+   },
+   {
+    "host": "today-choose",
+    "name": "scrolling down over the whole view scrolls the page",
+    "pass": true,
+    "detail": {
+     "room": 139
+    }
+   },
+   {
+    "host": "today-choose",
+    "name": "no error, nothing sent",
+    "pass": true,
+    "detail": [
+     [],
+     []
+    ]
+   },
+   {
+    "host": "simulation",
+    "name": "the wheel goes to the pointer: tank",
+    "pass": true,
+    "detail": {
+     "from": [
+      315.7,
+      186,
+      711
+     ],
+     "to": [
+      315.8,
+      187.5,
+      12134
+     ],
+     "zoom": "4.22"
+    }
+   },
+   {
+    "host": "simulation",
+    "name": "a press on the tank, then +, goes there",
+    "pass": true,
+    "detail": {
+     "ring": 1,
+     "from": [
+      316,
+      185.9,
+      729
+     ],
+     "to": [
+      314.6,
+      184.7,
+      10179
+     ],
+     "zoom": "3.85"
+    }
+   },
+   {
+    "host": "simulation",
+    "name": "the wheel goes to the pointer: grain",
+    "pass": true,
+    "detail": {
+     "from": [
+      321.2,
+      224.9,
+      2435
+     ],
+     "to": [
+      422,
+      199.1,
+      14815
+     ],
+     "zoom": "4.23"
+    }
+   },
+   {
+    "host": "simulation",
+    "name": "a press on the grain, then +, goes there",
+    "pass": true,
+    "detail": {
+     "ring": 1,
+     "from": [
+      322,
+      225,
+      2424
+     ],
+     "to": [
+      428.4,
+      198.9,
+      13504
+     ],
+     "zoom": "3.85"
+    }
+   },
+   {
+    "host": "simulation",
+    "name": "another point can be chosen while near",
+    "pass": true,
+    "detail": [
+     297.2,
+     68,
+     11985
+    ]
+   },
+   {
+    "host": "simulation",
+    "name": "a drag turns it",
+    "pass": true
+   },
+   {
+    "host": "simulation",
+    "name": "Shift and a drag moves it",
+    "pass": true
+   },
+   {
+    "host": "simulation",
+    "name": "the right button moves it",
+    "pass": true
+   },
+   {
+    "host": "simulation",
+    "name": "Reset by keyboard: whole",
+    "pass": true,
+    "detail": [
+     36.5,
+     73.5,
+     511.5,
+     381.5
+    ]
+   },
+   {
+    "host": "simulation",
+    "name": "keys: +, Shift and arrow, arrow",
+    "pass": true,
+    "detail": "1.96"
+   },
+   {
+    "host": "simulation",
+    "name": "key 0: whole",
+    "pass": true
+   },
+   {
+    "host": "simulation",
+    "name": "scrolling down over the whole view scrolls the page",
+    "pass": true,
+    "detail": {
+     "room": 1357
+    }
+   },
+   {
+    "host": "simulation",
+    "name": "no error, nothing sent",
+    "pass": true,
+    "detail": [
+     [],
+     []
+    ]
+   }
+  ]
+ },
+ "touch": {
+  "passed": 40,
+  "total": 40,
+  "under_test": {
+   "commit": "f1667f11463c02d7109c9aeee84a2e73e7db8847",
+   "tree": "0fe846c199b29058696f6b00cb716dbe65cd1fcf",
+   "files_as_committed": true
+  },
+  "when": "2026-12-25T01:55:37.868Z",
+  "note": "software rendering, throwaway farms",
+  "checks": [
+   {
+    "host": "sign-in",
+    "name": "two fingers zoom to the place between them",
+    "pass": true,
+    "detail": {
+     "from": [
+      200.6,
+      79.7,
+      232
+     ],
+     "to": [
+      181.5,
+      79,
+      1972
+     ],
+     "zoom": "3.00"
+    }
+   },
+   {
+    "host": "sign-in",
+    "name": "the page itself is neither enlarged nor scrolled by it",
+    "pass": true
+   },
+   {
+    "host": "sign-in",
+    "name": "two fingers together move it",
+    "pass": true,
+    "detail": {
+     "from": [
+      181.5,
+      79,
+      1972
+     ],
+     "to": [
+      161.6,
+      78.9,
+      2006
+     ]
+    }
+   },
+   {
+    "host": "sign-in",
+    "name": "fingers together: out again, to the whole farm and no farther",
+    "pass": true,
+    "detail": {
+     "zoom": "1.00",
+     "at": [
+      47.5,
+      13.5,
+      306.5,
+      191.6
+     ]
+    }
+   },
+   {
+    "host": "sign-in",
+    "name": "one finger sideways turns it",
+    "pass": true
+   },
+   {
+    "host": "sign-in",
+    "name": "+ and Reset by touch",
+    "pass": true,
+    "detail": "1.96"
+   },
+   {
+    "host": "sign-in",
+    "name": "one finger up scrolls the page",
+    "pass": true
+   },
+   {
+    "host": "sign-in",
+    "name": "no error",
+    "pass": true,
+    "detail": []
+   },
+   {
+    "host": "today-field",
+    "name": "two fingers zoom to the place between them",
+    "pass": true,
+    "detail": {
+     "from": [
+      174.9,
+      71.4,
+      136
+     ],
+     "to": [
+      155.4,
+      71.2,
+      1165
+     ],
+     "zoom": "3.00"
+    }
+   },
+   {
+    "host": "today-field",
+    "name": "the page itself is neither enlarged nor scrolled by it",
+    "pass": true
+   },
+   {
+    "host": "today-field",
+    "name": "two fingers together move it",
+    "pass": true,
+    "detail": {
+     "from": [
+      155.4,
+      71.2,
+      1165
+     ],
+     "to": [
+      135.2,
+      71.2,
+      1158
+     ]
+    }
+   },
+   {
+    "host": "today-field",
+    "name": "fingers together: out again, to the whole farm and no farther",
+    "pass": true,
+    "detail": {
+     "zoom": "1.00",
+     "at": [
+      65.5,
+      7.5,
+      238.5,
+      170.7
+     ]
+    }
+   },
+   {
+    "host": "today-field",
+    "name": "one finger sideways turns it",
+    "pass": true
+   },
+   {
+    "host": "today-field",
+    "name": "+ and Reset by touch",
+    "pass": true,
+    "detail": "1.96"
+   },
+   {
+    "host": "today-field",
+    "name": "one finger up scrolls the page",
+    "pass": true
+   },
+   {
+    "host": "today-field",
+    "name": "no error",
+    "pass": true,
+    "detail": []
+   },
+   {
+    "host": "today-choose",
+    "name": "two fingers zoom to the place between them",
+    "pass": true,
+    "detail": {
+     "from": [
+      160.7,
+      88.5,
+      195
+     ],
+     "to": [
+      141.8,
+      88.6,
+      1738
+     ],
+     "zoom": "3.00"
+    }
+   },
+   {
+    "host": "today-choose",
+    "name": "the page itself is neither enlarged nor scrolled by it",
+    "pass": true
+   },
+   {
+    "host": "today-choose",
+    "name": "two fingers together move it",
+    "pass": true,
+    "detail": {
+     "from": [
+      141.8,
+      88.6,
+      1738
+     ],
+     "to": [
+      122.2,
+      88.6,
+      1733
+     ]
+    }
+   },
+   {
+    "host": "today-choose",
+    "name": "fingers together: out again, to the whole farm and no farther",
+    "pass": true,
+    "detail": {
+     "zoom": "1.00",
+     "at": [
+      28.5,
+      10.5,
+      235.5,
+      209.9
+     ]
+    }
+   },
+   {
+    "host": "today-choose",
+    "name": "one finger sideways turns it",
+    "pass": true
+   },
+   {
+    "host": "today-choose",
+    "name": "+ and Reset by touch",
+    "pass": true,
+    "detail": "1.96"
+   },
+   {
+    "host": "today-choose",
+    "name": "one finger up scrolls the page",
+    "pass": true
+   },
+   {
+    "host": "today-choose",
+    "name": "no error",
+    "pass": true,
+    "detail": []
+   },
+   {
+    "host": "irrigation-greenhouse",
+    "name": "two fingers zoom to the place between them",
+    "pass": true,
+    "detail": {
+     "from": [
+      161.5,
+      58,
+      117
+     ],
+     "to": [
+      141.2,
+      57.2,
+      1063
+     ],
+     "zoom": "3.00"
+    }
+   },
+   {
+    "host": "irrigation-greenhouse",
+    "name": "the page itself is neither enlarged nor scrolled by it",
+    "pass": true
+   },
+   {
+    "host": "irrigation-greenhouse",
+    "name": "two fingers together move it",
+    "pass": true,
+    "detail": {
+     "from": [
+      141.2,
+      57.2,
+      1063
+     ],
+     "to": [
+      121.8,
+      57,
+      1092
+     ]
+    }
+   },
+   {
+    "host": "irrigation-greenhouse",
+    "name": "fingers together: out again, to the whole farm and no farther",
+    "pass": true,
+    "detail": {
+     "zoom": "1.00",
+     "at": [
+      44.5,
+      11.5,
+      238.5,
+      145.5
+     ]
+    }
+   },
+   {
+    "host": "irrigation-greenhouse",
+    "name": "one finger sideways turns it",
+    "pass": true
+   },
+   {
+    "host": "irrigation-greenhouse",
+    "name": "+ and Reset by touch",
+    "pass": true,
+    "detail": "1.96"
+   },
+   {
+    "host": "irrigation-greenhouse",
+    "name": "one finger up scrolls the page",
+    "pass": true
+   },
+   {
+    "host": "irrigation-greenhouse",
+    "name": "no error",
+    "pass": true,
+    "detail": []
+   },
+   {
+    "host": "simulation",
+    "name": "two fingers zoom to the place between them",
+    "pass": true,
+    "detail": {
+     "from": [
+      176.5,
+      109,
+      79
+     ],
+     "to": [
+      157.7,
+      108.4,
+      728
+     ],
+     "zoom": "3.00"
+    }
+   },
+   {
+    "host": "simulation",
+    "name": "the page itself is neither enlarged nor scrolled by it",
+    "pass": true
+   },
+   {
+    "host": "simulation",
+    "name": "two fingers together move it",
+    "pass": true,
+    "detail": {
+     "from": [
+      157.7,
+      108.4,
+      728
+     ],
+     "to": [
+      138.3,
+      108.2,
+      756
+     ]
+    }
+   },
+   {
+    "host": "simulation",
+    "name": "fingers together: out again, to the whole farm and no farther",
+    "pass": true,
+    "detail": {
+     "zoom": "1.00",
+     "at": [
+      81.5,
+      68.5,
+      241.5,
+      179.6
+     ]
+    }
+   },
+   {
+    "host": "simulation",
+    "name": "one finger sideways turns it",
+    "pass": true
+   },
+   {
+    "host": "simulation",
+    "name": "+ and Reset by touch",
+    "pass": true,
+    "detail": "1.96"
+   },
+   {
+    "host": "simulation",
+    "name": "one finger up scrolls the page",
+    "pass": true
+   },
+   {
+    "host": "simulation",
+    "name": "no error",
+    "pass": true,
+    "detail": []
+   }
+  ]
+ },
+ "resize": {
+  "passed": 70,
+  "total": 70,
+  "under_test": {
+   "commit": "f1667f11463c02d7109c9aeee84a2e73e7db8847",
+   "tree": "0fe846c199b29058696f6b00cb716dbe65cd1fcf",
+   "files_as_committed": true
+  },
+  "when": "2026-12-25T01:56:37.590Z",
+  "note": "software rendering, throwaway farms",
+  "checks": [
+   {
+    "host": "sign-in",
+    "name": "fits again at 1024x768",
+    "pass": true,
+    "detail": {
+     "box": [
+      440,
+      568
+     ],
+     "wide": 91.1,
+     "high": 49.5,
+     "at": [
+      18.5,
+      106.6,
+      419.5,
+      387.7
+     ],
+     "under": 0,
+     "controls": "row"
+    }
+   },
+   {
+    "host": "sign-in",
+    "name": "the scene adds no sideways scroll at 1024",
+    "pass": true,
+    "detail": {
+     "wide": 0
+    }
+   },
+   {
+    "host": "sign-in",
+    "name": "fits again at 768x1024",
+    "pass": true,
+    "detail": {
+     "box": [
+      608,
+      307
+     ],
+     "wide": 61.2,
+     "high": 86.3,
+     "at": [
+      114.5,
+      16.5,
+      486.5,
+      281.7
+     ],
+     "under": 0,
+     "controls": "column"
+    }
+   },
+   {
+    "host": "sign-in",
+    "name": "the scene adds no sideways scroll at 768",
+    "pass": true,
+    "detail": {
+     "wide": 0
+    }
+   },
+   {
+    "host": "sign-in",
+    "name": "fits again at 390x844",
+    "pass": true,
+    "detail": {
+     "box": [
+      358,
+      253
+     ],
+     "wide": 71.8,
+     "high": 70.8,
+     "at": [
+      47.5,
+      13.5,
+      304.5,
+      192.6
+     ],
+     "under": 0,
+     "controls": "row"
+    }
+   },
+   {
+    "host": "sign-in",
+    "name": "the scene adds no sideways scroll at 390",
+    "pass": true,
+    "detail": {
+     "wide": 0
+    }
+   },
+   {
+    "host": "sign-in",
+    "name": "fits again at 320x640",
+    "pass": true,
+    "detail": {
+     "box": [
+      288,
+      192
+     ],
+     "wide": 62.5,
+     "high": 64.1,
+     "at": [
+      51.5,
+      10.5,
+      231.5,
+      133.5
+     ],
+     "under": 0,
+     "controls": "row"
+    }
+   },
+   {
+    "host": "sign-in",
+    "name": "the scene adds no sideways scroll at 320",
+    "pass": true,
+    "detail": {
+     "wide": 36
+    }
+   },
+   {
+    "host": "sign-in",
+    "name": "fits again at 844x390",
+    "pass": true,
+    "detail": {
+     "box": [
+      608,
+      180
+     ],
+     "wide": 34.5,
+     "high": 85.6,
+     "at": [
+      103.5,
+      10.5,
+      313.5,
+      164.5
+     ],
+     "under": 0,
+     "controls": "row"
+    }
+   },
+   {
+    "host": "sign-in",
+    "name": "the scene adds no sideways scroll at 844",
+    "pass": true,
+    "detail": {
+     "wide": 0
+    }
+   },
+   {
+    "host": "sign-in",
+    "name": "fits again at 1920x1080",
+    "pass": true,
+    "detail": {
+     "box": [
+      916,
+      720
+     ],
+     "wide": 90.6,
+     "high": 81.3,
+     "at": [
+      41.5,
+      38.5,
+      871.5,
+      623.5
+     ],
+     "under": 0,
+     "controls": "row"
+    }
+   },
+   {
+    "host": "sign-in",
+    "name": "the scene adds no sideways scroll at 1920",
+    "pass": true,
+    "detail": {
+     "wide": 0
+    }
+   },
+   {
+    "host": "sign-in",
+    "name": "fits again at 1366x900",
+    "pass": true,
+    "detail": {
+     "box": [
+      782,
+      666
+     ],
+     "wide": 90.9,
+     "high": 75.4,
+     "at": [
+      34.5,
+      50.5,
+      745.5,
+      552.5
+     ],
+     "under": 0,
+     "controls": "row"
+    }
+   },
+   {
+    "host": "sign-in",
+    "name": "the scene adds no sideways scroll at 1366",
+    "pass": true,
+    "detail": {
+     "wide": 0
+    }
+   },
+   {
+    "host": "today-greenhouse",
+    "name": "fits again at 1024x768",
+    "pass": true,
+    "detail": {
+     "box": [
+      414,
+      352
+     ],
+     "wide": 83.8,
+     "high": 70.5,
+     "at": [
+      27.5,
+      73.5,
+      374.7,
+      321.5
+     ],
+     "under": 0,
+     "controls": "row"
+    }
+   },
+   {
+    "host": "today-greenhouse",
+    "name": "the scene adds no sideways scroll at 1024",
+    "pass": true,
+    "detail": {
+     "wide": 0
+    }
+   },
+   {
+    "host": "today-greenhouse",
+    "name": "fits again at 768x1024",
+    "pass": true,
+    "detail": {
+     "box": [
+      736,
+      215
+     ],
+     "wide": 35.1,
+     "high": 83.7,
+     "at": [
+      179.5,
+      13.5,
+      437.5,
+      193.5
+     ],
+     "under": 0,
+     "controls": "row"
+    }
+   },
+   {
+    "host": "today-greenhouse",
+    "name": "the scene adds no sideways scroll at 768",
+    "pass": true,
+    "detail": {
+     "wide": 0
+    }
+   },
+   {
+    "host": "today-greenhouse",
+    "name": "fits again at 390x844",
+    "pass": true,
+    "detail": {
+     "box": [
+      358,
+      177
+     ],
+     "wide": 59.5,
+     "high": 83.6,
+     "at": [
+      27.5,
+      10.5,
+      240.5,
+      158.7
+     ],
+     "under": 0,
+     "controls": "columns"
+    }
+   },
+   {
+    "host": "today-greenhouse",
+    "name": "the scene adds no sideways scroll at 390",
+    "pass": true,
+    "detail": {
+     "wide": 0
+    }
+   },
+   {
+    "host": "today-greenhouse",
+    "name": "fits again at 320x640",
+    "pass": true,
+    "detail": {
+     "box": [
+      288,
+      150
+     ],
+     "wide": 56.9,
+     "high": 76,
+     "at": [
+      9.5,
+      14.5,
+      173.5,
+      128.5
+     ],
+     "under": 0,
+     "controls": "columns"
+    }
+   },
+   {
+    "host": "today-greenhouse",
+    "name": "the scene adds no sideways scroll at 320",
+    "pass": true,
+    "detail": {
+     "wide": 0
+    }
+   },
+   {
+    "host": "today-greenhouse",
+    "name": "fits again at 844x390",
+    "pass": true,
+    "detail": {
+     "box": [
+      812,
+      150
+     ],
+     "wide": 21.8,
+     "high": 82.7,
+     "at": [
+      313.5,
+      10.5,
+      490.5,
+      134.5
+     ],
+     "under": 0,
+     "controls": "columns"
+    }
+   },
+   {
+    "host": "today-greenhouse",
+    "name": "the scene adds no sideways scroll at 844",
+    "pass": true,
+    "detail": {
+     "wide": 0
+    }
+   },
+   {
+    "host": "today-greenhouse",
+    "name": "fits again at 1920x1080",
+    "pass": true,
+    "detail": {
+     "box": [
+      666,
+      275
+     ],
+     "wide": 49.7,
+     "high": 83.6,
+     "at": [
+      159.6,
+      17.5,
+      490.8,
+      247.7
+     ],
+     "under": 0,
+     "controls": "columns"
+    }
+   },
+   {
+    "host": "today-greenhouse",
+    "name": "the scene adds no sideways scroll at 1920",
+    "pass": true,
+    "detail": {
+     "wide": 0
+    }
+   },
+   {
+    "host": "today-greenhouse",
+    "name": "fits again at 1366x900",
+    "pass": true,
+    "detail": {
+     "box": [
+      611,
+      275
+     ],
+     "wide": 54.3,
+     "high": 83.3,
+     "at": [
+      132.4,
+      17.5,
+      464.3,
+      246.7
+     ],
+     "under": 0,
+     "controls": "columns"
+    }
+   },
+   {
+    "host": "today-greenhouse",
+    "name": "the scene adds no sideways scroll at 1366",
+    "pass": true,
+    "detail": {
+     "wide": 0
+    }
+   },
+   {
+    "host": "irrigation-field",
+    "name": "fits again at 1024x768",
+    "pass": true,
+    "detail": {
+     "box": [
+      719,
+      259
+     ],
+     "wide": 34.2,
+     "high": 92.3,
+     "at": [
+      168.5,
+      10.5,
+      414.5,
+      249.6
+     ],
+     "under": 0,
+     "controls": "row"
+    }
+   },
+   {
+    "host": "irrigation-field",
+    "name": "the scene adds no sideways scroll at 1024",
+    "pass": true,
+    "detail": {
+     "wide": 0
+    }
+   },
+   {
+    "host": "irrigation-field",
+    "name": "fits again at 768x1024",
+    "pass": true,
+    "detail": {
+     "box": [
+      734,
+      346
+     ],
+     "wide": 44.3,
+     "high": 91.9,
+     "at": [
+      99.5,
+      14.5,
+      424.5,
+      332.7
+     ],
+     "under": 0,
+     "controls": "row"
+    }
+   },
+   {
+    "host": "irrigation-field",
+    "name": "the scene adds no sideways scroll at 768",
+    "pass": true,
+    "detail": {
+     "wide": 0
+    }
+   },
+   {
+    "host": "irrigation-field",
+    "name": "fits again at 390x844",
+    "pass": true,
+    "detail": {
+     "box": [
+      356,
+      201
+     ],
+     "wide": 54.2,
+     "high": 91.5,
+     "at": [
+      41.5,
+      9.5,
+      234.5,
+      193.1
+     ],
+     "under": 0,
+     "controls": "columns"
+    }
+   },
+   {
+    "host": "irrigation-field",
+    "name": "the scene adds no sideways scroll at 390",
+    "pass": true,
+    "detail": {
+     "wide": 0
+    }
+   },
+   {
+    "host": "irrigation-field",
+    "name": "fits again at 320x640",
+    "pass": true,
+    "detail": {
+     "box": [
+      286,
+      168
+     ],
+     "wide": 50.7,
+     "high": 83.9,
+     "at": [
+      21.5,
+      12.5,
+      166.5,
+      153.5
+     ],
+     "under": 0,
+     "controls": "columns"
+    }
+   },
+   {
+    "host": "irrigation-field",
+    "name": "the scene adds no sideways scroll at 320",
+    "pass": true,
+    "detail": {
+     "wide": 0
+    }
+   },
+   {
+    "host": "irrigation-field",
+    "name": "fits again at 844x390",
+    "pass": true,
+    "detail": {
+     "box": [
+      810,
+      218
+     ],
+     "wide": 26.9,
+     "high": 91.7,
+     "at": [
+      281.5,
+      9.5,
+      499.5,
+      209.5
+     ],
+     "under": 0,
+     "controls": "columns"
+    }
+   },
+   {
+    "host": "irrigation-field",
+    "name": "the scene adds no sideways scroll at 844",
+    "pass": true,
+    "detail": {
+     "wide": 0
+    }
+   },
+   {
+    "host": "irrigation-field",
+    "name": "fits again at 1920x1080",
+    "pass": true,
+    "detail": {
+     "box": [
+      1158,
+      365
+     ],
+     "wide": 31.4,
+     "high": 92.1,
+     "at": [
+      371.5,
+      15.5,
+      735.5,
+      351.7
+     ],
+     "under": 0,
+     "controls": "columns"
+    }
+   },
+   {
+    "host": "irrigation-field",
+    "name": "the scene adds no sideways scroll at 1920",
+    "pass": true,
+    "detail": {
+     "wide": 0
+    }
+   },
+   {
+    "host": "irrigation-field",
+    "name": "fits again at 1366x900",
+    "pass": true,
+    "detail": {
+     "box": [
+      1061,
+      304
+     ],
+     "wide": 28.7,
+     "high": 92.1,
+     "at": [
+      357.5,
+      12.5,
+      661.5,
+      292.5
+     ],
+     "under": 0,
+     "controls": "columns"
+    }
+   },
+   {
+    "host": "irrigation-field",
+    "name": "the scene adds no sideways scroll at 1366",
+    "pass": true,
+    "detail": {
+     "wide": 0
+    }
+   },
+   {
+    "host": "today-choose",
+    "name": "fits again at 1024x768",
+    "pass": true,
+    "detail": {
+     "box": [
+      217,
+      461
+     ],
+     "wide": 83.9,
+     "high": 34.5,
+     "at": [
+      18.5,
+      115.4,
+      200.5,
+      274.4
+     ],
+     "under": 0,
+     "controls": "row"
+    }
+   },
+   {
+    "host": "today-choose",
+    "name": "the scene adds no sideways scroll at 1024",
+    "pass": true,
+    "detail": {
+     "wide": 0
+    }
+   },
+   {
+    "host": "today-choose",
+    "name": "fits again at 768x1024",
+    "pass": true,
+    "detail": {
+     "box": [
+      736,
+      266
+     ],
+     "wide": 34.5,
+     "high": 91.7,
+     "at": [
+      177.5,
+      11.5,
+      431.5,
+      255.7
+     ],
+     "under": 0,
+     "controls": "row"
+    }
+   },
+   {
+    "host": "today-choose",
+    "name": "the scene adds no sideways scroll at 768",
+    "pass": true,
+    "detail": {
+     "wide": 0
+    }
+   },
+   {
+    "host": "today-choose",
+    "name": "fits again at 390x844",
+    "pass": true,
+    "detail": {
+     "box": [
+      358,
+      219
+     ],
+     "wide": 57.8,
+     "high": 90,
+     "at": [
+      28.5,
+      11.5,
+      235.5,
+      208.9
+     ],
+     "under": 0,
+     "controls": "columns"
+    }
+   },
+   {
+    "host": "today-choose",
+    "name": "the scene adds no sideways scroll at 390",
+    "pass": true,
+    "detail": {
+     "wide": 0
+    }
+   },
+   {
+    "host": "today-choose",
+    "name": "fits again at 320x640",
+    "pass": true,
+    "detail": {
+     "box": [
+      288,
+      170
+     ],
+     "wide": 50.7,
+     "high": 83.5,
+     "at": [
+      21.5,
+      13.5,
+      167.5,
+      155.5
+     ],
+     "under": 0,
+     "controls": "columns"
+    }
+   },
+   {
+    "host": "today-choose",
+    "name": "the scene adds no sideways scroll at 320",
+    "pass": true,
+    "detail": {
+     "wide": 0
+    }
+   },
+   {
+    "host": "today-choose",
+    "name": "fits again at 844x390",
+    "pass": true,
+    "detail": {
+     "box": [
+      812,
+      170
+     ],
+     "wide": 20.8,
+     "high": 91.8,
+     "at": [
+      308.5,
+      7.5,
+      477.5,
+      163.5
+     ],
+     "under": 0,
+     "controls": "columns"
+    }
+   },
+   {
+    "host": "today-choose",
+    "name": "the scene adds no sideways scroll at 844",
+    "pass": true,
+    "detail": {
+     "wide": 0
+    }
+   },
+   {
+    "host": "today-choose",
+    "name": "fits again at 1920x1080",
+    "pass": true,
+    "detail": {
+     "box": [
+      656,
+      520
+     ],
+     "wide": 70.7,
+     "high": 82.1,
+     "at": [
+      57.5,
+      43.5,
+      521.5,
+      470.5
+     ],
+     "under": 0,
+     "controls": "columns"
+    }
+   },
+   {
+    "host": "today-choose",
+    "name": "the scene adds no sideways scroll at 1920",
+    "pass": true,
+    "detail": {
+     "wide": 0
+    }
+   },
+   {
+    "host": "today-choose",
+    "name": "fits again at 1366x900",
+    "pass": true,
+    "detail": {
+     "box": [
+      559,
+      520
+     ],
+     "wide": 84.1,
+     "high": 80,
+     "at": [
+      52.5,
+      28.5,
+      522.5,
+      444.5
+     ],
+     "under": 0,
+     "controls": "row"
+    }
+   },
+   {
+    "host": "today-choose",
+    "name": "the scene adds no sideways scroll at 1366",
+    "pass": true,
+    "detail": {
+     "wide": 0
+    }
+   },
+   {
+    "host": "simulation",
+    "name": "fits again at 1024x768",
+    "pass": true,
+    "detail": {
+     "box": [
+      225,
+      399
+     ],
+     "wide": 90.2,
+     "high": 33.1,
+     "at": [
+      8.5,
+      127.6,
+      211.5,
+      259.7
+     ],
+     "under": 0,
+     "controls": "row"
+    }
+   },
+   {
+    "host": "simulation",
+    "name": "the scene adds no sideways scroll at 1024",
+    "pass": true,
+    "detail": {
+     "wide": 0
+    }
+   },
+   {
+    "host": "simulation",
+    "name": "fits again at 768x1024",
+    "pass": true,
+    "detail": {
+     "box": [
+      736,
+      236
+     ],
+     "wide": 41.7,
+     "high": 83.5,
+     "at": [
+      209.5,
+      14.5,
+      516.5,
+      211.1
+     ],
+     "under": 0,
+     "controls": "columns"
+    }
+   },
+   {
+    "host": "simulation",
+    "name": "the scene adds no sideways scroll at 768",
+    "pass": true,
+    "detail": {
+     "wide": 0
+    }
+   },
+   {
+    "host": "simulation",
+    "name": "fits again at 390x844",
+    "pass": true,
+    "detail": {
+     "box": [
+      358,
+      194
+     ],
+     "wide": 45,
+     "high": 57.2,
+     "at": [
+      81.5,
+      68.5,
+      242.5,
+      179.6
+     ],
+     "under": 0,
+     "controls": "columns"
+    }
+   },
+   {
+    "host": "simulation",
+    "name": "the scene adds no sideways scroll at 390",
+    "pass": true,
+    "detail": {
+     "wide": 0
+    }
+   },
+   {
+    "host": "simulation",
+    "name": "fits again at 320x640",
+    "pass": true,
+    "detail": {
+     "box": [
+      288,
+      176
+     ],
+     "wide": 47.6,
+     "high": 54,
+     "at": [
+      36.5,
+      68.5,
+      173.5,
+      163.5
+     ],
+     "under": 0,
+     "controls": "columns"
+    }
+   },
+   {
+    "host": "simulation",
+    "name": "the scene adds no sideways scroll at 320",
+    "pass": true,
+    "detail": {
+     "wide": 0
+    }
+   },
+   {
+    "host": "simulation",
+    "name": "fits again at 844x390",
+    "pass": true,
+    "detail": {
+     "box": [
+      812,
+      176
+     ],
+     "wide": 28.3,
+     "high": 83.5,
+     "at": [
+      288.5,
+      10.5,
+      518.5,
+      157.5
+     ],
+     "under": 0,
+     "controls": "columns"
+    }
+   },
+   {
+    "host": "simulation",
+    "name": "the scene adds no sideways scroll at 844",
+    "pass": true,
+    "detail": {
+     "wide": 0
+    }
+   },
+   {
+    "host": "simulation",
+    "name": "fits again at 1920x1080",
+    "pass": true,
+    "detail": {
+     "box": [
+      664,
+      480
+     ],
+     "wide": 76.8,
+     "high": 70,
+     "at": [
+      22.5,
+      85.5,
+      532.5,
+      421.5
+     ],
+     "under": 0,
+     "controls": "columns"
+    }
+   },
+   {
+    "host": "simulation",
+    "name": "the scene adds no sideways scroll at 1920",
+    "pass": true,
+    "detail": {
+     "wide": 0
+    }
+   },
+   {
+    "host": "simulation",
+    "name": "fits again at 1366x900",
+    "pass": true,
+    "detail": {
+     "box": [
+      567,
+      468
+     ],
+     "wide": 84,
+     "high": 65.8,
+     "at": [
+      36.5,
+      73.5,
+      512.5,
+      381.5
+     ],
+     "under": 0,
+     "controls": "row"
+    }
+   },
+   {
+    "host": "simulation",
+    "name": "the scene adds no sideways scroll at 1366",
+    "pass": true,
+    "detail": {
+     "wide": 0
+    }
+   }
+  ]
+ },
+ "whole": {
+  "passed": 468,
+  "total": 468,
+  "under_test": {
+   "commit": "f1667f11463c02d7109c9aeee84a2e73e7db8847",
+   "tree": "0fe846c199b29058696f6b00cb716dbe65cd1fcf",
+   "files_as_committed": true
+  },
+  "when": "2026-12-25T02:40:23.955Z",
+  "note": "software rendering, throwaway farms",
+  "checks": [
+   {
+    "host": "sign-in en 1366 light",
+    "name": "the whole farm is in its box and free of the buttons, while it moves",
+    "pass": true,
+    "detail": {
+     "box": [
+      782,
+      666
+     ],
+     "wide": 91,
+     "high": 75.4,
+     "controls": "row"
+    }
+   },
+   {
+    "host": "sign-in en 1366 light",
+    "name": "it fills its box in one direction",
+    "pass": true,
+    "detail": {
+     "wide": 91,
+     "high": 75.4
+    }
+   },
+   {
+    "host": "sign-in en 1366 light",
+    "name": "it moves by itself, to be seen",
+    "pass": true,
+    "detail": {
+     "edgePixelsIn3500ms": 32
+    }
+   },
+   {
+    "host": "sign-in en 1366 light",
+    "name": "+ comes nearer each time",
+    "pass": true,
+    "detail": [
+     31.4,
+     57.4,
+     76.7
+    ]
+   },
+   {
+    "host": "sign-in en 1366 light",
+    "name": "- goes back",
+    "pass": true,
+    "detail": [
+     "1.40",
+     "1.40"
+    ]
+   },
+   {
+    "host": "sign-in en 1366 light",
+    "name": "twelve quick presses: stops at its nearest, the farm still fills the picture",
+    "pass": true,
+    "detail": {
+     "zoom": "6.00",
+     "cover": 96.9
+    }
+   },
+   {
+    "host": "sign-in en 1366 light",
+    "name": "turning still works at the nearest",
+    "pass": true,
+    "detail": 100
+   },
+   {
+    "host": "sign-in en 1366 light",
+    "name": "Reset shows the whole farm again, as it was",
+    "pass": true,
+    "detail": {
+     "was": [
+      65.5,
+      42.5,
+      753.5,
+      576.5
+     ],
+     "now": [
+      65.5,
+      42.5,
+      754.5,
+      576.5
+     ]
+    }
+   },
+   {
+    "host": "sign-in en 1366 light",
+    "name": "- at the whole view changes nothing",
+    "pass": true,
+    "detail": [
+     65.5,
+     42.5,
+     753.5,
+     576.5
+    ]
+   },
+   {
+    "host": "sign-in en 1366 light",
+    "name": "turned as far as it goes, it is still whole",
+    "pass": true,
+    "detail": [
+     86.5,
+     69.5,
+     747.5,
+     465.5
+    ]
+   },
+   {
+    "host": "sign-in en 1366 light",
+    "name": "no sideways scroll, and nothing on the page moved",
+    "pass": true,
+    "detail": {
+     "before": {
+      "wide": 0,
+      "scene": 666,
+      "high": 900
+     },
+     "after": {
+      "wide": 0,
+      "scene": 666,
+      "high": 900
+     }
+    }
+   },
+   {
+    "host": "sign-in en 1366 light",
+    "name": "buttons are 44 px and on the screen",
+    "pass": true
+   },
+   {
+    "host": "sign-in en 1366 light",
+    "name": "no error, nothing sent",
+    "pass": true,
+    "detail": [
+     [],
+     []
+    ]
+   },
+   {
+    "host": "sign-in ar 1366 dark",
+    "name": "the whole farm is in its box and free of the buttons, while it moves",
+    "pass": true,
+    "detail": {
+     "box": [
+      782,
+      666
+     ],
+     "wide": 91.2,
+     "high": 75.2,
+     "controls": "row"
+    }
+   },
+   {
+    "host": "sign-in ar 1366 dark",
+    "name": "it fills its box in one direction",
+    "pass": true,
+    "detail": {
+     "wide": 91.2,
+     "high": 75.2
+    }
+   },
+   {
+    "host": "sign-in ar 1366 dark",
+    "name": "it moves by itself, to be seen",
+    "pass": true,
+    "detail": {
+     "edgePixelsIn3500ms": 32
+    }
+   },
+   {
+    "host": "sign-in ar 1366 dark",
+    "name": "+ comes nearer each time",
+    "pass": true,
+    "detail": [
+     31.4,
+     57.4,
+     76.7
+    ]
+   },
+   {
+    "host": "sign-in ar 1366 dark",
+    "name": "- goes back",
+    "pass": true,
+    "detail": [
+     "1.40",
+     "1.40"
+    ]
+   },
+   {
+    "host": "sign-in ar 1366 dark",
+    "name": "twelve quick presses: stops at its nearest, the farm still fills the picture",
+    "pass": true,
+    "detail": {
+     "zoom": "6.00",
+     "cover": 96.9
+    }
+   },
+   {
+    "host": "sign-in ar 1366 dark",
+    "name": "turning still works at the nearest",
+    "pass": true,
+    "detail": 100
+   },
+   {
+    "host": "sign-in ar 1366 dark",
+    "name": "Reset shows the whole farm again, as it was",
+    "pass": true,
+    "detail": {
+     "was": [
+      66.5,
+      42.5,
+      748.5,
+      576.5
+     ],
+     "now": [
+      66.5,
+      41.5,
+      751.5,
+      577.5
+     ]
+    }
+   },
+   {
+    "host": "sign-in ar 1366 dark",
+    "name": "- at the whole view changes nothing",
+    "pass": true,
+    "detail": [
+     66.5,
+     42.5,
+     748.5,
+     576.5
+    ]
+   },
+   {
+    "host": "sign-in ar 1366 dark",
+    "name": "turned as far as it goes, it is still whole",
+    "pass": true,
+    "detail": [
+     86.5,
+     67.5,
+     747.5,
+     464.5
+    ]
+   },
+   {
+    "host": "sign-in ar 1366 dark",
+    "name": "no sideways scroll, and nothing on the page moved",
+    "pass": true,
+    "detail": {
+     "before": {
+      "wide": 0,
+      "scene": 666,
+      "high": 900
+     },
+     "after": {
+      "wide": 0,
+      "scene": 666,
+      "high": 900
+     }
+    }
+   },
+   {
+    "host": "sign-in ar 1366 dark",
+    "name": "buttons are 44 px and on the screen",
+    "pass": true
+   },
+   {
+    "host": "sign-in ar 1366 dark",
+    "name": "no error, nothing sent",
+    "pass": true,
+    "detail": [
+     [],
+     []
+    ]
+   },
+   {
+    "host": "sign-in en 390 dark",
+    "name": "the whole farm is in its box and free of the buttons, while it moves",
+    "pass": true,
+    "detail": {
+     "box": [
+      358,
+      253
+     ],
+     "wide": 71.8,
+     "high": 70.4,
+     "controls": "row"
+    }
+   },
+   {
+    "host": "sign-in en 390 dark",
+    "name": "it fills its box in one direction",
+    "pass": true,
+    "detail": {
+     "wide": 71.8,
+     "high": 70.4
+    }
+   },
+   {
+    "host": "sign-in en 390 dark",
+    "name": "it moves by itself, to be seen",
+    "pass": true,
+    "detail": {
+     "edgePixelsIn3500ms": 12
+    }
+   },
+   {
+    "host": "sign-in en 390 dark",
+    "name": "+ comes nearer each time",
+    "pass": true,
+    "detail": [
+     23.9,
+     47.6,
+     69.6
+    ]
+   },
+   {
+    "host": "sign-in en 390 dark",
+    "name": "- goes back",
+    "pass": true,
+    "detail": [
+     "1.40",
+     "1.40"
+    ]
+   },
+   {
+    "host": "sign-in en 390 dark",
+    "name": "twelve quick presses: stops at its nearest, the farm still fills the picture",
+    "pass": true,
+    "detail": {
+     "zoom": "6.00",
+     "cover": 97.1
+    }
+   },
+   {
+    "host": "sign-in en 390 dark",
+    "name": "turning still works at the nearest",
+    "pass": true,
+    "detail": 97.7
+   },
+   {
+    "host": "sign-in en 390 dark",
+    "name": "Reset shows the whole farm again, as it was",
+    "pass": true,
+    "detail": {
+     "was": [
+      59.5,
+      10.5,
+      306.5,
+      200.6
+     ],
+     "now": [
+      59.5,
+      10.5,
+      309.5,
+      200.6
+     ]
+    }
+   },
+   {
+    "host": "sign-in en 390 dark",
+    "name": "- at the whole view changes nothing",
+    "pass": true,
+    "detail": [
+     59.5,
+     10.5,
+     306.5,
+     200.6
+    ]
+   },
+   {
+    "host": "sign-in en 390 dark",
+    "name": "turned as far as it goes, it is still whole",
+    "pass": true,
+    "detail": [
+     56.5,
+     11.5,
+     323.5,
+     167.6
+    ]
+   },
+   {
+    "host": "sign-in en 390 dark",
+    "name": "no sideways scroll, and nothing on the page moved",
+    "pass": true,
+    "detail": {
+     "before": {
+      "wide": 0,
+      "scene": 253,
+      "high": 945
+     },
+     "after": {
+      "wide": 0,
+      "scene": 253,
+      "high": 945
+     }
+    }
+   },
+   {
+    "host": "sign-in en 390 dark",
+    "name": "buttons are 44 px and on the screen",
+    "pass": true
+   },
+   {
+    "host": "sign-in en 390 dark",
+    "name": "no error, nothing sent",
+    "pass": true,
+    "detail": [
+     [],
+     []
+    ]
+   },
+   {
+    "host": "sign-in ar 390 light",
+    "name": "the whole farm is in its box and free of the buttons, while it moves",
+    "pass": true,
+    "detail": {
+     "box": [
+      358,
+      253
+     ],
+     "wide": 72.1,
+     "high": 70.4,
+     "controls": "row"
+    }
+   },
+   {
+    "host": "sign-in ar 390 light",
+    "name": "it fills its box in one direction",
+    "pass": true,
+    "detail": {
+     "wide": 72.1,
+     "high": 70.4
+    }
+   },
+   {
+    "host": "sign-in ar 390 light",
+    "name": "it moves by itself, to be seen",
+    "pass": true,
+    "detail": {
+     "edgePixelsIn3500ms": 12
+    }
+   },
+   {
+    "host": "sign-in ar 390 light",
+    "name": "+ comes nearer each time",
+    "pass": true,
+    "detail": [
+     23.9,
+     47.6,
+     69.6
+    ]
+   },
+   {
+    "host": "sign-in ar 390 light",
+    "name": "- goes back",
+    "pass": true,
+    "detail": [
+     "1.40",
+     "1.40"
+    ]
+   },
+   {
+    "host": "sign-in ar 390 light",
+    "name": "twelve quick presses: stops at its nearest, the farm still fills the picture",
+    "pass": true,
+    "detail": {
+     "zoom": "6.00",
+     "cover": 97.1
+    }
+   },
+   {
+    "host": "sign-in ar 390 light",
+    "name": "turning still works at the nearest",
+    "pass": true,
+    "detail": 97.8
+   },
+   {
+    "host": "sign-in ar 390 light",
+    "name": "Reset shows the whole farm again, as it was",
+    "pass": true,
+    "detail": {
+     "was": [
+      59.5,
+      9.5,
+      306.5,
+      200.6
+     ],
+     "now": [
+      59.5,
+      9.5,
+      308.5,
+      200.6
+     ]
+    }
+   },
+   {
+    "host": "sign-in ar 390 light",
+    "name": "- at the whole view changes nothing",
+    "pass": true,
+    "detail": [
+     59.5,
+     9.5,
+     306.5,
+     200.6
+    ]
+   },
+   {
+    "host": "sign-in ar 390 light",
+    "name": "turned as far as it goes, it is still whole",
+    "pass": true,
+    "detail": [
+     56.5,
+     10.5,
+     323.5,
+     167.6
+    ]
+   },
+   {
+    "host": "sign-in ar 390 light",
+    "name": "no sideways scroll, and nothing on the page moved",
+    "pass": true,
+    "detail": {
+     "before": {
+      "wide": 0,
+      "scene": 253,
+      "high": 913
+     },
+     "after": {
+      "wide": 0,
+      "scene": 253,
+      "high": 913
+     }
+    }
+   },
+   {
+    "host": "sign-in ar 390 light",
+    "name": "buttons are 44 px and on the screen",
+    "pass": true
+   },
+   {
+    "host": "sign-in ar 390 light",
+    "name": "no error, nothing sent",
+    "pass": true,
+    "detail": [
+     [],
+     []
+    ]
+   },
+   {
+    "host": "sign-in-form en 1366 light",
+    "name": "the whole farm is in its box and free of the buttons, while it moves",
+    "pass": true,
+    "detail": {
+     "box": [
+      782,
+      666
+     ],
+     "wide": 91.2,
+     "high": 75.1,
+     "controls": "row"
+    }
+   },
+   {
+    "host": "sign-in-form en 1366 light",
+    "name": "it fills its box in one direction",
+    "pass": true,
+    "detail": {
+     "wide": 91.2,
+     "high": 75.1
+    }
+   },
+   {
+    "host": "sign-in-form en 1366 light",
+    "name": "it moves by itself, to be seen",
+    "pass": true,
+    "detail": {
+     "edgePixelsIn3500ms": 34
+    }
+   },
+   {
+    "host": "sign-in-form en 1366 light",
+    "name": "+ comes nearer each time",
+    "pass": true,
+    "detail": [
+     31.4,
+     57.3,
+     76.7
+    ]
+   },
+   {
+    "host": "sign-in-form en 1366 light",
+    "name": "- goes back",
+    "pass": true,
+    "detail": [
+     "1.40",
+     "1.40"
+    ]
+   },
+   {
+    "host": "sign-in-form en 1366 light",
+    "name": "twelve quick presses: stops at its nearest, the farm still fills the picture",
+    "pass": true,
+    "detail": {
+     "zoom": "6.00",
+     "cover": 96.9
+    }
+   },
+   {
+    "host": "sign-in-form en 1366 light",
+    "name": "turning still works at the nearest",
+    "pass": true,
+    "detail": 100
+   },
+   {
+    "host": "sign-in-form en 1366 light",
+    "name": "Reset shows the whole farm again, as it was",
+    "pass": true,
+    "detail": {
+     "was": [
+      67.5,
+      41.5,
+      750.5,
+      576.5
+     ],
+     "now": [
+      66.5,
+      41.5,
+      753.5,
+      577.5
+     ]
+    }
+   },
+   {
+    "host": "sign-in-form en 1366 light",
+    "name": "- at the whole view changes nothing",
+    "pass": true,
+    "detail": [
+     67.5,
+     41.5,
+     750.5,
+     576.5
+    ]
+   },
+   {
+    "host": "sign-in-form en 1366 light",
+    "name": "turned as far as it goes, it is still whole",
+    "pass": true,
+    "detail": [
+     85.5,
+     66.5,
+     747.5,
+     464.5
+    ]
+   },
+   {
+    "host": "sign-in-form en 1366 light",
+    "name": "no sideways scroll, and nothing on the page moved",
+    "pass": true,
+    "detail": {
+     "before": {
+      "wide": 0,
+      "scene": 666,
+      "high": 900
+     },
+     "after": {
+      "wide": 0,
+      "scene": 666,
+      "high": 900
+     }
+    }
+   },
+   {
+    "host": "sign-in-form en 1366 light",
+    "name": "buttons are 44 px and on the screen",
+    "pass": true
+   },
+   {
+    "host": "sign-in-form en 1366 light",
+    "name": "no error, nothing sent",
+    "pass": true,
+    "detail": [
+     [],
+     []
+    ]
+   },
+   {
+    "host": "sign-in-form ar 1366 dark",
+    "name": "the whole farm is in its box and free of the buttons, while it moves",
+    "pass": true,
+    "detail": {
+     "box": [
+      782,
+      666
+     ],
+     "wide": 91.3,
+     "high": 75.1,
+     "controls": "row"
+    }
+   },
+   {
+    "host": "sign-in-form ar 1366 dark",
+    "name": "it fills its box in one direction",
+    "pass": true,
+    "detail": {
+     "wide": 91.3,
+     "high": 75.1
+    }
+   },
+   {
+    "host": "sign-in-form ar 1366 dark",
+    "name": "it moves by itself, to be seen",
+    "pass": true,
+    "detail": {
+     "edgePixelsIn3500ms": 34
+    }
+   },
+   {
+    "host": "sign-in-form ar 1366 dark",
+    "name": "+ comes nearer each time",
+    "pass": true,
+    "detail": [
+     31.4,
+     57.3,
+     76.7
+    ]
+   },
+   {
+    "host": "sign-in-form ar 1366 dark",
+    "name": "- goes back",
+    "pass": true,
+    "detail": [
+     "1.40",
+     "1.40"
+    ]
+   },
+   {
+    "host": "sign-in-form ar 1366 dark",
+    "name": "twelve quick presses: stops at its nearest, the farm still fills the picture",
+    "pass": true,
+    "detail": {
+     "zoom": "6.00",
+     "cover": 96.9
+    }
+   },
+   {
+    "host": "sign-in-form ar 1366 dark",
+    "name": "turning still works at the nearest",
+    "pass": true,
+    "detail": 100
+   },
+   {
+    "host": "sign-in-form ar 1366 dark",
+    "name": "Reset shows the whole farm again, as it was",
+    "pass": true,
+    "detail": {
+     "was": [
+      66.5,
+      41.5,
+      752.5,
+      576.5
+     ],
+     "now": [
+      66.5,
+      41.5,
+      749.5,
+      577.5
+     ]
+    }
+   },
+   {
+    "host": "sign-in-form ar 1366 dark",
+    "name": "- at the whole view changes nothing",
+    "pass": true,
+    "detail": [
+     66.5,
+     41.5,
+     752.5,
+     576.5
+    ]
+   },
+   {
+    "host": "sign-in-form ar 1366 dark",
+    "name": "turned as far as it goes, it is still whole",
+    "pass": true,
+    "detail": [
+     85.5,
+     67.5,
+     747.5,
+     464.5
+    ]
+   },
+   {
+    "host": "sign-in-form ar 1366 dark",
+    "name": "no sideways scroll, and nothing on the page moved",
+    "pass": true,
+    "detail": {
+     "before": {
+      "wide": 0,
+      "scene": 666,
+      "high": 900
+     },
+     "after": {
+      "wide": 0,
+      "scene": 666,
+      "high": 900
+     }
+    }
+   },
+   {
+    "host": "sign-in-form ar 1366 dark",
+    "name": "buttons are 44 px and on the screen",
+    "pass": true
+   },
+   {
+    "host": "sign-in-form ar 1366 dark",
+    "name": "no error, nothing sent",
+    "pass": true,
+    "detail": [
+     [],
+     []
+    ]
+   },
+   {
+    "host": "sign-in-form en 390 dark",
+    "name": "the whole farm is in its box and free of the buttons, while it moves",
+    "pass": true,
+    "detail": {
+     "box": [
+      358,
+      152
+     ],
+     "wide": 50.3,
+     "high": 84.9,
+     "controls": "columns"
+    }
+   },
+   {
+    "host": "sign-in-form en 390 dark",
+    "name": "it fills its box in one direction",
+    "pass": true,
+    "detail": {
+     "wide": 50.3,
+     "high": 84.9
+    }
+   },
+   {
+    "host": "sign-in-form en 390 dark",
+    "name": "it moves by itself, to be seen",
+    "pass": true,
+    "detail": {
+     "edgePixelsIn3500ms": 11
+    }
+   },
+   {
+    "host": "sign-in-form en 390 dark",
+    "name": "+ comes nearer each time",
+    "pass": true,
+    "detail": [
+     20.3,
+     37.2,
+     58.7
+    ]
+   },
+   {
+    "host": "sign-in-form en 390 dark",
+    "name": "- goes back",
+    "pass": true,
+    "detail": [
+     "1.40",
+     "1.40"
+    ]
+   },
+   {
+    "host": "sign-in-form en 390 dark",
+    "name": "twelve quick presses: stops at its nearest, the farm still fills the picture",
+    "pass": true,
+    "detail": {
+     "zoom": "6.00",
+     "cover": 96
+    }
+   },
+   {
+    "host": "sign-in-form en 390 dark",
+    "name": "turning still works at the nearest",
+    "pass": true,
+    "detail": 97.3
+   },
+   {
+    "host": "sign-in-form en 390 dark",
+    "name": "Reset shows the whole farm again, as it was",
+    "pass": true,
+    "detail": {
+     "was": [
+      74.5,
+      7.5,
+      242.5,
+      145.4
+     ],
+     "now": [
+      74.5,
+      7.5,
+      241.5,
+      145.4
+     ]
+    }
+   },
+   {
+    "host": "sign-in-form en 390 dark",
+    "name": "- at the whole view changes nothing",
+    "pass": true,
+    "detail": [
+     74.5,
+     7.5,
+     242.5,
+     145.4
+    ]
+   },
+   {
+    "host": "sign-in-form en 390 dark",
+    "name": "turned as far as it goes, it is still whole",
+    "pass": true,
+    "detail": [
+     51.5,
+     7.5,
+     241.5,
+     119.4
+    ]
+   },
+   {
+    "host": "sign-in-form en 390 dark",
+    "name": "no sideways scroll, and nothing on the page moved",
+    "pass": true,
+    "detail": {
+     "before": {
+      "wide": 0,
+      "scene": 152,
+      "high": 844
+     },
+     "after": {
+      "wide": 0,
+      "scene": 152,
+      "high": 844
+     }
+    }
+   },
+   {
+    "host": "sign-in-form en 390 dark",
+    "name": "buttons are 44 px and on the screen",
+    "pass": true
+   },
+   {
+    "host": "sign-in-form en 390 dark",
+    "name": "no error, nothing sent",
+    "pass": true,
+    "detail": [
+     [],
+     []
+    ]
+   },
+   {
+    "host": "sign-in-form ar 390 light",
+    "name": "the whole farm is in its box and free of the buttons, while it moves",
+    "pass": true,
+    "detail": {
+     "box": [
+      358,
+      152
+     ],
+     "wide": 50.6,
+     "high": 84.9,
+     "controls": "columns"
+    }
+   },
+   {
+    "host": "sign-in-form ar 390 light",
+    "name": "it fills its box in one direction",
+    "pass": true,
+    "detail": {
+     "wide": 50.6,
+     "high": 84.9
+    }
+   },
+   {
+    "host": "sign-in-form ar 390 light",
+    "name": "it moves by itself, to be seen",
+    "pass": true,
+    "detail": {
+     "edgePixelsIn3500ms": 11
+    }
+   },
+   {
+    "host": "sign-in-form ar 390 light",
+    "name": "+ comes nearer each time",
+    "pass": true,
+    "detail": [
+     20.3,
+     37.2,
+     58.6
+    ]
+   },
+   {
+    "host": "sign-in-form ar 390 light",
+    "name": "- goes back",
+    "pass": true,
+    "detail": [
+     "1.40",
+     "1.40"
+    ]
+   },
+   {
+    "host": "sign-in-form ar 390 light",
+    "name": "twelve quick presses: stops at its nearest, the farm still fills the picture",
+    "pass": true,
+    "detail": {
+     "zoom": "6.00",
+     "cover": 96
+    }
+   },
+   {
+    "host": "sign-in-form ar 390 light",
+    "name": "turning still works at the nearest",
+    "pass": true,
+    "detail": 97.3
+   },
+   {
+    "host": "sign-in-form ar 390 light",
+    "name": "Reset shows the whole farm again, as it was",
+    "pass": true,
+    "detail": {
+     "was": [
+      74.5,
+      7.5,
+      241.5,
+      145.4
+     ],
+     "now": [
+      74.5,
+      7.5,
+      241.5,
+      145.4
+     ]
+    }
+   },
+   {
+    "host": "sign-in-form ar 390 light",
+    "name": "- at the whole view changes nothing",
+    "pass": true,
+    "detail": [
+     74.5,
+     7.5,
+     241.5,
+     145.4
+    ]
+   },
+   {
+    "host": "sign-in-form ar 390 light",
+    "name": "turned as far as it goes, it is still whole",
+    "pass": true,
+    "detail": [
+     50.5,
+     8.5,
+     241.5,
+     119.4
+    ]
+   },
+   {
+    "host": "sign-in-form ar 390 light",
+    "name": "no sideways scroll, and nothing on the page moved",
+    "pass": true,
+    "detail": {
+     "before": {
+      "wide": 0,
+      "scene": 152,
+      "high": 844
+     },
+     "after": {
+      "wide": 0,
+      "scene": 152,
+      "high": 844
+     }
+    }
+   },
+   {
+    "host": "sign-in-form ar 390 light",
+    "name": "buttons are 44 px and on the screen",
+    "pass": true
+   },
+   {
+    "host": "sign-in-form ar 390 light",
+    "name": "no error, nothing sent",
+    "pass": true,
+    "detail": [
+     [],
+     []
+    ]
+   },
+   {
+    "host": "today-greenhouse en 1366 light",
+    "name": "the whole farm is in its box and free of the buttons, while it moves",
+    "pass": true,
+    "detail": {
+     "box": [
+      611,
+      275
+     ],
+     "wide": 54.3,
+     "high": 84,
+     "controls": "columns"
+    }
+   },
+   {
+    "host": "today-greenhouse en 1366 light",
+    "name": "it fills its box in one direction",
+    "pass": true,
+    "detail": {
+     "wide": 54.3,
+     "high": 84
+    }
+   },
+   {
+    "host": "today-greenhouse en 1366 light",
+    "name": "it moves by itself, to be seen",
+    "pass": true,
+    "detail": {
+     "edgePixelsIn3500ms": 16
+    }
+   },
+   {
+    "host": "today-greenhouse en 1366 light",
+    "name": "+ comes nearer each time",
+    "pass": true,
+    "detail": [
+     22.6,
+     37.1,
+     50
+    ]
+   },
+   {
+    "host": "today-greenhouse en 1366 light",
+    "name": "- goes back",
+    "pass": true,
+    "detail": [
+     "1.40",
+     "1.40"
+    ]
+   },
+   {
+    "host": "today-greenhouse en 1366 light",
+    "name": "twelve quick presses: stops at its nearest, the farm still fills the picture",
+    "pass": true,
+    "detail": {
+     "zoom": "6.00",
+     "cover": 100
+    }
+   },
+   {
+    "host": "today-greenhouse en 1366 light",
+    "name": "turning still works at the nearest",
+    "pass": true,
+    "detail": 99.9
+   },
+   {
+    "host": "today-greenhouse en 1366 light",
+    "name": "Reset shows the whole farm again, as it was",
+    "pass": true,
+    "detail": {
+     "was": [
+      143.4,
+      11.5,
+      475.2,
+      264.7
+     ],
+     "now": [
+      143.4,
+      11.5,
+      476.2,
+      264.7
+     ]
+    }
+   },
+   {
+    "host": "today-greenhouse en 1366 light",
+    "name": "- at the whole view changes nothing",
+    "pass": true,
+    "detail": [
+     143.4,
+     11.5,
+     475.2,
+     264.7
+    ]
+   },
+   {
+    "host": "today-greenhouse en 1366 light",
+    "name": "turned as far as it goes, it is still whole",
+    "pass": true,
+    "detail": [
+     161.4,
+     20.5,
+     493.2,
+     224.7
+    ]
+   },
+   {
+    "host": "today-greenhouse en 1366 light",
+    "name": "no sideways scroll, and nothing on the page moved",
+    "pass": true,
+    "detail": {
+     "before": {
+      "wide": 0,
+      "scene": 310,
+      "high": 1427
+     },
+     "after": {
+      "wide": 0,
+      "scene": 310,
+      "high": 1427
+     }
+    }
+   },
+   {
+    "host": "today-greenhouse en 1366 light",
+    "name": "buttons are 44 px and on the screen",
+    "pass": true
+   },
+   {
+    "host": "today-greenhouse en 1366 light",
+    "name": "no error, nothing sent",
+    "pass": true,
+    "detail": [
+     [],
+     []
+    ]
+   },
+   {
+    "host": "today-greenhouse ar 1366 dark",
+    "name": "the whole farm is in its box and free of the buttons, while it moves",
+    "pass": true,
+    "detail": {
+     "box": [
+      611,
+      299
+     ],
+     "wide": 58.9,
+     "high": 83.6,
+     "controls": "column"
+    }
+   },
+   {
+    "host": "today-greenhouse ar 1366 dark",
+    "name": "it fills its box in one direction",
+    "pass": true,
+    "detail": {
+     "wide": 58.9,
+     "high": 83.6
+    }
+   },
+   {
+    "host": "today-greenhouse ar 1366 dark",
+    "name": "it moves by itself, to be seen",
+    "pass": true,
+    "detail": {
+     "edgePixelsIn3500ms": 19
+    }
+   },
+   {
+    "host": "today-greenhouse ar 1366 dark",
+    "name": "+ comes nearer each time",
+    "pass": true,
+    "detail": [
+     24.5,
+     39.2,
+     52.9
+    ]
+   },
+   {
+    "host": "today-greenhouse ar 1366 dark",
+    "name": "- goes back",
+    "pass": true,
+    "detail": [
+     "1.40",
+     "1.40"
+    ]
+   },
+   {
+    "host": "today-greenhouse ar 1366 dark",
+    "name": "twelve quick presses: stops at its nearest, the farm still fills the picture",
+    "pass": true,
+    "detail": {
+     "zoom": "6.00",
+     "cover": 100
+    }
+   },
+   {
+    "host": "today-greenhouse ar 1366 dark",
+    "name": "turning still works at the nearest",
+    "pass": true,
+    "detail": 99.9
+   },
+   {
+    "host": "today-greenhouse ar 1366 dark",
+    "name": "Reset shows the whole farm again, as it was",
+    "pass": true,
+    "detail": {
+     "was": [
+      129.4,
+      12.5,
+      490.2,
+      287.8
+     ],
+     "now": [
+      129.4,
+      11.5,
+      489.2,
+      287.8
+     ]
+    }
+   },
+   {
+    "host": "today-greenhouse ar 1366 dark",
+    "name": "- at the whole view changes nothing",
+    "pass": true,
+    "detail": [
+     129.4,
+     12.5,
+     490.2,
+     287.8
+    ]
+   },
+   {
+    "host": "today-greenhouse ar 1366 dark",
+    "name": "turned as far as it goes, it is still whole",
+    "pass": true,
+    "detail": [
+     146.4,
+     22.5,
+     508.2,
+     244.7
+    ]
+   },
+   {
+    "host": "today-greenhouse ar 1366 dark",
+    "name": "no sideways scroll, and nothing on the page moved",
+    "pass": true,
+    "detail": {
+     "before": {
+      "wide": 0,
+      "scene": 337,
+      "high": 1470
+     },
+     "after": {
+      "wide": 0,
+      "scene": 337,
+      "high": 1470
+     }
+    }
+   },
+   {
+    "host": "today-greenhouse ar 1366 dark",
+    "name": "buttons are 44 px and on the screen",
+    "pass": true
+   },
+   {
+    "host": "today-greenhouse ar 1366 dark",
+    "name": "no error, nothing sent",
+    "pass": true,
+    "detail": [
+     [],
+     []
+    ]
+   },
+   {
+    "host": "today-greenhouse en 390 dark",
+    "name": "the whole farm is in its box and free of the buttons, while it moves",
+    "pass": true,
+    "detail": {
+     "box": [
+      358,
+      177
+     ],
+     "wide": 59.5,
+     "high": 83.6,
+     "controls": "columns"
+    }
+   },
+   {
+    "host": "today-greenhouse en 390 dark",
+    "name": "it fills its box in one direction",
+    "pass": true,
+    "detail": {
+     "wide": 59.5,
+     "high": 83.6
+    }
+   },
+   {
+    "host": "today-greenhouse en 390 dark",
+    "name": "it moves by itself, to be seen",
+    "pass": true,
+    "detail": {
+     "edgePixelsIn3500ms": 11
+    }
+   },
+   {
+    "host": "today-greenhouse en 390 dark",
+    "name": "+ comes nearer each time",
+    "pass": true,
+    "detail": [
+     24.9,
+     39.7,
+     53.5
+    ]
+   },
+   {
+    "host": "today-greenhouse en 390 dark",
+    "name": "- goes back",
+    "pass": true,
+    "detail": [
+     "1.40",
+     "1.40"
+    ]
+   },
+   {
+    "host": "today-greenhouse en 390 dark",
+    "name": "twelve quick presses: stops at its nearest, the farm still fills the picture",
+    "pass": true,
+    "detail": {
+     "zoom": "6.00",
+     "cover": 100
+    }
+   },
+   {
+    "host": "today-greenhouse en 390 dark",
+    "name": "turning still works at the nearest",
+    "pass": true,
+    "detail": 100
+   },
+   {
+    "host": "today-greenhouse en 390 dark",
+    "name": "Reset shows the whole farm again, as it was",
+    "pass": true,
+    "detail": {
+     "was": [
+      37.5,
+      7.5,
+      245.5,
+      170.7
+     ],
+     "now": [
+      37.5,
+      7.5,
+      246.5,
+      170.7
+     ]
+    }
+   },
+   {
+    "host": "today-greenhouse en 390 dark",
+    "name": "- at the whole view changes nothing",
+    "pass": true,
+    "detail": [
+     37.5,
+     7.5,
+     245.5,
+     170.7
+    ]
+   },
+   {
+    "host": "today-greenhouse en 390 dark",
+    "name": "turned as far as it goes, it is still whole",
+    "pass": true,
+    "detail": [
+     34.5,
+     14.5,
+     244.5,
+     143.7
+    ]
+   },
+   {
+    "host": "today-greenhouse en 390 dark",
+    "name": "no sideways scroll, and nothing on the page moved",
+    "pass": true,
+    "detail": {
+     "before": {
+      "wide": 0,
+      "scene": 216,
+      "high": 2524
+     },
+     "after": {
+      "wide": 0,
+      "scene": 216,
+      "high": 2524
+     }
+    }
+   },
+   {
+    "host": "today-greenhouse en 390 dark",
+    "name": "buttons are 44 px and on the screen",
+    "pass": true
+   },
+   {
+    "host": "today-greenhouse en 390 dark",
+    "name": "no error, nothing sent",
+    "pass": true,
+    "detail": [
+     [],
+     []
+    ]
+   },
+   {
+    "host": "today-greenhouse ar 390 light",
+    "name": "the whole farm is in its box and free of the buttons, while it moves",
+    "pass": true,
+    "detail": {
+     "box": [
+      358,
+      177
+     ],
+     "wide": 59.8,
+     "high": 84.2,
+     "controls": "columns"
+    }
+   },
+   {
+    "host": "today-greenhouse ar 390 light",
+    "name": "it fills its box in one direction",
+    "pass": true,
+    "detail": {
+     "wide": 59.8,
+     "high": 84.2
+    }
+   },
+   {
+    "host": "today-greenhouse ar 390 light",
+    "name": "it moves by itself, to be seen",
+    "pass": true,
+    "detail": {
+     "edgePixelsIn3500ms": 11
+    }
+   },
+   {
+    "host": "today-greenhouse ar 390 light",
+    "name": "+ comes nearer each time",
+    "pass": true,
+    "detail": [
+     24.8,
+     39.7,
+     53.5
+    ]
+   },
+   {
+    "host": "today-greenhouse ar 390 light",
+    "name": "- goes back",
+    "pass": true,
+    "detail": [
+     "1.40",
+     "1.40"
+    ]
+   },
+   {
+    "host": "today-greenhouse ar 390 light",
+    "name": "twelve quick presses: stops at its nearest, the farm still fills the picture",
+    "pass": true,
+    "detail": {
+     "zoom": "6.00",
+     "cover": 100
+    }
+   },
+   {
+    "host": "today-greenhouse ar 390 light",
+    "name": "turning still works at the nearest",
+    "pass": true,
+    "detail": 99.9
+   },
+   {
+    "host": "today-greenhouse ar 390 light",
+    "name": "Reset shows the whole farm again, as it was",
+    "pass": true,
+    "detail": {
+     "was": [
+      38.5,
+      7.5,
+      241.5,
+      170.7
+     ],
+     "now": [
+      38.5,
+      6.5,
+      244.5,
+      170.7
+     ]
+    }
+   },
+   {
+    "host": "today-greenhouse ar 390 light",
+    "name": "- at the whole view changes nothing",
+    "pass": true,
+    "detail": [
+     38.5,
+     7.5,
+     241.5,
+     170.7
+    ]
+   },
+   {
+    "host": "today-greenhouse ar 390 light",
+    "name": "turned as far as it goes, it is still whole",
+    "pass": true,
+    "detail": [
+     34.5,
+     14.5,
+     244.5,
+     143.7
+    ]
+   },
+   {
+    "host": "today-greenhouse ar 390 light",
+    "name": "no sideways scroll, and nothing on the page moved",
+    "pass": true,
+    "detail": {
+     "before": {
+      "wide": 0,
+      "scene": 219,
+      "high": 2528
+     },
+     "after": {
+      "wide": 0,
+      "scene": 219,
+      "high": 2528
+     }
+    }
+   },
+   {
+    "host": "today-greenhouse ar 390 light",
+    "name": "buttons are 44 px and on the screen",
+    "pass": true
+   },
+   {
+    "host": "today-greenhouse ar 390 light",
+    "name": "no error, nothing sent",
+    "pass": true,
+    "detail": [
+     [],
+     []
+    ]
+   },
+   {
+    "host": "today-field en 1366 light",
+    "name": "the whole farm is in its box and free of the buttons, while it moves",
+    "pass": true,
+    "detail": {
+     "box": [
+      611,
+      310
+     ],
+     "wide": 51.2,
+     "high": 91.9,
+     "controls": "column"
+    }
+   },
+   {
+    "host": "today-field en 1366 light",
+    "name": "it fills its box in one direction",
+    "pass": true,
+    "detail": {
+     "wide": 51.2,
+     "high": 91.9
+    }
+   },
+   {
+    "host": "today-field en 1366 light",
+    "name": "it moves by itself, to be seen",
+    "pass": true,
+    "detail": {
+     "edgePixelsIn3500ms": 29
+    }
+   },
+   {
+    "host": "today-field en 1366 light",
+    "name": "+ comes nearer each time",
+    "pass": true,
+    "detail": [
+     21.9,
+     37.3,
+     62.3
+    ]
+   },
+   {
+    "host": "today-field en 1366 light",
+    "name": "- goes back",
+    "pass": true,
+    "detail": [
+     "1.40",
+     "1.40"
+    ]
+   },
+   {
+    "host": "today-field en 1366 light",
+    "name": "twelve quick presses: stops at its nearest, the farm still fills the picture",
+    "pass": true,
+    "detail": {
+     "zoom": "6.00",
+     "cover": 99.6
+    }
+   },
+   {
+    "host": "today-field en 1366 light",
+    "name": "turning still works at the nearest",
+    "pass": true,
+    "detail": 99.9
+   },
+   {
+    "host": "today-field en 1366 light",
+    "name": "Reset shows the whole farm again, as it was",
+    "pass": true,
+    "detail": {
+     "was": [
+      173.4,
+      12.5,
+      437.3,
+      294.3
+     ],
+     "now": [
+      173.4,
+      12.5,
+      438.3,
+      294.3
+     ]
+    }
+   },
+   {
+    "host": "today-field en 1366 light",
+    "name": "- at the whole view changes nothing",
+    "pass": true,
+    "detail": [
+     173.4,
+     12.5,
+     437.3,
+     294.3
+    ]
+   },
+   {
+    "host": "today-field en 1366 light",
+    "name": "turned as far as it goes, it is still whole",
+    "pass": true,
+    "detail": [
+     113.4,
+     12.5,
+     503.2,
+     297.3
+    ]
+   },
+   {
+    "host": "today-field en 1366 light",
+    "name": "no sideways scroll, and nothing on the page moved",
+    "pass": true,
+    "detail": {
+     "before": {
+      "wide": 0,
+      "scene": 310,
+      "high": 1427
+     },
+     "after": {
+      "wide": 0,
+      "scene": 310,
+      "high": 1427
+     }
+    }
+   },
+   {
+    "host": "today-field en 1366 light",
+    "name": "buttons are 44 px and on the screen",
+    "pass": true
+   },
+   {
+    "host": "today-field en 1366 light",
+    "name": "no error, nothing sent",
+    "pass": true,
+    "detail": [
+     [],
+     []
+    ]
+   },
+   {
+    "host": "today-field ar 1366 dark",
+    "name": "the whole farm is in its box and free of the buttons, while it moves",
+    "pass": true,
+    "detail": {
+     "box": [
+      611,
+      337
+     ],
+     "wide": 55.8,
+     "high": 92,
+     "controls": "column"
+    }
+   },
+   {
+    "host": "today-field ar 1366 dark",
+    "name": "it fills its box in one direction",
+    "pass": true,
+    "detail": {
+     "wide": 55.8,
+     "high": 92
+    }
+   },
+   {
+    "host": "today-field ar 1366 dark",
+    "name": "it moves by itself, to be seen",
+    "pass": true,
+    "detail": {
+     "edgePixelsIn3500ms": 32
+    }
+   },
+   {
+    "host": "today-field ar 1366 dark",
+    "name": "+ comes nearer each time",
+    "pass": true,
+    "detail": [
+     23.8,
+     40.5,
+     67.1
+    ]
+   },
+   {
+    "host": "today-field ar 1366 dark",
+    "name": "- goes back",
+    "pass": true,
+    "detail": [
+     "1.40",
+     "1.40"
+    ]
+   },
+   {
+    "host": "today-field ar 1366 dark",
+    "name": "twelve quick presses: stops at its nearest, the farm still fills the picture",
+    "pass": true,
+    "detail": {
+     "zoom": "6.00",
+     "cover": 99.8
+    }
+   },
+   {
+    "host": "today-field ar 1366 dark",
+    "name": "turning still works at the nearest",
+    "pass": true,
+    "detail": 100
+   },
+   {
+    "host": "today-field ar 1366 dark",
+    "name": "Reset shows the whole farm again, as it was",
+    "pass": true,
+    "detail": {
+     "was": [
+      163.4,
+      14.5,
+      453.3,
+      320.3
+     ],
+     "now": [
+      163.4,
+      13.5,
+      452.3,
+      320.3
+     ]
+    }
+   },
+   {
+    "host": "today-field ar 1366 dark",
+    "name": "- at the whole view changes nothing",
+    "pass": true,
+    "detail": [
+     163.4,
+     14.5,
+     453.3,
+     320.3
+    ]
+   },
+   {
+    "host": "today-field ar 1366 dark",
+    "name": "turned as far as it goes, it is still whole",
+    "pass": true,
+    "detail": [
+     95.4,
+     14.5,
+     517.2,
+     323.3
+    ]
+   },
+   {
+    "host": "today-field ar 1366 dark",
+    "name": "no sideways scroll, and nothing on the page moved",
+    "pass": true,
+    "detail": {
+     "before": {
+      "wide": 0,
+      "scene": 337,
+      "high": 1470
+     },
+     "after": {
+      "wide": 0,
+      "scene": 337,
+      "high": 1470
+     }
+    }
+   },
+   {
+    "host": "today-field ar 1366 dark",
+    "name": "buttons are 44 px and on the screen",
+    "pass": true
+   },
+   {
+    "host": "today-field ar 1366 dark",
+    "name": "no error, nothing sent",
+    "pass": true,
+    "detail": [
+     [],
+     []
+    ]
+   },
+   {
+    "host": "today-field en 390 dark",
+    "name": "the whole farm is in its box and free of the buttons, while it moves",
+    "pass": true,
+    "detail": {
+     "box": [
+      358,
+      177
+     ],
+     "wide": 47.8,
+     "high": 92.1,
+     "controls": "columns"
+    }
+   },
+   {
+    "host": "today-field en 390 dark",
+    "name": "it fills its box in one direction",
+    "pass": true,
+    "detail": {
+     "wide": 47.8,
+     "high": 92.1
+    }
+   },
+   {
+    "host": "today-field en 390 dark",
+    "name": "it moves by itself, to be seen",
+    "pass": true,
+    "detail": {
+     "edgePixelsIn3500ms": 17
+    }
+   },
+   {
+    "host": "today-field en 390 dark",
+    "name": "+ comes nearer each time",
+    "pass": true,
+    "detail": [
+     21.5,
+     36.6,
+     61.1
+    ]
+   },
+   {
+    "host": "today-field en 390 dark",
+    "name": "- goes back",
+    "pass": true,
+    "detail": [
+     "1.40",
+     "1.40"
+    ]
+   },
+   {
+    "host": "today-field en 390 dark",
+    "name": "twelve quick presses: stops at its nearest, the farm still fills the picture",
+    "pass": true,
+    "detail": {
+     "zoom": "6.00",
+     "cover": 99.7
+    }
+   },
+   {
+    "host": "today-field en 390 dark",
+    "name": "turning still works at the nearest",
+    "pass": true,
+    "detail": 99.8
+   },
+   {
+    "host": "today-field en 390 dark",
+    "name": "Reset shows the whole farm again, as it was",
+    "pass": true,
+    "detail": {
+     "was": [
+      83.5,
+      7.5,
+      225.5,
+      167.7
+     ],
+     "now": [
+      83.5,
+      7.5,
+      224.5,
+      168.7
+     ]
+    }
+   },
+   {
+    "host": "today-field en 390 dark",
+    "name": "- at the whole view changes nothing",
+    "pass": true,
+    "detail": [
+     83.5,
+     7.5,
+     225.5,
+     167.7
+    ]
+   },
+   {
+    "host": "today-field en 390 dark",
+    "name": "turned as far as it goes, it is still whole",
+    "pass": true,
+    "detail": [
+     24.5,
+     6.5,
+     244.5,
+     170.7
+    ]
+   },
+   {
+    "host": "today-field en 390 dark",
+    "name": "no sideways scroll, and nothing on the page moved",
+    "pass": true,
+    "detail": {
+     "before": {
+      "wide": 0,
+      "scene": 177,
+      "high": 2181
+     },
+     "after": {
+      "wide": 0,
+      "scene": 177,
+      "high": 2181
+     }
+    }
+   },
+   {
+    "host": "today-field en 390 dark",
+    "name": "buttons are 44 px and on the screen",
+    "pass": true
+   },
+   {
+    "host": "today-field en 390 dark",
+    "name": "no error, nothing sent",
+    "pass": true,
+    "detail": [
+     [],
+     []
+    ]
+   },
+   {
+    "host": "today-field ar 390 light",
+    "name": "the whole farm is in its box and free of the buttons, while it moves",
+    "pass": true,
+    "detail": {
+     "box": [
+      358,
+      177
+     ],
+     "wide": 47.8,
+     "high": 91.5,
+     "controls": "columns"
+    }
+   },
+   {
+    "host": "today-field ar 390 light",
+    "name": "it fills its box in one direction",
+    "pass": true,
+    "detail": {
+     "wide": 47.8,
+     "high": 91.5
+    }
+   },
+   {
+    "host": "today-field ar 390 light",
+    "name": "it moves by itself, to be seen",
+    "pass": true,
+    "detail": {
+     "edgePixelsIn3500ms": 17
+    }
+   },
+   {
+    "host": "today-field ar 390 light",
+    "name": "+ comes nearer each time",
+    "pass": true,
+    "detail": [
+     21.5,
+     36.6,
+     61.1
+    ]
+   },
+   {
+    "host": "today-field ar 390 light",
+    "name": "- goes back",
+    "pass": true,
+    "detail": [
+     "1.40",
+     "1.40"
+    ]
+   },
+   {
+    "host": "today-field ar 390 light",
+    "name": "twelve quick presses: stops at its nearest, the farm still fills the picture",
+    "pass": true,
+    "detail": {
+     "zoom": "6.00",
+     "cover": 99.7
+    }
+   },
+   {
+    "host": "today-field ar 390 light",
+    "name": "turning still works at the nearest",
+    "pass": true,
+    "detail": 99.8
+   },
+   {
+    "host": "today-field ar 390 light",
+    "name": "Reset shows the whole farm again, as it was",
+    "pass": true,
+    "detail": {
+     "was": [
+      83.5,
+      7.5,
+      225.5,
+      167.7
+     ],
+     "now": [
+      83.5,
+      7.5,
+      224.5,
+      168.7
+     ]
+    }
+   },
+   {
+    "host": "today-field ar 390 light",
+    "name": "- at the whole view changes nothing",
+    "pass": true,
+    "detail": [
+     83.5,
+     7.5,
+     225.5,
+     167.7
+    ]
+   },
+   {
+    "host": "today-field ar 390 light",
+    "name": "turned as far as it goes, it is still whole",
+    "pass": true,
+    "detail": [
+     24.5,
+     7.5,
+     245.5,
+     169.7
+    ]
+   },
+   {
+    "host": "today-field ar 390 light",
+    "name": "no sideways scroll, and nothing on the page moved",
+    "pass": true,
+    "detail": {
+     "before": {
+      "wide": 0,
+      "scene": 177,
+      "high": 2159
+     },
+     "after": {
+      "wide": 0,
+      "scene": 177,
+      "high": 2159
+     }
+    }
+   },
+   {
+    "host": "today-field ar 390 light",
+    "name": "buttons are 44 px and on the screen",
+    "pass": true
+   },
+   {
+    "host": "today-field ar 390 light",
+    "name": "no error, nothing sent",
+    "pass": true,
+    "detail": [
+     [],
+     []
+    ]
+   },
+   {
+    "host": "today-choose en 1366 light",
+    "name": "the whole farm is in its box and free of the buttons, while it moves",
+    "pass": true,
+    "detail": {
+     "box": [
+      559,
+      520
+     ],
+     "wide": 83.9,
+     "high": 80,
+     "controls": "row"
+    }
+   },
+   {
+    "host": "today-choose en 1366 light",
+    "name": "it fills its box in one direction",
+    "pass": true,
+    "detail": {
+     "wide": 83.9,
+     "high": 80
+    }
+   },
+   {
+    "host": "today-choose en 1366 light",
+    "name": "it moves by itself, to be seen",
+    "pass": true,
+    "detail": {
+     "edgePixelsIn3500ms": 42
+    }
+   },
+   {
+    "host": "today-choose en 1366 light",
+    "name": "+ comes nearer each time",
+    "pass": true,
+    "detail": [
+     30.6,
+     54,
+     86.2
+    ]
+   },
+   {
+    "host": "today-choose en 1366 light",
+    "name": "- goes back",
+    "pass": true,
+    "detail": [
+     "1.40",
+     "1.40"
+    ]
+   },
+   {
+    "host": "today-choose en 1366 light",
+    "name": "twelve quick presses: stops at its nearest, the farm still fills the picture",
+    "pass": true,
+    "detail": {
+     "zoom": "6.00",
+     "cover": 100
+    }
+   },
+   {
+    "host": "today-choose en 1366 light",
+    "name": "turning still works at the nearest",
+    "pass": true,
+    "detail": 100
+   },
+   {
+    "host": "today-choose en 1366 light",
+    "name": "Reset shows the whole farm again, as it was",
+    "pass": true,
+    "detail": {
+     "was": [
+      95.5,
+      28.5,
+      492.5,
+      439.5
+     ],
+     "now": [
+      94.5,
+      27.5,
+      493.5,
+      439.5
+     ]
+    }
+   },
+   {
+    "host": "today-choose en 1366 light",
+    "name": "- at the whole view changes nothing",
+    "pass": true,
+    "detail": [
+     95.5,
+     28.5,
+     492.5,
+     439.5
+    ]
+   },
+   {
+    "host": "today-choose en 1366 light",
+    "name": "turned as far as it goes, it is still whole",
+    "pass": true,
+    "detail": [
+     21.5,
+     47.5,
+     538.5,
+     419.5
+    ]
+   },
+   {
+    "host": "today-choose en 1366 light",
+    "name": "no sideways scroll, and nothing on the page moved",
+    "pass": true,
+    "detail": {
+     "before": {
+      "wide": 0,
+      "scene": 520,
+      "high": 955
+     },
+     "after": {
+      "wide": 0,
+      "scene": 520,
+      "high": 955
+     }
+    }
+   },
+   {
+    "host": "today-choose en 1366 light",
+    "name": "buttons are 44 px and on the screen",
+    "pass": true
+   },
+   {
+    "host": "today-choose en 1366 light",
+    "name": "no error, nothing sent",
+    "pass": true,
+    "detail": [
+     [],
+     []
+    ]
+   },
+   {
+    "host": "today-choose ar 1366 dark",
+    "name": "the whole farm is in its box and free of the buttons, while it moves",
+    "pass": true,
+    "detail": {
+     "box": [
+      559,
+      520
+     ],
+     "wide": 83.9,
+     "high": 80,
+     "controls": "row"
+    }
+   },
+   {
+    "host": "today-choose ar 1366 dark",
+    "name": "it fills its box in one direction",
+    "pass": true,
+    "detail": {
+     "wide": 83.9,
+     "high": 80
+    }
+   },
+   {
+    "host": "today-choose ar 1366 dark",
+    "name": "it moves by itself, to be seen",
+    "pass": true,
+    "detail": {
+     "edgePixelsIn3500ms": 42
+    }
+   },
+   {
+    "host": "today-choose ar 1366 dark",
+    "name": "+ comes nearer each time",
+    "pass": true,
+    "detail": [
+     30.6,
+     54,
+     86.2
+    ]
+   },
+   {
+    "host": "today-choose ar 1366 dark",
+    "name": "- goes back",
+    "pass": true,
+    "detail": [
+     "1.40",
+     "1.40"
+    ]
+   },
+   {
+    "host": "today-choose ar 1366 dark",
+    "name": "twelve quick presses: stops at its nearest, the farm still fills the picture",
+    "pass": true,
+    "detail": {
+     "zoom": "6.00",
+     "cover": 100
+    }
+   },
+   {
+    "host": "today-choose ar 1366 dark",
+    "name": "turning still works at the nearest",
+    "pass": true,
+    "detail": 100
+   },
+   {
+    "host": "today-choose ar 1366 dark",
+    "name": "Reset shows the whole farm again, as it was",
+    "pass": true,
+    "detail": {
+     "was": [
+      95.5,
+      27.5,
+      492.5,
+      439.5
+     ],
+     "now": [
+      95.5,
+      27.5,
+      493.5,
+      439.5
+     ]
+    }
+   },
+   {
+    "host": "today-choose ar 1366 dark",
+    "name": "- at the whole view changes nothing",
+    "pass": true,
+    "detail": [
+     95.5,
+     27.5,
+     492.5,
+     439.5
+    ]
+   },
+   {
+    "host": "today-choose ar 1366 dark",
+    "name": "turned as far as it goes, it is still whole",
+    "pass": true,
+    "detail": [
+     21.5,
+     46.5,
+     537.5,
+     419.5
+    ]
+   },
+   {
+    "host": "today-choose ar 1366 dark",
+    "name": "no sideways scroll, and nothing on the page moved",
+    "pass": true,
+    "detail": {
+     "before": {
+      "wide": 0,
+      "scene": 520,
+      "high": 957
+     },
+     "after": {
+      "wide": 0,
+      "scene": 520,
+      "high": 957
+     }
+    }
+   },
+   {
+    "host": "today-choose ar 1366 dark",
+    "name": "buttons are 44 px and on the screen",
+    "pass": true
+   },
+   {
+    "host": "today-choose ar 1366 dark",
+    "name": "no error, nothing sent",
+    "pass": true,
+    "detail": [
+     [],
+     []
+    ]
+   },
+   {
+    "host": "today-choose en 390 dark",
+    "name": "the whole farm is in its box and free of the buttons, while it moves",
+    "pass": true,
+    "detail": {
+     "box": [
+      358,
+      219
+     ],
+     "wide": 57.5,
+     "high": 90.9,
+     "controls": "columns"
+    }
+   },
+   {
+    "host": "today-choose en 390 dark",
+    "name": "it fills its box in one direction",
+    "pass": true,
+    "detail": {
+     "wide": 57.5,
+     "high": 90.9
+    }
+   },
+   {
+    "host": "today-choose en 390 dark",
+    "name": "it moves by itself, to be seen",
+    "pass": true,
+    "detail": {
+     "edgePixelsIn3500ms": 21
+    }
+   },
+   {
+    "host": "today-choose en 390 dark",
+    "name": "+ comes nearer each time",
+    "pass": true,
+    "detail": [
+     25.8,
+     44,
+     72.7
+    ]
+   },
+   {
+    "host": "today-choose en 390 dark",
+    "name": "- goes back",
+    "pass": true,
+    "detail": [
+     "1.40",
+     "1.40"
+    ]
+   },
+   {
+    "host": "today-choose en 390 dark",
+    "name": "twelve quick presses: stops at its nearest, the farm still fills the picture",
+    "pass": true,
+    "detail": {
+     "zoom": "6.00",
+     "cover": 99.9
+    }
+   },
+   {
+    "host": "today-choose en 390 dark",
+    "name": "turning still works at the nearest",
+    "pass": true,
+    "detail": 100
+   },
+   {
+    "host": "today-choose en 390 dark",
+    "name": "Reset shows the whole farm again, as it was",
+    "pass": true,
+    "detail": {
+     "was": [
+      50.5,
+      10.5,
+      218.5,
+      206.9
+     ],
+     "now": [
+      50.5,
+      10.5,
+      217.5,
+      206.9
+     ]
+    }
+   },
+   {
+    "host": "today-choose en 390 dark",
+    "name": "- at the whole view changes nothing",
+    "pass": true,
+    "detail": [
+     50.5,
+     10.5,
+     218.5,
+     206.9
+    ]
+   },
+   {
+    "host": "today-choose en 390 dark",
+    "name": "turned as far as it goes, it is still whole",
+    "pass": true,
+    "detail": [
+     12.5,
+     21.5,
+     245.5,
+     193.9
+    ]
+   },
+   {
+    "host": "today-choose en 390 dark",
+    "name": "no sideways scroll, and nothing on the page moved",
+    "pass": true,
+    "detail": {
+     "before": {
+      "wide": 0,
+      "scene": 219,
+      "high": 1017
+     },
+     "after": {
+      "wide": 0,
+      "scene": 219,
+      "high": 1017
+     }
+    }
+   },
+   {
+    "host": "today-choose en 390 dark",
+    "name": "buttons are 44 px and on the screen",
+    "pass": true
+   },
+   {
+    "host": "today-choose en 390 dark",
+    "name": "no error, nothing sent",
+    "pass": true,
+    "detail": [
+     [],
+     []
+    ]
+   },
+   {
+    "host": "today-choose ar 390 light",
+    "name": "the whole farm is in its box and free of the buttons, while it moves",
+    "pass": true,
+    "detail": {
+     "box": [
+      358,
+      219
+     ],
+     "wide": 57.5,
+     "high": 90.9,
+     "controls": "columns"
+    }
+   },
+   {
+    "host": "today-choose ar 390 light",
+    "name": "it fills its box in one direction",
+    "pass": true,
+    "detail": {
+     "wide": 57.5,
+     "high": 90.9
+    }
+   },
+   {
+    "host": "today-choose ar 390 light",
+    "name": "it moves by itself, to be seen",
+    "pass": true,
+    "detail": {
+     "edgePixelsIn3500ms": 21
+    }
+   },
+   {
+    "host": "today-choose ar 390 light",
+    "name": "+ comes nearer each time",
+    "pass": true,
+    "detail": [
+     25.8,
+     44,
+     72.7
+    ]
+   },
+   {
+    "host": "today-choose ar 390 light",
+    "name": "- goes back",
+    "pass": true,
+    "detail": [
+     "1.40",
+     "1.40"
+    ]
+   },
+   {
+    "host": "today-choose ar 390 light",
+    "name": "twelve quick presses: stops at its nearest, the farm still fills the picture",
+    "pass": true,
+    "detail": {
+     "zoom": "6.00",
+     "cover": 99.9
+    }
+   },
+   {
+    "host": "today-choose ar 390 light",
+    "name": "turning still works at the nearest",
+    "pass": true,
+    "detail": 100
+   },
+   {
+    "host": "today-choose ar 390 light",
+    "name": "Reset shows the whole farm again, as it was",
+    "pass": true,
+    "detail": {
+     "was": [
+      50.5,
+      10.5,
+      218.5,
+      206.9
+     ],
+     "now": [
+      50.5,
+      10.5,
+      217.5,
+      206.9
+     ]
+    }
+   },
+   {
+    "host": "today-choose ar 390 light",
+    "name": "- at the whole view changes nothing",
+    "pass": true,
+    "detail": [
+     50.5,
+     10.5,
+     218.5,
+     206.9
+    ]
+   },
+   {
+    "host": "today-choose ar 390 light",
+    "name": "turned as far as it goes, it is still whole",
+    "pass": true,
+    "detail": [
+     12.5,
+     22.5,
+     245.5,
+     193.9
+    ]
+   },
+   {
+    "host": "today-choose ar 390 light",
+    "name": "no sideways scroll, and nothing on the page moved",
+    "pass": true,
+    "detail": {
+     "before": {
+      "wide": 0,
+      "scene": 219,
+      "high": 981
+     },
+     "after": {
+      "wide": 0,
+      "scene": 219,
+      "high": 981
+     }
+    }
+   },
+   {
+    "host": "today-choose ar 390 light",
+    "name": "buttons are 44 px and on the screen",
+    "pass": true
+   },
+   {
+    "host": "today-choose ar 390 light",
+    "name": "no error, nothing sent",
+    "pass": true,
+    "detail": [
+     [],
+     []
+    ]
+   },
+   {
+    "host": "guide-field en 1366 light",
+    "name": "the whole farm is in its box and free of the buttons, while it moves",
+    "pass": true,
+    "detail": {
+     "box": [
+      559,
+      520
+     ],
+     "wide": 83.9,
+     "high": 80,
+     "controls": "row"
+    }
+   },
+   {
+    "host": "guide-field en 1366 light",
+    "name": "it fills its box in one direction",
+    "pass": true,
+    "detail": {
+     "wide": 83.9,
+     "high": 80
+    }
+   },
+   {
+    "host": "guide-field en 1366 light",
+    "name": "it moves by itself, to be seen",
+    "pass": true,
+    "detail": {
+     "edgePixelsIn3500ms": 42
+    }
+   },
+   {
+    "host": "guide-field en 1366 light",
+    "name": "+ comes nearer each time",
+    "pass": true,
+    "detail": [
+     30.6,
+     54,
+     86.2
+    ]
+   },
+   {
+    "host": "guide-field en 1366 light",
+    "name": "- goes back",
+    "pass": true,
+    "detail": [
+     "1.40",
+     "1.40"
+    ]
+   },
+   {
+    "host": "guide-field en 1366 light",
+    "name": "twelve quick presses: stops at its nearest, the farm still fills the picture",
+    "pass": true,
+    "detail": {
+     "zoom": "6.00",
+     "cover": 100
+    }
+   },
+   {
+    "host": "guide-field en 1366 light",
+    "name": "turning still works at the nearest",
+    "pass": true,
+    "detail": 100
+   },
+   {
+    "host": "guide-field en 1366 light",
+    "name": "Reset shows the whole farm again, as it was",
+    "pass": true,
+    "detail": {
+     "was": [
+      95.5,
+      27.5,
+      492.5,
+      439.5
+     ],
+     "now": [
+      94.5,
+      27.5,
+      493.5,
+      439.5
+     ]
+    }
+   },
+   {
+    "host": "guide-field en 1366 light",
+    "name": "- at the whole view changes nothing",
+    "pass": true,
+    "detail": [
+     95.5,
+     27.5,
+     492.5,
+     439.5
+    ]
+   },
+   {
+    "host": "guide-field en 1366 light",
+    "name": "turned as far as it goes, it is still whole",
+    "pass": true,
+    "detail": [
+     21.5,
+     47.5,
+     537.5,
+     419.5
+    ]
+   },
+   {
+    "host": "guide-field en 1366 light",
+    "name": "no sideways scroll, and nothing on the page moved",
+    "pass": true,
+    "detail": {
+     "before": {
+      "wide": 0,
+      "scene": 520,
+      "high": 955
+     },
+     "after": {
+      "wide": 0,
+      "scene": 520,
+      "high": 955
+     }
+    }
+   },
+   {
+    "host": "guide-field en 1366 light",
+    "name": "buttons are 44 px and on the screen",
+    "pass": true
+   },
+   {
+    "host": "guide-field en 1366 light",
+    "name": "no error, nothing sent",
+    "pass": true,
+    "detail": [
+     [],
+     []
+    ]
+   },
+   {
+    "host": "guide-field ar 1366 dark",
+    "name": "the whole farm is in its box and free of the buttons, while it moves",
+    "pass": true,
+    "detail": {
+     "box": [
+      559,
+      520
+     ],
+     "wide": 83.7,
+     "high": 80,
+     "controls": "row"
+    }
+   },
+   {
+    "host": "guide-field ar 1366 dark",
+    "name": "it fills its box in one direction",
+    "pass": true,
+    "detail": {
+     "wide": 83.7,
+     "high": 80
+    }
+   },
+   {
+    "host": "guide-field ar 1366 dark",
+    "name": "it moves by itself, to be seen",
+    "pass": true,
+    "detail": {
+     "edgePixelsIn3500ms": 42
+    }
+   },
+   {
+    "host": "guide-field ar 1366 dark",
+    "name": "+ comes nearer each time",
+    "pass": true,
+    "detail": [
+     30.6,
+     54,
+     86.2
+    ]
+   },
+   {
+    "host": "guide-field ar 1366 dark",
+    "name": "- goes back",
+    "pass": true,
+    "detail": [
+     "1.40",
+     "1.40"
+    ]
+   },
+   {
+    "host": "guide-field ar 1366 dark",
+    "name": "twelve quick presses: stops at its nearest, the farm still fills the picture",
+    "pass": true,
+    "detail": {
+     "zoom": "6.00",
+     "cover": 100
+    }
+   },
+   {
+    "host": "guide-field ar 1366 dark",
+    "name": "turning still works at the nearest",
+    "pass": true,
+    "detail": 100
+   },
+   {
+    "host": "guide-field ar 1366 dark",
+    "name": "Reset shows the whole farm again, as it was",
+    "pass": true,
+    "detail": {
+     "was": [
+      95.5,
+      28.5,
+      492.5,
+      439.5
+     ],
+     "now": [
+      94.5,
+      27.5,
+      493.5,
+      439.5
+     ]
+    }
+   },
+   {
+    "host": "guide-field ar 1366 dark",
+    "name": "- at the whole view changes nothing",
+    "pass": true,
+    "detail": [
+     95.5,
+     28.5,
+     492.5,
+     439.5
+    ]
+   },
+   {
+    "host": "guide-field ar 1366 dark",
+    "name": "turned as far as it goes, it is still whole",
+    "pass": true,
+    "detail": [
+     21.5,
+     47.5,
+     538.5,
+     419.5
+    ]
+   },
+   {
+    "host": "guide-field ar 1366 dark",
+    "name": "no sideways scroll, and nothing on the page moved",
+    "pass": true,
+    "detail": {
+     "before": {
+      "wide": 0,
+      "scene": 520,
+      "high": 958
+     },
+     "after": {
+      "wide": 0,
+      "scene": 520,
+      "high": 958
+     }
+    }
+   },
+   {
+    "host": "guide-field ar 1366 dark",
+    "name": "buttons are 44 px and on the screen",
+    "pass": true
+   },
+   {
+    "host": "guide-field ar 1366 dark",
+    "name": "no error, nothing sent",
+    "pass": true,
+    "detail": [
+     [],
+     []
+    ]
+   },
+   {
+    "host": "guide-field en 390 dark",
+    "name": "the whole farm is in its box and free of the buttons, while it moves",
+    "pass": true,
+    "detail": {
+     "box": [
+      358,
+      169
+     ],
+     "wide": 45.8,
+     "high": 91.1,
+     "controls": "columns"
+    }
+   },
+   {
+    "host": "guide-field en 390 dark",
+    "name": "it fills its box in one direction",
+    "pass": true,
+    "detail": {
+     "wide": 45.8,
+     "high": 91.1
+    }
+   },
+   {
+    "host": "guide-field en 390 dark",
+    "name": "it moves by itself, to be seen",
+    "pass": true,
+    "detail": {
+     "edgePixelsIn3500ms": 16
+    }
+   },
+   {
+    "host": "guide-field en 390 dark",
+    "name": "+ comes nearer each time",
+    "pass": true,
+    "detail": [
+     20.6,
+     34.9,
+     58.3
+    ]
+   },
+   {
+    "host": "guide-field en 390 dark",
+    "name": "- goes back",
+    "pass": true,
+    "detail": [
+     "1.40",
+     "1.40"
+    ]
+   },
+   {
+    "host": "guide-field en 390 dark",
+    "name": "twelve quick presses: stops at its nearest, the farm still fills the picture",
+    "pass": true,
+    "detail": {
+     "zoom": "6.00",
+     "cover": 99.6
+    }
+   },
+   {
+    "host": "guide-field en 390 dark",
+    "name": "turning still works at the nearest",
+    "pass": true,
+    "detail": 99.6
+   },
+   {
+    "host": "guide-field en 390 dark",
+    "name": "Reset shows the whole farm again, as it was",
+    "pass": true,
+    "detail": {
+     "was": [
+      90.5,
+      7.5,
+      225.5,
+      160.3
+     ],
+     "now": [
+      90.5,
+      7.5,
+      225.5,
+      160.3
+     ]
+    }
+   },
+   {
+    "host": "guide-field en 390 dark",
+    "name": "- at the whole view changes nothing",
+    "pass": true,
+    "detail": [
+     90.5,
+     7.5,
+     225.5,
+     160.3
+    ]
+   },
+   {
+    "host": "guide-field en 390 dark",
+    "name": "turned as far as it goes, it is still whole",
+    "pass": true,
+    "detail": [
+     34.5,
+     7.5,
+     245.5,
+     162.3
+    ]
+   },
+   {
+    "host": "guide-field en 390 dark",
+    "name": "no sideways scroll, and nothing on the page moved",
+    "pass": true,
+    "detail": {
+     "before": {
+      "wide": 0,
+      "scene": 169,
+      "high": 1244
+     },
+     "after": {
+      "wide": 0,
+      "scene": 169,
+      "high": 1244
+     }
+    }
+   },
+   {
+    "host": "guide-field en 390 dark",
+    "name": "buttons are 44 px and on the screen",
+    "pass": true
+   },
+   {
+    "host": "guide-field en 390 dark",
+    "name": "no error, nothing sent",
+    "pass": true,
+    "detail": [
+     [],
+     []
+    ]
+   },
+   {
+    "host": "guide-field ar 390 light",
+    "name": "the whole farm is in its box and free of the buttons, while it moves",
+    "pass": true,
+    "detail": {
+     "box": [
+      358,
+      169
+     ],
+     "wide": 45.8,
+     "high": 91.7,
+     "controls": "columns"
+    }
+   },
+   {
+    "host": "guide-field ar 390 light",
+    "name": "it fills its box in one direction",
+    "pass": true,
+    "detail": {
+     "wide": 45.8,
+     "high": 91.7
+    }
+   },
+   {
+    "host": "guide-field ar 390 light",
+    "name": "it moves by itself, to be seen",
+    "pass": true,
+    "detail": {
+     "edgePixelsIn3500ms": 16
+    }
+   },
+   {
+    "host": "guide-field ar 390 light",
+    "name": "+ comes nearer each time",
+    "pass": true,
+    "detail": [
+     20.6,
+     34.9,
+     58.3
+    ]
+   },
+   {
+    "host": "guide-field ar 390 light",
+    "name": "- goes back",
+    "pass": true,
+    "detail": [
+     "1.40",
+     "1.40"
+    ]
+   },
+   {
+    "host": "guide-field ar 390 light",
+    "name": "twelve quick presses: stops at its nearest, the farm still fills the picture",
+    "pass": true,
+    "detail": {
+     "zoom": "6.00",
+     "cover": 99.6
+    }
+   },
+   {
+    "host": "guide-field ar 390 light",
+    "name": "turning still works at the nearest",
+    "pass": true,
+    "detail": 99.6
+   },
+   {
+    "host": "guide-field ar 390 light",
+    "name": "Reset shows the whole farm again, as it was",
+    "pass": true,
+    "detail": {
+     "was": [
+      90.5,
+      7.5,
+      225.5,
+      160.3
+     ],
+     "now": [
+      90.5,
+      7.5,
+      225.5,
+      160.3
+     ]
+    }
+   },
+   {
+    "host": "guide-field ar 390 light",
+    "name": "- at the whole view changes nothing",
+    "pass": true,
+    "detail": [
+     90.5,
+     7.5,
+     225.5,
+     160.3
+    ]
+   },
+   {
+    "host": "guide-field ar 390 light",
+    "name": "turned as far as it goes, it is still whole",
+    "pass": true,
+    "detail": [
+     34.5,
+     7.5,
+     244.5,
+     162.3
+    ]
+   },
+   {
+    "host": "guide-field ar 390 light",
+    "name": "no sideways scroll, and nothing on the page moved",
+    "pass": true,
+    "detail": {
+     "before": {
+      "wide": 0,
+      "scene": 169,
+      "high": 1232
+     },
+     "after": {
+      "wide": 0,
+      "scene": 169,
+      "high": 1232
+     }
+    }
+   },
+   {
+    "host": "guide-field ar 390 light",
+    "name": "buttons are 44 px and on the screen",
+    "pass": true
+   },
+   {
+    "host": "guide-field ar 390 light",
+    "name": "no error, nothing sent",
+    "pass": true,
+    "detail": [
+     [],
+     []
+    ]
+   },
+   {
+    "host": "irrigation-field en 1366 light",
+    "name": "the whole farm is in its box and free of the buttons, while it moves",
+    "pass": true,
+    "detail": {
+     "box": [
+      1061,
+      304
+     ],
+     "wide": 28.5,
+     "high": 91.8,
+     "controls": "row"
+    }
+   },
+   {
+    "host": "irrigation-field en 1366 light",
+    "name": "it fills its box in one direction",
+    "pass": true,
+    "detail": {
+     "wide": 28.5,
+     "high": 91.8
+    }
+   },
+   {
+    "host": "irrigation-field en 1366 light",
+    "name": "it moves by itself, to be seen",
+    "pass": true,
+    "detail": {
+     "edgePixelsIn3500ms": 29
+    }
+   },
+   {
+    "host": "irrigation-field en 1366 light",
+    "name": "+ comes nearer each time",
+    "pass": true,
+    "detail": [
+     12.4,
+     21.1,
+     35.2
+    ]
+   },
+   {
+    "host": "irrigation-field en 1366 light",
+    "name": "- goes back",
+    "pass": true,
+    "detail": [
+     "1.40",
+     "1.40"
+    ]
+   },
+   {
+    "host": "irrigation-field en 1366 light",
+    "name": "twelve quick presses: stops at its nearest, the farm still fills the picture",
+    "pass": true,
+    "detail": {
+     "zoom": "6.00",
+     "cover": 91.7
+    }
+   },
+   {
+    "host": "irrigation-field en 1366 light",
+    "name": "turning still works at the nearest",
+    "pass": true,
+    "detail": 88.5
+   },
+   {
+    "host": "irrigation-field en 1366 light",
+    "name": "Reset shows the whole farm again, as it was",
+    "pass": true,
+    "detail": {
+     "was": [
+      386.5,
+      12.5,
+      640.5,
+      288.5
+     ],
+     "now": [
+      386.5,
+      12.5,
+      640.5,
+      288.5
+     ]
+    }
+   },
+   {
+    "host": "irrigation-field en 1366 light",
+    "name": "- at the whole view changes nothing",
+    "pass": true,
+    "detail": [
+     386.5,
+     12.5,
+     640.5,
+     288.5
+    ]
+   },
+   {
+    "host": "irrigation-field en 1366 light",
+    "name": "turned as far as it goes, it is still whole",
+    "pass": true,
+    "detail": [
+     347.5,
+     12.5,
+     729.5,
+     291.5
+    ]
+   },
+   {
+    "host": "irrigation-field en 1366 light",
+    "name": "no sideways scroll, and nothing on the page moved",
+    "pass": true,
+    "detail": {
+     "before": {
+      "wide": 0,
+      "scene": 306,
+      "high": 1057
+     },
+     "after": {
+      "wide": 0,
+      "scene": 306,
+      "high": 1057
+     }
+    }
+   },
+   {
+    "host": "irrigation-field en 1366 light",
+    "name": "buttons are 44 px and on the screen",
+    "pass": true
+   },
+   {
+    "host": "irrigation-field en 1366 light",
+    "name": "no error, nothing sent",
+    "pass": true,
+    "detail": [
+     [],
+     []
+    ]
+   },
+   {
+    "host": "irrigation-field ar 1366 dark",
+    "name": "the whole farm is in its box and free of the buttons, while it moves",
+    "pass": true,
+    "detail": {
+     "box": [
+      1061,
+      304
+     ],
+     "wide": 28.5,
+     "high": 91.8,
+     "controls": "row"
+    }
+   },
+   {
+    "host": "irrigation-field ar 1366 dark",
+    "name": "it fills its box in one direction",
+    "pass": true,
+    "detail": {
+     "wide": 28.5,
+     "high": 91.8
+    }
+   },
+   {
+    "host": "irrigation-field ar 1366 dark",
+    "name": "it moves by itself, to be seen",
+    "pass": true,
+    "detail": {
+     "edgePixelsIn3500ms": 29
+    }
+   },
+   {
+    "host": "irrigation-field ar 1366 dark",
+    "name": "+ comes nearer each time",
+    "pass": true,
+    "detail": [
+     12.4,
+     21.1,
+     35.2
+    ]
+   },
+   {
+    "host": "irrigation-field ar 1366 dark",
+    "name": "- goes back",
+    "pass": true,
+    "detail": [
+     "1.40",
+     "1.40"
+    ]
+   },
+   {
+    "host": "irrigation-field ar 1366 dark",
+    "name": "twelve quick presses: stops at its nearest, the farm still fills the picture",
+    "pass": true,
+    "detail": {
+     "zoom": "6.00",
+     "cover": 91.7
+    }
+   },
+   {
+    "host": "irrigation-field ar 1366 dark",
+    "name": "turning still works at the nearest",
+    "pass": true,
+    "detail": 88.5
+   },
+   {
+    "host": "irrigation-field ar 1366 dark",
+    "name": "Reset shows the whole farm again, as it was",
+    "pass": true,
+    "detail": {
+     "was": [
+      386.5,
+      12.5,
+      640.5,
+      288.5
+     ],
+     "now": [
+      386.5,
+      12.5,
+      640.5,
+      288.5
+     ]
+    }
+   },
+   {
+    "host": "irrigation-field ar 1366 dark",
+    "name": "- at the whole view changes nothing",
+    "pass": true,
+    "detail": [
+     386.5,
+     12.5,
+     640.5,
+     288.5
+    ]
+   },
+   {
+    "host": "irrigation-field ar 1366 dark",
+    "name": "turned as far as it goes, it is still whole",
+    "pass": true,
+    "detail": [
+     347.5,
+     12.5,
+     729.5,
+     291.5
+    ]
+   },
+   {
+    "host": "irrigation-field ar 1366 dark",
+    "name": "no sideways scroll, and nothing on the page moved",
+    "pass": true,
+    "detail": {
+     "before": {
+      "wide": 0,
+      "scene": 306,
+      "high": 1094
+     },
+     "after": {
+      "wide": 0,
+      "scene": 306,
+      "high": 1094
+     }
+    }
+   },
+   {
+    "host": "irrigation-field ar 1366 dark",
+    "name": "buttons are 44 px and on the screen",
+    "pass": true
+   },
+   {
+    "host": "irrigation-field ar 1366 dark",
+    "name": "no error, nothing sent",
+    "pass": true,
+    "detail": [
+     [],
+     []
+    ]
+   },
+   {
+    "host": "irrigation-field en 390 dark",
+    "name": "the whole farm is in its box and free of the buttons, while it moves",
+    "pass": true,
+    "detail": {
+     "box": [
+      356,
+      201
+     ],
+     "wide": 53.9,
+     "high": 92,
+     "controls": "columns"
+    }
+   },
+   {
+    "host": "irrigation-field en 390 dark",
+    "name": "it fills its box in one direction",
+    "pass": true,
+    "detail": {
+     "wide": 53.9,
+     "high": 92
+    }
+   },
+   {
+    "host": "irrigation-field en 390 dark",
+    "name": "it moves by itself, to be seen",
+    "pass": true,
+    "detail": {
+     "edgePixelsIn3500ms": 19
+    }
+   },
+   {
+    "host": "irrigation-field en 390 dark",
+    "name": "+ comes nearer each time",
+    "pass": true,
+    "detail": [
+     24.5,
+     41.7,
+     68.7
+    ]
+   },
+   {
+    "host": "irrigation-field en 390 dark",
+    "name": "- goes back",
+    "pass": true,
+    "detail": [
+     "1.40",
+     "1.40"
+    ]
+   },
+   {
+    "host": "irrigation-field en 390 dark",
+    "name": "twelve quick presses: stops at its nearest, the farm still fills the picture",
+    "pass": true,
+    "detail": {
+     "zoom": "6.00",
+     "cover": 99.9
+    }
+   },
+   {
+    "host": "irrigation-field en 390 dark",
+    "name": "turning still works at the nearest",
+    "pass": true,
+    "detail": 100
+   },
+   {
+    "host": "irrigation-field en 390 dark",
+    "name": "Reset shows the whole farm again, as it was",
+    "pass": true,
+    "detail": {
+     "was": [
+      61.5,
+      8.5,
+      218.5,
+      190.1
+     ],
+     "now": [
+      61.5,
+      8.5,
+      218.5,
+      190.1
+     ]
+    }
+   },
+   {
+    "host": "irrigation-field en 390 dark",
+    "name": "- at the whole view changes nothing",
+    "pass": true,
+    "detail": [
+     61.5,
+     8.5,
+     218.5,
+     190.1
+    ]
+   },
+   {
+    "host": "irrigation-field en 390 dark",
+    "name": "turned as far as it goes, it is still whole",
+    "pass": true,
+    "detail": [
+     12.5,
+     15.5,
+     242.5,
+     184.1
+    ]
+   },
+   {
+    "host": "irrigation-field en 390 dark",
+    "name": "no sideways scroll, and nothing on the page moved",
+    "pass": true,
+    "detail": {
+     "before": {
+      "wide": 0,
+      "scene": 203,
+      "high": 1317
+     },
+     "after": {
+      "wide": 0,
+      "scene": 203,
+      "high": 1317
+     }
+    }
+   },
+   {
+    "host": "irrigation-field en 390 dark",
+    "name": "buttons are 44 px and on the screen",
+    "pass": true
+   },
+   {
+    "host": "irrigation-field en 390 dark",
+    "name": "no error, nothing sent",
+    "pass": true,
+    "detail": [
+     [],
+     []
+    ]
+   },
+   {
+    "host": "irrigation-field ar 390 light",
+    "name": "the whole farm is in its box and free of the buttons, while it moves",
+    "pass": true,
+    "detail": {
+     "box": [
+      356,
+      201
+     ],
+     "wide": 53.9,
+     "high": 92,
+     "controls": "columns"
+    }
+   },
+   {
+    "host": "irrigation-field ar 390 light",
+    "name": "it fills its box in one direction",
+    "pass": true,
+    "detail": {
+     "wide": 53.9,
+     "high": 92
+    }
+   },
+   {
+    "host": "irrigation-field ar 390 light",
+    "name": "it moves by itself, to be seen",
+    "pass": true,
+    "detail": {
+     "edgePixelsIn3500ms": 19
+    }
+   },
+   {
+    "host": "irrigation-field ar 390 light",
+    "name": "+ comes nearer each time",
+    "pass": true,
+    "detail": [
+     24.5,
+     41.7,
+     68.7
+    ]
+   },
+   {
+    "host": "irrigation-field ar 390 light",
+    "name": "- goes back",
+    "pass": true,
+    "detail": [
+     "1.40",
+     "1.40"
+    ]
+   },
+   {
+    "host": "irrigation-field ar 390 light",
+    "name": "twelve quick presses: stops at its nearest, the farm still fills the picture",
+    "pass": true,
+    "detail": {
+     "zoom": "6.00",
+     "cover": 99.9
+    }
+   },
+   {
+    "host": "irrigation-field ar 390 light",
+    "name": "turning still works at the nearest",
+    "pass": true,
+    "detail": 100
+   },
+   {
+    "host": "irrigation-field ar 390 light",
+    "name": "Reset shows the whole farm again, as it was",
+    "pass": true,
+    "detail": {
+     "was": [
+      61.5,
+      8.5,
+      218.5,
+      190.1
+     ],
+     "now": [
+      61.5,
+      7.5,
+      217.5,
+      190.1
+     ]
+    }
+   },
+   {
+    "host": "irrigation-field ar 390 light",
+    "name": "- at the whole view changes nothing",
+    "pass": true,
+    "detail": [
+     61.5,
+     8.5,
+     218.5,
+     190.1
+    ]
+   },
+   {
+    "host": "irrigation-field ar 390 light",
+    "name": "turned as far as it goes, it is still whole",
+    "pass": true,
+    "detail": [
+     12.5,
+     15.5,
+     242.5,
+     184.1
+    ]
+   },
+   {
+    "host": "irrigation-field ar 390 light",
+    "name": "no sideways scroll, and nothing on the page moved",
+    "pass": true,
+    "detail": {
+     "before": {
+      "wide": 0,
+      "scene": 203,
+      "high": 1339
+     },
+     "after": {
+      "wide": 0,
+      "scene": 203,
+      "high": 1339
+     }
+    }
+   },
+   {
+    "host": "irrigation-field ar 390 light",
+    "name": "buttons are 44 px and on the screen",
+    "pass": true
+   },
+   {
+    "host": "irrigation-field ar 390 light",
+    "name": "no error, nothing sent",
+    "pass": true,
+    "detail": [
+     [],
+     []
+    ]
+   },
+   {
+    "host": "ventilation-greenhouse en 1366 light",
+    "name": "the whole farm is in its box and free of the buttons, while it moves",
+    "pass": true,
+    "detail": {
+     "box": [
+      1061,
+      270
+     ],
+     "wide": 30.8,
+     "high": 83.7,
+     "controls": "row"
+    }
+   },
+   {
+    "host": "ventilation-greenhouse en 1366 light",
+    "name": "it fills its box in one direction",
+    "pass": true,
+    "detail": {
+     "wide": 30.8,
+     "high": 83.7
+    }
+   },
+   {
+    "host": "ventilation-greenhouse en 1366 light",
+    "name": "it moves by itself, to be seen",
+    "pass": true,
+    "detail": {
+     "edgePixelsIn3500ms": 16.900000000000006
+    }
+   },
+   {
+    "host": "ventilation-greenhouse en 1366 light",
+    "name": "+ comes nearer each time",
+    "pass": true,
+    "detail": [
+     12.8,
+     21.3,
+     32.6
+    ]
+   },
+   {
+    "host": "ventilation-greenhouse en 1366 light",
+    "name": "- goes back",
+    "pass": true,
+    "detail": [
+     "1.40",
+     "1.40"
+    ]
+   },
+   {
+    "host": "ventilation-greenhouse en 1366 light",
+    "name": "twelve quick presses: stops at its nearest, the farm still fills the picture",
+    "pass": true,
+    "detail": {
+     "zoom": "6.00",
+     "cover": 90.9
+    }
+   },
+   {
+    "host": "ventilation-greenhouse en 1366 light",
+    "name": "turning still works at the nearest",
+    "pass": true,
+    "detail": 80.3
+   },
+   {
+    "host": "ventilation-greenhouse en 1366 light",
+    "name": "Reset shows the whole farm again, as it was",
+    "pass": true,
+    "detail": {
+     "was": [
+      372.5,
+      10.5,
+      698.5,
+      259
+     ],
+     "now": [
+      372.5,
+      11.5,
+      698.5,
+      259
+     ]
+    }
+   },
+   {
+    "host": "ventilation-greenhouse en 1366 light",
+    "name": "- at the whole view changes nothing",
+    "pass": true,
+    "detail": [
+     372.5,
+     10.5,
+     698.5,
+     259
+    ]
+   },
+   {
+    "host": "ventilation-greenhouse en 1366 light",
+    "name": "turned as far as it goes, it is still whole",
+    "pass": true,
+    "detail": [
+     396.5,
+     20.5,
+     724.5,
+     220.1
+    ]
+   },
+   {
+    "host": "ventilation-greenhouse en 1366 light",
+    "name": "no sideways scroll, and nothing on the page moved",
+    "pass": true,
+    "detail": {
+     "before": {
+      "wide": 0,
+      "scene": 306,
+      "high": 1674
+     },
+     "after": {
+      "wide": 0,
+      "scene": 306,
+      "high": 1674
+     }
+    }
+   },
+   {
+    "host": "ventilation-greenhouse en 1366 light",
+    "name": "buttons are 44 px and on the screen",
+    "pass": true
+   },
+   {
+    "host": "ventilation-greenhouse en 1366 light",
+    "name": "no error, nothing sent",
+    "pass": true,
+    "detail": [
+     [],
+     []
+    ]
+   },
+   {
+    "host": "ventilation-greenhouse ar 1366 dark",
+    "name": "the whole farm is in its box and free of the buttons, while it moves",
+    "pass": true,
+    "detail": {
+     "box": [
+      1061,
+      267
+     ],
+     "wide": 30.3,
+     "high": 83.9,
+     "controls": "row"
+    }
+   },
+   {
+    "host": "ventilation-greenhouse ar 1366 dark",
+    "name": "it fills its box in one direction",
+    "pass": true,
+    "detail": {
+     "wide": 30.3,
+     "high": 83.9
+    }
+   },
+   {
+    "host": "ventilation-greenhouse ar 1366 dark",
+    "name": "it moves by itself, to be seen",
+    "pass": true,
+    "detail": {
+     "edgePixelsIn3500ms": 16
+    }
+   },
+   {
+    "host": "ventilation-greenhouse ar 1366 dark",
+    "name": "+ comes nearer each time",
+    "pass": true,
+    "detail": [
+     12.6,
+     21.1,
+     32.3
+    ]
+   },
+   {
+    "host": "ventilation-greenhouse ar 1366 dark",
+    "name": "- goes back",
+    "pass": true,
+    "detail": [
+     "1.40",
+     "1.40"
+    ]
+   },
+   {
+    "host": "ventilation-greenhouse ar 1366 dark",
+    "name": "twelve quick presses: stops at its nearest, the farm still fills the picture",
+    "pass": true,
+    "detail": {
+     "zoom": "6.00",
+     "cover": 90.5
+    }
+   },
+   {
+    "host": "ventilation-greenhouse ar 1366 dark",
+    "name": "turning still works at the nearest",
+    "pass": true,
+    "detail": 79.9
+   },
+   {
+    "host": "ventilation-greenhouse ar 1366 dark",
+    "name": "Reset shows the whole farm again, as it was",
+    "pass": true,
+    "detail": {
+     "was": [
+      374.5,
+      11.5,
+      696.5,
+      256
+     ],
+     "now": [
+      373.5,
+      10.5,
+      697.5,
+      256
+     ]
+    }
+   },
+   {
+    "host": "ventilation-greenhouse ar 1366 dark",
+    "name": "- at the whole view changes nothing",
+    "pass": true,
+    "detail": [
+     374.5,
+     11.5,
+     696.5,
+     256
+    ]
+   },
+   {
+    "host": "ventilation-greenhouse ar 1366 dark",
+    "name": "turned as far as it goes, it is still whole",
+    "pass": true,
+    "detail": [
+     398.5,
+     19.5,
+     722.5,
+     218.1
+    ]
+   },
+   {
+    "host": "ventilation-greenhouse ar 1366 dark",
+    "name": "no sideways scroll, and nothing on the page moved",
+    "pass": true,
+    "detail": {
+     "before": {
+      "wide": 0,
+      "scene": 306,
+      "high": 1726
+     },
+     "after": {
+      "wide": 0,
+      "scene": 306,
+      "high": 1726
+     }
+    }
+   },
+   {
+    "host": "ventilation-greenhouse ar 1366 dark",
+    "name": "buttons are 44 px and on the screen",
+    "pass": true
+   },
+   {
+    "host": "ventilation-greenhouse ar 1366 dark",
+    "name": "no error, nothing sent",
+    "pass": true,
+    "detail": [
+     [],
+     []
+    ]
+   },
+   {
+    "host": "ventilation-greenhouse en 390 dark",
+    "name": "the whole farm is in its box and free of the buttons, while it moves",
+    "pass": true,
+    "detail": {
+     "box": [
+      356,
+      162
+     ],
+     "wide": 54.5,
+     "high": 83.3,
+     "controls": "columns"
+    }
+   },
+   {
+    "host": "ventilation-greenhouse en 390 dark",
+    "name": "it fills its box in one direction",
+    "pass": true,
+    "detail": {
+     "wide": 54.5,
+     "high": 83.3
+    }
+   },
+   {
+    "host": "ventilation-greenhouse en 390 dark",
+    "name": "it moves by itself, to be seen",
+    "pass": true,
+    "detail": {
+     "edgePixelsIn3500ms": 10
+    }
+   },
+   {
+    "host": "ventilation-greenhouse en 390 dark",
+    "name": "+ comes nearer each time",
+    "pass": true,
+    "detail": [
+     22.8,
+     37.5,
+     50.4
+    ]
+   },
+   {
+    "host": "ventilation-greenhouse en 390 dark",
+    "name": "- goes back",
+    "pass": true,
+    "detail": [
+     "1.40",
+     "1.40"
+    ]
+   },
+   {
+    "host": "ventilation-greenhouse en 390 dark",
+    "name": "twelve quick presses: stops at its nearest, the farm still fills the picture",
+    "pass": true,
+    "detail": {
+     "zoom": "6.00",
+     "cover": 100
+    }
+   },
+   {
+    "host": "ventilation-greenhouse en 390 dark",
+    "name": "turning still works at the nearest",
+    "pass": true,
+    "detail": 99.9
+   },
+   {
+    "host": "ventilation-greenhouse en 390 dark",
+    "name": "Reset shows the whole farm again, as it was",
+    "pass": true,
+    "detail": {
+     "was": [
+      53.5,
+      7.5,
+      240.5,
+      155.5
+     ],
+     "now": [
+      53.5,
+      7.5,
+      239.5,
+      155.5
+     ]
+    }
+   },
+   {
+    "host": "ventilation-greenhouse en 390 dark",
+    "name": "- at the whole view changes nothing",
+    "pass": true,
+    "detail": [
+     53.5,
+     7.5,
+     240.5,
+     155.5
+    ]
+   },
+   {
+    "host": "ventilation-greenhouse en 390 dark",
+    "name": "turned as far as it goes, it is still whole",
+    "pass": true,
+    "detail": [
+     48.5,
+     12.5,
+     242.5,
+     132.5
+    ]
+   },
+   {
+    "host": "ventilation-greenhouse en 390 dark",
+    "name": "no sideways scroll, and nothing on the page moved",
+    "pass": true,
+    "detail": {
+     "before": {
+      "wide": 0,
+      "scene": 203,
+      "high": 2221
+     },
+     "after": {
+      "wide": 0,
+      "scene": 203,
+      "high": 2221
+     }
+    }
+   },
+   {
+    "host": "ventilation-greenhouse en 390 dark",
+    "name": "buttons are 44 px and on the screen",
+    "pass": true
+   },
+   {
+    "host": "ventilation-greenhouse en 390 dark",
+    "name": "no error, nothing sent",
+    "pass": true,
+    "detail": [
+     [],
+     []
+    ]
+   },
+   {
+    "host": "ventilation-greenhouse ar 390 light",
+    "name": "the whole farm is in its box and free of the buttons, while it moves",
+    "pass": true,
+    "detail": {
+     "box": [
+      356,
+      159
+     ],
+     "wide": 53.7,
+     "high": 83.6,
+     "controls": "columns"
+    }
+   },
+   {
+    "host": "ventilation-greenhouse ar 390 light",
+    "name": "it fills its box in one direction",
+    "pass": true,
+    "detail": {
+     "wide": 53.7,
+     "high": 83.6
+    }
+   },
+   {
+    "host": "ventilation-greenhouse ar 390 light",
+    "name": "it moves by itself, to be seen",
+    "pass": true,
+    "detail": {
+     "edgePixelsIn3500ms": 9
+    }
+   },
+   {
+    "host": "ventilation-greenhouse ar 390 light",
+    "name": "+ comes nearer each time",
+    "pass": true,
+    "detail": [
+     22.3,
+     37,
+     49.8
+    ]
+   },
+   {
+    "host": "ventilation-greenhouse ar 390 light",
+    "name": "- goes back",
+    "pass": true,
+    "detail": [
+     "1.40",
+     "1.40"
+    ]
+   },
+   {
+    "host": "ventilation-greenhouse ar 390 light",
+    "name": "twelve quick presses: stops at its nearest, the farm still fills the picture",
+    "pass": true,
+    "detail": {
+     "zoom": "6.00",
+     "cover": 100
+    }
+   },
+   {
+    "host": "ventilation-greenhouse ar 390 light",
+    "name": "turning still works at the nearest",
+    "pass": true,
+    "detail": 99.9
+   },
+   {
+    "host": "ventilation-greenhouse ar 390 light",
+    "name": "Reset shows the whole farm again, as it was",
+    "pass": true,
+    "detail": {
+     "was": [
+      57.5,
+      7.5,
+      243.5,
+      152.5
+     ],
+     "now": [
+      57.5,
+      7.5,
+      241.5,
+      152.5
+     ]
+    }
+   },
+   {
+    "host": "ventilation-greenhouse ar 390 light",
+    "name": "- at the whole view changes nothing",
+    "pass": true,
+    "detail": [
+     57.5,
+     7.5,
+     243.5,
+     152.5
+    ]
+   },
+   {
+    "host": "ventilation-greenhouse ar 390 light",
+    "name": "turned as far as it goes, it is still whole",
+    "pass": true,
+    "detail": [
+     53.5,
+     12.5,
+     242.5,
+     129.5
+    ]
+   },
+   {
+    "host": "ventilation-greenhouse ar 390 light",
+    "name": "no sideways scroll, and nothing on the page moved",
+    "pass": true,
+    "detail": {
+     "before": {
+      "wide": 0,
+      "scene": 203,
+      "high": 2196
+     },
+     "after": {
+      "wide": 0,
+      "scene": 203,
+      "high": 2196
+     }
+    }
+   },
+   {
+    "host": "ventilation-greenhouse ar 390 light",
+    "name": "buttons are 44 px and on the screen",
+    "pass": true
+   },
+   {
+    "host": "ventilation-greenhouse ar 390 light",
+    "name": "no error, nothing sent",
+    "pass": true,
+    "detail": [
+     [],
+     []
+    ]
+   },
+   {
+    "host": "simulation en 1366 light",
+    "name": "the whole farm is in its box and free of the buttons, while it moves",
+    "pass": true,
+    "detail": {
+     "box": [
+      567,
+      468
+     ],
+     "wide": 84.1,
+     "high": 66,
+     "controls": "row"
+    }
+   },
+   {
+    "host": "simulation en 1366 light",
+    "name": "it fills its box in one direction",
+    "pass": true,
+    "detail": {
+     "wide": 84.1,
+     "high": 66
+    }
+   },
+   {
+    "host": "simulation en 1366 light",
+    "name": "it moves by itself, to be seen",
+    "pass": true,
+    "detail": {
+     "edgePixelsIn3500ms": 20
+    }
+   },
+   {
+    "host": "simulation en 1366 light",
+    "name": "+ comes nearer each time",
+    "pass": true,
+    "detail": [
+     28,
+     45.5,
+     66.2
+    ]
+   },
+   {
+    "host": "simulation en 1366 light",
+    "name": "- goes back",
+    "pass": true,
+    "detail": [
+     "1.40",
+     "1.40"
+    ]
+   },
+   {
+    "host": "simulation en 1366 light",
+    "name": "twelve quick presses: stops at its nearest, the farm still fills the picture",
+    "pass": true,
+    "detail": {
+     "zoom": "6.00",
+     "cover": 100
+    }
+   },
+   {
+    "host": "simulation en 1366 light",
+    "name": "turning still works at the nearest",
+    "pass": true,
+    "detail": 100
+   },
+   {
+    "host": "simulation en 1366 light",
+    "name": "Reset shows the whole farm again, as it was",
+    "pass": true,
+    "detail": {
+     "was": [
+      50.5,
+      66.5,
+      528.5,
+      402.5
+     ],
+     "now": [
+      50.5,
+      65.5,
+      530.5,
+      403.5
+     ]
+    }
+   },
+   {
+    "host": "simulation en 1366 light",
+    "name": "- at the whole view changes nothing",
+    "pass": true,
+    "detail": [
+     50.5,
+     66.5,
+     528.5,
+     402.5
+    ]
+   },
+   {
+    "host": "simulation en 1366 light",
+    "name": "turned as far as it goes, it is still whole",
+    "pass": true,
+    "detail": [
+     63.5,
+     75.5,
+     544.5,
+     356.5
+    ]
+   },
+   {
+    "host": "simulation en 1366 light",
+    "name": "no sideways scroll, and nothing on the page moved",
+    "pass": true,
+    "detail": {
+     "before": {
+      "wide": 0,
+      "scene": 468,
+      "high": 2068
+     },
+     "after": {
+      "wide": 0,
+      "scene": 468,
+      "high": 2068
+     }
+    }
+   },
+   {
+    "host": "simulation en 1366 light",
+    "name": "buttons are 44 px and on the screen",
+    "pass": true
+   },
+   {
+    "host": "simulation en 1366 light",
+    "name": "no error, nothing sent",
+    "pass": true,
+    "detail": [
+     [],
+     []
+    ]
+   },
+   {
+    "host": "simulation ar 1366 dark",
+    "name": "the whole farm is in its box and free of the buttons, while it moves",
+    "pass": true,
+    "detail": {
+     "box": [
+      567,
+      468
+     ],
+     "wide": 84.1,
+     "high": 65.6,
+     "controls": "row"
+    }
+   },
+   {
+    "host": "simulation ar 1366 dark",
+    "name": "it fills its box in one direction",
+    "pass": true,
+    "detail": {
+     "wide": 84.1,
+     "high": 65.6
+    }
+   },
+   {
+    "host": "simulation ar 1366 dark",
+    "name": "it moves by itself, to be seen",
+    "pass": true,
+    "detail": {
+     "edgePixelsIn3500ms": 21
+    }
+   },
+   {
+    "host": "simulation ar 1366 dark",
+    "name": "+ comes nearer each time",
+    "pass": true,
+    "detail": [
+     28,
+     45.5,
+     66.2
+    ]
+   },
+   {
+    "host": "simulation ar 1366 dark",
+    "name": "- goes back",
+    "pass": true,
+    "detail": [
+     "1.40",
+     "1.40"
+    ]
+   },
+   {
+    "host": "simulation ar 1366 dark",
+    "name": "twelve quick presses: stops at its nearest, the farm still fills the picture",
+    "pass": true,
+    "detail": {
+     "zoom": "6.00",
+     "cover": 100
+    }
+   },
+   {
+    "host": "simulation ar 1366 dark",
+    "name": "turning still works at the nearest",
+    "pass": true,
+    "detail": 100
+   },
+   {
+    "host": "simulation ar 1366 dark",
+    "name": "Reset shows the whole farm again, as it was",
+    "pass": true,
+    "detail": {
+     "was": [
+      50.5,
+      65.5,
+      527.5,
+      402.5
+     ],
+     "now": [
+      50.5,
+      65.5,
+      527.5,
+      402.5
+     ]
+    }
+   },
+   {
+    "host": "simulation ar 1366 dark",
+    "name": "- at the whole view changes nothing",
+    "pass": true,
+    "detail": [
+     50.5,
+     65.5,
+     527.5,
+     402.5
+    ]
+   },
+   {
+    "host": "simulation ar 1366 dark",
+    "name": "turned as far as it goes, it is still whole",
+    "pass": true,
+    "detail": [
+     63.5,
+     75.5,
+     544.5,
+     356.5
+    ]
+   },
+   {
+    "host": "simulation ar 1366 dark",
+    "name": "no sideways scroll, and nothing on the page moved",
+    "pass": true,
+    "detail": {
+     "before": {
+      "wide": 0,
+      "scene": 468,
+      "high": 2110
+     },
+     "after": {
+      "wide": 0,
+      "scene": 468,
+      "high": 2110
+     }
+    }
+   },
+   {
+    "host": "simulation ar 1366 dark",
+    "name": "buttons are 44 px and on the screen",
+    "pass": true
+   },
+   {
+    "host": "simulation ar 1366 dark",
+    "name": "no error, nothing sent",
+    "pass": true,
+    "detail": [
+     [],
+     []
+    ]
+   },
+   {
+    "host": "simulation en 390 dark",
+    "name": "the whole farm is in its box and free of the buttons, while it moves",
+    "pass": true,
+    "detail": {
+     "box": [
+      358,
+      194
+     ],
+     "wide": 44.7,
+     "high": 56.7,
+     "controls": "columns"
+    }
+   },
+   {
+    "host": "simulation en 390 dark",
+    "name": "it fills its box in one direction",
+    "pass": true,
+    "detail": {
+     "wide": 44.7,
+     "high": 56.7
+    }
+   },
+   {
+    "host": "simulation en 390 dark",
+    "name": "it moves by itself, to be seen",
+    "pass": true,
+    "detail": {
+     "edgePixelsIn3500ms": 7
+    }
+   },
+   {
+    "host": "simulation en 390 dark",
+    "name": "+ comes nearer each time",
+    "pass": true,
+    "detail": [
+     13.1,
+     26.1,
+     43
+    ]
+   },
+   {
+    "host": "simulation en 390 dark",
+    "name": "- goes back",
+    "pass": true,
+    "detail": [
+     "1.40",
+     "1.40"
+    ]
+   },
+   {
+    "host": "simulation en 390 dark",
+    "name": "twelve quick presses: stops at its nearest, the farm still fills the picture",
+    "pass": true,
+    "detail": {
+     "zoom": "6.00",
+     "cover": 99.3
+    }
+   },
+   {
+    "host": "simulation en 390 dark",
+    "name": "turning still works at the nearest",
+    "pass": true,
+    "detail": 95.5
+   },
+   {
+    "host": "simulation en 390 dark",
+    "name": "Reset shows the whole farm again, as it was",
+    "pass": true,
+    "detail": {
+     "was": [
+      86.5,
+      65.5,
+      244.5,
+      186.6
+     ],
+     "now": [
+      85.5,
+      64.5,
+      242.5,
+      186.6
+     ]
+    }
+   },
+   {
+    "host": "simulation en 390 dark",
+    "name": "- at the whole view changes nothing",
+    "pass": true,
+    "detail": [
+     86.5,
+     65.5,
+     244.5,
+     186.6
+    ]
+   },
+   {
+    "host": "simulation en 390 dark",
+    "name": "turned as far as it goes, it is still whole",
+    "pass": true,
+    "detail": [
+     86.5,
+     72.5,
+     244.5,
+     170.6
+    ]
+   },
+   {
+    "host": "simulation en 390 dark",
+    "name": "no sideways scroll, and nothing on the page moved",
+    "pass": true,
+    "detail": {
+     "before": {
+      "wide": 0,
+      "scene": 194,
+      "high": 2904
+     },
+     "after": {
+      "wide": 0,
+      "scene": 194,
+      "high": 2904
+     }
+    }
+   },
+   {
+    "host": "simulation en 390 dark",
+    "name": "buttons are 44 px and on the screen",
+    "pass": true
+   },
+   {
+    "host": "simulation en 390 dark",
+    "name": "no error, nothing sent",
+    "pass": true,
+    "detail": [
+     [],
+     []
+    ]
+   },
+   {
+    "host": "simulation ar 390 light",
+    "name": "the whole farm is in its box and free of the buttons, while it moves",
+    "pass": true,
+    "detail": {
+     "box": [
+      358,
+      194
+     ],
+     "wide": 44.7,
+     "high": 57.2,
+     "controls": "columns"
+    }
+   },
+   {
+    "host": "simulation ar 390 light",
+    "name": "it fills its box in one direction",
+    "pass": true,
+    "detail": {
+     "wide": 44.7,
+     "high": 57.2
+    }
+   },
+   {
+    "host": "simulation ar 390 light",
+    "name": "it moves by itself, to be seen",
+    "pass": true,
+    "detail": {
+     "edgePixelsIn3500ms": 7
+    }
+   },
+   {
+    "host": "simulation ar 390 light",
+    "name": "+ comes nearer each time",
+    "pass": true,
+    "detail": [
+     13.1,
+     26.1,
+     43
+    ]
+   },
+   {
+    "host": "simulation ar 390 light",
+    "name": "- goes back",
+    "pass": true,
+    "detail": [
+     "1.40",
+     "1.40"
+    ]
+   },
+   {
+    "host": "simulation ar 390 light",
+    "name": "twelve quick presses: stops at its nearest, the farm still fills the picture",
+    "pass": true,
+    "detail": {
+     "zoom": "6.00",
+     "cover": 99.2
+    }
+   },
+   {
+    "host": "simulation ar 390 light",
+    "name": "turning still works at the nearest",
+    "pass": true,
+    "detail": 95.4
+   },
+   {
+    "host": "simulation ar 390 light",
+    "name": "Reset shows the whole farm again, as it was",
+    "pass": true,
+    "detail": {
+     "was": [
+      86.5,
+      65.5,
+      244.5,
+      186.6
+     ],
+     "now": [
+      85.5,
+      64.5,
+      242.5,
+      186.6
+     ]
+    }
+   },
+   {
+    "host": "simulation ar 390 light",
+    "name": "- at the whole view changes nothing",
+    "pass": true,
+    "detail": [
+     86.5,
+     65.5,
+     244.5,
+     186.6
+    ]
+   },
+   {
+    "host": "simulation ar 390 light",
+    "name": "turned as far as it goes, it is still whole",
+    "pass": true,
+    "detail": [
+     86.5,
+     72.5,
+     244.5,
+     170.6
+    ]
+   },
+   {
+    "host": "simulation ar 390 light",
+    "name": "no sideways scroll, and nothing on the page moved",
+    "pass": true,
+    "detail": {
+     "before": {
+      "wide": 0,
+      "scene": 194,
+      "high": 2827
+     },
+     "after": {
+      "wide": 0,
+      "scene": 194,
+      "high": 2827
+     }
+    }
+   },
+   {
+    "host": "simulation ar 390 light",
+    "name": "buttons are 44 px and on the screen",
+    "pass": true
+   },
+   {
+    "host": "simulation ar 390 light",
+    "name": "no error, nothing sent",
+    "pass": true,
+    "detail": [
+     [],
+     []
+    ]
+   }
+  ]
+ }
+}

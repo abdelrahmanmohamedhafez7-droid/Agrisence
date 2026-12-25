@@ -22,7 +22,7 @@ export const HOSTS = [
   { id: "ventilation-choose", at: "/ventilation", farm: "farm", view: "field" },
   { id: "simulation", at: "/simulation", farm: "farm", plot: "plot-1", view: "bench" },
   { id: "no-farm", at: "/overview", farm: "empty", view: "hero" },
-  { id: "setup-start", at: "/setup", farm: "empty", view: "hero" }
+  { id: "setup-start", at: "/setup", farm: "empty", view: "hero", step: "main .btn--lg:not(.btn--primary)" }
 ];
 export const VIEWS = [["en", 1366, "light"], ["ar", 1366, "dark"], ["en", 390, "dark"], ["ar", 390, "light"]];
 export async function open(browser, host, [lang, width, theme], { reduced = false, touch = width < 700, origin = ORIGIN } = {}) {
